@@ -13,7 +13,7 @@ image: /assets/og/two-campuses-zh.png
 
 问题一旦和国家的法规或者校区的安排有关，对一个校区是对的答案，对另一个校区可能就是错的
 
-这篇讲网站和[微信问答机器人](https://github.com/Waldo0926/mumguide-wechat-bot)现在怎么回答这类问题，内容来自 10 月 25 日的几个 PR
+这篇讲网站和[微信问答机器人](https://github.com/Waldo0926/wechat-bot)现在怎么回答这类问题，内容来自 10 月 25 日的几个 PR
 
 ## 对一半读者是错的答案
 

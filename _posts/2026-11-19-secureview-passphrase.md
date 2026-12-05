@@ -5,7 +5,7 @@ project: SecureView
 description: "The server never sees the passphrase, so the checks moved to the browser. We measured Argon2id costs and changed the 10 character rule."
 ref: secureview-passphrase
 lang: en
-source_repo: SecureView
+source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-11-19
 title: "Passphrase checks in SecureView"
 tags: [Security, Argon2id, Web Crypto, Threat modelling]

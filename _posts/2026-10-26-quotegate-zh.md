@@ -9,7 +9,7 @@ title: "把机器人的原文核对做成 Python 包"
 image: /assets/og/quotegate-zh.png
 ---
 
-我的[微信问答机器人](https://github.com/Waldo0926/mumguide-wechat-bot)只许大模型用资料里的原句回答，每一句发出去之前都要经过代码核对
+我的[微信问答机器人](https://github.com/Waldo0926/wechat-bot)只许大模型用资料里的原句回答，每一句发出去之前都要经过代码核对
 
 为什么这样做，我在[《只许大模型摘原句的问答机器人》](/2026/10/25/quote-only-rag-zh/)里写过
 

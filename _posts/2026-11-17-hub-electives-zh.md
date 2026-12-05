@@ -67,7 +67,7 @@ image: /assets/og/hub-electives-zh.png
 
 ## 机器人怎么带人过来
 
-[机器人](https://github.com/Waldo0926/mumguide-wechat-bot)在 `qa/hub-topics.json` 里有四条回答
+[机器人](https://github.com/Waldo0926/wechat-bot)在 `qa/hub-topics.json` 里有四条回答
 
 有人问选修课、没考试的课、没先修课的课，或者某学期开什么课时，它会回复选修课页面和已经设好筛选的课程列表链接（马来西亚校区），再加一句怎么切换校区
 

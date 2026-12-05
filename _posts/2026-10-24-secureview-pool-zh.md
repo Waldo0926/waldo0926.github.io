@@ -9,7 +9,7 @@ title: "SecureView 压测：100 人同时上传时的失败"
 image: /assets/og/secureview-pool-zh.png
 ---
 
-我们的毕业设计 [SecureView](https://github.com/Waldo0926/SecureView) 有一个压测工具，在 `loadtest/` 里
+我们的毕业设计 [SecureView](https://github.com/jsonrar/fyp-secure-file-platform) 有一个压测工具，在 `loadtest/` 里
 
 它同时登录很多用户，上传、下载、分享文件，并用 SHA-256 把每个下载回来的文件和原文件对比
 
@@ -131,4 +131,4 @@ async def upload(self, *, actor, metadata, ciphertext, context):
 - 故障注入测试在写入文件记录的那次提交时杀掉数据库连接，并检查清理任务会删掉孤立的文件
 - 改完后整套后端测试在 MySQL 上通过：633 个测试，覆盖率 85%
 
-完整记录和原始数据在 [`docs/performance/pool-fix-2026-10-04/`](https://github.com/Waldo0926/SecureView/tree/main/docs/performance/pool-fix-2026-10-04)，代码在 [`file_service.py`](https://github.com/Waldo0926/SecureView/blob/main/backend/app/services/file_service.py)
+完整记录和原始数据在 [`docs/performance/pool-fix-2026-10-04/`](https://github.com/jsonrar/fyp-secure-file-platform/tree/main/docs/performance/pool-fix-2026-10-04)，代码在 [`file_service.py`](https://github.com/jsonrar/fyp-secure-file-platform/blob/main/backend/app/services/file_service.py)

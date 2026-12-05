@@ -10,7 +10,7 @@ title: "Which messages the bot forwards to me"
 image: /assets/og/bot-forwarding.png
 ---
 
-The [马莫百科 bot](https://github.com/Waldo0926/mumguide-wechat-bot) forwards a question to me when it cannot answer it. For a while that also meant "哈哈哈你好可爱", "怎么办", "asdfgh", adverts, and sometimes swearing. Every one of them became a pending note in my admin chat, and I had to read it and decide it was nothing. On 16 November I decided those should not reach me at all.
+The [马莫百科 bot](https://github.com/Waldo0926/wechat-bot) forwards a question to me when it cannot answer it. For a while that also meant "哈哈哈你好可爱", "怎么办", "asdfgh", adverts, and sometimes swearing. Every one of them became a pending note in my admin chat, and I had to read it and decide it was nothing. On 16 November I decided those should not reach me at all.
 
 ## Two checks instead of one
 

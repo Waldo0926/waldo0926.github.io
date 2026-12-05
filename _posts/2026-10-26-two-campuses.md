@@ -12,7 +12,7 @@ image: /assets/og/two-campuses.png
 
 Many readers of [Monash Hub](https://monashhub.secureview.tech) study at the Malaysia campus, or are parents of students there. Most of Monash's own pages are written for the Australian campuses. When a question depends on a country's law or a campus's timetable, a right answer for one campus can be a wrong answer for the other.
 
-This post covers how the site and the [WeChat bot](https://github.com/Waldo0926/mumguide-wechat-bot) now answer those questions, from the pull requests of 25 October.
+This post covers how the site and the [WeChat bot](https://github.com/Waldo0926/wechat-bot) now answer those questions, from the pull requests of 25 October.
 
 ## The answer that was wrong for half the readers
 

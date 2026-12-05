@@ -10,7 +10,7 @@ title: "Turning the bot's quote check into a Python package"
 image: /assets/og/quotegate.png
 ---
 
-My [WeChat Q&A bot](https://github.com/Waldo0926/mumguide-wechat-bot) lets a language model answer only with sentences copied from the passages it was given. Code checks each one before anything is sent. I wrote about why in [A Q&A bot where the model is only allowed to quote](/2026/10/25/quote-only-rag/).
+My [WeChat Q&A bot](https://github.com/Waldo0926/wechat-bot) lets a language model answer only with sentences copied from the passages it was given. Code checks each one before anything is sent. I wrote about why in [A Q&A bot where the model is only allowed to quote](/2026/10/25/quote-only-rag/).
 
 That check lived inside the bot's `wxbot/rag.py`, mixed up with retrieval, campus labels and WeChat formatting. This weekend I pulled it out into [quotegate](https://github.com/Waldo0926/quotegate), a Python package on PyPI under MIT. This post is about what went into the package and what stayed out.
 

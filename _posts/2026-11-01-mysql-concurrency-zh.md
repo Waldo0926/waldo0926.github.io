@@ -7,7 +7,7 @@ ref: mysql-concurrency
 lang: zh-Hans
 title: "SecureView 的并发测试"
 image: /assets/og/mysql-concurrency-zh.png
-source_repo: SecureView
+source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-11-01
 ---
 
@@ -27,4 +27,4 @@ SecureView 是我们四个人的毕业设计，一个在浏览器里加密文件
 
 要弄清一次死锁，需要知道哪些语句锁了哪些行、重试怎么做、写入到底有没有完成，光看报错信息是不够的
 
-以前的测试数据和环境说明在 [SecureView 仓库](https://github.com/Waldo0926/SecureView)里，这篇只是回顾测试过程，不代表现在部署的性能
+以前的测试数据和环境说明在 [SecureView 仓库](https://github.com/jsonrar/fyp-secure-file-platform)里，这篇只是回顾测试过程，不代表现在部署的性能

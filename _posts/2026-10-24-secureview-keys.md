@@ -10,7 +10,7 @@ title: "File sharing where the server can't decrypt the files"
 image: /assets/og/secureview-keys.png
 ---
 
-[SecureView](https://github.com/Waldo0926/SecureView) is the file sharing platform our team built for our final year project at Monash. It is live, and I wrote 182 of the 203 merged pull requests. The rule behind it is simple to say: files are encrypted in the browser, and the server never receives anything that can decrypt them. Not the file, not the file key, not the user's private key, not the passphrase.
+[SecureView](https://github.com/jsonrar/fyp-secure-file-platform) is the file sharing platform our team built for our final year project at Monash. It is live, and I wrote 182 of the 203 merged pull requests. The rule behind it is simple to say: files are encrypted in the browser, and the server never receives anything that can decrypt them. Not the file, not the file key, not the user's private key, not the passphrase.
 
 Sharing, forgotten passphrases and stolen sessions each make this rule harder to keep. First, what it protects.
 
@@ -100,4 +100,4 @@ For that last point, the browser refuses passphrases that are common, patterned 
 
 A server that is actively malicious can also serve old ciphertext or a swapped key bundle. The design gives zero-knowledge key custody at the API, not protection from a hostile operator.
 
-More detail: [`docs/SECURITY_FLOWS.md`](https://github.com/Waldo0926/SecureView/blob/main/docs/SECURITY_FLOWS.md), and the browser code in [`frontend/src/crypto/`](https://github.com/Waldo0926/SecureView/tree/main/frontend/src/crypto) (`share.ts`, `passphrase-reset.ts`).
+More detail: [`docs/SECURITY_FLOWS.md`](https://github.com/jsonrar/fyp-secure-file-platform/blob/main/docs/SECURITY_FLOWS.md), and the browser code in [`frontend/src/crypto/`](https://github.com/jsonrar/fyp-secure-file-platform/tree/main/frontend/src/crypto) (`share.ts`, `passphrase-reset.ts`).

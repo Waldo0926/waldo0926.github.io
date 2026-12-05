@@ -9,7 +9,7 @@ title: "用平常的消息教机器人"
 image: /assets/og/bot-learns-from-chat-zh.png
 ---
 
-以前教[机器人](https://github.com/Waldo0926/mumguide-wechat-bot)要用固定格式：回答待答用 `答 12 …`，新增问答用 `教 问题 | 答案`
+以前教[机器人](https://github.com/Waldo0926/wechat-bot)要用固定格式：回答待答用 `答 12 …`，新增问答用 `教 问题 | 答案`
 
 答案我是知道的，但每次都要打格式，觉得麻烦，所以经常干脆不回，同一个问题下周又来了
 

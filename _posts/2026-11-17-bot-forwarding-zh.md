@@ -9,7 +9,7 @@ title: "机器人哪些消息转给我"
 image: /assets/og/bot-forwarding-zh.png
 ---
 
-[马莫百科机器人](https://github.com/Waldo0926/mumguide-wechat-bot)答不上来的问题会转给我
+[马莫百科机器人](https://github.com/Waldo0926/wechat-bot)答不上来的问题会转给我
 
 之前这也包括“哈哈哈你好可爱”“怎么办”“asdfgh”、广告，偶尔还有骂人的话
 

@@ -9,7 +9,7 @@ title: "服务器解不开文件的文件分享"
 image: /assets/og/secureview-keys-zh.png
 ---
 
-[SecureView](https://github.com/Waldo0926/SecureView) 是我们团队在 Monash 做的毕业设计，一个文件分享平台，已经上线，合并的 203 个 PR 里有 182 个是我写的
+[SecureView](https://github.com/jsonrar/fyp-secure-file-platform) 是我们团队在 Monash 做的毕业设计，一个文件分享平台，已经上线，合并的 203 个 PR 里有 182 个是我写的
 
 它背后的规则说起来很简单：文件在浏览器里加密，服务器收不到任何能解密它的东西
 
@@ -171,4 +171,4 @@ POST /keys/me/reset-protection（信封 + 签名）
 
 这个设计做到的是 API 层面的零知识密钥托管，不能防住一个恶意的运营方
 
-更多细节见 [`docs/SECURITY_FLOWS.md`](https://github.com/Waldo0926/SecureView/blob/main/docs/SECURITY_FLOWS.zh-CN.md)，浏览器端代码在 [`frontend/src/crypto/`](https://github.com/Waldo0926/SecureView/tree/main/frontend/src/crypto)（`share.ts`、`passphrase-reset.ts`）
+更多细节见 [`docs/SECURITY_FLOWS.md`](https://github.com/jsonrar/fyp-secure-file-platform/blob/main/docs/SECURITY_FLOWS.zh-CN.md)，浏览器端代码在 [`frontend/src/crypto/`](https://github.com/jsonrar/fyp-secure-file-platform/tree/main/frontend/src/crypto)（`share.ts`、`passphrase-reset.ts`）
