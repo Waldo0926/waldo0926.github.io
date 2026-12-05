@@ -21,9 +21,17 @@ layout: default
     <h1 class="display post-title">{% include zh-wrap.html text=page.title %}</h1>
     {%- if page.description %}<p class="lede">{% include zh-wrap.html text=page.description %}</p>{% endif %}
     <div class="post-meta">
-      <time class="mono" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %b %Y" }}</time>
-      <span class="sep" aria-hidden="true"></span>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %b %Y" }}</time>
+      <span class="sep" aria-hidden="true">·</span>
       <span>{% if zh %}约 {{ minutes }} 分钟{% else %}{{ minutes }} min read{% endif %}</span>
+      {%- if page.source_repo %}
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/{% if page.source_repo contains '/' %}{{ page.source_repo }}{% else %}Waldo0926/{{ page.source_repo }}{% endif %}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
+      {%- endif %}
+      {%- if page.source_checked %}
+      <span class="sep" aria-hidden="true">·</span>
+      <span>{% if zh %}资料核对：{% else %}Source reviewed: {% endif %}{{ page.source_checked }}</span>
+      {%- endif %}
       {%- if en_post and zh_post %}
       <span class="toggle" role="group" aria-label="Language">
         <a href="{{ en_post.url | relative_url }}"{% unless zh %} class="on" aria-current="page"{% endunless %}>English</a>
@@ -33,23 +41,14 @@ layout: default
     </div>
   </header>
 
-  {%- if page.source_repo or page.source_checked %}
-  <p class="post-source small muted">
-    {%- if page.source_repo %}
-    <a href="https://github.com/{% if page.source_repo contains "/" %}{{ page.source_repo }}{% else %}Waldo0926/{{ page.source_repo }}{% endif %}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
-    {%- endif %}
-    {%- if page.source_checked %} · {% if zh %}资料核对：{% else %}Source reviewed: {% endif %}{{ page.source_checked }}{% endif %}
-  </p>
-  {%- endif %}
-
   <div class="post-body">
-    <article class="card prose">
+    <article class="prose">
       {{ content }}
     </article>
 
     {%- assign sections = content | split: '<h2 id="' -%}
     {%- if sections.size > 2 %}
-    <aside class="toc card">
+    <aside class="toc">
       <p class="toc-title">{% if zh %}本文目录{% else %}On this page{% endif %}</p>
       <ol>
         {%- for part in sections offset: 1 -%}
@@ -88,13 +87,13 @@ layout: default
   {%- if newer or older %}
   <nav class="more" aria-label="{% if zh %}更多文章{% else %}More posts{% endif %}">
     {%- if older %}
-    <a class="card more-link" href="{{ older.url | relative_url }}">
+    <a class="more-link" href="{{ older.url | relative_url }}">
       <span class="more-label">{% if zh %}上一篇{% else %}Previous{% endif %} · {{ older.project }}</span>
       <span class="more-title">{{ older.title }}</span>
     </a>
     {%- else %}<span></span>{% endif %}
     {%- if newer %}
-    <a class="card more-link more-link--next" href="{{ newer.url | relative_url }}">
+    <a class="more-link more-link--next" href="{{ newer.url | relative_url }}">
       <span class="more-label">{% if zh %}下一篇{% else %}Next{% endif %} · {{ newer.project }}</span>
       <span class="more-title">{{ newer.title }}</span>
     </a>

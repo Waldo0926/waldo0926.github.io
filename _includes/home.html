@@ -1,71 +1,121 @@
 {%- comment -%}
-  The home page, shared by / and /zh/. Text comes from _data/i18n.yml and the
-  project list from _data/projects.yml; posts are the ones in the page's language.
+  The home page, shared by / and /zh/. Opens directly into an editorial masthead
+  and the live writing stream + selected projects rail.
 {%- endcomment -%}
 {%- assign lang = page.lang | default: site.lang -%}
 {%- assign t = site.data.i18n[lang] -%}
 {%- assign zh = false -%}{%- if lang == "zh-Hans" -%}{%- assign zh = true -%}{%- endif -%}
-<section class="container hero">
-  <div class="hero-text">
-    <div class="who">
-      <img class="avatar" src="{{ '/assets/avatar.jpg' | relative_url }}" alt="" width="56" height="56">
-      <div>
-        <p class="who-name">{% if zh %}温硕勋 <span>Shuoxun Wen</span>{% else %}Shuoxun Wen <span lang="zh-Hans">温硕勋</span>{% endif %}</p>
-        <p class="eyebrow">{{ t.eyebrow }}</p>
-      </div>
-    </div>
-    <h1 class="display">{% include zh-wrap.html text=t.headline %}</h1>
+
+<section class="container masthead">
+  <h1 class="display masthead-title">{% include zh-wrap.html text=t.headline %}</h1>
+  <div class="masthead-bar">
     <p class="lede">{% include zh-wrap.html text=t.lede %}</p>
-    <div class="actions">
-      {%- assign latest = site.posts | where: "lang", lang | first -%}
-      {%- if latest %}<a class="btn" href="{{ latest.url | relative_url }}">{{ t.latest }}</a>{% endif %}
-      <a class="btn btn--ghost" href="{{ t.about | relative_url }}">{{ t.about_me }}</a>
-    </div>
-
-    {%- comment -%}
-      Sits at the bottom of the column so it lines up with the project panel
-      next to it. Every number is counted from the site's own data.
-    {%- endcomment -%}
-    {%- assign posts_here = site.posts | where: "lang", lang | size -%}
-    {%- assign repo_count = site.data.portfolio | size -%}
-    {%- assign live_projects = site.data.projects | where: "pill", "live" | size -%}
-    <div class="hero-foot">
-      <p class="hero-stack-title">{{ t.stack }}</p>
-      <ul class="hero-stack">
-        {%- for item in site.data.stack %}
-        <li>{{ item }}</li>
-        {%- endfor %}
-      </ul>
-      <div class="hero-facts">
-        <div>
-          <p class="fact-num">{{ posts_here }}</p>
-          <p class="fact-text">{{ t.fact_posts }}</p>
-        </div>
-        <div>
-          <p class="fact-num">{{ repo_count }}</p>
-          <p class="fact-text">{{ t.fact_repos }}</p>
-        </div>
-        <div>
-          <p class="fact-num">{{ live_projects }}</p>
-          <p class="fact-text">{{ t.fact_live }}</p>
-        </div>
-      </div>
-    </div>
+    <a class="masthead-link" href="{{ t.about | relative_url }}">{{ t.about_me }} →</a>
   </div>
+</section>
 
-  <aside id="projects" class="card panel">
-    <div class="panel-head">
-      <h2 class="panel-title">{{ t.projects }}</h2>
+<div class="container front-grid">
+  <section id="writing" class="front-main">
+    {%- assign posts = site.posts | where: "lang", lang -%}
+    {%- assign projects = posts | map: "project" | uniq -%}
+    <div class="section-head section-head--compact">
+      <h2>{{ t.writing }}</h2>
+      <label class="filter-select" hidden>
+        <span class="sr-only">{{ t.filter_label }}</span>
+        <select id="writing-filter" aria-label="{{ t.filter_label }}">
+          <option value="">{{ t.all }} ({{ posts.size }})</option>
+          {%- for name in projects %}
+          {%- assign count = posts | where: "project", name | size %}
+          <option value="{{ name }}">{{ name }} ({{ count }})</option>
+          {%- endfor %}
+        </select>
+      </label>
+    </div>
+
+    <div class="posts">
+      {%- for post in posts -%}
+      {%- if zh -%}
+        {%- assign other = site.posts | where: "ref", post.ref | where: "lang", "en" | first -%}
+        {%- assign card = other | default: post -%}
+      {%- else -%}
+        {%- assign other = site.posts | where: "ref", post.ref | where: "lang", "zh-Hans" | first -%}
+        {%- assign card = post -%}
+      {%- endif -%}
+      <article class="post-item{% if forloop.first %} post-item--featured{% endif %}" data-project="{{ post.project }}">
+        <div class="post-main">
+          <h3><a href="{{ post.url | relative_url }}">{% include zh-wrap.html text=post.title %}</a></h3>
+          <p class="post-excerpt">{% include zh-wrap.html text=post.description %}</p>
+          <p class="post-foot">
+            <span class="post-foot-meta">
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: t.date_format }}</time>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span class="post-project">{{ post.project }}</span>
+            </span>
+            <span class="langs">
+              {%- if zh %}
+              <a href="{{ post.url | relative_url }}" lang="zh-Hans" aria-current="true">中文</a>
+              {%- if other %}<span class="lang-slash" aria-hidden="true">/</span><a href="{{ other.url | relative_url }}" lang="en">EN</a>{% endif %}
+              {%- else %}
+              <a href="{{ post.url | relative_url }}" aria-current="true">EN</a>
+              {%- if other %}<span class="lang-slash" aria-hidden="true">/</span><a href="{{ other.url | relative_url }}" lang="zh-Hans">中文</a>{% endif %}
+              {%- endif %}
+            </span>
+          </p>
+        </div>
+        {%- if forloop.first and card.preview %}
+        <div class="post-preview">
+          {% include preview/{{ card.preview }}.html %}
+        </div>
+        {%- endif %}
+      </article>
+      {%- endfor -%}
+    </div>
+
+    {%- assign shown = 13 -%}
+    {%- if posts.size > shown %}
+    <p class="posts-more" hidden><button type="button" class="btn btn--ghost">{{ t.show_all | replace: "N", posts.size }}</button></p>
+    {%- endif %}
+
+    <script>
+      (() => {
+        const wrap = document.querySelector('.filter-select');
+        const select = document.getElementById('writing-filter');
+        const items = document.querySelectorAll('.posts [data-project]');
+        const more = document.querySelector('.posts-more');
+        const shown = 13;
+        let folded = Boolean(more);
+        const show = (want) => {
+          let n = 0;
+          items.forEach((item) => {
+            const match = !want || item.dataset.project === want;
+            item.hidden = !match || (folded && !want && n++ >= shown);
+          });
+          if (more) more.hidden = !folded || Boolean(want);
+        };
+        if (more) more.querySelector('button').addEventListener('click', () => { folded = false; show(''); });
+        show('');
+        if (wrap && select) {
+          wrap.hidden = false;
+          select.addEventListener('change', () => show(select.value));
+        }
+      })();
+    </script>
+  </section>
+
+  <aside id="projects" class="front-rail">
+    <div class="rail-head">
+      <h2 class="rail-title">{{ t.projects }}</h2>
       <a class="small" href="{% if zh %}{{ '/zh/projects/' | relative_url }}{% else %}{{ '/projects/' | relative_url }}{% endif %}">{{ t.all_repos }}</a>
     </div>
     <ul class="projects">
       {%- for p in site.data.projects %}{% if p.main %}
       <li>
         <a class="project" href="{{ p.url }}">
-          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">{{ p.icon }}</svg></span>
           <span class="project-text">
-            <span class="project-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}
-              {%- if p.pill == "live" %} <span class="pill pill--live">{{ t.pill_live }}</span>{% elsif p.pill == "open" %} <span class="pill">{{ t.pill_open }}</span>{% endif %}</span>
+            <span class="project-row">
+              <span class="project-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span>
+              {%- if p.pill == "live" %}<span class="status-text status-text--live">{{ t.pill_live }}</span>{% elsif p.pill == "open" %}<span class="status-text">{{ t.pill_open }}</span>{% endif %}
+            </span>
             <span class="project-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span>
           </span>
         </a>
@@ -73,17 +123,22 @@
       </li>
       {%- endif %}{% endfor %}
     </ul>
+
     <p class="also-title">{{ t.also }}</p>
     <ul class="also">
       {%- for p in site.data.projects %}{% unless p.main %}
-      <li><a href="{{ p.url }}"><span class="also-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span><span class="also-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span></a></li>
+      <li>
+        <a href="{{ p.url }}">
+          <span class="also-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span>
+          <span class="also-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span>
+        </a>
+      </li>
       {%- endunless %}{% endfor %}
     </ul>
   </aside>
-</section>
+</div>
 
-
-<section class="container topic-section section" id="topics">
+<section class="container topic-section" id="topics">
   <div class="section-head">
     <h2>{% if zh %}我平时在做什么{% else %}What I work on{% endif %}</h2>
     <p class="muted">{% if zh %}按方向看看项目和文章，不必从头翻 GitHub{% else %}Find the projects and notes behind each subject{% endif %}</p>
@@ -97,10 +152,12 @@
     {%- else -%}
     {%- capture area_url %}/projects/?category={{ area.slug }}{% endcapture -%}
     {%- endif %}
-    <a class="card topic-card" href="{{ area_url | relative_url }}">
-      <span class="topic-index mono">0{{ forloop.index }}</span>
-      <strong>{% if zh %}{{ area.zh }}{% else %}{{ area.title }}{% endif %}</strong>
-      <span>{% if zh %}{{ area.description_zh }}{% else %}{{ area.description }}{% endif %}</span>
+    <a class="topic-card" href="{{ area_url | relative_url }}">
+      <span class="topic-head">
+        <strong>{% if zh %}{{ area.zh }}{% else %}{{ area.title }}{% endif %}</strong>
+        <span class="topic-arrow" aria-hidden="true">→</span>
+      </span>
+      <span class="topic-desc">{% if zh %}{{ area.description_zh }}{% else %}{{ area.description }}{% endif %}</span>
       {%- if area.slug == "writing" -%}
       {%- assign area_count = site.posts | where: "lang", lang | size -%}
       <span class="small muted">{{ area_count }} {% if zh %}篇文章{% else %}articles{% endif %}</span>
@@ -108,92 +165,7 @@
       {%- assign area_count = site.data.portfolio | where: "category", area.slug | size -%}
       <span class="small muted">{{ area_count }} {% if zh %}个项目{% else %}projects{% endif %}</span>
       {%- endif -%}
-      <span class="topic-arrow" aria-hidden="true">→</span>
     </a>
     {%- endfor %}
   </div>
 </section>
-
-<section id="writing" class="container section">
-  <div class="section-head">
-    <h2>{{ t.writing }}</h2>
-    <p class="muted">{{ t.writing_note }}</p>
-  </div>
-  {%- assign posts = site.posts | where: "lang", lang -%}
-  {%- assign projects = posts | map: "project" | uniq -%}
-  <div class="filters" role="group" aria-label="{{ t.filter_label }}" hidden>
-    <button type="button" class="chip on" data-filter="" aria-pressed="true">{{ t.all }} <span>{{ posts.size }}</span></button>
-    {%- for name in projects %}
-    {%- assign count = posts | where: "project", name | size %}
-    <button type="button" class="chip" data-filter="{{ name }}" aria-pressed="false">{{ name }} <span>{{ count }}</span></button>
-    {%- endfor %}
-  </div>
-  <div class="posts">
-    {%- for post in posts -%}
-    {%- if zh -%}
-      {%- assign other = site.posts | where: "ref", post.ref | where: "lang", "en" | first -%}
-      {%- assign card = other | default: post -%}
-    {%- else -%}
-      {%- assign other = site.posts | where: "ref", post.ref | where: "lang", "zh-Hans" | first -%}
-      {%- assign card = post -%}
-    {%- endif -%}
-    <article class="card post-card{% if forloop.first %} post-card--featured{% unless card.preview %} post-card--solo{% endunless %}{% endif %}" data-project="{{ post.project }}">
-      <div class="post-main">
-        <p class="post-tag">{% if forloop.first %}<span class="new">{{ t.latest_tag }}</span>{% endif %}{{ post.project }}</p>
-        <h3><a href="{{ post.url | relative_url }}">{% include zh-wrap.html text=post.title %}</a></h3>
-        <p class="post-excerpt">{% include zh-wrap.html text=post.description %}</p>
-        <p class="post-foot">
-          <time class="mono" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: t.date_format }}</time>
-          <span class="langs">
-            {%- if zh %}
-            <a href="{{ post.url | relative_url }}" lang="zh-Hans">中文</a>
-            {%- if other %}<a href="{{ other.url | relative_url }}" lang="en">EN</a>{% endif %}
-            {%- else %}
-            <a href="{{ post.url | relative_url }}">EN</a>
-            {%- if other %}<a href="{{ other.url | relative_url }}" lang="zh-Hans">中文</a>{% endif %}
-            {%- endif %}
-          </span>
-        </p>
-      </div>
-      {%- if forloop.first and card.preview %}
-      {% include preview/{{ card.preview }}.html %}
-      {%- endif %}
-    </article>
-    {%- endfor -%}
-  </div>
-  {%- assign shown = 13 -%}
-  {%- if posts.size > shown %}
-  <p class="posts-more" hidden><button type="button" class="btn btn--ghost">{{ t.show_all | replace: "N", posts.size }}</button></p>
-  {%- endif %}
-  <script>
-    (() => {
-      const bar = document.querySelector('.filters');
-      const cards = document.querySelectorAll('.posts [data-project]');
-      const more = document.querySelector('.posts-more');
-      const shown = 13;
-      let folded = Boolean(more);
-      const show = (want) => {
-        let n = 0;
-        cards.forEach((card) => {
-          const match = !want || card.dataset.project === want;
-          card.hidden = !match || (folded && !want && n++ >= shown);
-        });
-        if (more) more.hidden = !folded || Boolean(want);
-      };
-      if (more) more.querySelector('button').addEventListener('click', () => { folded = false; show(''); });
-      show('');
-      bar.hidden = false;
-      bar.addEventListener('click', (event) => {
-        const chip = event.target.closest('.chip');
-        if (!chip) return;
-        const want = chip.dataset.filter;
-        bar.querySelectorAll('.chip').forEach((c) => {
-          c.classList.toggle('on', c === chip);
-          c.setAttribute('aria-pressed', c === chip);
-        });
-        show(want);
-      });
-    })();
-  </script>
-</section>
-
