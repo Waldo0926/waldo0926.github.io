@@ -557,5 +557,61 @@
     "ownership": "individual",
     "post_project": "",
     "repo": "https://github.com/Waldo0926/enterprise-network-security-architecture"
+  },
+  {
+    "slug": "isolated-local-ai-gateway",
+    "name": "Isolated Local AI Gateway",
+    "zh": "独立本地大模型网关",
+    "description": "user-level isolated Ollama, 20 GB VRAM headroom rules, nologin reverse SSH tunnel and SQLite KB sharding",
+    "description_zh": "用户级隔离 Ollama、20 GB 显存留白策略、无 Shell 反向 SSH 隧道和 SQLite 知识库分片导出",
+    "category": "homelab",
+    "tech": [
+      "Linux",
+      "SSH",
+      "Ollama",
+      "Python"
+    ],
+    "year": 2026,
+    "status": "current",
+    "ownership": "individual",
+    "post_project": "Homelab",
+    "repo": "https://github.com/Waldo0926/isolated-local-ai-gateway"
+  },
+  {
+    "slug": "monash-content-pipeline",
+    "name": "Monash Content Pipeline",
+    "zh": "Monash 内容流水线",
+    "description": "normalized official-page change detection, source-linked local LLM briefs and Gotenberg PDF handbook builder",
+    "description_zh": "官方页面归一化变更检测、带出处的本地大模型摘要和 Gotenberg PDF 新生手册生成",
+    "category": "monash",
+    "tech": [
+      "Python",
+      "Gotenberg",
+      "Docker"
+    ],
+    "year": 2026,
+    "status": "current",
+    "ownership": "individual",
+    "post_project": "Monash Hub",
+    "repo": "https://github.com/Waldo0926/monash-content-pipeline"
+  },
+  {
+    "slug": "personal-infra-dr-suite",
+    "name": "Personal Infra DR Suite",
+    "zh": "个人跨机房灾备套件",
+    "description": "pull-based PostgreSQL and online SQLite off-site backups, gzip and integrity checks, Uptime Kuma and GitHub mirroring",
+    "description_zh": "拉取式 PostgreSQL 和 SQLite 在线快照异地备份、完整性校验、Uptime Kuma 与 GitHub 镜像冷备",
+    "category": "homelab",
+    "tech": [
+      "Linux",
+      "Python",
+      "SQLite",
+      "Docker"
+    ],
+    "year": 2026,
+    "status": "current",
+    "ownership": "individual",
+    "post_project": "Homelab",
+    "repo": "https://github.com/Waldo0926/personal-infra-dr-suite"
   }
 ]
