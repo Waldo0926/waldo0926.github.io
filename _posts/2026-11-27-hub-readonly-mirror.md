@@ -14,7 +14,7 @@ image: /assets/og/hub-readonly-mirror.png
 
 Most students who use [Monash Hub](https://monashhub.secureview.tech) are Chinese students preparing for or studying at Monash University Malaysia, and their parents often open it from inside mainland China. Cross-border access to my overseas VPS can be slow or flaky in the evening, so I set up a second stack on a cloud server in Guangzhou, plus a WeChat mini program on top of its API.
 
-The catch is personal-entity compliance in mainland China. Under an individual ICP filing, a site cannot host user accounts, forums, comments, reviews or open AI Q&A. Everything read-only — unit search, degree structures, official guides, key dates, Malaysia tuition tables, the prerequisite tree, the semester planner and the browser-only WAM/GPA calculator — is fine. Accounts, community posts, unit ratings, the site assistant, notifications and screenshot uploads have to stay off.
+The catch is personal-entity compliance in mainland China. Under an individual ICP filing, a site cannot host user accounts, forums, comments, reviews or open AI Q&A. Everything read-only (unit search, degree structures, official guides, key dates, Malaysia tuition tables, the prerequisite tree, the semester planner and the browser-only WAM/GPA calculator) is fine. Accounts, community posts, unit ratings, the site assistant, notifications and screenshot uploads have to stay off.
 
 Addresses, SSH ports, server aliases and credentials are left out of this note on purpose.
 

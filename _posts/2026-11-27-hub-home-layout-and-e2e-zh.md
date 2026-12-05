@@ -25,7 +25,7 @@ image: /assets/og/hub-home-layout-and-e2e-zh.png
 
 本地 `vitest` 单测和 `nuxi typecheck` 全过之后我提了 PR #301，结果 GitHub Actions 的 Playwright 浏览器测试挂了 2 条用例（桌面和手机各跑一次，76 个里挂了 4 个）：
 
-- **`e2e/tests/pwa.spec.ts:32`**：断言中文版 `/manifest.webmanifest` 里的快捷方式包含 `课程`。因为 PWA manifest 直接读了 `nav.units`，把文案改成 `课程查询` 后，manifest 快捷方式也跟着变了——提醒了我改一个 i18n 键会影响到页面可见导航以外的地方
+- **`e2e/tests/pwa.spec.ts:32`**：断言中文版 `/manifest.webmanifest` 里的快捷方式包含 `课程`。因为 PWA manifest 直接读了 `nav.units`，把文案改成 `课程查询` 后，manifest 快捷方式也跟着变了，也顺便提醒了我改一个 i18n 键会影响到页面可见导航以外的地方
 - **`e2e/tests/units.spec.ts:57`**：用 `page.getByRole('link', { name: /比较年份|Compare years/ })` 定位链接时没加 `.first()`。我们在课程页底部加了规划卡片后，页面上出现了第二个 `比较年份变化` 链接，直接触发了 Playwright strict mode 报错
 
 两处都是改一行的测试更新，CI 提前拦下来也避免了线上回归
@@ -43,4 +43,4 @@ PR #301 合并部署到海外站后，一刷新首页就发现一个很丑的问
 
 PR #303 的修法比硬写 `max-height` 更干净：把海外和国内统一成 **3×3 九宫格**，给海外补上 `找选修课`（第 9 格海外留 `社区`，国内放 `马莫百科`），卡片内部改成 `align-content: center` 垂直居中，同时把右栏 `.hero-side` 设为 `grid-template-rows: 1fr auto`，不管切到马来西亚还是澳大利亚校区，常用系统卡片都不会被拉变形
 
-顺着同一批截图，我还把公众号模块的标题从读起来有点别扭的 `马莫同学写的公众号` 改成了 `马莫学生运营的公众号`——这张卡片同时介绍了文章、后台自动回复机器人和关注二维码，“运营的公众号”比“写的公众号”贴切得多
+顺着同一批截图，我还把公众号模块的标题从读起来有点别扭的 `马莫同学写的公众号` 改成了 `马莫学生运营的公众号`。这张卡片同时介绍了文章、后台自动回复机器人和关注二维码，“运营的公众号”比“写的公众号”贴切得多

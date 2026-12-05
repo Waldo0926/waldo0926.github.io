@@ -14,7 +14,7 @@ image: /assets/og/hub-readonly-mirror-zh.png
 
 用 [Monash Hub](https://monashhub.secureview.tech) 的大多是准备来或者正在马来西亚校区读书的中国同学，家长也经常直接从国内打开。晚高峰从国内直连海外 VPS 偶尔很慢甚至丢包，所以我又在广州的云服务器上搭了一套独立节点，并基于同一套只读 API 写了个微信小程序
 
-这里有个绕不开的约束：国内个人主体备案不能带用户账号、论坛社区、评价评论或开放式 AI 问答。纯信息查询和本地工具都没问题——课程查询、专业与学位结构、官方指南、重要日期、马来西亚学费、先修图、选课规划，以及纯浏览器计算的 WAM/GPA 计算器都可以保留；账号登录、社区发帖、课程评价、站点助手、通知和截图上传则必须彻底关掉
+这里有个绕不开的约束：国内个人主体备案不能带用户账号、论坛社区、评价评论或开放式 AI 问答。纯信息查询和本地工具都没问题，像课程查询、专业与学位结构、官方指南、重要日期、马来西亚学费、先修图、选课规划，以及纯浏览器计算的 WAM/GPA 计算器都可以保留；账号登录、社区发帖、课程评价、站点助手、通知和截图上传则必须彻底关掉
 
 这篇文章里刻意省去了真实 IP、SSH 端口、主机别名和密钥配置
 
@@ -22,7 +22,7 @@ image: /assets/og/hub-readonly-mirror-zh.png
 
 最开始我是在 `monash-hub` 里另拉了一条国内分支长期维护。不到一周就发现不对劲：海外 `main` 刚合并了官方选修参考链接和按级别浏览候选选修课（PR #299 和 #300），还带了一个新的 Alembic 迁移（`d7a1e3b5c902`），两边一同步，共享的前端文件马上开始出合并冲突
 
-两个站点有 98% 以上的代码完全一致。国内版不是另一个产品，而是同一套 FastAPI + Nuxt 应用开了一个更严格的只读模式。后来我先把通用的导航、页脚和首页优化拆出 PR 回流到 `main`，再把 `CN_READONLY_MODE` 开关（默认 `false`）连同国内部署配置一起合回 `main`。海外继续跑原来的 `docker-compose.yml`，行为零变化；国内用 `docker-compose.cn.yml` 开启 `CN_READONLY_MODE=true` 和 `NUXT_PUBLIC_CN_READONLY_MODE=true`
+两个站点有 98% 以上的代码完全一致，国内版用的就是同一套 FastAPI + Nuxt 应用，只是开了更严格的只读模式。后来我先把通用的导航、页脚和首页优化拆出 PR 回流到 `main`，再把 `CN_READONLY_MODE` 开关（默认 `false`）连同国内部署配置一起合回 `main`。海外继续跑原来的 `docker-compose.yml`，行为零变化；国内用 `docker-compose.cn.yml` 开启 `CN_READONLY_MODE=true` 和 `NUXT_PUBLIC_CN_READONLY_MODE=true`
 
 ## 四层纵深隔离
 
