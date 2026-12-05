@@ -718,6 +718,40 @@ html:lang(zh-Hans) .section-head h2 {
 .portfolio-empty { margin: 24px 0; }
 .portfolio-note { margin-top: 20px; line-height: 1.6; max-width: 65ch; }
 
+/* --- notes archive (/notes/) ----------------------------------------------- */
+
+.notes-index { margin-top: 4px; }
+.notes-index > .lede { margin: 0; max-width: 65ch; }
+.notes-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 22px 0 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.prose .notes-nav a { color: var(--text); text-decoration: none; font-weight: 500; }
+.prose .notes-nav a span { color: var(--muted-2); font-weight: 400; }
+.prose .notes-nav a:hover { color: var(--brand); }
+
+.notes-group { padding-top: 40px; }
+.prose .notes-group h2 {
+  margin: 0 0 4px;
+  padding: 0 0 12px;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+.prose .notes-group .post-item h3 { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; }
+.prose .notes-group .post-item h3 a { color: var(--text); text-decoration: none; }
+.prose .notes-group .post-item h3 a:hover { color: var(--brand); }
+.prose .notes-group .post-excerpt { margin: 8px 0 0; }
+.prose .notes-group .post-foot { margin: 10px 0 0; justify-content: flex-start; gap: 8px; }
+.notes-tags { color: var(--muted-2); }
+
 /* --- article search (/search/) --------------------------------------------- */
 
 .blog-search { margin: 8px 0 48px; max-width: 65ch; }
