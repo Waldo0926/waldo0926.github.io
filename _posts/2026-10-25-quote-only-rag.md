@@ -10,7 +10,7 @@ title: "A Q&A bot that only sends quoted sentences"
 image: /assets/og/quote-only-rag.png
 ---
 
-The [马莫百科 bot](https://github.com/Waldo0926/mumguide-wechat-bot) answers questions from Monash Malaysia students and their parents on WeChat. Most answers come from rules: Q&As I taught it, the [Monash Hub](https://monashhub.secureview.tech) API, and the account's own articles. Anything it cannot answer is forwarded to me.
+The [马莫百科 bot](https://github.com/Waldo0926/wechat-bot) answers questions from Monash Malaysia students and their parents on WeChat. Most answers come from rules: Q&As I taught it, the [Monash Hub](https://monashhub.secureview.tech) API, and the account's own articles. Anything it cannot answer is forwarded to me.
 
 The rules miss questions whose answer is sitting in those same sources, worded differently. So I added an optional RAG step that runs only when the rules found nothing or only a weak match. The rule I set for it: better "不知道" than a wrong procedure. A student who is told "I don't know, I've passed it on" asks again. A student who is told the wrong visa deadline acts on it.
 
@@ -67,7 +67,7 @@ Each quote is now labelled by campus. A sentence from an Australian page, or one
 
 ## How well it does
 
-The evaluation runs 50 fixed questions through the rules alone and through rules plus RAG. A judge model compares each reply with the expected points. Round 8, on 2026-10-25 ([docs/EVAL.md](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/docs/EVAL.md)):
+The evaluation runs 50 fixed questions through the rules alone and through rules plus RAG. A judge model compares each reply with the expected points. Round 8, on 2026-10-25 ([docs/EVAL.md](https://github.com/Waldo0926/wechat-bot/blob/main/docs/EVAL.md)):
 
 | | Rules only | Rules + RAG |
 | --- | --- | --- |
@@ -84,4 +84,4 @@ It runs on Groq's free tier (`qwen/qwen3.8-27b`) and has been on in production s
 
 The check makes sure every sentence sent is really on the page it links to. It cannot make sure that page is the right one for the question. When retrieval picks a passage about another situation, the model can quote it correctly and still not answer what was asked. That is why every reply links its pages and says it is an excerpt, and why questions it cannot answer still come to me.
 
-Code: [`rag.py`](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/wxbot/rag.py), [`test_rag.py`](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/tests/test_rag.py), [`evaluate.py`](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/wxbot/evaluate.py).
+Code: [`rag.py`](https://github.com/Waldo0926/wechat-bot/blob/main/wxbot/rag.py), [`test_rag.py`](https://github.com/Waldo0926/wechat-bot/blob/main/tests/test_rag.py), [`evaluate.py`](https://github.com/Waldo0926/wechat-bot/blob/main/wxbot/evaluate.py).

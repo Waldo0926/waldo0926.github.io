@@ -7,7 +7,7 @@ ref: mysql-concurrency
 lang: en
 title: "SecureView concurrency testing"
 image: /assets/og/mysql-concurrency.png
-source_repo: SecureView
+source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-11-01
 ---
 
@@ -25,4 +25,4 @@ After fixing a concurrency bug I want a test that reproduces it, since a few man
 
 To understand a deadlock you need to know which statements lock which rows, how retries work and whether a write finished. The error message alone doesn't tell you that.
 
-The [SecureView repository](https://github.com/Waldo0926/SecureView) has the earlier measurements and environment notes. This post looks back at the testing and doesn't make claims about the current deployment.
+The [SecureView repository](https://github.com/jsonrar/fyp-secure-file-platform) has the earlier measurements and environment notes. This post looks back at the testing and doesn't make claims about the current deployment.

@@ -9,7 +9,7 @@ title: "只发送原文句子的问答机器人"
 image: /assets/og/quote-only-rag-zh.png
 ---
 
-[马莫百科机器人](https://github.com/Waldo0926/mumguide-wechat-bot)在微信上回答 Monash 马来西亚校区同学和家长的问题
+[马莫百科机器人](https://github.com/Waldo0926/wechat-bot)在微信上回答 Monash 马来西亚校区同学和家长的问题
 
 大部分回答靠规则：我教过的问答、[Monash Hub](https://monashhub.secureview.tech) 的接口，还有公众号自己的文章
 
@@ -112,7 +112,7 @@ CoE 是澳洲学生签证的东西，对马来西亚的 Student Pass 没有意�
 
 评测用固定的 50 道题，分别只用规则、用规则加 RAG 回答，由一个裁判模型对照参考要点打分
 
-第八轮是 2026-10-25 跑的（[docs/EVAL.md](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/docs/EVAL.md)）：
+第八轮是 2026-10-25 跑的（[docs/EVAL.md](https://github.com/Waldo0926/wechat-bot/blob/main/docs/EVAL.md)）：
 
 | | 只用规则 | 规则 + RAG |
 | --- | --- | --- |
@@ -147,4 +147,4 @@ CoE 是澳洲学生签证的东西，对马来西亚的 Student Pass 没有意�
 
 所以每条回复都附上页面链接、注明是摘录，答不上来的问题也还是会转给我
 
-代码：[`rag.py`](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/wxbot/rag.py)、[`test_rag.py`](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/tests/test_rag.py)、[`evaluate.py`](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/wxbot/evaluate.py)
+代码：[`rag.py`](https://github.com/Waldo0926/wechat-bot/blob/main/wxbot/rag.py)、[`test_rag.py`](https://github.com/Waldo0926/wechat-bot/blob/main/tests/test_rag.py)、[`evaluate.py`](https://github.com/Waldo0926/wechat-bot/blob/main/wxbot/evaluate.py)

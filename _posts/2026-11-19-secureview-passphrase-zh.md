@@ -5,7 +5,7 @@ project: SecureView
 description: "服务器看不到 passphrase，所以检查放到了浏览器里，我们测了 Argon2id 的耗时，并改了 10 个字符的规则"
 ref: secureview-passphrase
 lang: zh-Hans
-source_repo: SecureView
+source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-11-19
 title: "SecureView 的密码检查"
 tags: [Security, Argon2id, Web Crypto, Threat modelling]

@@ -36,7 +36,7 @@ layout: default
   {%- if page.source_repo or page.source_checked %}
   <p class="post-source small muted">
     {%- if page.source_repo %}
-    <a href="https://github.com/Waldo0926/{{ page.source_repo }}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
+    <a href="https://github.com/{% if page.source_repo contains "/" %}{{ page.source_repo }}{% else %}Waldo0926/{{ page.source_repo }}{% endif %}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
     {%- endif %}
     {%- if page.source_checked %} · {% if zh %}资料核对：{% else %}Source reviewed: {% endif %}{{ page.source_checked }}{% endif %}
   </p>

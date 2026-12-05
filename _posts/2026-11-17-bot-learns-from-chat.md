@@ -10,7 +10,7 @@ title: "Teaching the bot with normal messages"
 image: /assets/og/bot-learns-from-chat.png
 ---
 
-Teaching the [bot](https://github.com/Waldo0926/mumguide-wechat-bot) used to need a format: `答 12 …` to answer a waiting question, `教 问题 | 答案` to add a Q&A. I knew the answers, but typing the format each time felt like a chore, so often I did not reply at all and the same question came back the next week. On 17 November I changed it so a plain message from me is read as knowledge.
+Teaching the [bot](https://github.com/Waldo0926/wechat-bot) used to need a format: `答 12 …` to answer a waiting question, `教 问题 | 答案` to add a Q&A. I knew the answers, but typing the format each time felt like a chore, so often I did not reply at all and the same question came back the next week. On 17 November I changed it so a plain message from me is read as knowledge.
 
 ## Reading the shape of the message
 

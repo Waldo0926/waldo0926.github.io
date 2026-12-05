@@ -10,7 +10,7 @@ title: "SecureView load test: upload failures at 100 users"
 image: /assets/og/secureview-pool.png
 ---
 
-[SecureView](https://github.com/Waldo0926/SecureView), our final year project, has a load test tool in `loadtest/`. It signs in as many users at once, uploads, downloads and shares files, and checks the SHA-256 of every downloaded file against the original. Up to 50 concurrent users the server returned no errors. At 100, 65% to 78% of uploads failed with HTTP 500.
+[SecureView](https://github.com/jsonrar/fyp-secure-file-platform), our final year project, has a load test tool in `loadtest/`. It signs in as many users at once, uploads, downloads and shares files, and checks the SHA-256 of every downloaded file against the original. Up to 50 concurrent users the server returned no errors. At 100, 65% to 78% of uploads failed with HTTP 500.
 
 The server's CPU averaged 3% and memory was flat. So the server was not busy. It was stuck waiting on something.
 
@@ -86,4 +86,4 @@ After the fix, throughput stays at about 56 operations a second at every step an
 - The fault injection test kills the database connection at the exact commit that writes the file row, and checks that the cleanup job removes the orphaned object.
 - The full backend suite passed on MySQL after the change: 633 tests, 85% coverage.
 
-The full write-up with raw data is in [`docs/performance/pool-fix-2026-10-04/`](https://github.com/Waldo0926/SecureView/tree/main/docs/performance/pool-fix-2026-10-04), and the code is [`file_service.py`](https://github.com/Waldo0926/SecureView/blob/main/backend/app/services/file_service.py).
+The full write-up with raw data is in [`docs/performance/pool-fix-2026-10-04/`](https://github.com/jsonrar/fyp-secure-file-platform/tree/main/docs/performance/pool-fix-2026-10-04), and the code is [`file_service.py`](https://github.com/jsonrar/fyp-secure-file-platform/blob/main/backend/app/services/file_service.py).
