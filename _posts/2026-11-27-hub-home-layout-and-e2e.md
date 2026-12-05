@@ -25,7 +25,7 @@ While reviewing the [China read-only mirror]({% post_url 2026-11-27-hub-readonly
 
 Local unit tests (`vitest`) and `nuxi typecheck` passed, so I opened PR #301. GitHub Actions ran the Playwright suite across desktop and phone viewports and failed 2 tests (4 runs out of 76):
 
-- **`e2e/tests/pwa.spec.ts:32`** asserted that the Chinese `/manifest.webmanifest` shortcuts list contained `'课程'`. Because the manifest reads `nav.units`, renaming it to `'课程查询'` updated the PWA shortcut automatically — a good reminder that one i18n key can feed surfaces outside the main page chrome.
+- **`e2e/tests/pwa.spec.ts:32`** asserted that the Chinese `/manifest.webmanifest` shortcuts list contained `'课程'`. Because the manifest reads `nav.units`, renaming it to `'课程查询'` updated the PWA shortcut automatically, a reminder that one i18n key can feed surfaces outside the main page chrome.
 - **`e2e/tests/units.spec.ts:57`** checked `page.getByRole('link', { name: /比较年份|Compare years/ })` without `.first()`. Adding the bottom planning card on `/units/[code]` introduced a second "Compare years" link on the page, triggering Playwright's strict-mode violation.
 
 Both were two-line test updates, and catching them in CI meant zero surprises on deploy.
@@ -39,7 +39,7 @@ The cause was simple once I looked at the two columns side by side:
 - `.hero` uses `align-items: stretch`, and `.tools` had `flex: 1 1 auto; grid-auto-rows: 1fr;`.
 - Expanding the right column (6 key dates + 2-column system cards) added roughly 220 px of height.
 - On the China read-only view, `.tools` had **9 tiles in a 3×3 grid** (3 rows), so each tile stayed close to a comfortable square (~175 px tall).
-- On the overseas view, `.tools` still had **8 tiles in a 4×2 grid** (only 2 rows) and didn't include `找选修课` (`/electives`) at all — so CSS Grid stretched those 2 rows to ~270 px each, while `align-content: start` pinned the icon and text to the top.
+- On the overseas view, `.tools` still had **8 tiles in a 4×2 grid** (only 2 rows) and didn't include `找选修课` (`/electives`) at all, so CSS Grid stretched those 2 rows to ~270 px each, while `align-content: start` pinned the icon and text to the top.
 
 The fix in PR #303 was cleaner than adding a height cap: unify both modes on the same **3×3 grid** by adding `找选修课` to the overseas tiles (keeping `社区` in slot 9 overseas and `马莫百科` in slot 9 on the China mirror), switch `.tool` from `align-content: start` to `align-content: center`, and use `grid-template-rows: 1fr auto` on `.hero-side` so the systems box stays compact regardless of campus.
 

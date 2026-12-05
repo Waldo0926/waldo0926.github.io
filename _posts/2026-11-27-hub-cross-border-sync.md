@@ -12,7 +12,7 @@ tags: [PostgreSQL, Bash, Linux, Networking, Docker]
 image: /assets/og/hub-cross-border-sync.png
 ---
 
-When I stood up the [China mainland read-only mirror]({% post_url 2026-11-27-hub-readonly-mirror %}) of Monash Hub, the database on the mainland host needed the public Handbook and official-guide tables from my overseas PostgreSQL instance — and nothing else. The overseas server is treated as strictly read-only for this job, and no user, auth, notification, review or community table may ever leave it.
+When I stood up the [China mainland read-only mirror]({% post_url 2026-11-27-hub-readonly-mirror %}) of Monash Hub, the database on the mainland host needed the public Handbook and official-guide tables from my overseas PostgreSQL instance, and nothing else. The overseas server is treated as strictly read-only for this job, and no user, auth, notification, review or community table may ever leave it.
 
 The data is not huge: 18 public tables, roughly 100 MB when gzipped. On a clean network that takes a few seconds. On an evening cross-border link with roughly 50% packet loss and ~228 ms RTT, a single TCP stream stalled at ~5.5 KB/s and moved only 512 KB in five minutes.
 
@@ -27,7 +27,7 @@ TCP congestion control punishes a single connection hard when half the packets d
 3. **1 MB chunks uploaded in parallel with retries.** `split -b 1m` cuts the 54 MB archive into 54 independent pieces, and `xargs -P 8` runs 8 concurrent `scp` workers, each retrying up to 4 times with `ServerAliveInterval=10`. Even when one worker hits `scp: Connection closed`, it retries that single 1 MB piece without restarting the other 53.
 4. **End-to-end SHA256 verification.** The target host concatenates the chunks, checks `sha256sum` against the hash computed locally, and refuses to restore on a mismatch.
 
-On the latest sync (after PR #299 added `reference_links` to 962 degrees), all 54 chunks landed and verified in 503 seconds — still not LAN speed, but completely reliable even during peak cross-border congestion.
+On the latest sync (after PR #299 added `reference_links` to 962 degrees), all 54 chunks landed and verified in 503 seconds. Still not LAN speed, but completely reliable even during peak cross-border congestion.
 
 ## Three snags I hit along the way
 
