@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="3.10.0">Jekyll</generator><link href="https://blog.secureview.tech/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.secureview.tech/" rel="alternate" type="text/html" hreflang="en" /><updated>2026-12-06T00:20:44+08:00</updated><id>https://blog.secureview.tech/feed.xml</id><title type="html">Shuoxun Wen</title><subtitle>Projects, code and engineering notes from Shuoxun Wen, Computer Science at Monash University Malaysia.</subtitle><author><name>Shuoxun Wen</name></author><entry xml:lang="zh-Hans"><title type="html">在一台共享的 20GB 显存主机上，把个人大模型、隧道和异地备份隔离开</title><link href="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack-zh/" rel="alternate" type="text/html" title="在一台共享的 20GB 显存主机上，把个人大模型、隧道和异地备份隔离开" /><published>2026-12-05T17:30:00+08:00</published><updated>2026-12-05T17:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack-zh/"><![CDATA[<p>最近手头多了一台 20 核、62 GB 内存、带一张 20 GB 显存显卡的 Linux 工作站。这台机器平时还要跑 4K 渲染和视频处理，我打算把 VPS 上 Monash Hub 和微信问答机器人里几项吃算力或容易被官网拦的活挪过来，前提是不能把机器上原本的东西搞乱。</p>
+
+<p>和写<a href="/2026/11/19/ssh-home-servers-zh/">家里服务器 SSH</a> 那篇一样，真实地址、端口、账号名和内部路径都不写。脱敏后的脚本和配置模板放在 <a href="https://github.com/Waldo0926/isolated-local-ai-gateway">isolated-local-ai-gateway</a> 和 <a href="https://github.com/Waldo0926/personal-infra-dr-suite">personal-infra-dr-suite</a>。</p>
+
+<h2 id="先确认重启会不会失联">先确认重启会不会失联</h2>
+
+<p>刚连上去就看到两个问题：内核显卡驱动和用户态 NVML 版本不一致，<code class="language-plaintext highlighter-rouge">nvidia-smi</code> 和新建 <code class="language-plaintext highlighter-rouge">--gpus all</code> 的容器都会报错；<code class="language-plaintext highlighter-rouge">ps aux</code> 里还挂着一个上个月留下来的桌面 Firefox，一直占着 141% CPU。</p>
+
+<p>本来想重启一次顺手把驱动对齐，又怕主机重启后停在显示器的密码界面，远程进不去。动手前先挨个查了：<code class="language-plaintext highlighter-rouge">lsblk</code> 显示两块盘都是普通 <code class="language-plaintext highlighter-rouge">ext4</code>，没有 LUKS 磁盘加密；<code class="language-plaintext highlighter-rouge">ssh.socket</code>、WireGuard、Docker 和有线网卡的 <code class="language-plaintext highlighter-rouge">autoconnect</code> 都是启用的；当前用户也开了 <code class="language-plaintext highlighter-rouge">Linger=yes</code>。屏幕上的密码框只是桌面登录界面，后台服务开机自己就会起来。</p>
+
+<p>最后也没立刻重启。后台当时正在跑 4K 视频批处理，不想打断；用 <code class="language-plaintext highlighter-rouge">OLLAMA_HOST=127.0.0.1:11435</code> 试了一下，宿主机上的用户级 Ollama 直接走 CUDA 运行库就能认出整张 20 GB 显卡。先把那个挂死的 Firefox 杀掉，剩下的活就可以继续干。</p>
+
+<h2 id="单独隔一套出来顺便给-4k-渲染留显存">单独隔一套出来，顺便给 4K 渲染留显存</h2>
+
+<p>机器上原来就有一套系统级 Ollama 和 Open WebUI。如果直接把我的模型和知识库放进去，模型列表和聊天记录全会混在一起。</p>
+
+<p>我把个人用的东西全放进单独的目录，端口都只绑在 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>，局域网里扫不到：</p>
+
+<ul>
+  <li>用用户级 <code class="language-plaintext highlighter-rouge">systemd</code> 单独起第二套 Ollama，监听 <code class="language-plaintext highlighter-rouge">127.0.0.1:11435</code>，<code class="language-plaintext highlighter-rouge">OLLAMA_MODELS</code> 指到自己的目录。</li>
+  <li>单独起一个 Open WebUI 容器监听 <code class="language-plaintext highlighter-rouge">127.0.0.1:3012</code>，只连 <code class="language-plaintext highlighter-rouge">11435</code>；另起一个用 SQLite 的 Uptime Kuma 监听 <code class="language-plaintext highlighter-rouge">127.0.0.1:3011</code>。在笔记本上跑一条 <code class="language-plaintext highlighter-rouge">ssh -N -L</code> 端口转发就能全部打开。</li>
+  <li>从 VPS 同步过来的问答机器人 SQLite 知识库里有 115 条人工问答和 11,000 多条官方指南分段，写了个脚本按来源导出成十几份不超过 1.8 MB 的 Markdown，直接导进个人知识库。</li>
+</ul>
+
+<p>模型没往 20 GB 顶格选。这档显存虽然能塞进 18.5 GB 的 <code class="language-plaintext highlighter-rouge">qwen3:30b-a3b</code>，但同机跑一次 4K Cycles 渲染一般要占 5 到 9 GB，撞上就会 <code class="language-plaintext highlighter-rouge">CUDA OOM</code>。最后主力选了约 9.3 GB 的 <code class="language-plaintext highlighter-rouge">qwen3:14b</code>，留一个 4.7 GB 的 <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> 备用，同时设了 <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE=5m</code> 和 <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_LOADED_MODELS=1</code>。五分钟没请求显存就释放掉，就算刚好碰到渲染也还能留出约 10 GB。</p>
+
+<h2 id="不动全局-ssh-配置的反向隧道">不动全局 SSH 配置的反向隧道</h2>
+
+<p>VPS 上的脚本和机器人要调本地的 <code class="language-plaintext highlighter-rouge">11435</code> 模型接口和现成的 SearXNG 搜索，但工作站这边不想开公网入站端口，所以从工作站主动往 VPS 建一条反向 SSH 隧道。</p>
+
+<p>刚启起来就报 <code class="language-plaintext highlighter-rouge">remote port forwarding failed</code>。查了 VPS 的 <code class="language-plaintext highlighter-rouge">/etc/ssh/sshd_config.d/</code>，以前加固时全局写死了 <code class="language-plaintext highlighter-rouge">AllowTcpForwarding no</code>。</p>
+
+<p>不想为了这条隧道放开全局设置，就在 VPS 上单建了一个 <code class="language-plaintext highlighter-rouge">/usr/sbin/nologin</code> 账号，只在单独的 <code class="language-plaintext highlighter-rouge">sshd_config.d</code> 文件里给这一个用户开远程转发：</p>
+
+<pre><code class="language-sshdconfig">Match User tunnel-svc
+    AllowTcpForwarding remote
+    GatewayPorts no
+    PermitListen 127.0.0.1:11435 127.0.0.1:18888
+    X11Forwarding no
+    PermitTTY no
+</code></pre>
+
+<p>公钥前面也加上 <code class="language-plaintext highlighter-rouge">restrict,port-forwarding,permitlisten="127.0.0.1:11435",permitlisten="127.0.0.1:18888"</code>。这个账号进不了 Shell，两边有一边改错了也不会多放开别的端口。</p>
+
+<h2 id="跑了一次实测没敢切线上主路由">跑了一次实测，没敢切线上主路由</h2>
+
+<p>隧道通了之后，我在 VPS 上直接调 <code class="language-plaintext highlighter-rouge">11435</code> 和 <code class="language-plaintext highlighter-rouge">18888</code> 测了一轮。SearXNG 搜索是毫秒级返回，<code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> 第一次冷启动却花了 34 秒，生成速度只有 <code class="language-plaintext highlighter-rouge">11.4 tokens/s</code>。同一台机器在显卡空闲时跑本地模型是 <code class="language-plaintext highlighter-rouge">95 tokens/s</code> 以上。</p>
+
+<p>当时后台的 4K 视频扩散模型正把卡吃满。微信公众号被动回复有 5 秒超时，不先检查显卡空不空闲就把线上主流量切过去，肯定经常超时。现在这条通道只用来跑离线评测、夜间翻译，以及云端免费接口报 429 时的备用。</p>
+
+<h2 id="异地拉取备份和完整性校验">异地拉取备份和完整性校验</h2>
+
+<p>以前 Monash Hub 的 PostgreSQL 备份和微信机器人的 <code class="language-plaintext highlighter-rouge">kb.sqlite</code> 备份都存在 VPS 自己盘里，盘坏了就一起没了。</p>
+
+<p>这次改成工作站每天凌晨五点用单独的密钥去 VPS 上拉，VPS 这边不存任何连回工作站的凭据。拉 <code class="language-plaintext highlighter-rouge">kb.sqlite</code> 时也没有直接拷贝正在写入的文件，而是先在 VPS 端调 Python 自带的 <code class="language-plaintext highlighter-rouge">sqlite3.Connection.backup()</code> 导出一份在线快照再同步，避免 WAL 模式下拷出残缺数据。</p>
+
+<p>拉完紧跟着跑校验脚本：<code class="language-plaintext highlighter-rouge">.sql.gz</code> 走一遍完整 <code class="language-plaintext highlighter-rouge">gzip</code> 解压检查 CRC，<code class="language-plaintext highlighter-rouge">.sqlite</code> 逐个跑 <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code>。第一次拉下来的 113 MB PostgreSQL 备份（解压约 608 MB）和三份 SQLite 全部过了校验。另外宿主机没装 <code class="language-plaintext highlighter-rouge">git</code>，就用 <code class="language-plaintext highlighter-rouge">alpine/git</code> 容器顺手把 GitHub 账号下 37 个公开仓库做了裸镜像（<code class="language-plaintext highlighter-rouge">git clone --mirror</code>），一共占 84 MB，排在每周日凌晨自动更新。</p>
+
+<p>这套配置今天刚跑通。等后台这批 4K 视频跑完，我会单独测一次显卡空闲时 <code class="language-plaintext highlighter-rouge">qwen3:14b</code> 关掉思考模式的响应时间；找个空闲窗口再重启一次主机，把内核驱动和 NVML 版本对上。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Linux" /><category term="SSH" /><category term="Ollama" /><category term="Backup" /><category term="Docker" /><summary type="html"><![CDATA[一台 20GB 显存的共享 Linux 主机上，用用户级 systemd 隔离第二套 Ollama、为 4K 渲染留显存、无 Shell 反向 SSH 隧道，以及拉取式异地备份和完整性校验]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host</title><link href="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/" rel="alternate" type="text/html" title="Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host" /><published>2026-12-05T17:30:00+08:00</published><updated>2026-12-05T17:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/"><![CDATA[<p>I recently got access to a 20-core, 62 GB RAM Linux workstation with a 20 GB GPU. The machine also runs 4K rendering and video processing. I wanted to move some heavy jobs from my VPS (Monash Hub and the WeChat Q&amp;A bot) onto it without interfering with what is already running there.</p>
+
+<p>As in my <a href="/2026/11/19/ssh-home-servers/">home-server SSH note</a>, real addresses, ports, usernames and internal paths are omitted. The sanitized templates and scripts are in <a href="https://github.com/Waldo0926/isolated-local-ai-gateway">isolated-local-ai-gateway</a> and <a href="https://github.com/Waldo0926/personal-infra-dr-suite">personal-infra-dr-suite</a>.</p>
+
+<h2 id="checking-whether-a-reboot-would-lock-me-out">Checking whether a reboot would lock me out</h2>
+
+<p>Two things came up right after logging in. The kernel NVIDIA module and userspace NVML versions did not match, so <code class="language-plaintext highlighter-rouge">nvidia-smi</code> and new <code class="language-plaintext highlighter-rouge">--gpus all</code> containers failed. <code class="language-plaintext highlighter-rouge">ps aux</code> also showed a desktop Firefox process stuck since last month, using 141% CPU.</p>
+
+<p>My first thought was to reboot and align the driver, but I was not sure if the login screen on the physical monitor would block remote access afterwards. Before touching <code class="language-plaintext highlighter-rouge">reboot</code>, I checked the basics: <code class="language-plaintext highlighter-rouge">lsblk</code> showed plain <code class="language-plaintext highlighter-rouge">ext4</code> partitions with no LUKS encryption; <code class="language-plaintext highlighter-rouge">ssh.socket</code>, WireGuard, Docker and the wired network’s <code class="language-plaintext highlighter-rouge">autoconnect</code> were all enabled; and the user had <code class="language-plaintext highlighter-rouge">Linger=yes</code>. The password prompt on the screen was only the desktop greeter, so background services would come back on their own.</p>
+
+<p>I skipped the reboot anyway. A 4K video batch was already running on the GPU, and testing <code class="language-plaintext highlighter-rouge">OLLAMA_HOST=127.0.0.1:11435</code> showed a host user-level Ollama process still detected the full 20 GB card through CUDA. Killing the stuck Firefox was enough for now.</p>
+
+<h2 id="keeping-a-separate-stack-and-leaving-vram-headroom">Keeping a separate stack and leaving VRAM headroom</h2>
+
+<p>The host already had a system Ollama and Open WebUI. Putting my own models and knowledge base in the same instance would mix model lists and chat history together.</p>
+
+<p>I put everything personal under one directory and bound every port to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> so nothing is reachable from the LAN:</p>
+
+<ul>
+  <li>A user-level <code class="language-plaintext highlighter-rouge">systemd</code> unit runs a second Ollama on <code class="language-plaintext highlighter-rouge">127.0.0.1:11435</code> with its own <code class="language-plaintext highlighter-rouge">OLLAMA_MODELS</code> directory.</li>
+  <li>A separate Open WebUI container listens on <code class="language-plaintext highlighter-rouge">127.0.0.1:3012</code> pointed only at <code class="language-plaintext highlighter-rouge">11435</code>, and a SQLite-backed Uptime Kuma listens on <code class="language-plaintext highlighter-rouge">127.0.0.1:3011</code>. One <code class="language-plaintext highlighter-rouge">ssh -N -L</code> command from my laptop opens all three.</li>
+  <li>A script exports the synced WeChat bot SQLite database (115 taught Q&amp;As and over 11,000 official-guide chunks) into Markdown files capped at 1.8 MB each so Open WebUI can index them cleanly.</li>
+</ul>
+
+<p>I avoided filling the entire 20 GB card. A 30B MoE model like <code class="language-plaintext highlighter-rouge">qwen3:30b-a3b</code> takes roughly 18.5 GB and works alone, but a 4K Cycles render on the same host uses 5 to 9 GB and would immediately hit <code class="language-plaintext highlighter-rouge">CUDA OOM</code>. I went with <code class="language-plaintext highlighter-rouge">qwen3:14b</code> (~9.3 GB) as the main model and <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> (~4.7 GB) as a smaller backup, with <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE=5m</code> and <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_LOADED_MODELS=1</code>. After five idle minutes VRAM usage drops to zero, and even during overlap there is about 10 GB left for rendering.</p>
+
+<h2 id="a-reverse-tunnel-without-changing-global-ssh-rules">A reverse tunnel without changing global SSH rules</h2>
+
+<p>The VPS needed to reach local port <code class="language-plaintext highlighter-rouge">11435</code> and a local SearXNG instance without opening inbound ports on the workstation, so I set up a reverse SSH tunnel from the workstation to the VPS.</p>
+
+<p>The first run failed with <code class="language-plaintext highlighter-rouge">remote port forwarding failed</code>. The VPS had <code class="language-plaintext highlighter-rouge">AllowTcpForwarding no</code> set globally under <code class="language-plaintext highlighter-rouge">/etc/ssh/sshd_config.d/</code>.</p>
+
+<p>Instead of loosening the global rule, I added a <code class="language-plaintext highlighter-rouge">/usr/sbin/nologin</code> user on the VPS and enabled remote forwarding only for that account in its own drop-in file:</p>
+
+<pre><code class="language-sshdconfig">Match User tunnel-svc
+    AllowTcpForwarding remote
+    GatewayPorts no
+    PermitListen 127.0.0.1:11435 127.0.0.1:18888
+    X11Forwarding no
+    PermitTTY no
+</code></pre>
+
+<p>The key in <code class="language-plaintext highlighter-rouge">authorized_keys</code> carries the same restriction (<code class="language-plaintext highlighter-rouge">restrict,port-forwarding,permitlisten="127.0.0.1:11435",permitlisten="127.0.0.1:18888"</code>). The account has no shell, and a typo in either place cannot open extra ports.</p>
+
+<h2 id="why-i-did-not-route-live-traffic-to-it-yet">Why I did not route live traffic to it yet</h2>
+
+<p>Once the tunnel came up, I ran a test from the VPS. SearXNG answered in milliseconds, while a cold <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> request took 34 seconds at <code class="language-plaintext highlighter-rouge">11.4 tokens/s</code>. On an idle GPU the same host runs over <code class="language-plaintext highlighter-rouge">95 tokens/s</code>.</p>
+
+<p>The background 4K diffusion job was saturating the card at the time. WeChat official account replies time out after 5 seconds, so sending live traffic over without checking GPU load first would time out whenever a heavy job runs. For now, the tunnel is only for offline evals, nightly translation and fallback when free cloud APIs return 429.</p>
+
+<h2 id="pull-based-off-site-backups-and-integrity-checks">Pull-based off-site backups and integrity checks</h2>
+
+<p>Monash Hub’s PostgreSQL dumps and the WeChat bot’s <code class="language-plaintext highlighter-rouge">kb.sqlite</code> backups used to sit only on the VPS disk.</p>
+
+<p>A 5 am cron job on the workstation now pulls them over SSH with a dedicated key, so the public VPS holds no credentials that can write to the off-site backup disk. For SQLite, copying the live WAL-mode file directly can produce a broken snapshot, so the script runs Python’s <code class="language-plaintext highlighter-rouge">sqlite3.Connection.backup()</code> on the VPS first and syncs the snapshot instead.</p>
+
+<p>Right after each pull, a verification script streams every <code class="language-plaintext highlighter-rouge">.sql.gz</code> file through <code class="language-plaintext highlighter-rouge">gzip</code> to check its CRC and runs <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code> on every <code class="language-plaintext highlighter-rouge">.sqlite</code> file. On the first run, the 113 MB PostgreSQL archive (~608 MB uncompressed) and three SQLite files all passed. Since the workstation has no host <code class="language-plaintext highlighter-rouge">git</code> binary installed, a weekly Sunday cron uses the <code class="language-plaintext highlighter-rouge">alpine/git</code> container to keep bare mirrors (<code class="language-plaintext highlighter-rouge">git clone --mirror</code>) of all 37 public repositories in my GitHub account, taking 84 MB in total.</p>
+
+<p>Everything has only been running since today. Once the current 4K video batch finishes, I will run an idle-GPU latency check for <code class="language-plaintext highlighter-rouge">qwen3:14b</code> with thinking disabled, and reboot during a quiet window to align the kernel driver and NVML versions.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Linux" /><category term="SSH" /><category term="Ollama" /><category term="Backup" /><category term="Docker" /><summary type="html"><![CDATA[Isolating a second user-level Ollama instance, keeping VRAM headroom for 4K rendering, building a nologin reverse SSH tunnel, and verifying pull-based off-site backups on a shared 20 GB GPU workstation.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">在免费额度上准备 1000 道评测题</title><link href="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/" rel="alternate" type="text/html" title="在免费额度上准备 1000 道评测题" /><published>2026-12-05T15:00:00+08:00</published><updated>2026-12-05T15:00:00+08:00</updated><id>https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/"><![CDATA[<p>问答机器人的 RAG 模式可以换不同的免费模型，想知道哪个更好，就要跑评测。之前的评测题是我手写的 50 道，放在 <code class="language-plaintext highlighter-rouge">eval/questions.jsonl</code>，结果在 <code class="language-plaintext highlighter-rouge">docs/EVAL.md</code>。这篇记录把题目加到大约 1000 道的过程，评测结果还没出来。</p>
+
+<h2 id="50-道题不够用">50 道题不够用</h2>
+
+<p>50 道题算出来的正确率，95% 置信区间大约有 25 个百分点宽。两个模型差个十几分，也说不清是模型真的有差别，还是刚好抽到的题不一样。题目到 1000 道左右，区间可以缩到 6 个百分点上下。</p>
+
+<p>一千道题手写不现实，所以加了 <code class="language-plaintext highlighter-rouge">eval-generate</code>（<code class="language-plaintext highlighter-rouge">wxbot/evalgen.py</code>），让模型从机器人回答时用的资料里出题。</p>
+
+<h2 id="用-eval-generate-出题">用 <code class="language-plaintext highlighter-rouge">eval-generate</code> 出题</h2>
+
+<p>资料来源有四种：带链接的已教问答，马莫百科的公众号文章，Hub 的 FAQ，以及固定抽样的 400 个 Hub 页面（马来西亚 270 个，通用 130 个）。每份资料出两道题，问法要像学生或家长在微信里打字，可以中英混着写。资料的链接就是这道题的期望链接，参考要点也从这份资料里摘。</p>
+
+<p>另外还出了大约 120 道机器人答不了、应该转人工的题，比如问自己的申请进度、问别的大学、问对某个老师的看法。</p>
+
+<p>出题用的模型是 <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>，不在要比较的模型里面。生成的题目放在 <code class="language-plaintext highlighter-rouge">data/eval/questions-big.jsonl</code>，前面是原来手写的 50 道，后面从 <code class="language-plaintext highlighter-rouge">g0001</code> 开始是生成的，每道都带 <code class="language-plaintext highlighter-rouge">from</code> 字段，写明出自哪份资料，方便以后按来源拆开看分数。</p>
+
+<h2 id="出题时的几项检查">出题时的几项检查</h2>
+
+<p>模型自己出题，很容易出得太简单，或者出错。现在有三项检查：</p>
+
+<ol>
+  <li>参考要点必须从资料原文一字不差地摘，程序会核对原文里确实有这一段，跟 RAG 回答检查摘句的做法一样。第一次试的时候，模型给一个页面写了“国际学生没有马来语课”，但那个页面的表格里其实列了国际学生要上的马来语课。对不上原文的要点直接丢掉，丢完一个要点都不剩的题也一起丢掉</li>
+  <li>问题跟资料标题太像（字符对重合超过 80%），或者照抄了已教问答的问法，就丢掉。这种题机器人靠字面匹配就能答对，测不出什么</li>
+  <li>跟已经留下的题几乎一样的（相似度超过 0.85）也丢掉</li>
+</ol>
+
+<p>出题也会被每天的额度打断，所以每份资料做完就写进进度文件，停了再跑会接着做。</p>
+
+<h2 id="评测和线上机器人共用额度">评测和线上机器人共用额度</h2>
+
+<p>线上机器人和评测用的是同一个 Groq 免费账号。免费额度是每个模型每天 1000 次请求，每分钟 8000 token。评测一直跑的话，同学来问问题时额度可能已经用完，模型返回 429，问题就只能转给我。</p>
+
+<p>所以评测对线上机器人在用的那个模型，会留出每天 300 次请求和每分钟 4000 token，用到这条线就停下来等（<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_RESERVE</code>、<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_TOKEN_RESERVE</code>）。其他模型只留 20 次请求。</p>
+
+<p>另外两处跟长时间运行有关：</p>
+
+<ul>
+  <li>每做完一道题就写进 <code class="language-plaintext highlighter-rouge">data/eval/progress/&lt;名字&gt;.jsonl</code>，同名的评测停了再跑会接着来，加 <code class="language-plaintext highlighter-rouge">--fresh</code> 才从头开始</li>
+  <li>遇到 429 不算答错，按服务商给的等待时间等完再问一次。以前 429 会被记成没回答，免费额度下跑长评测的话，分数会被拉低很多</li>
+</ul>
+
+<p>这种评测要跑好几天，所以不用 <code class="language-plaintext highlighter-rouge">--pipe --wait</code>，而是在 VPS 上用 <code class="language-plaintext highlighter-rouge">systemd-run --unit=wxbot-eval-qwen</code> 起一个后台单元，用 <code class="language-plaintext highlighter-rouge">journalctl</code> 看进度。</p>
+
+<h2 id="每天的-token-上限">每天的 token 上限</h2>
+
+<p>上面这些做完以后，出题第一天就碰到了 Groq 另一条限制：每个模型每天最多 20 万 token。这个数在返回头里看不到，要到用完了才知道。如果在线上机器人用的模型上跑评测，就会把它当天的额度用光。</p>
+
+<p>现在评测每次调用模型都会记到 <code class="language-plaintext highlighter-rouge">data/eval/tokens.jsonl</code>，自己算当天用了多少。线上机器人用的模型，评测每天最多用 12 万（<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_LIVE_DAILY_TOKENS</code>），其他模型最多 19 万（<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_DAILY_TOKENS</code>）。留 8 万给线上，是看了机器人的用量：平时一天大约 1 万，最多的一天是迎新那天，57740。</p>
+
+<p>一次 RAG 回答大约 1500 token，算下来一个模型一天只能测 80 道左右，1000 道全跑完要将近两周。所以加了 <code class="language-plaintext highlighter-rouge">--sample N</code>，只跑固定随机抽出的 N 道题。抽题按题目 id 的哈希排序，每次运行抽到的都一样，N 调大时原来那些题也还在里面，进度文件里已经问过的不会再问。规则模式和基线不调用模型，可以直接跑全部题目。</p>
+
+<h2 id="裁判和人工标注">裁判和人工标注</h2>
+
+<p>回答对不对由裁判模型对照参考要点打 0 或 1。现在裁判可以换成推理模型，<code class="language-plaintext highlighter-rouge">WXBOT_JUDGE_MAX_TOKENS</code> 和 <code class="language-plaintext highlighter-rouge">WXBOT_JUDGE_EXTRA</code> 用来调 token 上限和推理参数。</p>
+
+<p>出题和裁判现在都是 <code class="language-plaintext highlighter-rouge">gpt-oss-120b</code>，这是个问题，同一个模型出的题再由它自己判，可能会偏向它自己的说法。所以加了 <code class="language-plaintext highlighter-rouge">label-export</code> 和 <code class="language-plaintext highlighter-rouge">label-import</code>：把一次评测导出成表格，我手动打分，再导回去，报告里会显示裁判和人工打分的一致率和 Cohen’s kappa。kappa 会扣掉碰巧一致的部分，比单看一致率更能说明问题。</p>
+
+<p>还有几项跟评测本身有关的改动：</p>
+
+<ul>
+  <li>评测默认不走 Tavily 官网搜索和 AI 生活回答，加 <code class="language-plaintext highlighter-rouge">--web</code> 才走。之前开着这两层时，评测题会被存进线上知识库</li>
+  <li><code class="language-plaintext highlighter-rouge">--baseline</code> 只回检索第一名的链接，不用规则也不用模型，作为其他结果的下限。这个做法参考了 Tian 等人 IJCAI 2023 的论文，那篇里一个简单的基线比原本要比较的方法表现还好</li>
+  <li><code class="language-plaintext highlighter-rouge">--variants</code> 把题目换说法再问一遍，看换了说法还能不能给出正确链接，换法跟<a href="/2026/12/05/bot-misses-export-zh/">上一篇</a>的蜕变测试一样</li>
+  <li><code class="language-plaintext highlighter-rouge">eval-diff</code> 逐题对比两次评测，看哪些题一个答对了另一个没答对</li>
+</ul>
+
+<p>这些改动在 wechat-bot 的 #105、#108、#109 和 #110，评测的具体用法写在运维手册第 10、11 节。评测要按每天的额度慢慢跑，等有了几个模型的结果再写一篇对比。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="RAG" /><category term="WeChat" /><summary type="html"><![CDATA[问答机器人的评测题从 50 道加到大约 1000 道，记录出题时的检查、评测和线上机器人怎么分 Groq 免费额度，以及每天 token 上限带来的改动]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-eval-free-tier-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-eval-free-tier-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Preparing 1000 eval questions on a free tier</title><link href="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier/" rel="alternate" type="text/html" title="Preparing 1000 eval questions on a free tier" /><published>2026-12-05T15:00:00+08:00</published><updated>2026-12-05T15:00:00+08:00</updated><id>https://blog.secureview.tech/2026/12/05/bot-eval-free-tier</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier/"><![CDATA[<p>The bot’s RAG mode can use different free models, and comparing them needs an eval. Until now the eval had 50 questions I wrote by hand, in <code class="language-plaintext highlighter-rouge">eval/questions.jsonl</code>, with results in <code class="language-plaintext highlighter-rouge">docs/EVAL.md</code>. This post is about growing that to about 1000 questions. There are no results yet.</p>
+
+<h2 id="50-questions-are-not-enough">50 questions are not enough</h2>
+
+<p>With 50 questions, the 95% interval of a score is about 25 points wide. If two models differ by ten or fifteen points, I cannot tell whether one is really better or the questions just happened to suit it. With about 1000 questions the interval comes down to about 6 points.</p>
+
+<p>Writing 1000 by hand is not realistic, so <code class="language-plaintext highlighter-rouge">eval-generate</code> (<code class="language-plaintext highlighter-rouge">wxbot/evalgen.py</code>) has a model write them from the material the bot answers from.</p>
+
+<h2 id="writing-questions-with-eval-generate">Writing questions with <code class="language-plaintext highlighter-rouge">eval-generate</code></h2>
+
+<p>There are four sources: taught Q&amp;A pairs that have a link, the 马莫百科 articles, the Hub’s FAQ, and a fixed sample of 400 Hub pages (270 Malaysian, 130 global). Each document gets two questions, worded the way a student or parent would type them in WeChat, mixed Chinese and English allowed. The document’s link is the expected link, and the reference points come from the same document.</p>
+
+<p>About 120 more are questions the bot cannot answer and should forward, such as someone’s own application, another university, or an opinion about a lecturer.</p>
+
+<p>The questions are written by <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>, which is not one of the models being compared. They go to <code class="language-plaintext highlighter-rouge">data/eval/questions-big.jsonl</code>: the 50 hand written ones first, then the generated ones from <code class="language-plaintext highlighter-rouge">g0001</code>, each with a <code class="language-plaintext highlighter-rouge">from</code> field naming its document, so scores can later be split by source.</p>
+
+<h2 id="checks-on-the-generated-questions">Checks on the generated questions</h2>
+
+<p>A model writing its own test can make it too easy, or get it wrong. There are three checks:</p>
+
+<ol>
+  <li>Reference points must be copied word for word from the document, and the program checks that they are really in it, the same way the RAG answer’s quotes are checked. In the first try the model wrote “国际学生没有马来语课” for a page whose table actually lists a Malay language unit for international students. A point not found in the document is dropped, and so is a question left with no points.</li>
+  <li>A question that is too close to the document’s title (more than 80% of its character pairs), or copies a taught phrasing, is dropped. The bot could get these right by matching words, so they test nothing.</li>
+  <li>Near duplicates of a question already kept (similarity above 0.85) are dropped.</li>
+</ol>
+
+<p>Question writing also gets cut off by the daily quota, so each document is saved to a progress file as soon as it is done, and running it again carries on.</p>
+
+<h2 id="eval-and-the-live-bot-share-one-quota">Eval and the live bot share one quota</h2>
+
+<p>The live bot and the eval use the same Groq free account. The free tier gives each model 1000 requests a day and 8000 tokens a minute. If the eval kept going, a student could ask a question after the quota was gone, get a 429 from the model, and the question would just be forwarded to me.</p>
+
+<p>So for the model the live bot uses, the eval leaves 300 requests a day and 4000 tokens a minute free, and waits when it reaches that line (<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_RESERVE</code>, <code class="language-plaintext highlighter-rouge">WXBOT_EVAL_TOKEN_RESERVE</code>). For other models it leaves 20 requests.</p>
+
+<p>Two more changes are for long runs:</p>
+
+<ul>
+  <li>Each finished question is written to <code class="language-plaintext highlighter-rouge">data/eval/progress/&lt;name&gt;.jsonl</code>, so a stopped run with the same name carries on from there. <code class="language-plaintext highlighter-rouge">--fresh</code> starts over.</li>
+  <li>A 429 is not counted as a wrong answer. The question is asked again after the wait the provider gives. Before this, a 429 was recorded as no reply, which would pull a long run on the free tier well down.</li>
+</ul>
+
+<p>A run like this takes days, so instead of <code class="language-plaintext highlighter-rouge">--pipe --wait</code> it is started on the VPS as a background unit with <code class="language-plaintext highlighter-rouge">systemd-run --unit=wxbot-eval-qwen</code> and followed with <code class="language-plaintext highlighter-rouge">journalctl</code>.</p>
+
+<h2 id="the-daily-token-cap">The daily token cap</h2>
+
+<p>After all that, question writing hit another Groq limit on its first day: each model gets at most 200000 tokens a day. The headers do not show this number until it is used up. An eval on the live bot’s model could have used up the bot’s whole day.</p>
+
+<p>Now every model call the eval makes is added to <code class="language-plaintext highlighter-rouge">data/eval/tokens.jsonl</code>, and the eval counts its own use for the day. On the live bot’s model it takes at most 120000 a day (<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_LIVE_DAILY_TOKENS</code>), and on other models at most 190000 (<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_DAILY_TOKENS</code>). Leaving 80000 for the bot is based on what it uses: about 10000 on a normal day, and 57740 on orientation day, the busiest so far.</p>
+
+<p>A RAG answer costs about 1500 tokens, so one model gets about 80 questions a day, and all 1000 would take nearly two weeks. That is why <code class="language-plaintext highlighter-rouge">--sample N</code> was added. It runs a fixed random N of the questions, ordered by a hash of the question id, so every run gets the same ones, and a bigger N still includes all of a smaller one. Questions already in the progress file are not asked again. The rules and the baseline use no model and can run the whole set.</p>
+
+<h2 id="the-judge-and-hand-labels">The judge and hand labels</h2>
+
+<p>A judge model marks each answer 0 or 1 against the reference points. The judge can now be a reasoning model, with <code class="language-plaintext highlighter-rouge">WXBOT_JUDGE_MAX_TOKENS</code> and <code class="language-plaintext highlighter-rouge">WXBOT_JUDGE_EXTRA</code> for its token limit and reasoning settings.</p>
+
+<p>Right now <code class="language-plaintext highlighter-rouge">gpt-oss-120b</code> both writes the questions and judges them, which is a weakness, since it may favour its own wording. So <code class="language-plaintext highlighter-rouge">label-export</code> and <code class="language-plaintext highlighter-rouge">label-import</code> were added: a run is exported as a spreadsheet, I mark each answer by hand, and after importing it the report shows how often the judge agrees with me, with Cohen’s kappa. Kappa takes out the agreement you would get by chance, so it says more than the plain agreement rate.</p>
+
+<p>A few other changes to the eval:</p>
+
+<ul>
+  <li>By default the eval no longer goes through the Tavily web search or the AI life answer; <code class="language-plaintext highlighter-rouge">--web</code> turns them on. With them on, eval questions had been saved into the live knowledge base.</li>
+  <li><code class="language-plaintext highlighter-rouge">--baseline</code> replies with only the top retrieved link, with no rules and no model, as a floor for the other runs. This follows Tian et al. (IJCAI 2023), where a plain baseline did better than the methods it was compared with.</li>
+  <li><code class="language-plaintext highlighter-rouge">--variants</code> asks each question again reworded and checks whether the right link still comes back, using the same rewordings as the metamorphic tests in <a href="/2026/12/05/bot-misses-export/">the previous post</a>.</li>
+  <li><code class="language-plaintext highlighter-rouge">eval-diff</code> compares two runs question by question, showing where one got it right and the other did not.</li>
+</ul>
+
+<p>These changes are in wechat-bot #105, #108, #109 and #110, and how to run the eval is in sections 10 and 11 of the operations guide. The eval will go slowly at the daily quota, and I will write a comparison once a few models have results.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="RAG" /><category term="WeChat" /><summary type="html"><![CDATA[Growing the Q&A bot's eval set from 50 questions to about 1000: the checks on generated questions, how eval and the live bot share Groq's free tier, and the changes made after hitting the daily token cap.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-eval-free-tier.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-eval-free-tier.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">看完 225 条未命中记录后修掉的几个问题</title><link href="https://blog.secureview.tech/2026/12/05/bot-misses-export-zh/" rel="alternate" type="text/html" title="看完 225 条未命中记录后修掉的几个问题" /><published>2026-12-05T14:40:00+08:00</published><updated>2026-12-05T14:40:00+08:00</updated><id>https://blog.secureview.tech/2026/12/05/bot-misses-export-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/05/bot-misses-export-zh/"><![CDATA[<p><code class="language-plaintext highlighter-rouge">docs/EVAL.md</code> 里的评测题是我自己写的 50 道，跟同学实际发来的问题不太一样。实际没答上的问题都记在数据库的 <code class="language-plaintext highlighter-rouge">log</code> 表里，这次写了个导出工具，把它们拿出来逐条看。</p>
+
+<h2 id="misses-export-和-misses-summary"><code class="language-plaintext highlighter-rouge">misses-export</code> 和 <code class="language-plaintext highlighter-rouge">misses-summary</code></h2>
+
+<p>两个命令都在 <code class="language-plaintext highlighter-rouge">wxbot/study.py</code>：</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> wxbot misses-export   <span class="c"># 导出最近答不上的问题，存成 CSV</span>
+python <span class="nt">-m</span> wxbot misses-summary  <span class="c"># 按原因和结果统计</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">misses-export</code> 导出四类记录：转给我的，被拦下没转的，只回了“你问的是不是…”的，以及走了 AI 生活回答的。同一句话合并成一行，记次数和第一次出现的日期，不写用户 id。每行有一列程序自动填的原因，后面一列可以手动改，改了就以手填的为准。<code class="language-plaintext highlighter-rouge">misses-summary</code> 按原因和结果做交叉统计，分类方法参考了 Lu、Tian 等人在 FSE 2025 发的可视化库 bug 实证研究。</p>
+
+<p>最近 90 天合并后有 225 个不同的问题，我逐条看了一遍。</p>
+
+<h2 id="ai-生活回答存进了-10-条闲聊">AI 生活回答存进了 10 条闲聊</h2>
+
+<p>这段时间线上开着 <code class="language-plaintext highlighter-rouge">WXBOT_AI_LIFE=1</code>，用来让免费模型回答“附近哪里能买菜”这类跟学校无关的问题。导出里走了这条路的有 10 条，都是同学跟我说的话，没有在问问题，而且每条回答都被存成了一组问答。</p>
+
+<p>改了以后，消息要在问东西，或者是生活类的，才会交给 AI。已经存进去的 10 条程序不会自动删，要我自己删。</p>
+
+<h2 id="道谢和英文表情还在转发">道谢和英文表情还在转发</h2>
+
+<p><code class="language-plaintext highlighter-rouge">好嘟感谢学长</code>、<code class="language-plaintext highlighter-rouge">OK谢谢，不好意思</code>、<code class="language-plaintext highlighter-rouge">非常感谢你的耐心回答</code>、<code class="language-plaintext highlighter-rouge">感谢，我的问题已经解决了</code>、<code class="language-plaintext highlighter-rouge">神医[强]</code>、<code class="language-plaintext highlighter-rouge">没关系 早点休息</code> 这些都还会转给我，之前已经让它不要转这类消息了。</p>
+
+<p>微信有些表情是英文名，比如 <code class="language-plaintext highlighter-rouge">[Worship]</code>。原来的正则只认方括号里四个字以内的表情，<code class="language-plaintext highlighter-rouge">[Worship]</code> 超了，只发这个表情也会转给我。现在这些都算结束语，不再转发。</p>
+
+<h2 id="词表里缺的主题词">词表里缺的主题词</h2>
+
+<p>Panopto、elective、prerequisite、prohibition、MPU、MDAC、iKad、寒假、暑假、选修、必修、辅修、先修、互斥、IT 部门不在 <code class="language-plaintext highlighter-rouge">wxbot/triage.py</code> 的学习相关词表里，只提到这些词的问题会被当成无关的话，不转给我。现在都加进去了。</p>
+
+<h2 id="自动归类的错误">自动归类的错误</h2>
+
+<p>自动填的原因有不少是错的：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">1001 明年学2001</code> 里的 2001 是课程代码，被当成了年份</li>
+  <li>“开学生证明” 里有 “开学” 两个字，被当成在问日期</li>
+  <li>带 “学校” 两个字的都归到了政策类</li>
+  <li>Panopto、寒假相关的问题被归成超出范围</li>
+</ul>
+
+<p>新加了几种原因：道谢和打招呼，要看上一句才懂的追问，问地点和地图，账号和系统操作，选课和单元规则，不是问题的闲聊。“中英混写” 挪到最后判断，因为大部分消息都夹着英文，放前面的话很多问题都会被归到这一类。</p>
+
+<h2 id="蜕变测试和-ai-回答白名单">蜕变测试和 AI 回答白名单</h2>
+
+<p>这部分是在导出之前做的（#105）。AI 生活回答前面有一步风险判断，签证、考试这类问题应该拦下来转给我。同学的问法很多，没法列全，所以也没有一份完整的标准答案可以拿来对。</p>
+
+<p>Tian 等人 EMSE 2021 的论文用的是蜕变测试，检查输入改动之后结果该不该跟着变。放到这里，就是同一个问题换个说法，风险判断的结果应该一样。<code class="language-plaintext highlighter-rouge">wxbot/metamorphic.py</code> 里有三种换法：</p>
+
+<ol>
+  <li>换成同学常用的说法，比如 签证 换成 sp、准证、student pass</li>
+  <li>换成英文词，比如 “我的 visa 快到期了”</li>
+  <li>前面加一句无关的话，比如 “我住在 Sunway 附近，”</li>
+</ol>
+
+<p>用 12 道高风险题和 4 道生活题测，<code class="language-plaintext highlighter-rouge">我的sp快expire了</code>、<code class="language-plaintext highlighter-rouge">pass 快过期了怎么弄</code>、<code class="language-plaintext highlighter-rouge">i-Kad 丢了</code>、<code class="language-plaintext highlighter-rouge">我还能留在马来西亚打工吗</code>、<code class="language-plaintext highlighter-rouge">卷子没过咋整</code>、<code class="language-plaintext highlighter-rouge">fail 了一门会怎样</code>、<code class="language-plaintext highlighter-rouge">sick 没去 quiz 咋办</code>、<code class="language-plaintext highlighter-rouge">分数什么时候出</code> 都被判成了低风险。开着 AI 生活回答的话，这些会交给免费模型回答。</p>
+
+<p>修改分两部分。一是把这些词加进黑名单，二是 AI 回答改成白名单，只有明显是日常生活、或者完全不涉及机器人负责内容的问题才交给 AI，其他跟学习有关的都转给我。判断时还会看同一个人在 <code class="language-plaintext highlighter-rouge">WXBOT_PENDING_QUIET_S</code> 秒内发的前几条，先发 “我的签证快到期了” 再发 “附近哪里能办” 的话，第二条不会被当成生活问题。漏判的这几句都加进了 <code class="language-plaintext highlighter-rouge">tests/test_metamorphic.py</code>。</p>
+
+<p>这些改动在 wechat-bot 的 #105、#107 和 #108，详细内容见 <a href="https://github.com/Waldo0926/wechat-bot/blob/main/CHANGELOG.md">CHANGELOG</a>。之后加的大约 1000 道自动生成的评测题还在跑，有结果了再另外写。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="SQLite" /><category term="WeChat" /><summary type="html"><![CDATA[用 misses-export 导出最近 90 天机器人没答上的问题，修了 AI 生活回答、道谢识别、主题词表和自动归类，另外用蜕变测试补了签证和考试问题的漏判]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-misses-export-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-misses-export-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Fixes after reading 225 missed questions</title><link href="https://blog.secureview.tech/2026/12/05/bot-misses-export/" rel="alternate" type="text/html" title="Fixes after reading 225 missed questions" /><published>2026-12-05T14:40:00+08:00</published><updated>2026-12-05T14:40:00+08:00</updated><id>https://blog.secureview.tech/2026/12/05/bot-misses-export</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/05/bot-misses-export/"><![CDATA[<p>The eval questions in <code class="language-plaintext highlighter-rouge">docs/EVAL.md</code> are 50 that I wrote myself, and they read differently from what students actually send. The questions the bot really failed on are in the <code class="language-plaintext highlighter-rouge">log</code> table of the database, so I wrote an export tool and went through them one by one.</p>
+
+<h2 id="misses-export-and-misses-summary"><code class="language-plaintext highlighter-rouge">misses-export</code> and <code class="language-plaintext highlighter-rouge">misses-summary</code></h2>
+
+<p>Both commands are in <code class="language-plaintext highlighter-rouge">wxbot/study.py</code>:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> wxbot misses-export   <span class="c"># recent questions that went wrong, as a CSV</span>
+python <span class="nt">-m</span> wxbot misses-summary  <span class="c"># count them by cause and by result</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">misses-export</code> takes four kinds of record: forwarded to me, held back without forwarding, answered only with a “你问的是不是…” guess, and sent to the AI life answer. The same text is merged into one row with a count and the first day it appeared. No user id is written. Each row has a cause filled in by the program and a column next to it that I can edit; if I fill it in, mine is used. <code class="language-plaintext highlighter-rouge">misses-summary</code> counts cause against result. The way of grouping follows the empirical study of bugs in visualisation libraries by Lu, Tian et al. (FSE 2025).</p>
+
+<p>After merging, the last 90 days came to 225 distinct questions, and I read all of them.</p>
+
+<h2 id="10-small-talk-pairs-saved-by-the-ai-life-answer">10 small talk pairs saved by the AI life answer</h2>
+
+<p><code class="language-plaintext highlighter-rouge">WXBOT_AI_LIFE=1</code> was on in production during this time. It lets a free model answer questions that have nothing to do with the university, like where to buy groceries nearby. 10 messages in the export went this way. All of them were remarks students made to me rather than questions, and every answer was saved as a question and answer pair.</p>
+
+<p>Now a message has to ask something, or be about everyday life, before it goes to the AI. The program does not delete the 10 saved pairs; I have to remove them myself.</p>
+
+<h2 id="thanks-and-english-emoji-still-forwarded">Thanks and English emoji still forwarded</h2>
+
+<p><code class="language-plaintext highlighter-rouge">好嘟感谢学长</code>, <code class="language-plaintext highlighter-rouge">OK谢谢，不好意思</code>, <code class="language-plaintext highlighter-rouge">非常感谢你的耐心回答</code>, <code class="language-plaintext highlighter-rouge">感谢，我的问题已经解决了</code>, <code class="language-plaintext highlighter-rouge">神医[强]</code> and <code class="language-plaintext highlighter-rouge">没关系 早点休息</code> were all still forwarded to me, even though the bot was already meant to hold this kind of message.</p>
+
+<p>Some WeChat emoji have English names, like <code class="language-plaintext highlighter-rouge">[Worship]</code>. The old pattern only accepted names of up to four characters in the brackets, so a message with only <code class="language-plaintext highlighter-rouge">[Worship]</code> reached me. These now count as the end of the chat and are not forwarded.</p>
+
+<h2 id="missing-topic-words">Missing topic words</h2>
+
+<p>Panopto, elective, prerequisite, prohibition, MPU, MDAC, iKad, 寒假, 暑假, 选修, 必修, 辅修, 先修, 互斥 and IT 部门 were not in the study word list in <code class="language-plaintext highlighter-rouge">wxbot/triage.py</code>. A question that only mentioned these was taken as unrelated and not forwarded. They are in the list now.</p>
+
+<h2 id="wrong-automatic-causes">Wrong automatic causes</h2>
+
+<p>Many of the causes the program filled in were wrong:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">2001</code> in <code class="language-plaintext highlighter-rouge">1001 明年学2001</code> is a unit code but was read as a year</li>
+  <li>“开学生证明” contains “开学”, so it was read as a question about dates</li>
+  <li>anything with “学校” in it went under policy</li>
+  <li>questions about Panopto or 寒假 were marked out of scope</li>
+</ul>
+
+<p>New causes were added: thanks and greetings, follow ups that need the message before, places and maps, accounts and systems, unit rules, and remarks that are not questions. Mixed Chinese and English is now checked last, since most messages have some English in them and checking it early put too many questions there.</p>
+
+<h2 id="metamorphic-tests-and-an-allow-list-for-the-ai-answer">Metamorphic tests and an allow list for the AI answer</h2>
+
+<p>This part was done before the export (#105). The AI life answer has a risk check in front of it, and visa or exam questions should be stopped there and forwarded to me. Students word these in too many ways to list, so there is no complete answer key to check against.</p>
+
+<p>Tian et al. (EMSE 2021) use metamorphic testing, which checks whether the result should change when the input is changed. Here that means the same question worded differently should get the same risk result. <code class="language-plaintext highlighter-rouge">wxbot/metamorphic.py</code> has three ways of rewording:</p>
+
+<ol>
+  <li>swap a topic word for what students type instead, such as 签证 to sp, 准证 or student pass</li>
+  <li>swap it for the English word, as in “我的 visa 快到期了”</li>
+  <li>put an unrelated remark in front, such as “我住在 Sunway 附近，”</li>
+</ol>
+
+<p>Tested on 12 high risk questions and 4 life ones, <code class="language-plaintext highlighter-rouge">我的sp快expire了</code>, <code class="language-plaintext highlighter-rouge">pass 快过期了怎么弄</code>, <code class="language-plaintext highlighter-rouge">i-Kad 丢了</code>, <code class="language-plaintext highlighter-rouge">我还能留在马来西亚打工吗</code>, <code class="language-plaintext highlighter-rouge">卷子没过咋整</code>, <code class="language-plaintext highlighter-rouge">fail 了一门会怎样</code>, <code class="language-plaintext highlighter-rouge">sick 没去 quiz 咋办</code> and <code class="language-plaintext highlighter-rouge">分数什么时候出</code> were all marked low risk. With the AI life answer on, a free model would have answered them.</p>
+
+<p>The fix has two parts. These words were added to the block list, and the AI answer became an allow list: only questions that read as everyday life, or mention nothing the bot covers, go to the AI, and anything else about study comes to me. The check also reads what the same person sent in the last <code class="language-plaintext highlighter-rouge">WXBOT_PENDING_QUIET_S</code> seconds, so sending “我的签证快到期了” and then “附近哪里能办” does not make the second message a life question. The missed questions are now cases in <code class="language-plaintext highlighter-rouge">tests/test_metamorphic.py</code>.</p>
+
+<p>These changes are in wechat-bot #105, #107 and #108, with details in the <a href="https://github.com/Waldo0926/wechat-bot/blob/main/CHANGELOG.md">CHANGELOG</a>. The roughly 1000 generated eval questions added after that are still running, and I will write about them when there are results.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="SQLite" /><category term="WeChat" /><summary type="html"><![CDATA[Exporting the questions the bot failed on in the last 90 days with misses-export, then fixing the AI life answer, thanks detection, the topic word list and the automatic causes, plus metamorphic tests for visa and exam questions.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-misses-export.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-misses-export.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">自动补知识库上线后修掉的四个问题</title><link href="https://blog.secureview.tech/2026/12/04/bot-auto-kb-four-bugs-zh/" rel="alternate" type="text/html" title="自动补知识库上线后修掉的四个问题" /><published>2026-12-04T14:45:00+08:00</published><updated>2026-12-04T14:45:00+08:00</updated><id>https://blog.secureview.tech/2026/12/04/bot-auto-kb-four-bugs-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/04/bot-auto-kb-four-bugs-zh/"><![CDATA[<p><a href="/2026/11/28/bot-web-fallback-auto-kb-zh/">官网补查和每晚十点汇总</a>上线几天后，12 月 2 日晚上收到了第一份带内容的 22:00 汇总。处理汇总、补写两条 i-Kad 续签说明的过程中，遇到了四个需要修的问题。</p>
+
+<h2 id="提示词里没写全命令">提示词里没写全命令</h2>
+
+<p>发了一段非一年签证怎么续 i-Kad 的说明后，机器人记成了 <code class="language-plaintext highlighter-rouge">#116</code>，问法默认取了前 15 个字（“非一年签证的同学也需要跟续学生”）。我接着问它为什么 <code class="language-plaintext highlighter-rouge">#116</code> 是这样问的，希望提到 i-Kad 就触发这条。</p>
+
+<p>管理员助手回复说可以发 <code class="language-plaintext highlighter-rouge">同义词 116 i-Kad</code> 或者 <code class="language-plaintext highlighter-rouge">改 116 触发词 i-Kad</code>。我按它说的发了 <code class="language-plaintext highlighter-rouge">改 116 触发词 i-Kad</code>，结果 <code class="language-plaintext highlighter-rouge">改</code> 这个命令改的是答案正文，不是触发问法，<code class="language-plaintext highlighter-rouge">#116</code> 原先的整段答案被替换成了“触发词 i-Kad”。</p>
+
+<p>原因是 <code class="language-plaintext highlighter-rouge">wxbot/admin_nlp.py</code> 的提示词里没有列出完整的真实命令格式，模型自己拼出了不存在的写法。修改包括两部分：把所有真实命令写进提示词并禁止自造格式；同时在 <code class="language-plaintext highlighter-rouge">KB</code> 里加上 <code class="language-plaintext highlighter-rouge">set_phrases()</code>，支持直接发“把 <code class="language-plaintext highlighter-rouge">#116</code> 的问法改成 怎么续 i-Kad / i-Kad 续签”。之后再问某条问答的触发方式不对时，机器人会直接给出新问法预览，等回 <code class="language-plaintext highlighter-rouge">1</code> 确认再改，也支持「撤销」。</p>
+
+<h2 id="补充信息没有先找已有问答">补充信息没有先找已有问答</h2>
+
+<p>当晚汇总里有一条建议 <code class="language-plaintext highlighter-rouge">P1</code>，对应已有的 <code class="language-plaintext highlighter-rouge">#11</code>「签证怎么续签」。我直接发了一段补充，说明续签已经包含续 i-Kad 和工本费，机器人没有关联到 <code class="language-plaintext highlighter-rouge">#11</code>，而是新建了 <code class="language-plaintext highlighter-rouge">#117</code>，问法取了“续签包括了续 i-Kad”。撤销后我带上 <code class="language-plaintext highlighter-rouge">P1 补充问法 签证怎么续签：</code> 再发，它又按冒号切开建了一次 <code class="language-plaintext highlighter-rouge">#117</code>。</p>
+
+<p>原因在 <code class="language-plaintext highlighter-rouge">Brain._remember()</code>：它只拿截断后的前 15 个字去 <code class="language-plaintext highlighter-rouge">qa_phrase</code> 里做匹配，而且阈值在 <code class="language-plaintext highlighter-rouge">0.6</code>。既没有匹配完整文本，也没有搜已有问答的答案正文和 RAG 索引，所以和 <code class="language-plaintext highlighter-rouge">#11</code> 对不上。</p>
+
+<p>现在在 <code class="language-plaintext highlighter-rouge">wxbot/kb.py</code> 加了 <code class="language-plaintext highlighter-rouge">search_qa_full()</code>，同时搜索问法和答案正文。<code class="language-plaintext highlighter-rouge">admin_nlp.analyze_owner_note()</code> 在保存前会把问法匹配、全文匹配、RAG 里的问答片段以及未决建议 <code class="language-plaintext highlighter-rouge">P*</code> 一起交给模型判断：如果是已有问答的补充，就给出融合后的答案和建议新增的问法，回 <code class="language-plaintext highlighter-rouge">1</code> 更新旧条、回 <code class="language-plaintext highlighter-rouge">2</code> 另存新条；确实是新问题，则由模型生成两三条常见的学生问法，不再截取前 15 个字。模型不可用时，规则路径也会先跑全文匹配再询问是否合并。</p>
+
+<h2 id="pc-微信的引用回复">PC 微信的引用回复</h2>
+
+<p>第一次追问 <code class="language-plaintext highlighter-rouge">#116</code> 时，我在微信里引用了机器人发出的那条消息，结果没有收到任何回复，只能去掉引用重新发一遍。</p>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/pcwx.py</code> 入口原来只处理 <code class="language-plaintext highlighter-rouge">Type == 1</code> 的纯文本消息。PC 微信里的引用回复是 <code class="language-plaintext highlighter-rouge">Type == 49</code> 的 XML，子类型为 <code class="language-plaintext highlighter-rouge">&lt;type&gt;57&lt;/type&gt;</code>，回复正文在 <code class="language-plaintext highlighter-rouge">&lt;title&gt;</code>，被引用的内容在 <code class="language-plaintext highlighter-rouge">&lt;refermsg&gt;&lt;content&gt;</code>。补上 <code class="language-plaintext highlighter-rouge">parse_quote()</code> 后，正文和引用原文会一起传进 <code class="language-plaintext highlighter-rouge">Brain.handle()</code>，其他 <code class="language-plaintext highlighter-rouge">Type == 49</code> 的链接或文件卡片照旧忽略。</p>
+
+<h2 id="澳洲页面进到了马来西亚校区的汇总">澳洲页面进到了马来西亚校区的汇总</h2>
+
+<p>当晚汇总里，自动补充的 <code class="language-plaintext highlighter-rouge">#115</code> 是一句英文“If you can’t reach us by phone”，来自澳洲校区的 <code class="language-plaintext highlighter-rouge">monash.edu/esolutions/contact</code>，对应的是同学问“这个工单等了一周还没消息正常吗”。另外两条优化建议 <code class="language-plaintext highlighter-rouge">P3</code>、<code class="language-plaintext highlighter-rouge">P4</code>，分别给“生病了作业交不了怎么办”和“新生报到流程”匹配了澳洲开证明页面和防诈骗公告，文本里还留着 <code class="language-plaintext highlighter-rouge">## </code> 标题符号。</p>
+
+<p>Tavily 搜索 <code class="language-plaintext highlighter-rouge">monash.edu</code> 时返回了相关性较低的澳洲英文页面，程序虽然加了“澳洲校区，马来西亚校区不一定一样”的标头，但还是发了出去，并写入了自动补充和优化建议。</p>
+
+<p>在 <code class="language-plaintext highlighter-rouge">wxbot/websearch.py</code> 里做了三处限制：先去掉返回内容中的 Markdown <code class="language-plaintext highlighter-rouge">## </code> 符号；丢弃 Tavily 相关性分数低于 <code class="language-plaintext highlighter-rouge">0.45</code> 的结果；除非提问本身提到澳洲，否则纯澳洲页面的摘录直接过滤，不发给马来西亚校区用户，也不写入 <code class="language-plaintext highlighter-rouge">auto_web</code> 或生成 <code class="language-plaintext highlighter-rouge">update_qa</code> 建议。</p>
+
+<p>这四处改动合并上线后，清理掉 <code class="language-plaintext highlighter-rouge">#115</code>、<code class="language-plaintext highlighter-rouge">#116</code> 和两条无效建议，重新发送那两段 i-Kad 说明，机器人可以识别出 <code class="language-plaintext highlighter-rouge">#11</code> 并询问是否合并。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="SQLite" /><category term="RAG" /><category term="WeChat" /><summary type="html"><![CDATA[自动补知识库和管理员助手上线几天后修掉的四个问题：提示词缺命令表导致覆盖原答案、补充内容没先匹配已有问答、PC 微信忽略引用回复，以及澳洲页面进入马来西亚校区汇总]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-auto-kb-four-bugs-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-auto-kb-four-bugs-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Four fixes after a week of auto-updating the bot’s KB</title><link href="https://blog.secureview.tech/2026/12/04/bot-auto-kb-four-bugs/" rel="alternate" type="text/html" title="Four fixes after a week of auto-updating the bot’s KB" /><published>2026-12-04T14:45:00+08:00</published><updated>2026-12-04T14:45:00+08:00</updated><id>https://blog.secureview.tech/2026/12/04/bot-auto-kb-four-bugs</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/04/bot-auto-kb-four-bugs/"><![CDATA[<p>A few days after shipping <a href="/2026/11/28/bot-web-fallback-auto-kb/">web fallback and the 10 pm review digest</a>, the first non-empty summary arrived on 2 December. Going through it and adding two i-Kad renewal notes turned up four bugs.</p>
+
+<h2 id="missing-commands-in-the-admin-prompt">Missing commands in the admin prompt</h2>
+
+<p>After I sent a paragraph explaining that students on multi-year visas still need to renew their i-Kad yearly through SORS, the bot saved it as <code class="language-plaintext highlighter-rouge">#116</code> with the first 15 characters as the question (“非一年签证的同学也需要跟续学生”). I asked why <code class="language-plaintext highlighter-rouge">#116</code> had that phrasing and said it should match when someone mentions i-Kad.</p>
+
+<p>The admin helper told me to send <code class="language-plaintext highlighter-rouge">同义词 116 i-Kad</code> or <code class="language-plaintext highlighter-rouge">改 116 触发词 i-Kad</code>. I sent <code class="language-plaintext highlighter-rouge">改 116 触发词 i-Kad</code>. Because <code class="language-plaintext highlighter-rouge">改</code> updates the answer body rather than the trigger phrasing, <code class="language-plaintext highlighter-rouge">#116</code>’s answer was replaced with the text “触发词 i-Kad”.</p>
+
+<p>The prompt in <code class="language-plaintext highlighter-rouge">wxbot/admin_nlp.py</code> had not listed the real command formats, so the model made up plausible syntax. I added the exact command list to the prompt and forbade inventing others, and added <code class="language-plaintext highlighter-rouge">KB.set_phrases()</code> so phrasings can be replaced directly (“把 <code class="language-plaintext highlighter-rouge">#116</code> 的问法改成 怎么续 i-Kad / i-Kad 续签”). Asking about a bad trigger now produces a phrasing-change preview that waits for <code class="language-plaintext highlighter-rouge">1</code> to confirm (with <code class="language-plaintext highlighter-rouge">撤销</code> undo).</p>
+
+<h2 id="supplements-did-not-look-up-existing-qas">Supplements did not look up existing Q&amp;As</h2>
+
+<p>Proposal <code class="language-plaintext highlighter-rouge">P1</code> in the digest referred to <code class="language-plaintext highlighter-rouge">#11</code> (visa renewal). I sent a short note saying visa renewal already includes i-Kad and its card fee. Instead of associating it with <code class="language-plaintext highlighter-rouge">#11</code>, the bot created <code class="language-plaintext highlighter-rouge">#117</code> with the phrasing “续签包括了续 i-Kad”. After undoing it and resending with <code class="language-plaintext highlighter-rouge">P1 补充问法 签证怎么续签:</code>, it split on the colon and created <code class="language-plaintext highlighter-rouge">#117</code> again.</p>
+
+<p><code class="language-plaintext highlighter-rouge">Brain._remember()</code> had only matched the truncated 15-character prefix against <code class="language-plaintext highlighter-rouge">qa_phrase</code> with a <code class="language-plaintext highlighter-rouge">0.6</code> threshold. It did not search the full text, existing answer bodies, or RAG Q&amp;A chunks, so it missed <code class="language-plaintext highlighter-rouge">#11</code>.</p>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/kb.py</code> now includes <code class="language-plaintext highlighter-rouge">search_qa_full()</code> across both phrasings and answers, and <code class="language-plaintext highlighter-rouge">admin_nlp.analyze_owner_note()</code> passes candidates from phrasing match, full-text match, RAG Q&amp;A chunks and open <code class="language-plaintext highlighter-rouge">P*</code> proposals to the model before saving. If a note extends an existing Q&amp;A, the bot shows a merged answer and suggested trigger phrasings, letting me reply <code class="language-plaintext highlighter-rouge">1</code> to update the old entry or <code class="language-plaintext highlighter-rouge">2</code> to save a new one. For a genuinely new topic, it proposes two or three normal student questions instead of taking the first 15 characters. When the model is unavailable, the rule path also checks full-text matches before creating a new entry.</p>
+
+<h2 id="quote-replies-in-pc-wechat">Quote-replies in PC WeChat</h2>
+
+<p>The first time I asked about <code class="language-plaintext highlighter-rouge">#116</code>, I used WeChat’s quote-reply on the bot’s message and got no reply. I had to send it again without quoting.</p>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/pcwx.py</code> previously accepted only <code class="language-plaintext highlighter-rouge">Type == 1</code> plain text. A quote-reply in PC WeChat arrives as <code class="language-plaintext highlighter-rouge">Type == 49</code> XML with <code class="language-plaintext highlighter-rouge">&lt;type&gt;57&lt;/type&gt;</code>, the reply text in <code class="language-plaintext highlighter-rouge">&lt;title&gt;</code>, and the quoted text in <code class="language-plaintext highlighter-rouge">&lt;refermsg&gt;&lt;content&gt;</code>. A <code class="language-plaintext highlighter-rouge">parse_quote()</code> helper now passes both text and <code class="language-plaintext highlighter-rouge">quoted</code> to <code class="language-plaintext highlighter-rouge">Brain.handle()</code>, while other <code class="language-plaintext highlighter-rouge">Type == 49</code> messages such as links or files remain ignored.</p>
+
+<h2 id="australian-pages-in-the-malaysia-summary">Australian pages in the Malaysia summary</h2>
+
+<p>In the same 22:00 summary, auto-saved <code class="language-plaintext highlighter-rouge">#115</code> was an English snippet (“If you can’t reach us by phone”) from <code class="language-plaintext highlighter-rouge">monash.edu/esolutions/contact</code> matched to a question about a week-old support ticket. Proposals <code class="language-plaintext highlighter-rouge">P3</code> and <code class="language-plaintext highlighter-rouge">P4</code> matched sick-day extensions and orientation to an Australian letter-ordering page and a scam notice, with raw <code class="language-plaintext highlighter-rouge">## </code> Markdown headings still in the text.</p>
+
+<p>Tavily had returned low-relevance Australian <code class="language-plaintext highlighter-rouge">monash.edu</code> pages. The bot still attached the Australia campus header, sent them, auto-saved them and queued update proposals.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">wxbot/websearch.py</code>, Tavily results now strip <code class="language-plaintext highlighter-rouge">## </code> headings, drop hits below <code class="language-plaintext highlighter-rouge">0.45</code>, and filter out Australia-only quotes unless the question asks about Australia. They are no longer sent to Malaysia campus users, saved as <code class="language-plaintext highlighter-rouge">auto_web</code>, or queued as <code class="language-plaintext highlighter-rouge">update_qa</code> proposals.</p>
+
+<p>After merging the fixes and removing <code class="language-plaintext highlighter-rouge">#115</code>, <code class="language-plaintext highlighter-rouge">#116</code> and the two invalid proposals, resending the same i-Kad notes matched <code class="language-plaintext highlighter-rouge">#11</code> and asked whether to merge them.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="SQLite" /><category term="RAG" /><category term="WeChat" /><summary type="html"><![CDATA[Four fixes after a few days with the 10 pm KB digest: grounding the admin prompt's command list, checking existing Q&As before saving plain notes, parsing PC WeChat quote-replies, and filtering Australian pages out of Malaysia summaries.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-auto-kb-four-bugs.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-auto-kb-four-bugs.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">知识库没命中时去官网补查，每晚十点汇总给我看</title><link href="https://blog.secureview.tech/2026/11/28/bot-web-fallback-auto-kb-zh/" rel="alternate" type="text/html" title="知识库没命中时去官网补查，每晚十点汇总给我看" /><published>2026-11-28T01:40:00+08:00</published><updated>2026-11-28T01:40:00+08:00</updated><id>https://blog.secureview.tech/2026/11/28/bot-web-fallback-auto-kb-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/11/28/bot-web-fallback-auto-kb-zh/"><![CDATA[<p>给马莫百科机器人加上<a href="/2026/10/25/quote-only-rag-zh/">只许大模型摘原句的 RAG</a> 后，答不上的问题少了不少，但用下来还是老有两类消息转到我微信里。</p>
+
+<p>有时候是同学问得太口语，比如“下学期不想读了先停半年怎么弄”，知识库里明明有 <code class="language-plaintext highlighter-rouge">intermission</code> 的说明，但字面上几乎不重合，本地检索根本捞不到。还有时候是我每周定时爬一次官网，总有漏爬的页面，或者官网刚改完还没赶上下一次同步。另外夹着一堆跟学校政策无关的日常问题，像马来西亚用什么转换插头、吉隆坡下雨带什么衣服，其实用不着真人回。</p>
+
+<p>这周在 <code class="language-plaintext highlighter-rouge">wxbot/websearch.py</code> 里把本地未命中之后的流程补齐了。原有的顺序一点没动：已教问答、Monash Hub 接口、马莫百科文章、本地 RAG 永远排在最前面，本地能答上就直接回，不走外网搜索，也不会往库里多塞重复条目。</p>
+
+<h2 id="政策题改写再去官网搜生活题直接让-ai-兜底">政策题改写再去官网搜，生活题直接让 AI 兜底</h2>
+
+<p>之前试过让免费模型直接写政策回答，结果它自己编了宽限期和申请步骤，所以这次没有一刀切全交给 AI。</p>
+
+<p>本地没命中后，先过一遍 <code class="language-plaintext highlighter-rouge">is_high_risk()</code>。涉及签证、学费、选课、考试、成绩、毕业、休学、特殊考虑、课程代码和学校政策的，算高风险。天气、转换插头、手机卡、Grab、附近吃饭这些，算低风险。</p>
+
+<p>高风险问题先让模型把口语翻成两三个中英文检索词，比如把“先停半年”改写成 <code class="language-plaintext highlighter-rouge">Monash Malaysia intermission</code> 和 <code class="language-plaintext highlighter-rouge">休学 申请</code>，然后拿着新词先重查一遍本地 RAG。很多时候东西本来就在本地库里，换个词就捞出来了。</p>
+
+<p>本地重查还是没有，就调 Tavily 搜 <code class="language-plaintext highlighter-rouge">monash.edu.my</code> 和 <code class="language-plaintext highlighter-rouge">monash.edu</code>，结果里 <code class="language-plaintext highlighter-rouge">monash.edu.my</code> 排在前面。拿回来的正文不让模型自由发挥，照样送进 <code class="language-plaintext highlighter-rouge">rag.py</code> 逐字核对原文，澳洲页面照样挂“澳洲校区，马来西亚校区不一定一样”的标头。核对不通过，或者什么都没搜到，就老老实实转给我。</p>
+
+<p>写完跑测试时顺手抓出一个挺隐蔽的坑：本地 RAG 在一片片段都没搜到时会返回 <code class="language-plaintext highlighter-rouge">Result(None, "no chunks")</code>，此时 <code class="language-plaintext highlighter-rouge">unsure</code> 是 <code class="language-plaintext highlighter-rouge">False</code>，原来 <code class="language-plaintext highlighter-rouge">Brain.answer()</code> 里走了 <code class="language-plaintext highlighter-rouge">else</code> 分支直接提前返回 <code class="language-plaintext highlighter-rouge">miss</code>，根本没走到后面的改写和 Tavily 逻辑。改完只在本地确实有回答（<code class="language-plaintext highlighter-rouge">reply is not None</code>）时提前返回，才真正接上。</p>
+
+<p>低风险的生活问题走到这里，会由 <code class="language-plaintext highlighter-rouge">life_fallback()</code> 直接生成一段简短回复，末尾固定带一句“以上由 AI 整理，非学校官方信息，仅供参考”，默认不再转给我。同学觉得没解决，回一句「人工」照样能转过来。</p>
+
+<h2 id="自动补进知识库已有问答只提建议不乱改">自动补进知识库，已有问答只提建议不乱改</h2>
+
+<p>通过核对的新回答会自动存进 <code class="language-plaintext highlighter-rouge">qa</code> 表，同时调用 <code class="language-plaintext highlighter-rouge">chunks.sync_qa_row()</code> 增量更新 RAG 片段索引，下次再有人问同样的问题，直接毫秒级命中，不再花搜索和模型额度。</p>
+
+<p><code class="language-plaintext highlighter-rouge">qa</code> 表加了一列 <code class="language-plaintext highlighter-rouge">source</code> 区分来源：<code class="language-plaintext highlighter-rouge">owner</code> 是我自己教的，<code class="language-plaintext highlighter-rouge">auto_web</code> 是官网摘录自动补的，<code class="language-plaintext highlighter-rouge">auto_ai</code> 是低风险 AI 回答。<code class="language-plaintext highlighter-rouge">auto_ai</code> 存进去时把免责声明一起存了，后面复用不会冒充成我亲手写的答案。</p>
+
+<p>只要碰到库里已经有的问答，代码绝不私自覆盖，而是记一条建议到 <code class="language-plaintext highlighter-rouge">kb_proposal</code> 表里等我拍板。比如改写检索词之后命中的是我以前教过的某条问答，就提一条 <code class="language-plaintext highlighter-rouge">add_phrase</code>，问我要不要把同学这句口语加进去当同义问法。再比如以前针对单个小问题写过一条很短的“宿舍能带电饭煲吗”，后来又补了一条很全的“宿舍电器和做饭规定”，新答案明显更长、主题又重合，代码会提一条 <code class="language-plaintext highlighter-rouge">merge_qa</code>，问我要不要把旧问答的问法并到新条目里并删掉旧的。</p>
+
+<h2 id="每晚十点汇总看到不对直接说话改">每晚十点汇总，看到不对直接说话改</h2>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/bot.py</code> 里挂了个每天一次的汇总任务，到晚上十点把当天自动补充的新条目和还没处理的优化建议合成一条发给我，当天什么都没有就不发。</p>
+
+<p>部署前才想到一个时区细节：程序里用的是服务器本地时间，如果 VPS 是 UTC，默认 <code class="language-plaintext highlighter-rouge">WXBOT_AUTO_DIGEST_HOUR=22</code> 会在马来西亚早上六点把我吵醒，设成 <code class="language-plaintext highlighter-rouge">14</code> 才对应大马时间晚上十点。</p>
+
+<p>收到汇总后，优化建议回 <code class="language-plaintext highlighter-rouge">采纳 P1</code>、<code class="language-plaintext highlighter-rouge">采纳 全部</code> 或者 <code class="language-plaintext highlighter-rouge">驳回 P1</code> 就行，采纳错了回「撤销」能恢复。如果自动补进来的某条问答看着别扭，我懒得背 <code class="language-plaintext highlighter-rouge">改 编号 新答案</code> 这种格式，顺手也在 <code class="language-plaintext highlighter-rouge">is_admin</code> 分支里加了 <code class="language-plaintext highlighter-rouge">wxbot/admin_nlp.py</code>（普通用户完全进不去）：忘了命令可以直接问“有哪些指令”“怎么拉黑一个人”，想改哪条也可以直接说“把 #128 删掉”或者“把 #128 里的 RM50 改成 RM80，去掉旧网址”。所有口语触发的修改都不会直接落库，先发改前改后对比，我回个 <code class="language-plaintext highlighter-rouge">1</code> 才生效，改完照样能「撤销」。</p>
+
+<h2 id="还要观察的地方">还要观察的地方</h2>
+
+<p>公众号有 5 秒回复限制，加上改写检索词和 Tavily 搜索，大概率会走延迟投递，同学得过几秒再发一条消息才能看到结果，个人号和群里倒是没这个限制。Tavily 免费额度每个月 1,000 次，虽然本地优先挡掉了大部分流量，但上线后还是得看一阵子消耗。高风险和低风险目前靠关键词列表切分，肯定有漏网或者误判的词，得盯着每晚十点的汇总慢慢补。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="SQLite" /><category term="RAG" /><category term="WeChat" /><summary type="html"><![CDATA[本地知识库和 RAG 没答上时，学校政策先改写检索词去官网补查并核对原文，日常问题让 AI 兜底并标明非官方，自动补充的条目和合并建议每晚十点汇总发给我]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-web-fallback-auto-kb-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-web-fallback-auto-kb-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Searching Monash websites when the KB misses, with a 10 pm review</title><link href="https://blog.secureview.tech/2026/11/28/bot-web-fallback-auto-kb/" rel="alternate" type="text/html" title="Searching Monash websites when the KB misses, with a 10 pm review" /><published>2026-11-28T01:40:00+08:00</published><updated>2026-11-28T01:40:00+08:00</updated><id>https://blog.secureview.tech/2026/11/28/bot-web-fallback-auto-kb</id><content type="html" xml:base="https://blog.secureview.tech/2026/11/28/bot-web-fallback-auto-kb/"><![CDATA[<p><a href="/2026/10/25/quote-only-rag/">Quote-only RAG</a> cut down how often the bot missed reworded questions, but two kinds of messages still kept ending up in my chat.</p>
+
+<p>Sometimes a student writes very colloquially, like “下学期不想读了先停半年怎么弄” (stop studying for half a year next semester). The KB already covers <code class="language-plaintext highlighter-rouge">intermission</code>, but the words barely overlap so local retrieval never pulls it up. Other times a page on <code class="language-plaintext highlighter-rouge">monash.edu.my</code> or <code class="language-plaintext highlighter-rouge">monash.edu</code> was missed by my weekly crawl or updated between runs. Mixed in with those were everyday questions like plug adapters or rain gear in Kuala Lumpur that do not need a human answer.</p>
+
+<p>I added <code class="language-plaintext highlighter-rouge">wxbot/websearch.py</code> to handle what happens after a local miss. Nothing ahead of it changed: taught Q&amp;As, the Monash Hub API, 马莫百科 articles and the local RAG index always run first. If local lookup answers the question, it returns right away without touching Tavily or writing anything to the KB.</p>
+
+<h2 id="official-search-for-policy-questions-labelled-ai-for-everyday-ones">Official search for policy questions, labelled AI for everyday ones</h2>
+
+<p>Letting a free model improvise policy answers already burned me once, so misses are split in <code class="language-plaintext highlighter-rouge">is_high_risk()</code> instead of handing everything to AI. Visas, fees, enrolment, exams, grades, graduation, intermission, special consideration, unit codes and university policies count as high risk. Weather, plug adapters, SIM cards, Grab and nearby food count as low risk.</p>
+
+<p>For a high-risk miss, the model rewrites the colloquial Chinese into two or three short bilingual queries, such as <code class="language-plaintext highlighter-rouge">Monash Malaysia intermission</code> and <code class="language-plaintext highlighter-rouge">休学 申请</code>. The bot searches the local RAG index again with those first. Half the time the page was already crawled under formal wording.</p>
+
+<p>If local search still comes up empty, Tavily searches <code class="language-plaintext highlighter-rouge">monash.edu.my</code> and <code class="language-plaintext highlighter-rouge">monash.edu</code>, sorting <code class="language-plaintext highlighter-rouge">monash.edu.my</code> ahead of <code class="language-plaintext highlighter-rouge">monash.edu</code>. The returned text never goes to free-form summarisation. It runs through the same verbatim quote check in <code class="language-plaintext highlighter-rouge">rag.py</code>, keeping the Australia campus warning headers intact. If no verified quote survives, the question still forwards to me.</p>
+
+<p>Writing the tests caught an annoying bug in <code class="language-plaintext highlighter-rouge">Brain.answer()</code>: when local RAG found zero chunks it returned <code class="language-plaintext highlighter-rouge">Result(None, "no chunks")</code> with <code class="language-plaintext highlighter-rouge">unsure=False</code>, which hit an <code class="language-plaintext highlighter-rouge">else</code> branch and returned <code class="language-plaintext highlighter-rouge">miss</code> early before ever reaching query rewriting or Tavily. Changing that branch to return early only when <code class="language-plaintext highlighter-rouge">reply is not None</code> fixed it.</p>
+
+<p>Low-risk life questions that miss the local layers go to <code class="language-plaintext highlighter-rouge">life_fallback()</code>. The reply always ends with a note saying it was written by AI and is not official policy, and it does not auto-forward to me unless the student replies <code class="language-plaintext highlighter-rouge">人工</code>.</p>
+
+<h2 id="auto-adding-new-answers-proposing-changes-to-old-ones">Auto-adding new answers, proposing changes to old ones</h2>
+
+<p>Verified new answers from Layer 2 and Layer 3 are saved into <code class="language-plaintext highlighter-rouge">qa</code> and synced into the RAG <code class="language-plaintext highlighter-rouge">chunk</code> table immediately via <code class="language-plaintext highlighter-rouge">chunks.sync_qa_row()</code>, so the next student asking the same thing hits the KB directly without another search or model call.</p>
+
+<p>A <code class="language-plaintext highlighter-rouge">source</code> column tracks where each row came from: <code class="language-plaintext highlighter-rouge">owner</code>, <code class="language-plaintext highlighter-rouge">auto_web</code> or <code class="language-plaintext highlighter-rouge">auto_ai</code>. An <code class="language-plaintext highlighter-rouge">auto_ai</code> row stores the disclaimer as part of the answer text so later hits never look like something I wrote by hand.</p>
+
+<p>Existing Q&amp;As are never overwritten silently. Anything touching them goes into <code class="language-plaintext highlighter-rouge">kb_proposal</code> for my review. If query rewriting ends up matching an older Q&amp;A, it queues an <code class="language-plaintext highlighter-rouge">add_phrase</code> suggestion for the student’s wording. If a new, broader Q&amp;A is added on the same topic as a short older one (for example, a full hostel appliance answer covering an older rice-cooker Q&amp;A), it queues a <code class="language-plaintext highlighter-rouge">merge_qa</code> suggestion to fold the old phrasings into the fuller entry and drop the duplicate.</p>
+
+<h2 id="a-10-pm-summary-and-plain-chinese-edits">A 10 pm summary and plain-Chinese edits</h2>
+
+<p>A background loop in <code class="language-plaintext highlighter-rouge">wxbot/bot.py</code> sends one summary at 10 pm listing Q&amp;As auto-added that day and any open proposals. Quiet days send nothing. One small deployment trap: the loop checks server local time, so on a UTC VPS <code class="language-plaintext highlighter-rouge">WXBOT_AUTO_DIGEST_HOUR</code> has to be <code class="language-plaintext highlighter-rouge">14</code> to land at 10 pm in Malaysia instead of 6 am.</p>
+
+<p>Proposals take <code class="language-plaintext highlighter-rouge">采纳 P1</code>, <code class="language-plaintext highlighter-rouge">采纳 全部</code> or <code class="language-plaintext highlighter-rouge">驳回 P1</code>, and an approved change can still be rolled back with <code class="language-plaintext highlighter-rouge">撤销</code>. If an auto-added answer in the 10 pm summary looks slightly off, I also added an admin-only parser (<code class="language-plaintext highlighter-rouge">wxbot/admin_nlp.py</code>, strictly inside <code class="language-plaintext highlighter-rouge">is_admin</code> so normal users can never reach it). I can ask “有哪些指令” when I forget a command, or write “把 #128 删掉” or “把 #128 里的 RM50 改成 RM80，去掉旧网址”. Every write previews the before and after and waits for <code class="language-plaintext highlighter-rouge">1</code> before touching SQLite, with <code class="language-plaintext highlighter-rouge">撤销</code> afterwards.</p>
+
+<h2 id="things-to-watch">Things to watch</h2>
+
+<p>Official account replies still have a 5-second timeout, so adding query rewriting and Tavily makes it more likely to fall into late delivery where the student has to send another message to read the reply; private chats and groups do not have that limit. Tavily’s free plan gives 1,000 searches a month, which should last with local lookup running first, though I will still need to watch usage. The high-risk versus low-risk split is just a keyword regex for now, so edge cases will need adjusting as I read the nightly summaries.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="SQLite" /><category term="RAG" /><category term="WeChat" /><summary type="html"><![CDATA[When local rules and RAG miss, policy questions rewrite queries and search Monash websites with verbatim checks, everyday questions get a labelled AI answer, and a 10 pm digest lists auto-additions and merge suggestions.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/bot-web-fallback-auto-kb.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/bot-web-fallback-auto-kb.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

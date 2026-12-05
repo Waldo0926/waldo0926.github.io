@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Isolating a second user-level Ollama instance, keeping VRAM headroom for 4K rendering, building a nologin reverse SSH tunnel, and verifying pull-based off-site backups on a shared 20 GB GPU workstation." />
+<meta property="og:description" content="Isolating a second user-level Ollama instance, keeping VRAM headroom for 4K rendering, building a nologin reverse SSH tunnel, and verifying pull-based off-site backups on a shared 20 GB GPU workstation." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-05T17:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack.png" />
+<meta property="twitter:title" content="Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-05T17:30:00+08:00","datePublished":"2026-12-05T17:30:00+08:00","description":"Isolating a second user-level Ollama instance, keeping VRAM headroom for 4K rendering, building a nologin reverse SSH tunnel, and verifying pull-based off-site backups on a shared 20 GB GPU workstation.","headline":"Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host","image":"https://blog.secureview.tech/assets/og/shared-gpu-isolated-stack.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/05/shared-gpu-isolated-stack-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796487644">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/05/shared-gpu-isolated-stack-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Homelab</span>
+    </p>
+    <h1 class="display post-title">Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host</h1><p class="lede">Isolating a second user-level Ollama instance, keeping VRAM headroom for 4K rendering, building a nologin reverse SSH tunnel, and verifying pull-based off-site backups on a shared 20 GB GPU workstation.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-05T17:30:00+08:00">5 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>5 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-05</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/05/shared-gpu-isolated-stack/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/05/shared-gpu-isolated-stack-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>I recently got access to a 20-core, 62 GB RAM Linux workstation with a 20 GB GPU. The machine also runs 4K rendering and video processing. I wanted to move some heavy jobs from my VPS (Monash Hub and the WeChat Q&amp;A bot) onto it without interfering with what is already running there.</p>
+
+<p>As in my <a href="/2026/11/19/ssh-home-servers/">home-server SSH note</a>, real addresses, ports, usernames and internal paths are omitted. The sanitized templates and scripts are in <a href="https://github.com/Waldo0926/isolated-local-ai-gateway">isolated-local-ai-gateway</a> and <a href="https://github.com/Waldo0926/personal-infra-dr-suite">personal-infra-dr-suite</a>.</p>
+
+<h2 id="checking-whether-a-reboot-would-lock-me-out">Checking whether a reboot would lock me out</h2>
+
+<p>Two things came up right after logging in. The kernel NVIDIA module and userspace NVML versions did not match, so <code class="language-plaintext highlighter-rouge">nvidia-smi</code> and new <code class="language-plaintext highlighter-rouge">--gpus all</code> containers failed. <code class="language-plaintext highlighter-rouge">ps aux</code> also showed a desktop Firefox process stuck since last month, using 141% CPU.</p>
+
+<p>My first thought was to reboot and align the driver, but I was not sure if the login screen on the physical monitor would block remote access afterwards. Before touching <code class="language-plaintext highlighter-rouge">reboot</code>, I checked the basics: <code class="language-plaintext highlighter-rouge">lsblk</code> showed plain <code class="language-plaintext highlighter-rouge">ext4</code> partitions with no LUKS encryption; <code class="language-plaintext highlighter-rouge">ssh.socket</code>, WireGuard, Docker and the wired network’s <code class="language-plaintext highlighter-rouge">autoconnect</code> were all enabled; and the user had <code class="language-plaintext highlighter-rouge">Linger=yes</code>. The password prompt on the screen was only the desktop greeter, so background services would come back on their own.</p>
+
+<p>I skipped the reboot anyway. A 4K video batch was already running on the GPU, and testing <code class="language-plaintext highlighter-rouge">OLLAMA_HOST=127.0.0.1:11435</code> showed a host user-level Ollama process still detected the full 20 GB card through CUDA. Killing the stuck Firefox was enough for now.</p>
+
+<h2 id="keeping-a-separate-stack-and-leaving-vram-headroom">Keeping a separate stack and leaving VRAM headroom</h2>
+
+<p>The host already had a system Ollama and Open WebUI. Putting my own models and knowledge base in the same instance would mix model lists and chat history together.</p>
+
+<p>I put everything personal under one directory and bound every port to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> so nothing is reachable from the LAN:</p>
+
+<ul>
+  <li>A user-level <code class="language-plaintext highlighter-rouge">systemd</code> unit runs a second Ollama on <code class="language-plaintext highlighter-rouge">127.0.0.1:11435</code> with its own <code class="language-plaintext highlighter-rouge">OLLAMA_MODELS</code> directory.</li>
+  <li>A separate Open WebUI container listens on <code class="language-plaintext highlighter-rouge">127.0.0.1:3012</code> pointed only at <code class="language-plaintext highlighter-rouge">11435</code>, and a SQLite-backed Uptime Kuma listens on <code class="language-plaintext highlighter-rouge">127.0.0.1:3011</code>. One <code class="language-plaintext highlighter-rouge">ssh -N -L</code> command from my laptop opens all three.</li>
+  <li>A script exports the synced WeChat bot SQLite database (115 taught Q&amp;As and over 11,000 official-guide chunks) into Markdown files capped at 1.8 MB each so Open WebUI can index them cleanly.</li>
+</ul>
+
+<p>I avoided filling the entire 20 GB card. A 30B MoE model like <code class="language-plaintext highlighter-rouge">qwen3:30b-a3b</code> takes roughly 18.5 GB and works alone, but a 4K Cycles render on the same host uses 5 to 9 GB and would immediately hit <code class="language-plaintext highlighter-rouge">CUDA OOM</code>. I went with <code class="language-plaintext highlighter-rouge">qwen3:14b</code> (~9.3 GB) as the main model and <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> (~4.7 GB) as a smaller backup, with <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE=5m</code> and <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_LOADED_MODELS=1</code>. After five idle minutes VRAM usage drops to zero, and even during overlap there is about 10 GB left for rendering.</p>
+
+<h2 id="a-reverse-tunnel-without-changing-global-ssh-rules">A reverse tunnel without changing global SSH rules</h2>
+
+<p>The VPS needed to reach local port <code class="language-plaintext highlighter-rouge">11435</code> and a local SearXNG instance without opening inbound ports on the workstation, so I set up a reverse SSH tunnel from the workstation to the VPS.</p>
+
+<p>The first run failed with <code class="language-plaintext highlighter-rouge">remote port forwarding failed</code>. The VPS had <code class="language-plaintext highlighter-rouge">AllowTcpForwarding no</code> set globally under <code class="language-plaintext highlighter-rouge">/etc/ssh/sshd_config.d/</code>.</p>
+
+<p>Instead of loosening the global rule, I added a <code class="language-plaintext highlighter-rouge">/usr/sbin/nologin</code> user on the VPS and enabled remote forwarding only for that account in its own drop-in file:</p>
+
+<pre><code class="language-sshdconfig">Match User tunnel-svc
+    AllowTcpForwarding remote
+    GatewayPorts no
+    PermitListen 127.0.0.1:11435 127.0.0.1:18888
+    X11Forwarding no
+    PermitTTY no
+</code></pre>
+
+<p>The key in <code class="language-plaintext highlighter-rouge">authorized_keys</code> carries the same restriction (<code class="language-plaintext highlighter-rouge">restrict,port-forwarding,permitlisten="127.0.0.1:11435",permitlisten="127.0.0.1:18888"</code>). The account has no shell, and a typo in either place cannot open extra ports.</p>
+
+<h2 id="why-i-did-not-route-live-traffic-to-it-yet">Why I did not route live traffic to it yet</h2>
+
+<p>Once the tunnel came up, I ran a test from the VPS. SearXNG answered in milliseconds, while a cold <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> request took 34 seconds at <code class="language-plaintext highlighter-rouge">11.4 tokens/s</code>. On an idle GPU the same host runs over <code class="language-plaintext highlighter-rouge">95 tokens/s</code>.</p>
+
+<p>The background 4K diffusion job was saturating the card at the time. WeChat official account replies time out after 5 seconds, so sending live traffic over without checking GPU load first would time out whenever a heavy job runs. For now, the tunnel is only for offline evals, nightly translation and fallback when free cloud APIs return 429.</p>
+
+<h2 id="pull-based-off-site-backups-and-integrity-checks">Pull-based off-site backups and integrity checks</h2>
+
+<p>Monash Hub’s PostgreSQL dumps and the WeChat bot’s <code class="language-plaintext highlighter-rouge">kb.sqlite</code> backups used to sit only on the VPS disk.</p>
+
+<p>A 5 am cron job on the workstation now pulls them over SSH with a dedicated key, so the public VPS holds no credentials that can write to the off-site backup disk. For SQLite, copying the live WAL-mode file directly can produce a broken snapshot, so the script runs Python’s <code class="language-plaintext highlighter-rouge">sqlite3.Connection.backup()</code> on the VPS first and syncs the snapshot instead.</p>
+
+<p>Right after each pull, a verification script streams every <code class="language-plaintext highlighter-rouge">.sql.gz</code> file through <code class="language-plaintext highlighter-rouge">gzip</code> to check its CRC and runs <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code> on every <code class="language-plaintext highlighter-rouge">.sqlite</code> file. On the first run, the 113 MB PostgreSQL archive (~608 MB uncompressed) and three SQLite files all passed. Since the workstation has no host <code class="language-plaintext highlighter-rouge">git</code> binary installed, a weekly Sunday cron uses the <code class="language-plaintext highlighter-rouge">alpine/git</code> container to keep bare mirrors (<code class="language-plaintext highlighter-rouge">git clone --mirror</code>) of all 37 public repositories in my GitHub account, taking 84 MB in total.</p>
+
+<p>Everything has only been running since today. Once the current 4K video batch finishes, I will run an idle-GPU latency check for <code class="language-plaintext highlighter-rouge">qwen3:14b</code> with thinking disabled, and reboot during a quiet window to align the kernel driver and NVML versions.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#checking-whether-a-reboot-would-lock-me-out">Checking whether a reboot would lock me out</a></li><li><a href="#keeping-a-separate-stack-and-leaving-vram-headroom">Keeping a separate stack and leaving VRAM headroom</a></li><li><a href="#a-reverse-tunnel-without-changing-global-ssh-rules">A reverse tunnel without changing global SSH rules</a></li><li><a href="#why-i-did-not-route-live-traffic-to-it-yet">Why I did not route live traffic to it yet</a></li><li><a href="#pull-based-off-site-backups-and-integrity-checks">Pull-based off-site backups and integrity checks</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/11/19/ssh-home-servers/">SSH to home servers when the IP changes</a></li><li><a href="/2026/11/01/stateful-alerts/">Server alerts that only report changes</a></li><li><a href="/2026/11/01/spare-machines/">What runs on my two J1900 boxes and the N1</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/05/bot-eval-free-tier/">
+      <span class="more-label">Previous · Q&A bot</span>
+      <span class="more-title">Preparing 1000 eval questions on a free tier</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
