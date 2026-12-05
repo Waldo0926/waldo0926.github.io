@@ -74,10 +74,10 @@
   },
   {
     "slug": "mumguide-wechat-bot",
-    "name": "MUMGuide WeChat Bot",
+    "name": "MUMGuide Q&A Bot",
     "zh": "马莫百科问答机器人",
-    "description": "source-linked student Q&A for the 马莫百科 account",
-    "description_zh": "在公众号里给同学答疑，附原始来源",
+    "description": "source-linked student Q&A for 马莫百科 on WeChat, the official account and Monash Hub",
+    "description_zh": "在微信、公众号和 Monash Hub 上给同学答疑，附原始来源",
     "category": "monash",
     "tech": [
       "Python",
