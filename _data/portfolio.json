@@ -21,8 +21,8 @@
     "slug": "monash-study-kit",
     "name": "Monash Study Kit",
     "zh": "Monash Study Kit",
-    "description": "local-first Moodle/Ed search and whole-course materials export, linked Google files, PDF/Markdown and isolated profiles; optional mail and attendance",
-    "description_zh": "本地 Moodle/Ed 搜索与整课资料导出，支持 Google 文件、PDF/Markdown 和隔离账号，可选邮箱与考勤",
+    "description": "local-first Moodle, Ed and OnTrack search, whole-course material exports in PDF/Markdown, isolated profiles, 7 AI clients and optional mail/attendance",
+    "description_zh": "本地 Moodle、Ed 和 OnTrack 搜索与整课资料导出，支持 PDF/Markdown、隔离账号与 7 款 AI 客户端，可选邮箱与考勤",
     "category": "monash",
     "tech": [
       "Python",
@@ -30,7 +30,8 @@
       "Moodle",
       "Ed",
       "Google Drive",
-      "PDF"
+      "PDF",
+      "OnTrack"
     ],
     "year": 2026,
     "status": "current",
@@ -73,7 +74,7 @@
     "repo": "https://github.com/Waldo0926/monash-attendance-reminder"
   },
   {
-    "slug": "mumguide-wechat-bot",
+    "slug": "wechat-bot",
     "name": "MUMGuide Q&A Bot",
     "zh": "马莫百科问答机器人",
     "description": "source-linked student Q&A for 马莫百科 on WeChat, the official account and Monash Hub",
@@ -401,7 +402,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "",
+    "post_project": "Data & ML",
     "repo": "https://github.com/Waldo0926/pattern-recognition-from-scratch"
   },
   {
@@ -435,7 +436,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "",
+    "post_project": "Data & ML",
     "repo": "https://github.com/Waldo0926/student-performance-ml-pipeline"
   },
   {
@@ -453,7 +454,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "",
+    "post_project": "Data & ML",
     "repo": "https://github.com/Waldo0926/million-row-tweet-analysis-bash-r"
   },
   {
@@ -487,7 +488,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "",
+    "post_project": "C++",
     "repo": "https://github.com/Waldo0926/bike-share-visualizer-cpp"
   },
   {
@@ -562,8 +563,8 @@
     "slug": "isolated-local-ai-gateway",
     "name": "Isolated Local AI Gateway",
     "zh": "独立本地大模型网关",
-    "description": "user-level isolated Ollama, 20 GB VRAM headroom rules, nologin reverse SSH tunnel and SQLite KB sharding",
-    "description_zh": "用户级隔离 Ollama、20 GB 显存留白策略、无 Shell 反向 SSH 隧道和 SQLite 知识库分片导出",
+    "description": "user-level isolated Ollama, 11-model 20 GB VRAM benchmarks, lazy bge-m3/reranker GPU server, nologin reverse SSH tunnel and SQLite KB sharding",
+    "description_zh": "用户级隔离 Ollama、20 GB 显存 11 模型实测、空闲自动释放的 bge-m3/重排 GPU 服务、无 Shell 反向 SSH 隧道和知识库分片",
     "category": "homelab",
     "tech": [
       "Linux",

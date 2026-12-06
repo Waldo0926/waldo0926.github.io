@@ -23,8 +23,8 @@
   pill: open
   main: true
   icon: '<path d="M4 6h16v12H4z"/><path d="M8 10l2 2-2 2M12 14h4"/>'
-  desc: Your Moodle and Ed in Claude, ChatGPT or any MCP app, with full-text search, whole-course Moodle/Ed/Google material packages in PDF or Markdown, and optional school mail and attendance
-  desc_zh: 让 Claude、ChatGPT 等 AI 软件通过 MCP 读 Moodle 和 Ed，课件可以全文搜索，Moodle、Ed 和 Google 课程资料整课打包，支持 PDF/Markdown 与隔离账号，还可以接上学校邮箱和考勤
+  desc: Your Moodle, Ed and OnTrack in Claude, ChatGPT, Hermes or any MCP app, with full-text search, whole-course material packages in PDF or Markdown, and optional mail and attendance
+  desc_zh: 让 Claude、ChatGPT、Hermes 等 AI 软件通过 MCP 读 Moodle、Ed 和 OnTrack，课件可以全文搜索，支持整课资料打包导出 PDF/Markdown 与隔离账号，还可以接上学校邮箱和考勤
 - name: MUMGuide Q&A Bot
   zh: 马莫百科问答机器人
   url: https://github.com/Waldo0926/wechat-bot
@@ -33,6 +33,21 @@
   icon: '<path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-7l-4 3v-3H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>'
   desc: "Answers students on WeChat, the 马莫百科 account and Monash Hub: rules first, an AI that may only quote, the rest to me"
   desc_zh: 在微信、公众号和 Monash Hub 网页上答同学的问题：先用规则，大模型只许摘原句，答不了的转给我
+- name: Isolated Local AI Gateway
+  zh: 独立本地大模型网关
+  url: https://github.com/Waldo0926/isolated-local-ai-gateway
+  desc: Isolated Ollama, 11-model 20 GB VRAM benchmark, lazy GPU reranker and nologin SSH tunnel
+  desc_zh: 用户级隔离 Ollama、20 GB 显存 11 模型实测、空闲自动释放的 GPU 重排服务与无 Shell 反向隧道
+- name: Personal Infra DR Suite
+  zh: 个人跨机房灾备套件
+  url: https://github.com/Waldo0926/personal-infra-dr-suite
+  desc: Pull-based 3-2-1 PostgreSQL/SQLite backups, integrity checks and GitHub cold mirrors
+  desc_zh: 拉取式 3-2-1 异地备份、SQLite 在线快照校验与 GitHub 仓库冷备模板
+- name: Monash Content Pipeline
+  zh: Monash 内容流水线
+  url: https://github.com/Waldo0926/monash-content-pipeline
+  desc: Official-page diffing, source-grounded local LLM briefs, Gotenberg PDFs and Flux covers
+  desc_zh: 官方页面归一化变更检测、带出处本地摘要、Gotenberg PDF 新生手册与封面生成
 - name: Attendance Helper
   zh: 签到助手
   url: https://github.com/Waldo0926/monash-attendance-reminder
@@ -56,5 +71,5 @@
 - name: Status
   zh: 运行状态
   url: https://waldo0926.github.io/uptime/
-  desc: Every site I run, checked every 5 minutes
-  desc_zh: 我在运行的网站，每 5 分钟检查一次
+  desc: Public sites I run, monitored on GitHub Actions
+  desc_zh: 我在运行的公开网站状态监控页
