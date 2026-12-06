@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 09:00:00 +0800
 project: C++
-description: "Rebuilding a 2021 graded MFC bike-share visualizer in C++17 with ASan/UBSan uncovered eight quiet bugs behind a UI that appeared to work."
+description: "Rewriting a 2021 graded MFC bike-share visualizer in C++17 with ASan/UBSan turned up eight bugs behind a UI that looked fine."
 ref: bike-share-cpp17-forensics
 lang: en
 source_repo: bike-share-visualizer-cpp
 source_checked: 2026-12-06
-title: "Eight quiet bugs I found modernising a 2021 MFC C++ project"
+title: "Eight bugs I found while rewriting a 2021 MFC C++ coursework project"
 tags: [C++, CMake, Sanitizers, Testing, Refactoring]
 image: /assets/og/bike-share-cpp17-forensics.png
 ---
@@ -16,7 +16,7 @@ Back in 2021 I wrote an MFC desktop program for an undergraduate OOP course that
 
 When I lifted the core logic out of Win32 into a zero-dependency C++17 library and CLI in [bike-share-visualizer-cpp](https://github.com/Waldo0926/bike-share-visualizer-cpp), comparing the new test output against the archived 2021 screenshots turned up eight bugs that the working GUI had been hiding.
 
-## The phantom station in the 2021 screenshot
+## The extra station in the 2021 screenshot
 
 The old report screenshot (`docs/screenshots/legacy_station_overview.png`) showed:
 
@@ -39,9 +39,9 @@ Reading through the legacy handlers and running integration tests over the real 
 - **Station 398 clipped off the map**: `Rainbow Beach` (longitude `-87.5494`) projects to pixel `(365, 670)` on a 365-pixel-wide map, roughly 50 metres past the right edge. Win32's device context clipped it silently. `BitmapImage::drawMarker` now returns `false` when the marker center falls off-canvas, and `testRealMapRendersEveryStation` pins the exact split (`587` drawn, `1` outside: `398 Rainbow Beach`).
 - **Quoted CSV fields and duplicated projection constants**: the ninth column is `"(41.956057, -87.668835)"`, which raw comma splitting tears in half, and the affine transform was copy-pasted four times across drawing and distance code.
 
-## The `std::stod("1..2")` prefix trap
+## `std::stod("1..2")` stops at the first invalid character
 
-In the first C++17 rewrite, validating numeric CSV columns still had a subtle standard-library trap: `std::stoi("12.3")` returns `12`, `std::stoi("123abc")` returns `123`, and `std::stod("1..2")` returns `1.0` because both stop at the first unconsumed character without throwing.
+In the first C++17 rewrite, validating numeric CSV columns still ran into a standard-library quirk: `std::stoi("12.3")` returns `12`, `std::stoi("123abc")` returns `123`, and `std::stod("1..2")` returns `1.0` because both stop at the first unconsumed character without throwing.
 
 `src/CsvStationLoader.cpp` now passes `&pos` to `std::stol` and `std::stod` and rejects any field where `pos != s.size()`:
 

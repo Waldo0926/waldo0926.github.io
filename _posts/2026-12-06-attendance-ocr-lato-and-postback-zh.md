@@ -63,4 +63,4 @@ const page = await withTimeout(
 );
 ```
 
-没验证通过的记录不会锁死，随时可以重试，确认页也改成逐课列出结果和失败原因。两个修复都补了回归测试（`node --test` 从 `172` 个涨到 `177` 个），完整改动在 [PR #4](https://github.com/Waldo0926/monash-attendance-reminder/pull/4) 和 [PR #5](https://github.com/Waldo0926/monash-attendance-reminder/pull/5)。
+没验证通过的记录不会卡住，随时可以重试，确认页也改成逐课列出结果和失败原因。两个修复都补了回归测试（`node --test` 从 `172` 个涨到 `177` 个），完整改动在 [PR #4](https://github.com/Waldo0926/monash-attendance-reminder/pull/4) 和 [PR #5](https://github.com/Waldo0926/monash-attendance-reminder/pull/5)。

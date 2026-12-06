@@ -14,7 +14,7 @@ image: /assets/og/rtx4000-11-model-benchmark.png
 
 In [the previous workstation post]({% post_url 2026-12-05-shared-gpu-isolated-stack %}), I left `qwen3:14b` and `qwen2.5:7b` on an isolated user-level Ollama instance (`127.0.0.1:11435`) because a 4K video batch was still running. Once the GPU went idle, I benchmarked 11 models on the 20 GB RTX 4000 Ada (~19.5 GiB usable, 62 GiB RAM) with `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0` and `OLLAMA_KEEP_ALIVE=5m`. Older baselines ran on Ollama `0.40.13`, and the newer 2026 models ran on an isolated `0.40.21` binary. The full tables are in `docs/benchmarks/rtx-4000-ada-20gb.md`.
 
-## Idle speed: Daytime King vs Nighttime King
+## Idle speed: daytime and nighttime choices
 
 Each model ran a short two-sentence Chinese university policy prompt (`max_tokens=120`, `temperature=0.0`, 1 warmup and 3 measured runs) with `reasoning_effort="none"`:
 

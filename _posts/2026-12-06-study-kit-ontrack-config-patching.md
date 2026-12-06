@@ -12,7 +12,7 @@ tags: [Python, CLI, MCP, Security, Windows]
 image: /assets/og/study-kit-ontrack-config-patching.png
 ---
 
-Between `v1.18.0` and `v1.19.1` (`monash-study-kit` PRs #64, #66, #67 and #68), most of the work was not new features for the sake of features. It was adding OnTrack support without dragging in Node.js, connecting another AI client without adding a YAML dependency, and fixing a Windows encoding bug that broke setup across seven clients at once.
+Between `v1.18.0` and `v1.19.1` (`monash-study-kit` PRs #64, #66, #67 and #68), most of the work went into three things: adding OnTrack support without dragging in Node.js, connecting another AI client without adding a YAML dependency, and fixing a Windows encoding bug that broke setup across seven clients at once.
 
 ## Pure-Python OnTrack / Doubtfire support (`v1.18.0`, `v1.18.1`)
 

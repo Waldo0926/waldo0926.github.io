@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 09:30:00 +0800
 project: Data & ML
-description: "用 63 行 Python csv.reader 边界配合 Unix 管道和 base R 流式分析 147 万条压缩推文，记录 CSV 逗号截断、日期假边界和 pipefail 陷阱"
+description: "用 63 行 Python csv.reader 边界配合 Unix 管道和 base R 流式分析 147 万条压缩推文，记录 CSV 逗号截断、日期假边界和 pipefail 边界问题"
 ref: million-row-tweets-streaming-pipeline
 lang: zh-Hans
 source_repo: million-row-tweet-analysis-bash-r

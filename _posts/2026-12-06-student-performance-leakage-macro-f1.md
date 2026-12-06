@@ -7,7 +7,7 @@ ref: student-performance-leakage-macro-f1
 lang: en
 source_repo: student-performance-ml-pipeline
 source_checked: 2026-12-06
-title: "Fixing data leakage and the Accuracy trap in a student grade prediction pipeline"
+title: "Student grade classification: moving imputation into CV and checking Macro-F1"
 tags: [Python, scikit-learn, Machine Learning, Data Leakage]
 image: /assets/og/student-performance-leakage-macro-f1.png
 ---

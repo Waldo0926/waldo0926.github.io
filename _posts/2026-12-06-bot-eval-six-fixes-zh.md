@@ -12,7 +12,7 @@ tags: [Python, RAG, Testing, SQLite, WeChat]
 image: /assets/og/bot-eval-six-fixes-zh.png
 ---
 
-[大评测集]({% post_url 2026-12-05-bot-eval-free-tier-zh %})攒齐 1,208 道题并跑完端到端之后，很快就值回票价。分数涨得最多的地方并不在换模型，而在 `wechat-bot` 的 #105、#106、#113、#121、#123 和 #125 修掉的六个具体问题。
+[大评测集]({% post_url 2026-12-05-bot-eval-free-tier-zh %})攒齐 1,208 道题并跑完端到端之后，马上就派上了用场。后面分数涨得最多的，是在 `wechat-bot` 的 #105、#106、#113、#121、#123 和 #125 里修掉的六个具体问题。
 
 ## 1. 口语和缩写绕过了高风险拦截（#105）
 
@@ -44,7 +44,7 @@ image: /assets/og/bot-eval-six-fixes-zh.png
 
 ## 6. 后台摘句重试和 SQLite SAVEPOINT 冲突检查（#106）
 
-同时补了三道后台防线：
+同时加了三项后台检查：
 
 - RAG 所有摘句都被过滤时，`wxbot/rag.py` 在后台把 `_why_not` 原因发回模型重试一次（`retry_messages`），不让当前学生等待；重试过检就覆盖缓存里的空结果，给下一位同学用。
 - 晚上 22:00 推荐 `add_phrase` 或人工 `采纳` 前，`KB.phrase_conflicts` 持 `RLock` 在 SQLite `SAVEPOINT` 里临时插入新问法，拿真实的 `match_qa` 跑一遍全部 771 条问法和近 30 天高置信度历史提问再回滚（耗时约 1 秒），提前揪出抢答冲突。

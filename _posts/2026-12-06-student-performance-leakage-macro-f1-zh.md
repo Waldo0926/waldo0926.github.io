@@ -7,7 +7,7 @@ ref: student-performance-leakage-macro-f1
 lang: zh-Hans
 source_repo: student-performance-ml-pipeline
 source_checked: 2026-12-06
-title: "重构学生成绩预测流程：堵住数据泄漏，避开不平衡分类里的 Accuracy 陷阱"
+title: "重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1"
 tags: [Python, scikit-learn, Machine Learning, Data Leakage]
 image: /assets/og/student-performance-leakage-macro-f1-zh.png
 ---
@@ -64,4 +64,4 @@ categorical_pipe = Pipeline(
 
 把 `GridSearchCV` 的评估指标改成 `scoring="f1_macro"`，对四种缩放器（`StandardScaler`、`RobustScaler`、`MinMaxScaler`、`QuantileTransformer`）以及 `C`、`gamma` 做网格搜索后，最优组合落在 `RobustScaler`、`C=15.0`、`gamma=0.2`（5 折 CV Macro-F1 为 `0.597`）。在留出测试集上，Macro-F1 提升到 `0.585`，Balanced Accuracy 到 `0.629`，`A` 类召回率拉到 `0.722`，整体 Accuracy 也同步涨到了 `0.727`。
 
-只用 4 个特征预测五档成绩，中间档位（`B` 类 F1 `0.417`、`C` 类 F1 `0.520`）依然有明显噪声，但把预处理关进 Pipeline 并按 Macro-F1 选型，至少让整个实验可复现、不自欺欺人。代码和评估表在 [student-performance-ml-pipeline](https://github.com/Waldo0926/student-performance-ml-pipeline)。
+只用 4 个特征预测五档成绩，中间档位（`B` 类 F1 `0.417`、`C` 类 F1 `0.520`）依然有明显噪声，但把预处理关进 Pipeline 并按 Macro-F1 选型，至少能保证结果可复现，评估指标也不会把少数类掩盖掉。代码和评估表在 [student-performance-ml-pipeline](https://github.com/Waldo0926/student-performance-ml-pipeline)。

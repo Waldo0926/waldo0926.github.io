@@ -18,7 +18,7 @@ image: /assets/og/study-kit-ontrack-config-patching-zh.png
 
 Monash 不少 FIT 课程用 OnTrack（Doubtfire）发任务单、交作业和看助教评论。参考 `bunizao/ontrack-cli`（MIT 协议）的思路，#64 用纯 Python 标准库加现有的 `pypdf` 实现了 `monash ontrack`，没有增加新的运行时依赖，默认关闭（`ontrack_enabled`），不用 OnTrack 的同学零开销。`v1.18.1`（#66）把 `ontrack_url` 默认设为 `https://ontrack.infotech.monash.edu`，直接跑 `monash ontrack login` 就行，同时也保留 `--url`、`MONASH_KIT_ONTRACK_URL`、`ONTRACK_BASE_URL` 和 `monash config ontrack_url` 覆盖。
 
-登录复用了 Study Kit 原本隔离出来的 `browser-profile`，支持无头静默续期、`POST /api/auth/access-token` 刷新 Cookie 续期和 `--paste` 兜底。因为涉及到学生凭据和作业文件，`ontrack.py` 里把几条安全边界写死：
+登录复用了 Study Kit 原本隔离出来的 `browser-profile`，支持无头静默续期、`POST /api/auth/access-token` 刷新 Cookie 续期和 `--paste` 备用。因为涉及到学生凭据和作业文件，`ontrack.py` 里把几条安全边界写死：
 
 - 带凭据的请求禁止跟随 HTTP 重定向，防止令牌跨源泄漏，报错和日志里对令牌做脱敏。
 - 下载校验 ZIP、PDF 和 `Content-Range` 响应头，上限 256 MiB；上传拒绝符号链接并防 TOCTOU 竞态，上限 100 MiB。

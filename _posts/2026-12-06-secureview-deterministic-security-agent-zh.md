@@ -2,17 +2,17 @@
 layout: post
 date: 2026-12-06 11:00:00 +0800
 project: SecureView
-description: "SecureView 的安全 Agent 为什么不用大模型而用 13 条确定性规则，如何用单元测试锁死只读和仅元数据边界、配隔离密文篡改演练，以及用 MySQL 权限挡住清理脚本误删审计日志"
+description: "SecureView 的安全 Agent 为什么用 13 条规则而不用大模型，如何用单元测试限制只读和仅元数据查询、做隔离密文篡改演练，以及用 MySQL 权限防止清理脚本删掉审计日志"
 ref: secureview-deterministic-security-agent
 lang: zh-Hans
 source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-12-06
-title: "确定性安全 Agent、隔离篡改演练与 MySQL 权限兜底"
+title: "用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制"
 tags: [Security, Python, MySQL, Docker, Testing]
 image: /assets/og/secureview-deterministic-security-agent-zh.png
 ---
 
-前面写过 [SecureView]({% post_url 2026-10-24-secureview-keys-zh %}) 怎么在浏览器里做端到端加密，让服务器拿不到密钥和明文。毕业设计里有一项 AI Agent 要求，导师明确提出不要随便套一个聊天框，而是解决一个具体运维问题，写清输入数据、规则、四级严重度（Critical / High / Medium / Low）和建议动作。
+前面写过 [SecureView]({% post_url 2026-10-24-secureview-keys-zh %}) 怎么在浏览器里做端到端加密，让服务器拿不到密钥和明文。毕业设计里有一项 AI Agent 要求，导师明确提出不要随便套一个聊天框，要解决具体的运维问题，写清输入数据、规则、四级严重度（Critical / High / Medium / Low）和建议动作。
 
 ## 为什么用 13 条确定性规则，不用大模型
 
@@ -26,7 +26,7 @@ image: /assets/og/secureview-deterministic-security-agent-zh.png
 
 有两处设计来自真实踩坑。第一，`SIGN_IN_AFTER_GUESSING` 会把同一来源连续撞开多个账号的记录合并成一条告警：2026-10-09 压测清理阶段产生了 68 次失败和 32 次登录，之前拆成 32 条重复告警，把 5 条真实突发流量全埋住了。第二，登录限流拒绝的 429 请求故意不写进审计日志，防止攻击者刷爆带锁的哈希链；所以 `SIGN_IN_THROTTLE_ACTIVE` 只从 `auth_login_throttles` 读当前生效的封禁计数，绝不读取哈希后的键。
 
-## 用单元测试把边界锁死
+## 用单元测试限制查询范围
 
 写在文档里的约束很容易在迭代时松动。`tests/unit/test_security_agent_service.py` 直接检查 Agent 的 SQL 是否只选了命名元数据列（不含限流哈希、密钥、口令或密文），只要相关模块或定时脚本出现任何写库或追加审计日志的路径测试就失败，同时校验没有任何 HTTP 路由能调到定时任务内部入口（`verify_chain_for_trusted_job`、`report_for_scheduled_check`）。
 
@@ -42,10 +42,10 @@ image: /assets/og/secureview-deterministic-security-agent-zh.png
 2. 翻转一个密文字节后返回 `MODIFIED`、持久状态变 `CORRUPTED`，拒绝下载。
 3. 恢复原字节后状态自愈回 `ACTIVE`。
 4. 临时移走对象文件返回 `MISSING`，不永久改写文件持久状态。
-5. 即使攻击者同时控制磁盘和数据库、把 `files` 表的摘要改成篡改后的值，完整性检查仍会对照哈希链审计日志里上传时记录的原始摘要，照样判 `MODIFIED` 并拦截下载（若连审计日志都失陷，最后还有客户端 AEAD 标签认证兜底）。
+5. 即使攻击者同时控制磁盘和数据库、把 `files` 表的摘要改成篡改后的值，完整性检查仍会对照哈希链审计日志里上传时记录的原始摘要，照样判 `MODIFIED` 并拦截下载（若连审计日志都失陷，最后还有客户端 AEAD 认证标签校验）。
 
 ## 用 MySQL 权限挡住清理脚本误删审计日志
 
 同样思路用在过期数据清理上。`backend/scripts/reconcile.py`（`docs/RECONCILIATION_RUNBOOK.md`，Issue #57）只清理超过 30 天的四张表（`session_refresh_tokens`、`user_sessions`、`auth_login_throttles`、`email_verification_codes`），在一个数据库事务提交后再去删超过 60 分钟宽限期的孤立密文和临时上传文件。
 
-即使脚本写出 Bug，数据库层也已经卡死：`database/mysql/02-schema.sql` 给运行时账号 `fyp_user` 在 `audit_logs` 上只授了 `SELECT, INSERT`，在 `audit_chain_heads` 上只授了 `SELECT, UPDATE (last_log_id, current_hash, updated_at)`，物理上删不动审计证据。`test_reconcile.py` 和 `test_reconcile_mysql.py` 会拦截全部 SQL，只要碰到受保护的表就失败。每天 05:00 执行前，服务还会等 `/run/lock/mcs21-backup.lock`，确认 3 小时内有成功备份才动；一旦待删条目超 `--max-deletions`（1,000）或孤立密文超 `--max-object-deletions`（10），直接退出码 3 报警，一条不删。
+即使脚本写出 Bug，数据库层也已经做了权限限制：`database/mysql/02-schema.sql` 给运行时账号 `fyp_user` 在 `audit_logs` 上只授了 `SELECT, INSERT`，在 `audit_chain_heads` 上只授了 `SELECT, UPDATE (last_log_id, current_hash, updated_at)`，物理上删不动审计证据。`test_reconcile.py` 和 `test_reconcile_mysql.py` 会拦截全部 SQL，只要碰到受保护的表就失败。每天 05:00 执行前，服务还会等 `/run/lock/mcs21-backup.lock`，确认 3 小时内有成功备份才动；一旦待删条目超 `--max-deletions`（1,000）或孤立密文超 `--max-object-deletions`（10），直接退出码 3 报警，一条不删。

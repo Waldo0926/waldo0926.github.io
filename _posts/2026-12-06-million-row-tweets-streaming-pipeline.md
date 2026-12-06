@@ -30,7 +30,7 @@ python3 scripts/stream_csv.py data.csv.gz --field text --sentiment 0 \
 
 That keeps memory flat while letting `grep`, `tr`, `LC_ALL=C sort`, `uniq -c`, and `wc -l` do the counting. On the 1.47M-row reference archive, whole-word counts came out to `2,311` negative vs `3,662` positive tweets for `coffee`, and `40,102` negative vs `17,288` positive for `work`.
 
-## Why `tail` lied about the end date
+## Why `tail` gave the wrong end date
 
 Looking at the first and last lines of the file gives:
 
@@ -43,7 +43,7 @@ Looking at the first and last lines of the file gives:
 
 The archive is not globally sorted by time. Checking `head` and `tail` misses nine full days at the end of June. `scripts/date_range.py` streams every row, strips the timezone token (`PDT`) before `datetime.strptime`, and tracks the actual min and max across all rows.
 
-## Locale and timezone traps in base R
+## Locale and timezone issues in base R
 
 For the daily mention chart, `scripts/extract_mentions.py` pulls timestamps for whole-word `Australia` mentions while filtering out `@...australia...` handles (`1,286` tweets, peaking at `97` on `2009-06-06`). Then `r/daily_activity.R` aggregates by day and renders the bar chart using base R only.
 

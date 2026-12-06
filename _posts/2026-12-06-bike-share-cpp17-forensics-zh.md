@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 09:00:00 +0800
 project: C++
-description: "用 C++17、2021 年存档截图和 ASan/UBSan 重构大一 MFC 共享单车可视化课程项目，翻出表面能跑但暗藏的八个 bug"
+description: "用 C++17、2021 年存档截图和 ASan/UBSan 重写大一 MFC 共享单车可视化课程项目时，查出的八个 bug"
 ref: bike-share-cpp17-forensics
 lang: zh-Hans
 source_repo: bike-share-visualizer-cpp
 source_checked: 2026-12-06
-title: "翻修一个 2021 年的 MFC C++ 作业，挖出八个藏在界面后面的 bug"
+title: "重写 2021 年的 MFC C++ 课程项目时，查出的八个 bug"
 tags: [C++, CMake, Sanitizers, Testing, Refactoring]
 image: /assets/og/bike-share-cpp17-forensics-zh.png
 ---
@@ -39,7 +39,7 @@ image: /assets/og/bike-share-cpp17-forensics-zh.png
 - **398 号站点掉出底图却无人知晓**：最东边的 `Rainbow Beach`（经度 `-87.5494`）投影到 `365x785` 底图时落在 `(365, 670)`，刚好超出右边界约 50 米。旧版直接画进 Win32 DC 被静默裁掉；现在 `BitmapImage::drawMarker` 在中心越界时返回 `false`，`testRealMapRendersEveryStation` 也把 `587` 个在图内、`1` 个在图外（`398 Rainbow Beach`）写进了断言。
 - **引号内逗号与四处复制的投影常量**：第 9 列是 `"(41.956057, -87.668835)"`，朴素逗号切分会把坐标撕成两半；经纬度转像素的魔数公式也在绘制和距离函数里复制了四份。
 
-## `std::stod("1..2")` 的前缀截断陷阱
+## `std::stod("1..2")` 会在第一个非法字符停下来
 
 重写 CSV 数值校验时还遇到一个 C++ 标准库坑：`std::stoi("12.3")` 会静默返回 `12`，`std::stoi("123abc")` 返回 `123`，`std::stod("1..2")` 返回 `1.0`，它们只要开头合法就不会抛异常。
 
