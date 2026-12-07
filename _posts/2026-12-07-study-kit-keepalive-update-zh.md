@@ -14,9 +14,11 @@ image: /assets/og/study-kit-keepalive-update-zh.png
 
 [Study Kit](https://github.com/Waldo0926/monash-study-kit) 的 MCP 服务器开着的时候，每 20 分钟会给 Moodle 续一次期
 
-但 Moodle 4 小时没有请求就会退出登录，AI 软件一关，续期也就停了。Codex 和 Claude Code 还是每次对话才启动服务器，所以经常有同学说过了一晚上又要重新登录
+但 Moodle 4 小时没有请求就会退出登录，AI 软件一关，续期也就停了
 
-1.20 把续期交给系统的定时任务，1.21 加了更新提醒，下面分开说
+Codex 和 Claude Code 还是每次对话才启动服务器，所以经常有同学说过了一晚上又要重新登录
+
+1.20 把续期交给了系统的定时任务，1.21 加了更新提醒
 
 ## 后台续期（1.20）
 
@@ -28,7 +30,7 @@ monash keepalive install
   <div class="shot-frame">
     <picture>
       <source srcset="{{ '/assets/posts/study-kit-keepalive-update/keepalive-zh.webp' | relative_url }}" type="image/webp">
-      <img src="{{ '/assets/posts/study-kit-keepalive-update/keepalive-zh.png' | relative_url }}" width="1520" height="926" loading="lazy" alt="两条时间线：没开后台续期时，关掉 AI 软件 4 小时后 Moodle 退出登录；打开后电脑每 20 分钟续一次，一直登录着">
+      <img src="{{ '/assets/posts/study-kit-keepalive-update/keepalive-zh.png' | relative_url }}" width="1520" height="926" loading="lazy" alt="两条时间线：没开后台续期时，关掉 AI 软件 4 小时后 Moodle 退出登录，打开后电脑每 20 分钟续一次，一直登录着">
     </picture>
   </div>
   <figcaption>示意图，不是真实截图</figcaption>
@@ -44,7 +46,9 @@ Windows 这边没有用 `schtasks /SC MINUTE`，因为它建出来的任务默�
 
 所以改成用 XML 定义任务，把 `DisallowStartIfOnBatteries` 和 `StopIfGoingOnBatteries` 设成 false，再打开 `StartWhenAvailable`，电脑睡醒后会把错过的那次补上
 
-每次运行只做一轮：会话还有效就续期；已经过期就用 Study Kit 自己的浏览器配置无界面重新登录，和 MCP 后台用的是同一套代码、同一把锁。Okta 要 MFA 时就停下，不会弹窗
+每次运行只做一轮：会话还有效就续期，已经过期就用 Study Kit 自己的浏览器配置无界面重新登录，和 MCP 后台用的是同一套代码、同一把锁
+
+Okta 要 MFA 时就停下，不会弹窗
 
 结果写进 `status.json`，`monash keepalive status` 和 `monash doctor` 都能看到上次什么时候跑的、结果是什么
 
@@ -56,7 +60,9 @@ Windows 这边没有用 `schtasks /SC MINUTE`，因为它建出来的任务默�
 
 做法参考了 [bunizao/moodle-cli](https://github.com/bunizao/moodle-cli)（MIT）的 `moodle auth keepalive install`
 
-moodle-cli 还能用 Moodle 手机 App 的令牌续期，但 Monash 公开配置里的 `enablemobilewebservice` 是 0，这条路走不通；读用户自己浏览器里的 cookie 也不在这个项目的范围里，所以这两样都没做
+moodle-cli 还能用 Moodle 手机 App 的令牌续期，但 Monash 公开配置里的 `enablemobilewebservice` 是 0，用不了
+
+读用户自己浏览器里的 cookie 也不在这个项目的范围里，所以这两样都没做
 
 电脑睡眠或关机时还是没法续期，醒来以后能不能不输 MFA 重新登录，要看 Okta 那边的会话还在不在
 
@@ -93,7 +99,7 @@ moodle-cli 还能用 Moodle 手机 App 的令牌续期，但 Monash 公开配置
 
 系统通知这边，launchd 和任务计划程序里没有 `LANG` 环境变量，所以直接问系统界面语言，再决定弹中文还是英文
 
-macOS 用 JXA 的 `displayNotification`，标题和正文作为参数传进去；Windows 用 PowerShell 弹 Toast 通知，文字从环境变量读，都不用把文字拼进命令行
+macOS 用 JXA 的 `displayNotification`，标题和正文作为参数传进去，Windows 用 PowerShell 弹 Toast 通知，文字从环境变量读，都不用把文字拼进命令行
 
 不想要提醒的话运行 `monash config update_check false`
 

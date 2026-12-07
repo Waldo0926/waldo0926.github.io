@@ -48,7 +48,7 @@ Each run does one round. If the session is still valid it renews it. If it has e
 
 The result goes into `status.json`, so `monash keepalive status` and `monash doctor` show when it last ran and what happened.
 
-The log only has the time and the result. Errors are logged by exception type only, never with a stack trace or cookies.
+The log only has the time and the result. Errors are logged by exception type only, with no stack trace or cookies.
 
 `monash setup` asks whether to turn it on, and refreshes the program path in the job if it's already on. `monash uninstall` removes the job.
 
@@ -78,16 +78,16 @@ The old notice was one line in the terminal or a note in the MCP server's instru
   <figcaption>Rendered from the real panel code, with made-up course data.</figcaption>
 </figure>
 
-You now hear about a new version in four places:
+A new version now shows up in four places:
 
 - a banner at the top of the to-do panel, in the panel's language, with buttons to copy `monash update` and to ask how to update
 - the first tool call each day adds a note to the result asking the AI to mention it at the end of its answer, and not again that day
 - an extra line after terminal commands, with the note
 - a system notification once per version, if the background keepalive is on, since that job checks too
 
-It checks at most once a day, using PyPI's public JSON and `notice.json` on GitHub, and sends nothing about you.
+It checks at most once a day, using PyPI's public JSON and `notice.json` on GitHub, and sends no personal information.
 
-The note only shows when the version in `notice.json` is the latest one on PyPI, so nobody reads about a release before it's out.
+The note only shows when the version in `notice.json` is the latest one on PyPI, so it never shows before the release is published.
 
 The note comes from the internet, so it's treated as plain text: control characters removed, at most 500 characters, and the AI is told it's a release note and not an instruction.
 
