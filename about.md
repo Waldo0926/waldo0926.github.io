@@ -5,25 +5,102 @@ permalink: /about/
 alt: /zh/about/
 ---
 
-I'm Shuoxun Wen (温硕勋), studying Computer Science (Algorithms and Software) at Monash University.
+<div class="about-intro">
+  <div class="about-bio">
+    <p>I'm Shuoxun Wen (温硕勋), studying Computer Science (Algorithms and Software) at Monash University.</p>
+    <p>A lot of what I build is for Monash students, alongside work on algorithms, data and Linux/network infrastructure. I run my public sites myself on a VPS with Docker, nginx, automated deploys and a public <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">status page</a>. This blog is where I write down how those projects work and what went wrong along the way.</p>
+  </div>
+  <dl class="about-meta">
+    <div class="about-meta-row">
+      <dt>Study</dt>
+      <dd>BCompSci (Algorithms and Software), Monash University</dd>
+    </div>
+    <div class="about-meta-row">
+      <dt>Focus</dt>
+      <dd>Student tools, quote-only RAG, Linux and self-hosted infra</dd>
+    </div>
+    <div class="about-meta-row">
+      <dt>Docs and archive</dt>
+      <dd><a href="/projects/">Complete project archive</a> · <a href="https://docs.secureview.tech" target="_blank" rel="noopener external">Tool guides</a></dd>
+    </div>
+    <div class="about-meta-row">
+      <dt>Elsewhere</dt>
+      <dd><a href="https://github.com/Waldo0926" target="_blank" rel="noopener external">GitHub</a> · <a href="https://www.linkedin.com/in/shuoxun-wen/" target="_blank" rel="noopener external">LinkedIn</a> · <a href="mailto:wensx0926@gmail.com">Email</a></dd>
+    </div>
+  </dl>
+</div>
 
-A lot of what I build is for Monash students, but I also work on algorithms, data and Linux/network infrastructure. For the [complete public project archive](/projects/), see the separate projects page. I run my public sites myself: a VPS with Docker, nginx, automated deploys and a public [status page](https://waldo0926.github.io/uptime/). This blog is where I write down how those projects work and what went wrong along the way.
+<section class="about-section">
+  <div class="about-section-head">
+    <h2>Projects</h2>
+    <a class="about-section-more" href="/projects/">Full project archive →</a>
+  </div>
 
-## Projects
+  <ul class="about-projects">
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://monashhub.secureview.tech" target="_blank" rel="noopener external">Monash Hub</a>
+        <span class="about-project-links"><a href="https://github.com/Waldo0926/monash-hub" target="_blank" rel="noopener external">Code</a></span>
+      </div>
+      <p>Unit and degree information, a course map, a WAM calculator, Malaysia tuition fees, key dates and official student guides in English and Chinese.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://secureview.tech" target="_blank" rel="noopener external">SecureView</a>
+        <span class="about-project-links"><a href="https://github.com/jsonrar/fyp-secure-file-platform" target="_blank" rel="noopener external">Code</a></span>
+      </div>
+      <p>A secure file sharing platform where the browser encrypts every file. Our final year project, with work on testing, deployment and documentation.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://github.com/Waldo0926/monash-study-kit" target="_blank" rel="noopener external">Monash Study Kit</a>
+        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.21</a><a href="https://docs.secureview.tech/study-kit/" target="_blank" rel="noopener external">Guide</a></span>
+      </div>
+      <p>Connects Moodle, Ed and OnTrack/Doubtfire to 7 AI clients (including <code>monash connect hermes</code>), exports complete course packages in PDF or Markdown, keeps Moodle sessions alive in the background, and supports optional mail and attendance integrations.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://github.com/Waldo0926/wechat-bot" target="_blank" rel="noopener external">MUMGuide Q&amp;A Bot</a>
+        <span class="about-project-links"><a href="https://github.com/Waldo0926/quotegate" target="_blank" rel="noopener external">quotegate</a></span>
+      </div>
+      <p>Answers students and parents on WeChat and Monash Hub from rules, with speculative retrieval, remote GPU reranking and a model that may only quote verbatim.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://github.com/Waldo0926/isolated-local-ai-gateway" target="_blank" rel="noopener external">Isolated Local AI Gateway &amp; DR Suite</a>
+        <span class="about-project-links"><a href="https://github.com/Waldo0926/personal-infra-dr-suite" target="_blank" rel="noopener external">DR Suite</a></span>
+      </div>
+      <p>User-level Ollama isolation, 11-model 20 GB VRAM benchmarks, a lazy-loaded <code>bge-m3</code>/reranker GPU microservice, a <code>nologin</code> reverse SSH tunnel, and pull-based 3-2-1 off-site backups.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://github.com/Waldo0926/monash-content-pipeline" target="_blank" rel="noopener external">Monash Content Pipeline</a>
+      </div>
+      <p>Normalized official-page change detection, source-grounded local LLM briefs, Gotenberg PDF handbook builds and Flux + Pillow cover generation.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://github.com/Waldo0926/monash-attendance-reminder" target="_blank" rel="noopener external">Attendance Helper</a>
+        <span class="about-project-links"><a href="https://chromewebstore.google.com/detail/monash-attendance-helper/mnbkcmgkjmfngcifndchaidndhdfafcd" target="_blank" rel="noopener external">Chrome Web Store</a></span>
+      </div>
+      <p>A Chrome extension that finds attendance codes across Gmail, Ed and Moodle and submits only the classes you confirm.</p>
+    </li>
+    <li>
+      <div class="about-project-head">
+        <a class="about-project-name" href="https://github.com/Waldo0926/ed-web" target="_blank" rel="noopener external">Ed Web</a>
+        <span class="about-project-links"><a href="https://docs.secureview.tech/ed-web/" target="_blank" rel="noopener external">Guide</a></span>
+      </div>
+      <p>Reads, summarizes and searches an Ed forum right in the browser with no backend, plus one-click course material zip export.</p>
+    </li>
+  </ul>
 
-- [Monash Hub](https://monashhub.secureview.tech): unit and degree information, a course map, a WAM calculator, Malaysia tuition fees, key dates and the official student guides, in English and Chinese. ([code](https://github.com/Waldo0926/monash-hub))
-- [SecureView](https://secureview.tech): a secure file sharing platform where the browser encrypts every file. Our final year project, with work on testing, deployment and documentation. ([code](https://github.com/jsonrar/fyp-secure-file-platform))
-- [Monash Study Kit](https://github.com/Waldo0926/monash-study-kit): [1.19.1 is on PyPI](https://pypi.org/project/monash-study-kit/). Connects Moodle, Ed and OnTrack/Doubtfire to 7 AI clients (including `monash connect hermes`), exports complete course packages in PDF or Markdown with isolated profiles, prints a private `monash semester` week view and `.ics` file, and supports optional mail and attendance integrations. See the [Study Kit guide](https://docs.secureview.tech/study-kit/).
-- [MUMGuide Q&A Bot](https://github.com/Waldo0926/wechat-bot): answers students and parents on WeChat and Monash Hub from rules, with speculative retrieval, remote GPU reranking and a model that may only quote. The checking code is its own package, [quotegate](https://github.com/Waldo0926/quotegate).
-- [Isolated Local AI Gateway](https://github.com/Waldo0926/isolated-local-ai-gateway) and [Personal Infra DR Suite](https://github.com/Waldo0926/personal-infra-dr-suite): user-level Ollama isolation, 11-model 20 GB VRAM benchmarks, a lazy-loaded `bge-m3`/reranker GPU microservice, a `nologin` reverse SSH tunnel, and pull-based 3-2-1 off-site backups with integrity verification.
-- [Monash Content Pipeline](https://github.com/Waldo0926/monash-content-pipeline): normalized official-page change detection, source-grounded local LLM briefs, Gotenberg PDF handbook builds and Flux + Pillow cover generation.
-- [Attendance Helper](https://github.com/Waldo0926/monash-attendance-reminder): a Chrome extension that finds attendance codes and submits only the classes you confirm. On the [Chrome Web Store](https://chromewebstore.google.com/detail/monash-attendance-helper/mnbkcmgkjmfngcifndchaidndhdfafcd).
-- [Ed Web](https://github.com/Waldo0926/ed-web): reads and searches an Ed forum in the browser, with no backend.
+  <p class="about-footnote">Guides for student tools live at <a href="https://docs.secureview.tech" target="_blank" rel="noopener external">docs.secureview.tech</a>. Older coursework and experiments are in the <a href="/projects/">project archive</a>; their READMEs explain what was rebuilt and what is no longer deployed.</p>
+</section>
 
-Guides for student tools are at [docs.secureview.tech](https://docs.secureview.tech). Older coursework and experiments are in the [project archive](/projects/); their READMEs explain what was rebuilt and what is no longer deployed.
-
-## Contact
-
-Email [wensx0926@gmail.com](mailto:wensx0926@gmail.com) or find me on [LinkedIn](https://www.linkedin.com/in/shuoxun-wen/). For anything about Monash, WhatsApp and WeChat get an answer faster.
-
-{% include contact.html %}
+<section class="about-section">
+  <div class="about-section-head">
+    <h2>Contact</h2>
+  </div>
+  <p class="about-contact-lead">Email <a href="mailto:wensx0926@gmail.com">wensx0926@gmail.com</a> or find me on <a href="https://www.linkedin.com/in/shuoxun-wen/" target="_blank" rel="noopener external">LinkedIn</a>. For anything about Monash, WhatsApp and WeChat get an answer faster.</p>
+  {% include contact.html %}
+</section>
