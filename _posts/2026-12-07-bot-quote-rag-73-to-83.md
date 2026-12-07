@@ -94,15 +94,40 @@ One practical pitfall showed up right away: reasoning models spent small `max_to
 
 Re-judging all 1,081 answerable replies independently with `deepseek-flash` (0 errors, ~19 s per run at 16x concurrency) confirmed the exact trend: `r2` 69.20% (748/1,081) -> `r5` 78.45% (848/1,081, `chi2 = 57.65`) -> `r6` 79.56% (860/1,081, +138 / -26, net +112, `chi2 = 75.13`).
 
-## 4. Checking the free production model (`qwen/qwen3.8-27b`)
+## 4. Checking the free production models (`qwen/qwen3.8-27b` vs `openai/gpt-oss-120b`)
 
-Before recommending `WXBOT_RAG_PICK=ids` for live WeChat traffic, I ran an 80-question stratified sample (20 hand-written `q*`, 50 generated `g*`, 10 unanswerable) on the production free Groq model (`qwen/qwen3.8-27b`) and compared all four setups under the same `deepseek-flash` judge:
+Before switching live WeChat traffic to `WXBOT_RAG_PICK=ids`, I ran an 80-question stratified sample (20 hand-written `q*`, 50 generated `g*`, 10 unanswerable) across both free Groq models (`qwen/qwen3.8-27b` and `openai/gpt-oss-120b`) and compared all five setups under the same `deepseek-flash` judge:
 
 | Setup (`questions-strat80`, `deepseek-flash` judge) | Answerable (70) | Hand-written `q*` (20) | Generated `g*` (50) | Unanswerable refused (10) | Over 4 s | P50 / P95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | ---: |
 | `r2` baseline (`gemma4:26b`, `ids`) | 72.9% (51/70) | 85.0% (17/20) | 68.0% (34/50) | 80% (8/10) | 0% | 1.24 s / 2.20 s |
 | `r6` (`gemma4:26b`, `ids`) | 78.6% (55/70) | 85.0% (17/20) | 76.0% (38/50) | 80% (8/10) | 0% | 1.60 s / 2.65 s |
-| `r6` (`deepseek-flash`, `ids`) | 77.1% (54/70) | 80.0% (16/20) | 76.0% (38/50) | 80% (8/10) | 0% | 0.76 s / 1.80 s |
-| `r6` (Groq `qwen/qwen3.8-27b` prod free, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 80% (8/10) | 0% (0/80) | 0.75 s / 1.85 s |
+| `r6` (`deepseek-flash`, `ids`) | 77.1% (54/70) | 80.0% (16/20) | 76.0% (38/50) | 80% (8/10) | 0% (0/80) | 0.76 s / 1.80 s |
+| `r6` (Groq `qwen/qwen3.8-27b` free, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 80% (8/10) | 0% (0/80) | 0.75 s / 1.85 s |
+| `r6` (Groq `openai/gpt-oss-120b` free, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 70% (7/10) | 0% (0/80) | 1.10 s / 2.20 s |
 
-On the live free Groq tier with the remote GPU reranker, `r6` kept 0% over-4s replies, 0% uncited drops and 0% timeouts at 0.75 s P50 / 1.85 s P95. With `wechat-bot` PR #128 merged, the next production toggle is switching `.env` from `WXBOT_RAG_PICK=quote` to `WXBOT_RAG_PICK=ids`.
+Between the two free Groq models, `qwen/qwen3.8-27b` (`reasoning_effort: none`) tied `openai/gpt-oss-120b` (`reasoning_effort: low`) at 74.3% while giving higher unanswerable refusal (80% vs 70%), fewer quote cuts (16% vs 20%) and 32% faster latency (0.75 s vs 1.10 s P50). After merging `wechat-bot` PR #128, production kept `qwen/qwen3.8-27b` and switched `.env` to `WXBOT_RAG_PICK=ids` (verified live on the VPS at 0.4 s RAG latency and `/health` `ok: true`).
+
+## 5. Where the ceiling sits: negative `r7` test and a blind 1,038-question audit
+
+To test whether further pipeline complexity could push past 83%, I ran a fifth full 1,208-question round (`r7`) bundling structure-aware guide chunking (repeating table headers and list intros across chunks, re-embedding 690 changed `bge-m3` passages), `PASSAGE_CHARS = 800`, multi-aspect `SYSTEM_IDS` wording, in-budget sync retry, wider `not curated` margins and default bilingual retrieval synonyms. It failed the McNemar gate on both judges:
+
+- `gemma4:26b`: 83.07% (898/1,081), +24 / -23 vs `r6` (net +1, `chi2 = 0.00`).
+- `deepseek-flash`: 79.00% (854/1,081), +21 / -27 vs `r6` (net -6, `chi2 = 0.52`).
+- Longer chunks doubled timeouts from 4 to 8, and the extra prompt wording made the model pick more distracting sentences. `r7` was discarded rather than merged.
+
+Auditing why the remaining 184 errors stayed flat pointed to the eval set itself. Using `deepseek-flash` (`thinking: disabled`, 36.2 s, 0 errors), I ran a blind check across all 1,038 generated answerable `g*` questions showing only `(question, source_page_title, expected_points)` with zero visibility into bot replies or scores:
+
+- `860` questions were self-contained (`ok`; together with the 43 hand-written `q*` questions, `903` clean answerable questions).
+- `169` were `missing_subject`: generated questions that omitted the specific degree, program, event or interview subject (for example `"被封后怎么解除？"`, `"缴费期限是多久？"` for a Taiwan entry permit, or `"ATAR 要多少才能申请？"` without naming the degree).
+- `9` were `outdated_event`: one-off 2020 to 2024 lectures, coffee chats or summits that the `past year` rule is supposed to reject.
+
+Splitting the already-completed `r2` and `r6` runs by this blind audit shows the real accuracy without cherry-picking:
+
+| Subset (100% blind audit) | Count | `r6` Hit@5 | `gemma4:26b` (`r2` -> `r6`) | `deepseek-flash` (`r2` -> `r6`) | Paired McNemar (`r2` -> `r6`) |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| All answerable (raw) | 1,081 | 83.72% | 73.08% -> 82.98% (897) | 69.20% -> 79.56% (860) | `gemma4` `chi2 = 67.28`; `deepseek` `chi2 = 75.13` |
+| Clean self-contained only | 903 | 87.60% | 77.85% -> 87.49% (790) | 73.98% -> 84.50% (763) | `gemma4` +113 / -26 (`chi2 = 53.21`); `deepseek` +116 / -21 (`chi2 = 64.50`) |
+| Flagged (`missing_subject` / `outdated_event`) | 178 | 64.04% | 48.88% -> 60.11% (107) | 44.94% -> 54.49% (97) | Pulled the raw headline down by ~4.5 points |
+
+The cleaned 1,199-question v2 dataset (with all 169 `missing_subject` questions rewritten to include their explicit subject while preserving `original_question`, and the 9 expired one-off events dropped) is now saved alongside the audit report for future evaluations.
