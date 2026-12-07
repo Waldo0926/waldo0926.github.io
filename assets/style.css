@@ -591,8 +591,11 @@ html:lang(zh-Hans) .section-head h2 {
 }
 .prose .table-wrap table { margin: 0; }
 .prose th, .prose td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.prose th:last-child, .prose td:last-child { padding-right: 0; white-space: nowrap; }
-.prose th[style*="text-align: right"], .prose td[style*="text-align: right"] { white-space: nowrap; }
+.prose th:last-child, .prose td:last-child { padding-right: 0; }
+.prose th[style*="text-align: right"],
+.prose td[style*="text-align: right"],
+.prose th[style*="text-align:right"],
+.prose td[style*="text-align:right"] { white-space: nowrap; }
 .prose th { color: var(--muted); font-size: var(--text-sm); font-weight: 600; border-bottom-color: var(--border-strong); }
 .prose table code { padding: 1px 5px; font-size: 0.8125rem; }
 

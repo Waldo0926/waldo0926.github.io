@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
 (async () => {
   const browser = await chromium.launch({headless:true, ...(process.env.PLAYWRIGHT_CHANNEL ? {channel:process.env.PLAYWRIGHT_CHANNEL} : {})});
+  try {
   const page = await browser.newPage();
   const errors=[];
   page.on('pageerror', e=>errors.push(String(e)));
@@ -61,10 +62,12 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
     const tocCheck=await page.evaluate(()=>({
       headings:[...document.querySelectorAll('article.prose h2[id]')].map(h=>h.textContent.trim()),
       toc:[...document.querySelectorAll('aside.toc ol li a')].map(a=>a.textContent.trim()),
-      overflowingTables:[...document.querySelectorAll('.table-wrap')].filter(w=>w.scrollWidth>w.clientWidth+1).length,
+      overflowingTables:[...document.querySelectorAll('.table-wrap')]
+        .map((w,i)=>({i,scrollWidth:w.scrollWidth,clientWidth:w.clientWidth}))
+        .filter(x=>x.scrollWidth>x.clientWidth+1),
     }));
     assert.deepEqual(tocCheck.toc,tocCheck.headings,`toc mismatch ${widePost}`);
-    assert.equal(tocCheck.overflowingTables,0,`desktop table overflow ${widePost}`);
+    assert.equal(tocCheck.overflowingTables.length,0,`desktop table overflow ${widePost}: ${JSON.stringify(tocCheck.overflowingTables)}`);
     await page.setViewportSize({width:390,height:844});
     for(const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials'+(prefix?'-zh':'')+'/', widePost]) {
       const response=await page.goto(`${baseURL}${prefix && !path.startsWith('/2026')?prefix:''}${path}`);
@@ -75,5 +78,7 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
   }
   assert.deepEqual(errors,[]);
   console.log('Passed: bilingual six-direction links, technology/combined filters, NFKC search, URL persistence/reload/reset, article archive, consistent bilingual page widths at 390/1440/1920, live SecureView links, mobile overflow and browser errors');
-  await browser.close();
+  } finally {
+    await browser.close();
+  }
 })().catch(e=>{console.error(e);process.exitCode=1});
