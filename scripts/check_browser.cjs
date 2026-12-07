@@ -55,8 +55,18 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
     assert(await page.locator('#portfolio-empty').isVisible());
     await page.goto(`${baseURL}${prefix}/notes/`);
     assert(await page.locator('a[href*="study-kit-course-materials"]').count()>0);
+    const widePost=`/2026/12/07/bot-quote-rag-73-to-83${prefix?'-zh':''}/`;
+    const wideRes=await page.goto(`${baseURL}${widePost}`);
+    assert.equal(wideRes.status(),200,widePost);
+    const tocCheck=await page.evaluate(()=>({
+      headings:[...document.querySelectorAll('article.prose h2[id]')].map(h=>h.textContent.trim()),
+      toc:[...document.querySelectorAll('aside.toc ol li a')].map(a=>a.textContent.trim()),
+      overflowingTables:[...document.querySelectorAll('.table-wrap')].filter(w=>w.scrollWidth>w.clientWidth+1).length,
+    }));
+    assert.deepEqual(tocCheck.toc,tocCheck.headings,`toc mismatch ${widePost}`);
+    assert.equal(tocCheck.overflowingTables,0,`desktop table overflow ${widePost}`);
     await page.setViewportSize({width:390,height:844});
-    for(const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials'+(prefix?'-zh':'')+'/']) {
+    for(const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials'+(prefix?'-zh':'')+'/', widePost]) {
       const response=await page.goto(`${baseURL}${prefix && !path.startsWith('/2026')?prefix:''}${path}`);
       assert.equal(response.status(),200);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`overflow ${prefix}${path}`);
