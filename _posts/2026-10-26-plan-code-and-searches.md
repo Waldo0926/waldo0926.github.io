@@ -23,7 +23,7 @@ A line of text is easier. It goes through any chat app, including WeChat's file 
 ```
 MH1|<name>|<start year>|<years>|<campus>|<degree>|<periods>|<entries>
 
-MH1|My%20plan|2026|3|Malaysia|C2001|S1;S2|FIT1008@0.0,FIT2004@1.1
+MH1|My%20plan|2026|3|Malaysia|C2001|S1;S2|FIT1045@0.0,FIT2115@1.1
 ```
 
 Periods are short codes. Each entry is `CODE@year.period`, with the year counted from the start year and the period as an index into the list. Text fields are URI-encoded, so the `|` only ever separates fields. I kept it readable instead of compressing it, so a student can see what it says and chat apps do not mangle it with link detection.
