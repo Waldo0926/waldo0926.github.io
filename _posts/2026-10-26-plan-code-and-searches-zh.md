@@ -28,7 +28,7 @@ image: /assets/og/plan-code-and-searches-zh.png
 ```
 MH1|<名称>|<入学年份>|<年数>|<校区>|<专业>|<学期>|<课程>
 
-MH1|My%20plan|2026|3|Malaysia|C2001|S1;S2|FIT1008@0.0,FIT2004@1.1
+MH1|My%20plan|2026|3|Malaysia|C2001|S1;S2|FIT1045@0.0,FIT2115@1.1
 ```
 
 学期用简写
