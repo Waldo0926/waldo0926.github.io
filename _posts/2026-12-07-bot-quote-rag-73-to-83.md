@@ -37,13 +37,13 @@ Running all 1,081 answerable questions through the three retrieval options on th
 
 Every round ran on the same 1,208 questions (1,081 answerable: 43 hand-written `q*` plus 1,038 generated `g*`, and 127 unanswerable), with `gemma4:26b` as both answering model and fixed local judge. Checking prompt lengths also confirmed `gemma4:26b` never hit its 4,096-token context ceiling (max 3,146 tokens in `r2`, max 3,892 tokens once `WXBOT_RAG_LIMIT` moved from 5 to 6).
 
-| Run | Hit@5 (1,081) | Link in reply | Answerable (`gemma4`) | Answerable (`deepseek`) | Unanswerable refused (127) | McNemar vs `r2` (`gemma4`) | P50 / P95 |
+| Run | Hit@5 | Link | Answerable (`gemma4`) | Answerable (`deepseek`) | Refused (127) | McNemar vs `r2` | P50 / P95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- | ---: |
-| `r2` (`main` baseline) | 79.19% (856) | 58% (631) | 73.08% (790) | 69.20% (748) | 67.7% (86) | Baseline | 1.3 s / 2.3 s |
-| `r3` (filter and route fixes) | 79.19% (856) | 62% (668) | 77.61% (839) | N/A | 70.1% (89) | +62 / -13 (+49), `chi2 = 30.72` | 1.4 s / 2.4 s |
-| `r4` (`v2-m3` pool 30, limit 6) | 83.26% (900) | 66% (717) | 80.85% (874) | N/A | 63.8% (81) | +121 / -37 (+84), `chi2 = 43.60` | 1.6 s / 2.7 s |
-| `r5` (topic check, floor 0.05) | 82.52% (892) | 67% (725) | 81.78% (884) | 78.45% (848) | 70.1% (89) | +132 / -38 (+94), `chi2 = 50.88` | 1.6 s / 2.7 s |
-| `r6` (PR #128 final) | 83.72% (905) | 68% (736) | 82.98% (897) | 79.56% (860) | 66.1% (84) | +137 / -30 (+107), `chi2 = 67.28` | 1.7 s / 2.8 s |
+| `r2` (`main`) | 79.19% (856) | 58% (631) | 73.08% (790) | 69.20% (748) | 67.7% (86) | Baseline | 1.3s / 2.3s |
+| `r3` (filters + routing) | 79.19% (856) | 62% (668) | 77.61% (839) | N/A | 70.1% (89) | +62 / -13 (+49), `chi2 = 30.72` | 1.4s / 2.4s |
+| `r4` (`v2-m3` pool 30) | 83.26% (900) | 66% (717) | 80.85% (874) | N/A | 63.8% (81) | +121 / -37 (+84), `chi2 = 43.60` | 1.6s / 2.7s |
+| `r5` (topic, floor 0.05) | 82.52% (892) | 67% (725) | 81.78% (884) | 78.45% (848) | 70.1% (89) | +132 / -38 (+94), `chi2 = 50.88` | 1.6s / 2.7s |
+| `r6` (PR #128) | 83.72% (905) | 68% (736) | 82.98% (897) | 79.56% (860) | 66.1% (84) | +137 / -30 (+107), `chi2 = 67.28` | 1.7s / 2.8s |
 
 Reading the `quotes left out` logs and wrong answers after each run turned up five bugs in the pipeline.
 
@@ -98,13 +98,13 @@ Re-judging all 1,081 answerable replies independently with `deepseek-flash` (0 e
 
 Before switching live WeChat traffic to `WXBOT_RAG_PICK=ids`, I ran an 80-question stratified sample (20 hand-written `q*`, 50 generated `g*`, 10 unanswerable) across both free Groq models (`qwen/qwen3.8-27b` and `openai/gpt-oss-120b`) and compared all five setups under the same `deepseek-flash` judge:
 
-| Setup (`questions-strat80`, `deepseek-flash` judge) | Answerable (70) | Hand-written `q*` (20) | Generated `g*` (50) | Unanswerable refused (10) | Over 4 s | P50 / P95 |
+| Setup (`questions-strat80`, `deepseek-flash` judge) | Answerable (70) | Hand-written `q*` (20) | Generated `g*` (50) | Refused (10) | Over 4s | P50 / P95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | ---: |
-| `r2` baseline (`gemma4:26b`, `ids`) | 72.9% (51/70) | 85.0% (17/20) | 68.0% (34/50) | 80% (8/10) | 0% | 1.24 s / 2.20 s |
-| `r6` (`gemma4:26b`, `ids`) | 78.6% (55/70) | 85.0% (17/20) | 76.0% (38/50) | 80% (8/10) | 0% | 1.60 s / 2.65 s |
-| `r6` (`deepseek-flash`, `ids`) | 77.1% (54/70) | 80.0% (16/20) | 76.0% (38/50) | 80% (8/10) | 0% (0/80) | 0.76 s / 1.80 s |
-| `r6` (Groq `qwen/qwen3.8-27b` free, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 80% (8/10) | 0% (0/80) | 0.75 s / 1.85 s |
-| `r6` (Groq `openai/gpt-oss-120b` free, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 70% (7/10) | 0% (0/80) | 1.10 s / 2.20 s |
+| `r2` baseline (`gemma4:26b`, `ids`) | 72.9% (51/70) | 85.0% (17/20) | 68.0% (34/50) | 80% (8/10) | 0% | 1.24s / 2.20s |
+| `r6` (`gemma4:26b`, `ids`) | 78.6% (55/70) | 85.0% (17/20) | 76.0% (38/50) | 80% (8/10) | 0% | 1.60s / 2.65s |
+| `r6` (`deepseek-flash`, `ids`) | 77.1% (54/70) | 80.0% (16/20) | 76.0% (38/50) | 80% (8/10) | 0% (0/80) | 0.76s / 1.80s |
+| `r6` (Groq `qwen/qwen3.8-27b`, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 80% (8/10) | 0% (0/80) | 0.75s / 1.85s |
+| `r6` (Groq `openai/gpt-oss-120b`, `ids`) | 74.3% (52/70) | 85.0% (17/20) | 70.0% (35/50) | 70% (7/10) | 0% (0/80) | 1.10s / 2.20s |
 
 Between the two free Groq models, `qwen/qwen3.8-27b` (`reasoning_effort: none`) tied `openai/gpt-oss-120b` (`reasoning_effort: low`) at 74.3% while giving higher unanswerable refusal (80% vs 70%), fewer quote cuts (16% vs 20%) and 32% faster latency (0.75 s vs 1.10 s P50). After merging `wechat-bot` PR #128, production kept `qwen/qwen3.8-27b` and switched `.env` to `WXBOT_RAG_PICK=ids` (verified live on the VPS at 0.4 s RAG latency and `/health` `ok: true`).
 
