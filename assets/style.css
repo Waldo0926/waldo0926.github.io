@@ -476,8 +476,8 @@ html:lang(zh-Hans) .section-head h2 {
 
 .post-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 248px;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 36px;
   align-items: start;
   margin-top: 36px;
 }
@@ -518,7 +518,8 @@ html:lang(zh-Hans) .section-head h2 {
   font-size: var(--text-base);
   line-height: 1.78;
 }
-.post-body .prose { max-width: 65ch; }
+.post-body .prose { min-width: 0; }
+.post-body .prose > :not(table):not(.table-wrap):not(.shot):not(.highlighter-rouge):not(pre) { max-width: 65ch; }
 .prose > :first-child { margin-top: 0; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1.2em; }
 .prose ul, .prose ol { padding-left: 1.3em; }
@@ -574,17 +575,24 @@ html:lang(zh-Hans) .section-head h2 {
 
 /* --- tables in posts ------------------------------------------------------- */
 
-.prose table {
-  display: block;
+.prose .table-wrap {
+  width: 100%;
+  margin: 24px 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.prose table {
   width: 100%;
   margin: 24px 0;
   border-collapse: collapse;
   font-size: var(--text-sm);
+  line-height: 1.45;
 }
-.prose th, .prose td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.prose .table-wrap table { margin: 0; }
+.prose th, .prose td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.prose th:last-child, .prose td:last-child { padding-right: 0; }
 .prose th { color: var(--muted); font-size: var(--text-sm); font-weight: 600; border-bottom-color: var(--border-strong); }
-.prose td:last-child { font-family: var(--font-mono); font-size: var(--text-sm); white-space: nowrap; }
+.prose table code { padding: 1px 5px; font-size: 0.8125rem; }
 
 /* --- related & previous / next on a post ----------------------------------- */
 
@@ -602,7 +610,7 @@ html:lang(zh-Hans) .section-head h2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  max-width: calc(100% - 296px);
+  max-width: calc(100% - 256px);
   margin-top: 40px;
   padding-top: 24px;
   border-top: 1px solid var(--border);

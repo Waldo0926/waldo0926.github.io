@@ -43,7 +43,7 @@ layout: default
 
   <div class="post-body">
     <article class="prose">
-      {{ content }}
+      {{ content | replace: '<table>', '<div class="table-wrap"><table>' | replace: '</table>', '</table></div>' }}
     </article>
 
     {%- assign sections = content | split: '<h2 id="' -%}
@@ -52,8 +52,10 @@ layout: default
       <p class="toc-title">{% if zh %}本文目录{% else %}On this page{% endif %}</p>
       <ol>
         {%- for part in sections offset: 1 -%}
-        {%- assign id = part | split: '"' | first -%}
-        {%- assign heading = part | split: '">' | slice: 1 | first | split: '</h2>' | first | strip_html -%}
+        {%- assign before_close = part | split: '</h2>' | first -%}
+        {%- assign id = before_close | split: '"' | first -%}
+        {%- assign tag_end = before_close | split: '>' | first | append: '>' -%}
+        {%- assign heading = before_close | remove_first: tag_end | strip_html -%}
         <li><a href="#{{ id }}">{{ heading }}</a></li>
         {%- endfor -%}
       </ol>
