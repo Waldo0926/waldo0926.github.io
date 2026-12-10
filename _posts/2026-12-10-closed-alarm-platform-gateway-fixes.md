@@ -34,7 +34,7 @@ default_type audio/wav;
 
 `Content-Type` is now decided by `types` and `default_type`, not added with `add_header`. CORS headers and `Access-Control-Expose-Headers` were added so the frontend can read the `Range` related response headers.
 
-The frontend chunk now handles `:443`, the popup is 440px wide, and closing it pauses the player. Requesting a recording through the public domain now returns `200` and `206` with type `audio/wav`. The mobile app still needs someone on site to play one alarm recording to confirm.
+The frontend chunk now handles `:443`, the popup is 440px wide, and closing it pauses the player. Requesting a recording through the public domain now returns `200` and `206` with type `audio/wav`. The site also played an alarm recording in the mobile app and it worked.
 
 ## 2. A read-only account could edit rules
 
@@ -70,7 +70,7 @@ A blocked request does not get HTTP 403. It gets `200` with business code `code=
 
 The frontend changed too. A new `GET /api/readonly-flag` is called once after login. For a read-only account it shows a read-only badge in three languages in the top bar, hides the add, edit, delete, save, restart, bind and upload buttons, and disables switches and upload widgets. Viewing tracks, recordings and details, searching and paging still work.
 
-Hiding buttons is only for the user's benefit. What actually stops writes is the gateway, so even a direct call to a write API returns `只读账号无修改权限` (read-only account cannot modify). This still needs someone on site to log in once as `user1` and once as `admin` to sign it off.
+Hiding buttons is only for the user's benefit. What actually stops writes is the gateway, so even a direct call to a write API returns `只读账号无修改权限` (read-only account cannot modify). The site logged in once as `user1` and once as `admin` to check it: the read-only account could not change anything, and admin actions all worked.
 
 ## 3. No push when the app is in the background, so WhatsApp instead
 

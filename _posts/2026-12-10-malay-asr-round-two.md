@@ -80,7 +80,7 @@ The running `server.py` was no longer the 19:02 version:
 
 A `.~1~` suffix is what GNU `cp` or `mv` leave behind with `--backup=numbered`, so another person's script had replaced the file as root. A colleague in China maintains this service on the same box, and both sides were editing the live file without knowing about each other.
 
-I first backed up the 08:45 version in full, since I did not know what had been added to it, then restored the 19:02 version from `server.py.~1~` and built on top of that. The versions were told apart by byte size and modification time. Who owns `server.py` still has to be agreed with the colleague. It is on the list of open items, otherwise the two sides will keep overwriting each other.
+I first backed up the 08:45 version in full, since I did not know what had been added to it, then restored the 19:02 version from `server.py.~1~` and built on top of that. The versions were told apart by byte size and modification time. Afterwards the colleague and I agreed who looks after `server.py`, so the two sides no longer overwrite each other.
 
 ## 4. Two new filters: steady water noise and building-wide broadcasts
 
