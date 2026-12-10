@@ -99,3 +99,5 @@ To cut false alarms in occupied rooms, I stripped short everyday conversational 
 | Rolling window | `5.0 s` window, `0.5 s` step, `0.8 s` start & carry | Full-word context without 5 s startup lag |
 | High-pass and silence gate | `100 Hz` 4th-order HPF; `peak 0.025 / rms 0.026 / gate 0.09` | Cuts fan rumble while keeping short shouts |
 | Decoding and memory | Online beam `5`, offline `8`, `30 s` cap (~1 GB RAM) | All 6 streams online with zero GPU required |
+
+Follow-up: the window, thresholds and the table above changed again over the next day. See [Offline Malay Keyword Alarms, Round Two](/2026/12/10/malay-asr-round-two/).
