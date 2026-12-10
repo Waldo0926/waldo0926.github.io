@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Student grade classification: moving imputation into CV and checking Macro-F1 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Student grade classification: moving imputation into CV and checking Macro-F1" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Refactoring a FIT1043 student grade prediction notebook into a leakage-safe sklearn Pipeline, auditing 100 GPA/GradeClass mismatches, and why Macro-F1 beat Accuracy." />
+<meta property="og:description" content="Refactoring a FIT1043 student grade prediction notebook into a leakage-safe sklearn Pipeline, auditing 100 GPA/GradeClass mismatches, and why Macro-F1 beat Accuracy." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/student-performance-leakage-macro-f1.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T08:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/student-performance-leakage-macro-f1.png" />
+<meta property="twitter:title" content="Student grade classification: moving imputation into CV and checking Macro-F1" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T08:30:00+08:00","datePublished":"2026-12-06T08:30:00+08:00","description":"Refactoring a FIT1043 student grade prediction notebook into a leakage-safe sklearn Pipeline, auditing 100 GPA/GradeClass mismatches, and why Macro-F1 beat Accuracy.","headline":"Student grade classification: moving imputation into CV and checking Macro-F1","image":"https://blog.secureview.tech/assets/og/student-performance-leakage-macro-f1.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/student-performance-leakage-macro-f1-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Data & ML</span>
+    </p>
+    <h1 class="display post-title">Student grade classification: moving imputation into CV and checking Macro-F1</h1><p class="lede">Refactoring a FIT1043 student grade prediction notebook into a leakage-safe sklearn Pipeline, auditing 100 GPA/GradeClass mismatches, and why Macro-F1 beat Accuracy.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T08:30:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>3 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/student-performance-ml-pipeline" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/student-performance-leakage-macro-f1/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/06/student-performance-leakage-macro-f1-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>My FIT1043 coursework notebook predicted five student grade classes (<code class="language-plaintext highlighter-rouge">A</code>, <code class="language-plaintext highlighter-rouge">B</code>, <code class="language-plaintext highlighter-rouge">C</code>, <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">F</code>) from a 2,100-row course-prepared subset of Kaggle’s Students Performance dataset. The notebook ran end to end, but looking back it had two classic beginner mistakes: imputing missing values before the train/test split and judging an imbalanced dataset mostly by Accuracy.</p>
+
+<p>When I refactored it into <a href="https://github.com/Waldo0926/student-performance-ml-pipeline">student-performance-ml-pipeline</a>, I split deterministic cleaning from learned preprocessing and moved every model comparison onto Macro-F1 and Balanced Accuracy.</p>
+
+<h2 id="auditing-labels-with-gpa-then-dropping-gpa">Auditing labels with <code class="language-plaintext highlighter-rouge">GPA</code>, then dropping <code class="language-plaintext highlighter-rouge">GPA</code></h2>
+
+<p>The dataset carried deliberately injected data-quality errors. <code class="language-plaintext highlighter-rouge">clean_training_frame()</code> in <code class="language-plaintext highlighter-rouge">src/student_performance/data.py</code> runs deterministic checks before any split:</p>
+
+<ul>
+  <li>Input rows: <code class="language-plaintext highlighter-rouge">2,100</code></li>
+  <li>Invalid <code class="language-plaintext highlighter-rouge">Absences</code> rows removed (negative, non-integer, or above 100): <code class="language-plaintext highlighter-rouge">2</code> (leaving <code class="language-plaintext highlighter-rouge">2,098</code> rows)</li>
+  <li><code class="language-plaintext highlighter-rouge">GradeClass</code> vs <code class="language-plaintext highlighter-rouge">GPA</code> threshold mismatches detected and repaired (<code class="language-plaintext highlighter-rouge">A &gt;= 3.5</code>, <code class="language-plaintext highlighter-rouge">B &gt;= 3.0</code>, <code class="language-plaintext highlighter-rouge">C &gt;= 2.5</code>, <code class="language-plaintext highlighter-rouge">D &gt;= 2.0</code>, <code class="language-plaintext highlighter-rouge">F &lt; 2.0</code>): <code class="language-plaintext highlighter-rouge">100</code></li>
+  <li>Missing <code class="language-plaintext highlighter-rouge">StudyTimeWeekly</code> values intentionally left as <code class="language-plaintext highlighter-rouge">NaN</code>: <code class="language-plaintext highlighter-rouge">21</code></li>
+</ul>
+
+<p>Using <code class="language-plaintext highlighter-rouge">GPA</code> to audit and repair <code class="language-plaintext highlighter-rouge">GradeClass</code> is fine because the label definition comes straight from those thresholds. Leaving <code class="language-plaintext highlighter-rouge">GPA</code> inside <code class="language-plaintext highlighter-rouge">X</code>, however, would turn the task into a trivial lookup of the target rule. <code class="language-plaintext highlighter-rouge">select_features_and_target()</code> drops both <code class="language-plaintext highlighter-rouge">StudentID</code> and <code class="language-plaintext highlighter-rouge">GPA</code>, keeping only <code class="language-plaintext highlighter-rouge">Age</code>, <code class="language-plaintext highlighter-rouge">StudyTimeWeekly</code>, <code class="language-plaintext highlighter-rouge">Absences</code>, and <code class="language-plaintext highlighter-rouge">ParentalSupport</code>.</p>
+
+<h2 id="deferring-21-imputations-into-cross-validation-folds">Deferring 21 imputations into cross-validation folds</h2>
+
+<p>Filling those 21 missing <code class="language-plaintext highlighter-rouge">StudyTimeWeekly</code> cells with the full-column median before <code class="language-plaintext highlighter-rouge">train_test_split</code> leaks test-set statistics into training. The fix is small: keep the <code class="language-plaintext highlighter-rouge">NaN</code> values untouched during cleaning and put <code class="language-plaintext highlighter-rouge">SimpleImputer</code> inside a <code class="language-plaintext highlighter-rouge">ColumnTransformer</code> wrapped by a <code class="language-plaintext highlighter-rouge">Pipeline</code> (<code class="language-plaintext highlighter-rouge">src/student_performance/modeling.py</code>):</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numeric_pipe</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+    <span class="n">steps</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"median"</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"scaler"</span><span class="p">,</span> <span class="n">scaler</span><span class="p">),</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+<span class="n">categorical_pipe</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+    <span class="n">steps</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"most_frequent"</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"onehot"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s">"ignore"</span><span class="p">)),</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>Now every fold in 5-fold <code class="language-plaintext highlighter-rouge">StratifiedKFold</code> learns its own training median and scaler parameters without touching the validation fold or the 30% holdout test set.</p>
+
+<h2 id="why-random-forest-won-accuracy-but-lost-macro-f1">Why Random Forest won Accuracy but lost Macro-F1</h2>
+
+<p>On the 630-row stratified test split, the five classes are heavily skewed: <code class="language-plaintext highlighter-rouge">F</code> alone accounts for <code class="language-plaintext highlighter-rouge">338</code> students (53.7%), while <code class="language-plaintext highlighter-rouge">D</code> has <code class="language-plaintext highlighter-rouge">111</code>, <code class="language-plaintext highlighter-rouge">C</code> has <code class="language-plaintext highlighter-rouge">102</code>, <code class="language-plaintext highlighter-rouge">B</code> has <code class="language-plaintext highlighter-rouge">61</code>, and <code class="language-plaintext highlighter-rouge">A</code> has only <code class="language-plaintext highlighter-rouge">18</code>.</p>
+
+<p>Comparing the three pipelines on the same holdout split (<code class="language-plaintext highlighter-rouge">results/metrics.csv</code>):</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th style="text-align: right">Accuracy</th>
+      <th style="text-align: right">Macro-F1</th>
+      <th style="text-align: right">Balanced Accuracy</th>
+      <th style="text-align: right">Class A Recall / F1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Baseline RBF SVM (<code class="language-plaintext highlighter-rouge">StandardScaler</code>)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.714</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.565</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.605</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.667</code> / <code class="language-plaintext highlighter-rouge">0.453</code></td>
+    </tr>
+    <tr>
+      <td>Random Forest (<code class="language-plaintext highlighter-rouge">n_estimators=400</code>)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.721</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.528</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.518</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.222</code> / <code class="language-plaintext highlighter-rouge">0.276</code></td>
+    </tr>
+    <tr>
+      <td>Tuned RBF SVM (<code class="language-plaintext highlighter-rouge">RobustScaler</code>, <code class="language-plaintext highlighter-rouge">C=15</code>, <code class="language-plaintext highlighter-rouge">gamma=0.2</code>)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.727</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.585</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.629</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.722</code> / <code class="language-plaintext highlighter-rouge">0.481</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Looking only at Accuracy makes Random Forest (<code class="language-plaintext highlighter-rouge">0.721</code>) look better than the baseline RBF SVM (<code class="language-plaintext highlighter-rouge">0.714</code>). Per-class reports show why that is misleading: Random Forest achieved <code class="language-plaintext highlighter-rouge">0.941</code> recall on majority class <code class="language-plaintext highlighter-rouge">F</code> (<code class="language-plaintext highlighter-rouge">0.926</code> F1), while missing almost four out of five <code class="language-plaintext highlighter-rouge">A</code> students (<code class="language-plaintext highlighter-rouge">0.222</code> recall, <code class="language-plaintext highlighter-rouge">0.276</code> F1).</p>
+
+<p>Switching model selection in <code class="language-plaintext highlighter-rouge">GridSearchCV</code> to <code class="language-plaintext highlighter-rouge">scoring="f1_macro"</code> across scalers (<code class="language-plaintext highlighter-rouge">StandardScaler</code>, <code class="language-plaintext highlighter-rouge">RobustScaler</code>, <code class="language-plaintext highlighter-rouge">MinMaxScaler</code>, <code class="language-plaintext highlighter-rouge">QuantileTransformer</code>), <code class="language-plaintext highlighter-rouge">C</code>, and <code class="language-plaintext highlighter-rouge">gamma</code> picked <code class="language-plaintext highlighter-rouge">RobustScaler</code>, <code class="language-plaintext highlighter-rouge">C=15.0</code>, and <code class="language-plaintext highlighter-rouge">gamma=0.2</code> (5-fold CV Macro-F1 <code class="language-plaintext highlighter-rouge">0.597</code>). On the holdout test set it raised Macro-F1 to <code class="language-plaintext highlighter-rouge">0.585</code> and Balanced Accuracy to <code class="language-plaintext highlighter-rouge">0.629</code>, lifting class <code class="language-plaintext highlighter-rouge">A</code> recall to <code class="language-plaintext highlighter-rouge">0.722</code> while still improving overall Accuracy to <code class="language-plaintext highlighter-rouge">0.727</code>.</p>
+
+<p>With only four predictors and strong class imbalance, middle grades (<code class="language-plaintext highlighter-rouge">B</code> F1 <code class="language-plaintext highlighter-rouge">0.417</code>, <code class="language-plaintext highlighter-rouge">C</code> F1 <code class="language-plaintext highlighter-rouge">0.520</code>) remain noisy. Even so, keeping preprocessing inside the pipeline and scoring with Macro-F1 turns a notebook full of optimistic shortcuts into something reproducible and honest. Code and results are in <a href="https://github.com/Waldo0926/student-performance-ml-pipeline">student-performance-ml-pipeline</a>.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#auditing-labels-with-gpa-then-dropping-gpa">Auditing labels with GPA, then dropping GPA</a></li><li><a href="#deferring-21-imputations-into-cross-validation-folds">Deferring 21 imputations into cross-validation folds</a></li><li><a href="#why-random-forest-won-accuracy-but-lost-macro-f1">Why Random Forest won Accuracy but lost Macro-F1</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/06/pattern-recognition-numpy-stability/">Numerical stability notes from rewriting six pattern recognition algorithms in NumPy</a></li><li><a href="/2026/12/06/million-row-tweets-streaming-pipeline/">Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/06/attendance-ocr-lato-and-postback/">
+      <span class="more-label">Previous · Attendance Helper</span>
+      <span class="more-title">Lato's capital Z and ASP.NET postbacks: two real bugs from Attendance Helper</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/bike-share-cpp17-forensics/">
+      <span class="more-label">Next · C++</span>
+      <span class="more-title">Eight bugs I found while rewriting a 2021 MFC C++ coursework project</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

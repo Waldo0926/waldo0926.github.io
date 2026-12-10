@@ -1,0 +1,1363 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="3.10.0">Jekyll</generator><link href="https://blog.secureview.tech/feed.xml" rel="self" type="application/atom+xml" /><link href="https://blog.secureview.tech/" rel="alternate" type="text/html" hreflang="en" /><updated>2026-12-10T18:34:55+08:00</updated><id>https://blog.secureview.tech/feed.xml</id><title type="html">Shuoxun Wen</title><subtitle>Projects, code and engineering notes from Shuoxun Wen, Computer Science at Monash University Malaysia.</subtitle><author><name>Shuoxun Wen</name></author><entry xml:lang="zh-Hans"><title type="html">没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送</title><link href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" rel="alternate" type="text/html" title="没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送" /><published>2026-12-10T17:40:00+08:00</published><updated>2026-12-10T17:40:00+08:00</updated><id>https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/"><![CDATA[<p>还是<a href="/2026/12/09/ubuntu-docker-server-hardening-zh/">上一篇加固</a>的那台服务器</p>
+
+<p>上面跑的告警平台后端是厂商给的 <code class="language-plaintext highlighter-rouge">app.jar</code>，用 <code class="language-plaintext highlighter-rouge">class-winter</code> 加过密，反编译不出来，前端也只有打包好的 <code class="language-plaintext highlighter-rouge">dist</code>。能改的只有 Nginx 配置、数据库里的数据和前端静态文件</p>
+
+<p>12-09 下午到 12-10 上午这段时间，现场陆续报上来几个问题，下面四个都是在这个限制下绕过去的</p>
+
+<h2 id="1-报警录音一直显示-000">1. 报警录音一直显示 0:00</h2>
+
+<p>报警管理页点开录音，播放器显示 <code class="language-plaintext highlighter-rouge">0:00 / 0:00</code>，点了没反应。查下来是四个问题叠在一起：</p>
+
+<ol>
+  <li>前端先调 <code class="language-plaintext highlighter-rouge">/api/sys/audio/audio-file-addr</code> 拿录音地址，返回的是 <code class="language-plaintext highlighter-rouge">{"host":"10.10.0.10","port":"9010","path":""}</code>。上一篇用 <code class="language-plaintext highlighter-rouge">sub_filter</code> 改写了 <code class="language-plaintext highlighter-rouge">9005</code> 的内网地址，<code class="language-plaintext highlighter-rouge">9010</code> 这个端口漏了，所以从公网 HTTPS 打开时，页面和 App 拼出来的录音地址都是内网的</li>
+  <li><code class="language-plaintext highlighter-rouge">/audio/</code> 这个 location 里写了 <code class="language-plaintext highlighter-rouge">add_header Content-Type audio/x-wav;</code>。<code class="language-plaintext highlighter-rouge">add_header</code> 不会替换已有的头，响应里于是有两个 <code class="language-plaintext highlighter-rouge">Content-Type</code>：<code class="language-plaintext highlighter-rouge">application/octet-stream</code> 和 <code class="language-plaintext highlighter-rouge">audio/x-wav</code>，再加上 <code class="language-plaintext highlighter-rouge">X-Content-Type-Options: nosniff</code>，浏览器就不播了。同时也没给 <code class="language-plaintext highlighter-rouge">Range</code> 暴露 CORS 头</li>
+  <li>前端拼录音 URL 时没去掉默认的 <code class="language-plaintext highlighter-rouge">:443</code>，弹窗关了也不会暂停 <code class="language-plaintext highlighter-rouge">&lt;audio&gt;</code></li>
+  <li>另外有 6 条历史报警的 <code class="language-plaintext highlighter-rouge">alarm_audio_url</code> 本来就是 <code class="language-plaintext highlighter-rouge">NULL</code>，是后端异步存录音时失败了，这几条修不回来。剩下的 127 条都是完整的 16 kHz 单声道 WAV</li>
+</ol>
+
+<p>Nginx 这边，<code class="language-plaintext highlighter-rouge">/api/</code> 和 <code class="language-plaintext highlighter-rouge">/open/api/</code> 的 <code class="language-plaintext highlighter-rouge">sub_filter</code> 补上了 <code class="language-plaintext highlighter-rouge">"port":"9010"</code> 的改写，公网访问时换成 <code class="language-plaintext highlighter-rouge">443</code>。<code class="language-plaintext highlighter-rouge">/audio/</code> 去掉了 <code class="language-plaintext highlighter-rouge">add_header Content-Type</code>，改成：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">types</span> <span class="p">{</span> <span class="kn">audio/wav</span> <span class="s">wav</span><span class="p">;</span> <span class="kn">audio/mpeg</span> <span class="s">mp3</span><span class="p">;</span> <span class="kn">audio/ogg</span> <span class="s">ogg</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">default_type</span> <span class="nc">audio/wav</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Content-Type</code> 交给 <code class="language-plaintext highlighter-rouge">types</code> 和 <code class="language-plaintext highlighter-rouge">default_type</code> 决定，不再用 <code class="language-plaintext highlighter-rouge">add_header</code> 去加。另外补上 CORS 头和 <code class="language-plaintext highlighter-rouge">Access-Control-Expose-Headers</code>，让前端能拿到 <code class="language-plaintext highlighter-rouge">Range</code> 相关的响应头</p>
+
+<p>前端的 chunk 文件补了 <code class="language-plaintext highlighter-rouge">:443</code> 的处理，弹窗宽度改成 440px，关闭时暂停播放器。改完用公网域名请求录音，返回 <code class="language-plaintext highlighter-rouge">200</code> 和 <code class="language-plaintext highlighter-rouge">206</code>，类型是 <code class="language-plaintext highlighter-rouge">audio/wav</code>。现场在手机 App 上点开带录音的报警也试听过，能正常播放</p>
+
+<h2 id="2-只读账号可以改规则">2. 只读账号可以改规则</h2>
+
+<p>现场要给老师开一个只看不改的账号 <code class="language-plaintext highlighter-rouge">user1</code>。数据库里它绑的角色叫 <code class="language-plaintext highlighter-rouge">User (View Only)</code>（<code class="language-plaintext highlighter-rouge">role_id=3</code>，<code class="language-plaintext highlighter-rouge">role_str=user</code>），<code class="language-plaintext highlighter-rouge">sys_role_perm</code> 里也只给了几个页面的 <code class="language-plaintext highlighter-rouge">:view</code> 权限</p>
+
+<p>但这套系统的权限只管页面路由，规则编辑、设备修改、关键词开关、处理报警这些写接口都没有单独的权限标识，后端也不按角色拦 <code class="language-plaintext highlighter-rouge">POST</code>、<code class="language-plaintext highlighter-rouge">PUT</code>、<code class="language-plaintext highlighter-rouge">DELETE</code>。结果 <code class="language-plaintext highlighter-rouge">user1</code> 登录后编辑按钮都在，点了接口也真的写进了数据库</p>
+
+<p>后端改不了，就在网关拦。做法是加一个很小的 Python 守卫容器 <code class="language-plaintext highlighter-rouge">readonly_guard</code>，接在 Docker 内网 <code class="language-plaintext highlighter-rouge">app_net</code> 上，监听 <code class="language-plaintext highlighter-rouge">8099</code>。它拿请求里的 Bearer Token 去调后端自己的 <code class="language-plaintext highlighter-rouge">GET /sys/user/login/info</code>，得到当前用户，再查 <code class="language-plaintext highlighter-rouge">sys_user_role_relation</code> 和 <code class="language-plaintext highlighter-rouge">sys_role</code>，判断这个人是不是只读角色。管理员账号和 App 用的舍监账号都不受影响</p>
+
+<p>然后在 Nginx 的 <code class="language-plaintext highlighter-rouge">/api/</code> 和 <code class="language-plaintext highlighter-rouge">/open/api/</code> 上挂 <code class="language-plaintext highlighter-rouge">auth_request</code>，结构简化后大概是这样：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="n">/api/</span> <span class="p">{</span>
+    <span class="kn">auth_request</span> <span class="n">/_readonly_guard</span><span class="p">;</span>
+    <span class="kn">error_page</span> <span class="mi">403</span> <span class="p">=</span> <span class="s">@readonly_denied</span><span class="p">;</span>
+    <span class="c1"># 原来的 proxy_pass 和 sub_filter 不变</span>
+<span class="p">}</span>
+
+<span class="k">location</span> <span class="s">@readonly_denied</span> <span class="p">{</span>
+    <span class="kn">default_type</span> <span class="nc">application/json</span><span class="p">;</span>
+    <span class="kn">return</span> <span class="mi">200</span> <span class="s">'</span><span class="p">{</span><span class="kn">"code":405,"msg":"..."</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>守卫的规则：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">GET</code>（包括 WebSocket）、<code class="language-plaintext highlighter-rouge">HEAD</code>、<code class="language-plaintext highlighter-rouge">OPTIONS</code> 放行</li>
+  <li>登录、查询、统计这类 10 个 <code class="language-plaintext highlighter-rouge">POST</code> 路径在白名单里，放行</li>
+  <li>其余 <code class="language-plaintext highlighter-rouge">PUT</code>、<code class="language-plaintext highlighter-rouge">DELETE</code>、<code class="language-plaintext highlighter-rouge">PATCH</code>、<code class="language-plaintext highlighter-rouge">POST</code> 一律拦</li>
+  <li>有些 <code class="language-plaintext highlighter-rouge">GET</code> 也会改状态，比如 <code class="language-plaintext highlighter-rouge">/reboot</code>、启动点云采集、切换摄像头，这几个单独拦</li>
+</ul>
+
+<p>被拦的请求不返回 HTTP 403，而是返回 <code class="language-plaintext highlighter-rouge">200</code>，body 里业务码 <code class="language-plaintext highlighter-rouge">code=405</code>，带中英文提示</p>
+
+<p>原因是前端 Axios 拦截器看到 403 会当成登录失效，直接把人踢回登录页。返回 200 加业务码，前端会按普通错误弹一个提示，人还留在页面上</p>
+
+<p>前端也配合改了一下：新增了一个 <code class="language-plaintext highlighter-rouge">GET /api/readonly-flag</code>，登录后前端调一次，是只读账号就在顶栏显示三语的只读标记，把新增、编辑、删除、保存、重启、绑定、上传这些按钮藏掉，禁用开关和上传组件。查看轨迹、录音、详情、搜索、分页这些照常能用</p>
+
+<p>前端隐藏只是体验上的，真正挡住写操作的是网关，就算绕过页面直接调写接口，拿到的也是 <code class="language-plaintext highlighter-rouge">只读账号无修改权限</code>。现场用 <code class="language-plaintext highlighter-rouge">user1</code> 和 <code class="language-plaintext highlighter-rouge">admin</code> 各登录了一次验收，只读账号改不了东西，管理员的操作都正常</p>
+
+<h2 id="3-app-后台收不到推送改走-whatsapp">3. App 后台收不到推送，改走 WhatsApp</h2>
+
+<p>现场反馈手机 App 开着的时候能看到报警，切到后台或者锁屏就没有任何提示</p>
+
+<p>App 在前台时是通过 WebSocket（<code class="language-plaintext highlighter-rouge">app-alarm-msg-42</code>）拉报警列表，后台提醒要靠后端调 UniPush。查下来：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">uni_push</code> 表里存了 6 个设备的 CID，<code class="language-plaintext highlighter-rouge">application-const.yml</code> 里 UniPush 的凭据也配了，服务器访问 <code class="language-plaintext highlighter-rouge">https://restapi.getui.com/</code> 返回 <code class="language-plaintext highlighter-rouge">200</code></li>
+  <li>但翻了 12-01 到 12-09 连续 9 天的 <code class="language-plaintext highlighter-rouge">sys-info.log</code> 和 <code class="language-plaintext highlighter-rouge">sys-error.log</code>，只有 <code class="language-plaintext highlighter-rouge">/api/sys/uni-app/saveCid</code> 保存 CID 的记录，一次 <code class="language-plaintext highlighter-rouge">uniAppPush</code> 都没执行过，连获取推送 Token 失败的日志都没有。后端报警回调里根本没接推送</li>
+  <li>就算后端会推，马来西亚的安卓手机没有国内厂商的推送通道，App 没集成 FCM 的话，进程被杀以后照样收不到</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">jar</code> 改不了，App 也重新打包不了，就绕开它</p>
+
+<p>候选方案有三个：CallMeBot 免费但只能给单人发；Meta Cloud API；或者自建 whatsmeow 这类 WhatsApp Web 桥，能发群，需要一个号扫码。现场确认后选了自建桥，再加一个轮询数据库的推送容器：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>whatsapp_bridge    go-whatsapp-web-multidevice，只绑 127.0.0.1:3005
+                   Basic Auth，--base-path=/wa-admin，Nginx 反代出去扫码
+whatsapp_notifier  python:3.11-alpine + pymysql
+                   每 3 秒重读 config.json，增量查 alarm_msg
+</code></pre></div></div>
+
+<p>推送容器的逻辑很简单：</p>
+
+<ul>
+  <li>用 <code class="language-plaintext highlighter-rouge">alarm_msg_id &gt; last_alarm_id</code> 做增量轮询，游标存在 <code class="language-plaintext highlighter-rouge">state.json</code></li>
+  <li>第一次启动时把游标直接设成当前最大 ID，不然会把历史报警全部重发一遍</li>
+  <li>新报警出来后最多等 8 秒，等后端把录音路径写进去，再把中英文详情和公网录音链接一起发出去</li>
+  <li><code class="language-plaintext highlighter-rouge">config.json</code> 里没配 <code class="language-plaintext highlighter-rouge">targets</code> 时直接跳过，并且不推进游标，等配好群以后不会漏掉这段时间的报警</li>
+</ul>
+
+<p>这条路走的是非官方的 WhatsApp Web 协议，有被封号的可能，扫码用的是一个平时不用的备用号。<code class="language-plaintext highlighter-rouge">/wa-admin</code> 没授权时返回 <code class="language-plaintext highlighter-rouge">401</code>，等群配好以后也可以把这个公网入口关掉</p>
+
+<p>12-10 又补了一个小问题</p>
+
+<p>前一天晚上数据库里设备的 <code class="language-plaintext highlighter-rouge">location_desc</code> 被改成了更短的写法，推送容器里按完整名字查的英文地点字典就对不上，WhatsApp 里的英文地点直接显示成马来文。字典里把 4 个缩短后的写法和完整写法都加上，重建容器就好了</p>
+
+<h2 id="4-三语显示只做在前端">4. 三语显示只做在前端</h2>
+
+<p>后台的规则名、原子规则参数、默认报警音、楼栋楼层房间和设备名，在 MySQL 里全是马来文。马来方的老师看着没问题，国内同事切到中文或英文界面以后，配规则时看不懂</p>
+
+<p>数据库不能改成中文，马来方的老师和手机 App 都直接读这些字段。所以在前端加了一个不改原数据的翻译层 <code class="language-plaintext highlighter-rouge">ui-v2.js</code>：</p>
+
+<ul>
+  <li>按 <code class="language-plaintext highlighter-rouge">localStorage.getItem("language")</code> 判断当前语言（<code class="language-plaintext highlighter-rouge">zh-CN</code>、<code class="language-plaintext highlighter-rouge">en-US</code> 或马来语）</li>
+  <li>只改页面上显示的文字：5 条复杂规则、5 条原子规则、18 个原子规则参数、5 种默认报警音、<code class="language-plaintext highlighter-rouge">&lt;el-select&gt;</code> 的选项，以及楼栋楼层房间的 <code class="language-plaintext highlighter-rouge">.el-cascader</code> 多级路径</li>
+  <li>可以编辑的 <code class="language-plaintext highlighter-rouge">&lt;input&gt;</code> 保留原值不动，在下面加一行 <code class="language-plaintext highlighter-rouge">.i18n-hint</code> 提示对应的中文或英文，保存回去的还是马来文原文</li>
+  <li>报警详情里的单位原来是乱码 <code class="language-plaintext highlighter-rouge">Mikrogram setiap meter padu??g/m?</code>，顺手改成 <code class="language-plaintext highlighter-rouge">μg/m³</code></li>
+</ul>
+
+<p>新版本靠 <code class="language-plaintext highlighter-rouge">index.html</code> 里的 <code class="language-plaintext highlighter-rouge">?v=</code> 版本号让浏览器重新拉文件</p>
+
+<p>12-10 早上发现 <code class="language-plaintext highlighter-rouge">index.html</code> 在前一天 20:36:08 被人回滚过，不再引用 <code class="language-plaintext highlighter-rouge">ui-v2.js</code> 和 <code class="language-plaintext highlighter-rouge">ui-v2.css</code>，三语和布局修正一起没了，跟<a href="/2026/12/10/malay-asr-round-two-zh/">另一篇</a>里 <code class="language-plaintext highlighter-rouge">server.py</code> 被覆盖是同一类问题。从备份目录恢复后，版本号改到 <code class="language-plaintext highlighter-rouge">?v=20261210a</code>，加只读模式时又改成 <code class="language-plaintext highlighter-rouge">?v=20261210b</code></p>
+
+<h2 id="每一步都留了备份">每一步都留了备份</h2>
+
+<p>这几处改动都在 <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code> 里写了时间、备份路径和验证结果，Nginx 每次改完先 <code class="language-plaintext highlighter-rouge">nginx -t</code>，JS 每次改完先 <code class="language-plaintext highlighter-rouge">node --check</code>，再用 <code class="language-plaintext highlighter-rouge">curl</code> 看一遍公网返回。这台机器上不止我一个人在改，有了这些记录，出问题时至少知道哪个文件在什么时候变过，可以按备份退回去</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Nginx" /><category term="Docker" /><category term="Python" /><category term="MySQL" /><category term="JavaScript" /><summary type="html"><![CDATA[后端是加密过的 jar，没有源码，只能在 Nginx 和前端静态文件上动手：修好一直 0:00 的报警录音，用 auth_request 给只读账号拦住写操作，App 后台推送不工作就自己搭 WhatsApp 推送，再在前端加一层三语显示]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</title><link href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/" rel="alternate" type="text/html" title="An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts" /><published>2026-12-10T17:40:00+08:00</published><updated>2026-12-10T17:40:00+08:00</updated><id>https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/"><![CDATA[<p>This is the same server as the <a href="/2026/12/09/ubuntu-docker-server-hardening/">hardening post</a>.</p>
+
+<p>The alarm platform’s backend is a vendor <code class="language-plaintext highlighter-rouge">app.jar</code> encrypted with <code class="language-plaintext highlighter-rouge">class-winter</code>, so it cannot be decompiled, and the frontend only exists as a built <code class="language-plaintext highlighter-rouge">dist</code> folder. The only things I can change are the Nginx config, the data in the database and the frontend’s static files.</p>
+
+<p>Between the afternoon of 9 Dec and the morning of 10 Dec several issues came in from the site. The four below were all worked around within that limit.</p>
+
+<h2 id="1-alarm-recordings-stuck-at-000">1. Alarm recordings stuck at 0:00</h2>
+
+<p>Opening a recording on the alarm page showed <code class="language-plaintext highlighter-rouge">0:00 / 0:00</code> and nothing played. Four problems were stacked together:</p>
+
+<ol>
+  <li>The frontend first calls <code class="language-plaintext highlighter-rouge">/api/sys/audio/audio-file-addr</code> for the recording address, which returns <code class="language-plaintext highlighter-rouge">{"host":"10.10.0.10","port":"9010","path":""}</code>. The hardening post used <code class="language-plaintext highlighter-rouge">sub_filter</code> to rewrite the internal address for <code class="language-plaintext highlighter-rouge">9005</code> but missed <code class="language-plaintext highlighter-rouge">9010</code>, so over public HTTPS both the page and the app built recording URLs that pointed into the LAN.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">/audio/</code> location had <code class="language-plaintext highlighter-rouge">add_header Content-Type audio/x-wav;</code>. <code class="language-plaintext highlighter-rouge">add_header</code> does not replace an existing header, so responses carried two <code class="language-plaintext highlighter-rouge">Content-Type</code> headers, <code class="language-plaintext highlighter-rouge">application/octet-stream</code> and <code class="language-plaintext highlighter-rouge">audio/x-wav</code>. With <code class="language-plaintext highlighter-rouge">X-Content-Type-Options: nosniff</code> on top, the browser refused to play. There were also no CORS headers exposing <code class="language-plaintext highlighter-rouge">Range</code>.</li>
+  <li>The frontend did not strip the default <code class="language-plaintext highlighter-rouge">:443</code> when building the URL, and closing the popup did not pause the <code class="language-plaintext highlighter-rouge">&lt;audio&gt;</code> element.</li>
+  <li>Separately, 6 old alarms have <code class="language-plaintext highlighter-rouge">alarm_audio_url</code> set to <code class="language-plaintext highlighter-rouge">NULL</code> because the backend failed to save the recording. Those cannot be recovered. The other 127 are complete 16 kHz mono WAV files.</li>
+</ol>
+
+<p>In Nginx, the <code class="language-plaintext highlighter-rouge">sub_filter</code> rules for <code class="language-plaintext highlighter-rouge">/api/</code> and <code class="language-plaintext highlighter-rouge">/open/api/</code> now also rewrite <code class="language-plaintext highlighter-rouge">"port":"9010"</code>, to <code class="language-plaintext highlighter-rouge">443</code> for public requests. <code class="language-plaintext highlighter-rouge">/audio/</code> no longer uses <code class="language-plaintext highlighter-rouge">add_header Content-Type</code> and has this instead:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">types</span> <span class="p">{</span> <span class="kn">audio/wav</span> <span class="s">wav</span><span class="p">;</span> <span class="kn">audio/mpeg</span> <span class="s">mp3</span><span class="p">;</span> <span class="kn">audio/ogg</span> <span class="s">ogg</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">default_type</span> <span class="nc">audio/wav</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Content-Type</code> is now decided by <code class="language-plaintext highlighter-rouge">types</code> and <code class="language-plaintext highlighter-rouge">default_type</code>, not added with <code class="language-plaintext highlighter-rouge">add_header</code>. CORS headers and <code class="language-plaintext highlighter-rouge">Access-Control-Expose-Headers</code> were added so the frontend can read the <code class="language-plaintext highlighter-rouge">Range</code> related response headers.</p>
+
+<p>The frontend chunk now handles <code class="language-plaintext highlighter-rouge">:443</code>, the popup is 440px wide, and closing it pauses the player. Requesting a recording through the public domain now returns <code class="language-plaintext highlighter-rouge">200</code> and <code class="language-plaintext highlighter-rouge">206</code> with type <code class="language-plaintext highlighter-rouge">audio/wav</code>. The site also played an alarm recording in the mobile app and it worked.</p>
+
+<h2 id="2-a-read-only-account-could-edit-rules">2. A read-only account could edit rules</h2>
+
+<p>The site wanted a view-only account, <code class="language-plaintext highlighter-rouge">user1</code>, for teachers. In the database its role is <code class="language-plaintext highlighter-rouge">User (View Only)</code> (<code class="language-plaintext highlighter-rouge">role_id=3</code>, <code class="language-plaintext highlighter-rouge">role_str=user</code>), and <code class="language-plaintext highlighter-rouge">sys_role_perm</code> only gives it <code class="language-plaintext highlighter-rouge">:view</code> on a few pages.</p>
+
+<p>The trouble is that permissions in this system only cover page routes. The write APIs for editing rules, changing devices, toggling keywords and handling alarms have no permission keys of their own, and the backend does not block <code class="language-plaintext highlighter-rouge">POST</code>, <code class="language-plaintext highlighter-rouge">PUT</code> or <code class="language-plaintext highlighter-rouge">DELETE</code> by role. So <code class="language-plaintext highlighter-rouge">user1</code> could see every edit button, and clicking them really wrote to the database.</p>
+
+<p>The backend could not be changed, so the check went into the gateway. I added a small Python guard container, <code class="language-plaintext highlighter-rouge">readonly_guard</code>, on the Docker network <code class="language-plaintext highlighter-rouge">app_net</code>, listening on <code class="language-plaintext highlighter-rouge">8099</code>. It takes the Bearer token from the request, calls the backend’s own <code class="language-plaintext highlighter-rouge">GET /sys/user/login/info</code> to get the current user, then looks up <code class="language-plaintext highlighter-rouge">sys_user_role_relation</code> and <code class="language-plaintext highlighter-rouge">sys_role</code> to decide whether that user is read-only. Admin accounts and the warden accounts used by the app are not affected.</p>
+
+<p>Then <code class="language-plaintext highlighter-rouge">auth_request</code> goes on <code class="language-plaintext highlighter-rouge">/api/</code> and <code class="language-plaintext highlighter-rouge">/open/api/</code> in Nginx. Simplified, it looks like this:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="n">/api/</span> <span class="p">{</span>
+    <span class="kn">auth_request</span> <span class="n">/_readonly_guard</span><span class="p">;</span>
+    <span class="kn">error_page</span> <span class="mi">403</span> <span class="p">=</span> <span class="s">@readonly_denied</span><span class="p">;</span>
+    <span class="c1"># existing proxy_pass and sub_filter unchanged</span>
+<span class="p">}</span>
+
+<span class="k">location</span> <span class="s">@readonly_denied</span> <span class="p">{</span>
+    <span class="kn">default_type</span> <span class="nc">application/json</span><span class="p">;</span>
+    <span class="kn">return</span> <span class="mi">200</span> <span class="s">'</span><span class="p">{</span><span class="kn">"code":405,"msg":"..."</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>The guard’s rules:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">GET</code> (WebSocket included), <code class="language-plaintext highlighter-rouge">HEAD</code> and <code class="language-plaintext highlighter-rouge">OPTIONS</code> pass.</li>
+  <li>10 <code class="language-plaintext highlighter-rouge">POST</code> paths for login, queries and statistics are on an allow list and pass.</li>
+  <li>Every other <code class="language-plaintext highlighter-rouge">PUT</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">PATCH</code> and <code class="language-plaintext highlighter-rouge">POST</code> is blocked.</li>
+  <li>A few <code class="language-plaintext highlighter-rouge">GET</code> requests change state, such as <code class="language-plaintext highlighter-rouge">/reboot</code>, starting point cloud capture and switching cameras. Those are blocked one by one.</li>
+</ul>
+
+<p>A blocked request does not get HTTP 403. It gets <code class="language-plaintext highlighter-rouge">200</code> with business code <code class="language-plaintext highlighter-rouge">code=405</code> and a message in Chinese and English. The frontend’s Axios interceptor treats 403 as an expired login and throws the user back to the login page. With 200 and a business code, the frontend shows a normal error toast and the user stays where they are.</p>
+
+<p>The frontend changed too. A new <code class="language-plaintext highlighter-rouge">GET /api/readonly-flag</code> is called once after login. For a read-only account it shows a read-only badge in three languages in the top bar, hides the add, edit, delete, save, restart, bind and upload buttons, and disables switches and upload widgets. Viewing tracks, recordings and details, searching and paging still work.</p>
+
+<p>Hiding buttons is only for the user’s benefit. What actually stops writes is the gateway, so even a direct call to a write API returns <code class="language-plaintext highlighter-rouge">只读账号无修改权限</code> (read-only account cannot modify). The site logged in once as <code class="language-plaintext highlighter-rouge">user1</code> and once as <code class="language-plaintext highlighter-rouge">admin</code> to check it: the read-only account could not change anything, and admin actions all worked.</p>
+
+<h2 id="3-no-push-when-the-app-is-in-the-background-so-whatsapp-instead">3. No push when the app is in the background, so WhatsApp instead</h2>
+
+<p>The site reported that the mobile app showed alarms while it was open, but nothing at all once it was in the background or the phone was locked.</p>
+
+<p>In the foreground the app pulls the alarm list over WebSocket (<code class="language-plaintext highlighter-rouge">app-alarm-msg-42</code>). Background alerts depend on the backend calling UniPush. What I found:</p>
+
+<ul>
+  <li>The <code class="language-plaintext highlighter-rouge">uni_push</code> table held CIDs for 6 devices, <code class="language-plaintext highlighter-rouge">application-const.yml</code> had UniPush credentials, and the server could reach <code class="language-plaintext highlighter-rouge">https://restapi.getui.com/</code> with a <code class="language-plaintext highlighter-rouge">200</code>.</li>
+  <li>But across 9 days of <code class="language-plaintext highlighter-rouge">sys-info.log</code> and <code class="language-plaintext highlighter-rouge">sys-error.log</code>, from 1 Dec to 9 Dec, there were only records of <code class="language-plaintext highlighter-rouge">/api/sys/uni-app/saveCid</code> saving CIDs. <code class="language-plaintext highlighter-rouge">uniAppPush</code> never ran once, and there was not even a log of a failed token request. The backend’s alarm callback simply never calls push.</li>
+  <li>Even if it did, Android phones in Malaysia do not have the Chinese vendors’ push channels. Without FCM in the app, nothing arrives once the process is killed.</li>
+</ul>
+
+<p>The jar could not be changed and the app could not be rebuilt, so this went around both.</p>
+
+<p>There were three candidates: CallMeBot, free but only to one person; Meta Cloud API; or a self-hosted WhatsApp Web bridge such as whatsmeow, which can post to groups and needs a number to scan a QR code. After the site agreed, I went with the self-hosted bridge plus a container that polls the database:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>whatsapp_bridge    go-whatsapp-web-multidevice, bound to 127.0.0.1:3005 only
+                   Basic Auth, --base-path=/wa-admin, proxied by Nginx for QR login
+whatsapp_notifier  python:3.11-alpine + pymysql
+                   rereads config.json every 3 s, polls alarm_msg incrementally
+</code></pre></div></div>
+
+<p>The notifier is simple:</p>
+
+<ul>
+  <li>It polls with <code class="language-plaintext highlighter-rouge">alarm_msg_id &gt; last_alarm_id</code> and keeps the cursor in <code class="language-plaintext highlighter-rouge">state.json</code>.</li>
+  <li>On first start it sets the cursor to the current max ID, otherwise every old alarm would be sent again.</li>
+  <li>For a new alarm it waits up to 8 seconds for the backend to write the recording path, then sends the details in Chinese and English with a public link to the recording.</li>
+  <li>If <code class="language-plaintext highlighter-rouge">config.json</code> has no <code class="language-plaintext highlighter-rouge">targets</code>, it skips sending and does not move the cursor, so alarms from before the group is set up are not lost.</li>
+</ul>
+
+<p>This uses the unofficial WhatsApp Web protocol, which can get a number banned. The QR code was scanned with a spare number that is not used for anything else. <code class="language-plaintext highlighter-rouge">/wa-admin</code> returns <code class="language-plaintext highlighter-rouge">401</code> without credentials, and once the group is set up that public entry can be removed.</p>
+
+<p>One more fix came on 10 Dec. The night before, the <code class="language-plaintext highlighter-rouge">location_desc</code> of the devices in the database had been changed to shorter names. The notifier’s English location dictionary was keyed on the full names, so it missed and WhatsApp showed the location in Malay. Adding both the 4 short names and the full names to the dictionary and rebuilding the container fixed it.</p>
+
+<h2 id="4-three-languages-in-the-frontend-only">4. Three languages, in the frontend only</h2>
+
+<p>Rule names, atomic rule parameters, default alarm sounds, building, floor and room names and device names are all stored in Malay in MySQL. That is fine for the Malaysian teachers, but colleagues in China switching the interface to Chinese or English could not make sense of the rules they were editing.</p>
+
+<p>The database cannot be translated, because the teachers and the mobile app read those fields directly. So I added a translation layer in the frontend, <code class="language-plaintext highlighter-rouge">ui-v2.js</code>, that leaves the data alone:</p>
+
+<ul>
+  <li>It reads <code class="language-plaintext highlighter-rouge">localStorage.getItem("language")</code> for the current language (<code class="language-plaintext highlighter-rouge">zh-CN</code>, <code class="language-plaintext highlighter-rouge">en-US</code> or Malay).</li>
+  <li>It only changes displayed text: 5 complex rules, 5 atomic rules, 18 atomic rule parameters, 5 default alarm sounds, <code class="language-plaintext highlighter-rouge">&lt;el-select&gt;</code> options, and the multi-level <code class="language-plaintext highlighter-rouge">.el-cascader</code> paths for buildings, floors and rooms.</li>
+  <li>Editable <code class="language-plaintext highlighter-rouge">&lt;input&gt;</code> fields keep their original value, with a <code class="language-plaintext highlighter-rouge">.i18n-hint</code> line underneath showing the Chinese or English. What gets saved is still the Malay original.</li>
+  <li>The unit in alarm details used to be garbled as <code class="language-plaintext highlighter-rouge">Mikrogram setiap meter padu??g/m?</code> and now shows <code class="language-plaintext highlighter-rouge">μg/m³</code>.</li>
+</ul>
+
+<p>New versions reach browsers through the <code class="language-plaintext highlighter-rouge">?v=</code> query in <code class="language-plaintext highlighter-rouge">index.html</code>.</p>
+
+<p>On the morning of 10 Dec I found that <code class="language-plaintext highlighter-rouge">index.html</code> had been rolled back at 20:36:08 the day before. It no longer loaded <code class="language-plaintext highlighter-rouge">ui-v2.js</code> or <code class="language-plaintext highlighter-rouge">ui-v2.css</code>, so the translations and the layout fixes were both gone. It is the same kind of problem as the overwritten <code class="language-plaintext highlighter-rouge">server.py</code> in the <a href="/2026/12/10/malay-asr-round-two/">other post</a>. After restoring from the backup folder the version became <code class="language-plaintext highlighter-rouge">?v=20261210a</code>, and <code class="language-plaintext highlighter-rouge">?v=20261210b</code> when read-only mode went in.</p>
+
+<h2 id="every-step-has-a-backup">Every step has a backup</h2>
+
+<p>Each of these changes is written up in <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code> with the time, backup path and check result. Nginx changes go through <code class="language-plaintext highlighter-rouge">nginx -t</code> first, JS changes through <code class="language-plaintext highlighter-rouge">node --check</code>, and then <code class="language-plaintext highlighter-rouge">curl</code> checks what the public domain returns. I am not the only person changing this machine, so with these records I at least know which file changed when, and can roll back from the backups.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Nginx" /><category term="Docker" /><category term="Python" /><category term="MySQL" /><category term="JavaScript" /><summary type="html"><![CDATA[The backend is an encrypted jar with no source, so every fix had to live in Nginx and the frontend's static files: alarm recordings stuck at 0:00, an auth_request gate that stops a read-only account from writing, WhatsApp alerts in place of an app push that never fired, and a three-language layer in the frontend.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</title><link href="https://blog.secureview.tech/2026/12/10/malay-asr-round-two-zh/" rel="alternate" type="text/html" title="离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py" /><published>2026-12-10T17:30:00+08:00</published><updated>2026-12-10T17:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/10/malay-asr-round-two-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/10/malay-asr-round-two-zh/"><![CDATA[<p><a href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/">上一篇</a>写的是 12-09 中午的状态：<code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> 在 CPU 上跑起来，加了双门限静音门控和 N-best 关键词提权。上线之后一天多又改了三轮，参数和上一篇的表已经对不上了，这篇把后面的过程记下来</p>
+
+<p>服务器上有一份运维日志 <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code>，每次改动都写了时间、备份路径和验证结果，下面的时间点和数字都来自这份日志</p>
+
+<h2 id="1-下午的误报风声和撞击声被拉成了关键词">1. 下午的误报：风声和撞击声被拉成了关键词</h2>
+
+<p>12-09 14:46 到 14:55，房间里没人说话，系统却报了几次 <code class="language-plaintext highlighter-rouge">tolong</code> 和 <code class="language-plaintext highlighter-rouge">bodoh</code>，14:49 还有一条 PM10 突变报警</p>
+
+<p>把这几条报警的录音（#134 到 #139）拿出来做频谱和 N-best 回放，问题有四个：</p>
+
+<ul>
+  <li>#136 和 #138 在 300 到 3400 Hz 人声频段的 RMS 只有 0.0097 到 0.0110，但 20 到 250 Hz 低频占了 49% 到 54%，基本就是风吹麦克风和东西掉落的撞击声。上一篇的门控主要看 peak，一次撞击就能冲过 <code class="language-plaintext highlighter-rouge">0.025 / 0.09</code></li>
+  <li><code class="language-plaintext highlighter-rouge">select_best_hypothesis()</code> 的关键词提权下限是 <code class="language-plaintext highlighter-rouge">0.0015</code>，噪声段的空白概率很高，里面一个 0.15% 的候选也会被拉成关键词输出</li>
+  <li>流式那条路单个窗口命中就直接推给 Java 后端落库，报警之后也没有冷却，喇叭自己的声音会再被收进去</li>
+  <li>数据库 <code class="language-plaintext highlighter-rouge">funasr_recognition</code> 里开着一个日常词 <code class="language-plaintext highlighter-rouge">lauk</code>（菜），PM10 增长率规则的 <code class="language-plaintext highlighter-rouge">trigger_times_threshold=1</code>，一次采样毛刺就报</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">server.py</code> 这边加了五道检查：</p>
+
+<ul>
+  <li>高通从 100 Hz 提到 150 Hz</li>
+  <li>300 到 3400 Hz 人声频带做多帧 VAD，要连续 10 个以上 20 ms 帧超过按设备自适应底噪的 2.6 倍</li>
+  <li>算 20 到 250 Hz 低频和人声频带的能量比，<code class="language-plaintext highlighter-rouge">sp / (low + sp)</code> 低于 0.42 就丢掉</li>
+  <li>概率门槛改成 <code class="language-plaintext highlighter-rouge">MIN_TRANSCRIPT_PROB=0.08</code>、<code class="language-plaintext highlighter-rouge">MIN_KEYWORD_PROB=0.12</code>、<code class="language-plaintext highlighter-rouge">MAX_EMPTY_FOR_KW=0.25</code>；流式单窗概率要到 0.28，或者连续两个滑窗都命中才上报</li>
+  <li>关键词报警之后 6 秒内不再处理，避开喇叭回声</li>
+</ul>
+
+<p>0.0015 的强行提权去掉了，关键词匹配改成整词边界的正则</p>
+
+<p>数据库那边把 <code class="language-plaintext highlighter-rouge">lauk</code> 设成 <code class="language-plaintext highlighter-rouge">flag=0</code>，关键词规则的冷却从 10 秒调到 20 秒，PM10 规则改成连续 2 次超限才报。改完用 <code class="language-plaintext highlighter-rouge">server.transcribe_pcm</code> 离线回放 #134 到 #139，误报数是 0</p>
+
+<h2 id="2-傍晚的漏报5-秒窗口把-1-秒的词稀释了">2. 傍晚的漏报：5 秒窗口把 1 秒的词稀释了</h2>
+
+<p>门限收紧之后，17:30 到 17:49 现场同事在两台监测器下面测试，一部分词没报。规则本身没问题：17:32 和 17:38 的 <code class="language-plaintext highlighter-rouge">pukul</code>、17:40 的 <code class="language-plaintext highlighter-rouge">anjing</code> 都正常报了。漏掉的几次叠加了四个原因：</p>
+
+<ol>
+  <li>CPU 模式下流式窗口 <code class="language-plaintext highlighter-rouge">ONLINE_SEGMENT_SEC</code> 默认 5.0 秒，喊一个 1 秒的词，窗口里另外 4 秒是环境声，概率掉到 0.12 到 0.15，刚好卡在新门限下面</li>
+  <li>17:36:39 和 17:36:41 两次都命中了 <code class="language-plaintext highlighter-rouge">bodoh</code>（0.145 和 0.124），本来够二次确认，但中间那个 0.5 秒窗口输出了 <code class="language-plaintext highlighter-rouge">buluh</code>，旧逻辑看到非关键词就把 <code class="language-plaintext highlighter-rouge">pending_online_kw</code> 清空了</li>
+  <li>测试用的高频词 <code class="language-plaintext highlighter-rouge">babi</code> 在数据库里是 <code class="language-plaintext highlighter-rouge">flag=0</code>，#215 现场喊了也不可能命中</li>
+  <li>设备装在 3 到 4 米高的天花板上，下午定的 <code class="language-plaintext highlighter-rouge">HPF=150Hz</code>、<code class="language-plaintext highlighter-rouge">VAD_ABS_FRAME_RMS=0.038</code> 对远一点的正常音量偏严</li>
+</ol>
+
+<p>19:02 的校准版改了这些：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>参数</th>
+      <th>14:46 防误报版</th>
+      <th>19:02 校准版</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_SEGMENT_SEC</code></td>
+      <td>5.0 s</td>
+      <td>2.5 s</td>
+    </tr>
+    <tr>
+      <td>高通</td>
+      <td>150 Hz</td>
+      <td>100 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_ABS_FRAME_RMS</code></td>
+      <td>0.038</td>
+      <td>0.028</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_SNR_MULT</code></td>
+      <td>2.6</td>
+      <td>2.2</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_MIN_ACTIVE_FRAMES</code></td>
+      <td>10</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MIN_KEYWORD_PROB</code></td>
+      <td>0.12</td>
+      <td>0.07</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_INSTANT_KW_PROB</code></td>
+      <td>0.28</td>
+      <td>0.16</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MAX_EMPTY_FOR_KW</code></td>
+      <td>0.25</td>
+      <td>0.35</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_CONFIRM_WINDOW</code></td>
+      <td>无</td>
+      <td>3.5 s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">ONLINE_CONFIRM_WINDOW</code> 的意思是候选关键词在 3.5 秒内不会因为中间出现一个别的词就被清掉，<code class="language-plaintext highlighter-rouge">babi</code> 也重新打开了</p>
+
+<p>验证还是离线回放：14:46 那批误报样本保持 0 误报，#215（<code class="language-plaintext highlighter-rouge">babi</code>）、#220（<code class="language-plaintext highlighter-rouge">anjing</code>）、#224（<code class="language-plaintext highlighter-rouge">anjing</code> 加 <code class="language-plaintext highlighter-rouge">pukul</code>）和一段 <code class="language-plaintext highlighter-rouge">tolong</code> 都能稳定检出</p>
+
+<p>一天里门限先收紧再放宽，是因为下午手上只有误报样本，傍晚才有漏报样本。只用一边的录音调参数，很容易调过头</p>
+
+<h2 id="3-第二天早上-48-条误报serverpy-被覆盖回旧版">3. 第二天早上 48 条误报：server.py 被覆盖回旧版</h2>
+
+<p>12-10 早上一看，05:51 到 06:28 有 28 条误报，07:46 到 08:36 又有 20 条，第一段时间正好是 Subuh（晨礼）广播，整栋楼的喇叭都在响</p>
+
+<p>查文件才发现跑着的 <code class="language-plaintext highlighter-rouge">server.py</code> 已经不是 19:02 那版了：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026-12-09 23:10~23:13  server.py 被换成 15:01 的旧版（27302 字节，防误报改造之前）
+                        19:02 校准版被改名成 server.py.~1~（35455 字节）
+2026-12-10 08:30/08:45  又有一次写入，基于 15:01 旧版的 keyword-confirm-v2（29583 字节）
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">.~1~</code> 这种后缀是 GNU <code class="language-plaintext highlighter-rouge">cp</code>/<code class="language-plaintext highlighter-rouge">mv</code> 开了 <code class="language-plaintext highlighter-rouge">--backup=numbered</code> 才会留下的，说明是另一个人的脚本以 root 直接把文件换掉了。服务器上同时有国内同事在维护这个服务，两边都直接改线上文件，谁也不知道对方改过</p>
+
+<p>处理顺序是先把 08:45 那版完整备份（不清楚对方加了什么，不能直接丢），再从 <code class="language-plaintext highlighter-rouge">server.py.~1~</code> 恢复 19:02 版，在它上面继续加固。几个版本是靠字节数和修改时间认出来的。之后和同事把 <code class="language-plaintext highlighter-rouge">server.py</code> 的分工定了下来，两边不会再互相覆盖</p>
+
+<h2 id="4-两层新过滤稳态水声和全楼广播">4. 两层新过滤：稳态水声和全楼广播</h2>
+
+<p>早上那 48 条误报里，有两类是 19:02 版本身也挡不住的</p>
+
+<p>一类是淋浴水流和排风扇。这种声音能量够大，也落在人声频带里，但非常平稳</p>
+
+<p>在 <code class="language-plaintext highlighter-rouge">has_speech_activity</code> 里加了一个平滑度判断（Layer A+）：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 帧 RMS 的分位数和变异系数
+</span><span class="k">if</span> <span class="n">p20</span> <span class="o">&gt;=</span> <span class="mf">0.025</span> <span class="ow">and</span> <span class="n">p90</span> <span class="o">/</span> <span class="n">p20</span> <span class="o">&lt;</span> <span class="mf">1.45</span> <span class="ow">and</span> <span class="n">cv</span> <span class="o">&lt;</span> <span class="mf">0.22</span><span class="p">:</span>
+    <span class="k">return</span> <span class="bp">False</span>  <span class="c1"># 稳态宽带噪声，不送 ASR
+</span></code></pre></div></div>
+
+<p>人说话时帧能量起伏很大，<code class="language-plaintext highlighter-rouge">p90 / p20</code> 会远大于 1.45，水声和风扇基本是一条平线</p>
+
+<p>另一类是广播，晨礼广播和楼里的 PA 广播会同时被好几个房间的设备收到。加了 <code class="language-plaintext highlighter-rouge">_is_cross_room_pa_broadcast</code>（Layer D）：按 10 秒滑窗统计有几个物理房间组在报，房间按位置分成厕所、熨衣间、放包间和休息室四组。10 秒内有 3 个以上不同房间组同时命中，并且置信度都低于 0.30，就当成广播透传，在线和离线两条路都不上报。真有人在某个房间喊，通常只有一个房间组命中，置信度也会高一些，这条规则不会把它吞掉</p>
+
+<p>还有一个是后端的匹配方式。Java 那边用的是子串匹配，ASR 输出 <code class="language-plaintext highlighter-rouge">sosial</code> 时，因为里面有 <code class="language-plaintext highlighter-rouge">sial</code>，后端也会报警</p>
+
+<p>后端没有源码改不了，就在 ASR 这边加了 <code class="language-plaintext highlighter-rouge">_scrub_partial_kw_substrings</code>：<code class="language-plaintext highlighter-rouge">select_best_hypothesis</code> 没有命中整词关键词时，把包含关键词子串的普通词从输出文本里去掉，再交给后端</p>
+
+<h2 id="5-喇叭播的语音也要过一遍-asr">5. 喇叭播的语音也要过一遍 ASR</h2>
+
+<p>关键词报警之外，系统还有人员聚集、烟雾等报警，触发后由现场设备播放一段马来语语音，这次顺带查出三个跟语音文件有关的问题</p>
+
+<p><strong>全部报警都是静音。</strong> <code class="language-plaintext highlighter-rouge">complex_alarm_rule</code> 里 6 条规则的 <code class="language-plaintext highlighter-rouge">default_alarm_audio_id</code> 都被改成了 16，对应的文件叫 <code class="language-plaintext highlighter-rouge">Tiada Bunyi Penggera.wav</code>（无报警音）。先 <code class="language-plaintext highlighter-rouge">mysqldump</code> 备份当前表，再按前一天 11:52 的备份把 6 条规则的音频 ID 改回去，重启后端加载规则缓存</p>
+
+<p><strong>人员聚集播的是另一条警告。</strong> Nginx 访问日志能看到设备正常下载了 <code class="language-plaintext highlighter-rouge">Pemanggilan berkumpul.wav</code>（id=15），播放也没问题。但我用 Conformer 把这个文件转写了一遍，内容是 <code class="language-plaintext highlighter-rouge">Amaran unsur buli lisan telah dikesan...</code>，是早期误传上去的另一条警告（564024 字节）。文件名对，内容错，只听日志是查不出来的</p>
+
+<p>重新做了一条：用 Amira（<code class="language-plaintext highlighter-rouge">ms_MY</code>）离线语音合成，内容是</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Amaran. Perhimpunan tidak normal telah dikesan di kawasan ini.
+Sila bersurai dengan segera. Tindakan anda sedang direkodkan.
+</code></pre></div></div>
+
+<p>导出成和原文件一样的 24000 Hz 单声道 16-bit PCM WAV，时长 8.74 秒，<code class="language-plaintext highlighter-rouge">rms=0.2195</code>，<code class="language-plaintext highlighter-rouge">peak=0.9400</code></p>
+
+<p>上线前做了两个检查：Conformer 转写结果和原文一致；送进 <code class="language-plaintext highlighter-rouge">server.transcribe_pcm</code> 关键词命中数是 0。第二个检查是为了防止报警语音被旁边的设备收进去，再触发一次关键词报警</p>
+
+<p><strong>关键词报警的语音里也有关键词，但不影响。</strong> 顺手用同样的方法查了 <code class="language-plaintext highlighter-rouge">Pengenalan kata kunci peringatan.wav</code>（id=18），里面有 <code class="language-plaintext highlighter-rouge">buli</code> 这个活跃关键词，离线回放命中 5 次，最高 0.681。一开始担心它会自己触发自己，现场确认过，设备自己播这段语音时不会再被检测成关键词，所以这个文件保留不换</p>
+
+<h2 id="现在的状态">现在的状态</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>项目</th>
+      <th>12-09 中午（上一篇）</th>
+      <th>12-10 上午</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>流式窗口</td>
+      <td>5.0 s，0.5 s 步进</td>
+      <td>2.5 s，候选确认窗 3.5 s</td>
+    </tr>
+    <tr>
+      <td>高通</td>
+      <td>100 Hz</td>
+      <td>100 Hz（中间试过 150 Hz）</td>
+    </tr>
+    <tr>
+      <td>门控</td>
+      <td>peak 和 rms 双门限</td>
+      <td>人声频带 VAD、低频占比、稳态噪声、跨房广播</td>
+    </tr>
+    <tr>
+      <td>关键词提权下限</td>
+      <td>0.0015</td>
+      <td>0.07，整词边界匹配</td>
+    </tr>
+    <tr>
+      <td>回放样本</td>
+      <td>无</td>
+      <td>误报和漏报两批录音一起回放</td>
+    </tr>
+    <tr>
+      <td>报警语音</td>
+      <td>未检查</td>
+      <td>id=15 和 id=18 转写过，聚集语音已替换，6 条规则恢复有声</td>
+    </tr>
+  </tbody>
+</table>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="ASR" /><category term="Signal Processing" /><category term="MySQL" /><category term="Linux" /><summary type="html"><![CDATA[接着上一篇的离线马来语 ASR，记录之后一天里遇到的风声误报、短词漏报、server.py 被别的脚本覆盖回旧版、稳态水声和全楼广播两层过滤，以及报警语音文件本身放错和含关键词的问题]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/malay-asr-round-two-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/malay-asr-round-two-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</title><link href="https://blog.secureview.tech/2026/12/10/malay-asr-round-two/" rel="alternate" type="text/html" title="Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py" /><published>2026-12-10T17:30:00+08:00</published><updated>2026-12-10T17:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/10/malay-asr-round-two</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/10/malay-asr-round-two/"><![CDATA[<p>The <a href="/2026/12/09/cpu-offline-malay-asr-tuning/">previous post</a> described the state at noon on 9 Dec: <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> running on CPU with a dual-threshold silence gate and N-best keyword boosting. Over the next day the service went through three more rounds of changes, so the parameter table in that post is out of date. This post covers what happened after.</p>
+
+<p>The server keeps an ops log, <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code>, with the time, backup path and check result of every change. The times and numbers below come from it.</p>
+
+<h2 id="1-afternoon-false-alarms-wind-and-impacts-became-keywords">1. Afternoon false alarms: wind and impacts became keywords</h2>
+
+<p>Between 14:46 and 14:55 on 9 Dec nobody was talking in the room, but the system raised <code class="language-plaintext highlighter-rouge">tolong</code> and <code class="language-plaintext highlighter-rouge">bodoh</code> a few times, plus a PM10 spike alarm at 14:49.</p>
+
+<p>I pulled the recordings of those alarms (#134 to #139) and ran a spectrum check and an N-best replay. Four problems showed up:</p>
+
+<ul>
+  <li>In #136 and #138 the RMS in the 300 to 3400 Hz speech band was only 0.0097 to 0.0110, while 20 to 250 Hz made up 49% to 54% of the energy. That is wind on the microphone and things hitting the floor. The old gate mostly looked at peak, so one impact was enough to pass <code class="language-plaintext highlighter-rouge">0.025 / 0.09</code>.</li>
+  <li>The keyword boost floor in <code class="language-plaintext highlighter-rouge">select_best_hypothesis()</code> was <code class="language-plaintext highlighter-rouge">0.0015</code>. In a noise segment the blank probability is high, and a 0.15% candidate could still be promoted to a keyword.</li>
+  <li>The streaming path pushed a single-window hit straight to the Java backend, and there was no cooldown after an alarm, so the speaker’s own output could be picked up again.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">funasr_recognition</code> table had an everyday word, <code class="language-plaintext highlighter-rouge">lauk</code> (side dish), switched on. The PM10 growth rule had <code class="language-plaintext highlighter-rouge">trigger_times_threshold=1</code>, so one noisy sample was enough.</li>
+</ul>
+
+<p>I added five checks to <code class="language-plaintext highlighter-rouge">server.py</code>:</p>
+
+<ul>
+  <li>High-pass raised from 100 Hz to 150 Hz.</li>
+  <li>Multi-frame VAD on the 300 to 3400 Hz band: at least 10 consecutive 20 ms frames above 2.6 times a per-device adaptive noise floor.</li>
+  <li>A low-band ratio check: if <code class="language-plaintext highlighter-rouge">sp / (low + sp)</code> is below 0.42, where <code class="language-plaintext highlighter-rouge">low</code> is 20 to 250 Hz, the segment is dropped.</li>
+  <li>Probability floors of <code class="language-plaintext highlighter-rouge">MIN_TRANSCRIPT_PROB=0.08</code>, <code class="language-plaintext highlighter-rouge">MIN_KEYWORD_PROB=0.12</code> and <code class="language-plaintext highlighter-rouge">MAX_EMPTY_FOR_KW=0.25</code>. A streaming hit needs 0.28 in one window, or a hit in two windows in a row.</li>
+  <li>6 seconds of echo cooldown after a keyword alarm.</li>
+</ul>
+
+<p>The forced 0.0015 boost is gone and keyword matching now uses a whole-word regex.</p>
+
+<p>On the database side, <code class="language-plaintext highlighter-rouge">lauk</code> was set to <code class="language-plaintext highlighter-rouge">flag=0</code>, the keyword rule cooldown went from 10 s to 20 s, and the PM10 rule now needs two readings over the limit in a row. Replaying #134 to #139 through <code class="language-plaintext highlighter-rouge">server.transcribe_pcm</code> gave zero false alarms.</p>
+
+<h2 id="2-evening-misses-a-5-s-window-diluted-a-1-s-word">2. Evening misses: a 5 s window diluted a 1 s word</h2>
+
+<p>With the tighter gates, a colleague tested under two monitors between 17:30 and 17:49 and some words were not reported. The rules were fine, since <code class="language-plaintext highlighter-rouge">pukul</code> at 17:32 and 17:38 and <code class="language-plaintext highlighter-rouge">anjing</code> at 17:40 all fired. The misses came from four things stacking up:</p>
+
+<ol>
+  <li>In CPU mode the streaming window <code class="language-plaintext highlighter-rouge">ONLINE_SEGMENT_SEC</code> defaulted to 5.0 s. Shout a 1 second word and the other 4 seconds are room noise, so the probability dropped to 0.12 to 0.15, right under the new floor.</li>
+  <li>At 17:36:39 and 17:36:41 two windows both hit <code class="language-plaintext highlighter-rouge">bodoh</code> (0.145 and 0.124), which should have passed the two-window check. The 0.5 s window between them returned <code class="language-plaintext highlighter-rouge">buluh</code>, and the old logic cleared <code class="language-plaintext highlighter-rouge">pending_online_kw</code> as soon as it saw a non-keyword.</li>
+  <li>The test word <code class="language-plaintext highlighter-rouge">babi</code> was <code class="language-plaintext highlighter-rouge">flag=0</code> in the database, so #215 could never match.</li>
+  <li>The devices hang 3 to 4 metres up on the ceiling. The afternoon values <code class="language-plaintext highlighter-rouge">HPF=150Hz</code> and <code class="language-plaintext highlighter-rouge">VAD_ABS_FRAME_RMS=0.038</code> were too strict for normal speech further away.</li>
+</ol>
+
+<p>The 19:02 calibrated version changed these:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>14:46 anti-false-alarm</th>
+      <th>19:02 calibrated</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_SEGMENT_SEC</code></td>
+      <td>5.0 s</td>
+      <td>2.5 s</td>
+    </tr>
+    <tr>
+      <td>High-pass</td>
+      <td>150 Hz</td>
+      <td>100 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_ABS_FRAME_RMS</code></td>
+      <td>0.038</td>
+      <td>0.028</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_SNR_MULT</code></td>
+      <td>2.6</td>
+      <td>2.2</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_MIN_ACTIVE_FRAMES</code></td>
+      <td>10</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MIN_KEYWORD_PROB</code></td>
+      <td>0.12</td>
+      <td>0.07</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_INSTANT_KW_PROB</code></td>
+      <td>0.28</td>
+      <td>0.16</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MAX_EMPTY_FOR_KW</code></td>
+      <td>0.25</td>
+      <td>0.35</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_CONFIRM_WINDOW</code></td>
+      <td>none</td>
+      <td>3.5 s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">ONLINE_CONFIRM_WINDOW</code> keeps a candidate keyword for 3.5 seconds even if another word appears in between. <code class="language-plaintext highlighter-rouge">babi</code> was switched back on.</p>
+
+<p>Checking was again an offline replay. The 14:46 false alarm samples stayed at zero, and #215 (<code class="language-plaintext highlighter-rouge">babi</code>), #220 (<code class="language-plaintext highlighter-rouge">anjing</code>), #224 (<code class="language-plaintext highlighter-rouge">anjing</code> and <code class="language-plaintext highlighter-rouge">pukul</code>) and a <code class="language-plaintext highlighter-rouge">tolong</code> clip were all detected.</p>
+
+<p>The gates went tight and then loose in one day because in the afternoon I only had false alarm samples, and the missed-word samples only came in the evening. Tuning against one side alone is an easy way to overshoot.</p>
+
+<h2 id="3-48-false-alarms-the-next-morning-serverpy-was-rolled-back">3. 48 false alarms the next morning: server.py was rolled back</h2>
+
+<p>On the morning of 10 Dec there were 28 false alarms between 05:51 and 06:28 and 20 more between 07:46 and 08:36. The first window lines up with the Subuh (dawn prayer) broadcast, when speakers across the building are playing.</p>
+
+<p>The running <code class="language-plaintext highlighter-rouge">server.py</code> was no longer the 19:02 version:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026-12-09 23:10~23:13  server.py replaced by the 15:01 version (27302 bytes, before the anti-false-alarm work)
+                        19:02 calibrated version renamed to server.py.~1~ (35455 bytes)
+2026-12-10 08:30/08:45  another write: keyword-confirm-v2 built on the 15:01 version (29583 bytes)
+</code></pre></div></div>
+
+<p>A <code class="language-plaintext highlighter-rouge">.~1~</code> suffix is what GNU <code class="language-plaintext highlighter-rouge">cp</code> or <code class="language-plaintext highlighter-rouge">mv</code> leave behind with <code class="language-plaintext highlighter-rouge">--backup=numbered</code>, so another person’s script had replaced the file as root. A colleague in China maintains this service on the same box, and both sides were editing the live file without knowing about each other.</p>
+
+<p>I first backed up the 08:45 version in full, since I did not know what had been added to it, then restored the 19:02 version from <code class="language-plaintext highlighter-rouge">server.py.~1~</code> and built on top of that. The versions were told apart by byte size and modification time. Afterwards the colleague and I agreed who looks after <code class="language-plaintext highlighter-rouge">server.py</code>, so the two sides no longer overwrite each other.</p>
+
+<h2 id="4-two-new-filters-steady-water-noise-and-building-wide-broadcasts">4. Two new filters: steady water noise and building-wide broadcasts</h2>
+
+<p>Two kinds of the morning’s 48 false alarms would have got past the 19:02 version as well.</p>
+
+<p>The first was shower water and exhaust fans. The sound is loud enough and sits inside the speech band, but it is very steady.</p>
+
+<p>I added a smoothness check to <code class="language-plaintext highlighter-rouge">has_speech_activity</code> (Layer A+):</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># frame RMS percentiles and coefficient of variation
+</span><span class="k">if</span> <span class="n">p20</span> <span class="o">&gt;=</span> <span class="mf">0.025</span> <span class="ow">and</span> <span class="n">p90</span> <span class="o">/</span> <span class="n">p20</span> <span class="o">&lt;</span> <span class="mf">1.45</span> <span class="ow">and</span> <span class="n">cv</span> <span class="o">&lt;</span> <span class="mf">0.22</span><span class="p">:</span>
+    <span class="k">return</span> <span class="bp">False</span>  <span class="c1"># steady broadband noise, not sent to ASR
+</span></code></pre></div></div>
+
+<p>Speech makes frame energy jump around a lot, so <code class="language-plaintext highlighter-rouge">p90 / p20</code> ends up well above 1.45. Water and fans are close to a flat line.</p>
+
+<p>The second was broadcasts. The dawn prayer and PA announcements reach devices in several rooms at once. <code class="language-plaintext highlighter-rouge">_is_cross_room_pa_broadcast</code> (Layer D) counts how many physical room groups report within a 10 second window. Rooms are grouped by location into toilets, the ironing room, the bag room and the rest room. If 3 or more different groups hit within 10 seconds and every confidence is under 0.30, it is treated as a broadcast and dropped on both the streaming and offline paths. Someone actually shouting in one room usually hits only one group, with a higher confidence, so the rule does not swallow it.</p>
+
+<p>The last one was in the backend. The Java side matches keywords by substring, so an ASR output of <code class="language-plaintext highlighter-rouge">sosial</code> raises an alarm because it contains <code class="language-plaintext highlighter-rouge">sial</code>.</p>
+
+<p>There is no backend source to change, so I added <code class="language-plaintext highlighter-rouge">_scrub_partial_kw_substrings</code> on the ASR side. When <code class="language-plaintext highlighter-rouge">select_best_hypothesis</code> has no whole-word keyword, ordinary words that contain a keyword substring are removed from the text before it goes to the backend.</p>
+
+<h2 id="5-the-alarm-audio-needs-to-go-through-asr-too">5. The alarm audio needs to go through ASR too</h2>
+
+<p>Besides keyword alarms, the system has crowding and smoke alarms, and when one fires a device on site plays a Malay voice clip. Three problems with those clips came up.</p>
+
+<p><strong>Every alarm was silent.</strong> All 6 rules in <code class="language-plaintext highlighter-rouge">complex_alarm_rule</code> had <code class="language-plaintext highlighter-rouge">default_alarm_audio_id</code> set to 16, a file called <code class="language-plaintext highlighter-rouge">Tiada Bunyi Penggera.wav</code> (no alarm sound). I dumped the current table with <code class="language-plaintext highlighter-rouge">mysqldump</code>, set the 6 audio IDs back from the previous day’s 11:52 backup, and restarted the backend so it reloaded the rule cache.</p>
+
+<p><strong>The crowding alarm played a different warning.</strong> The Nginx access log showed devices downloading <code class="language-plaintext highlighter-rouge">Pemanggilan berkumpul.wav</code> (id=15) without errors. But when I transcribed the file with Conformer it said <code class="language-plaintext highlighter-rouge">Amaran unsur buli lisan telah dikesan...</code>, a different warning (564024 bytes) uploaded by mistake early on. The file name was right and the content was wrong, which no log would show.</p>
+
+<p>I made a new one with the offline Amira (<code class="language-plaintext highlighter-rouge">ms_MY</code>) voice:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Amaran. Perhimpunan tidak normal telah dikesan di kawasan ini.
+Sila bersurai dengan segera. Tindakan anda sedang direkodkan.
+</code></pre></div></div>
+
+<p>It was exported in the same format as the original, 24000 Hz mono 16-bit PCM WAV, 8.74 seconds, <code class="language-plaintext highlighter-rouge">rms=0.2195</code>, <code class="language-plaintext highlighter-rouge">peak=0.9400</code>.</p>
+
+<p>Before it went live I checked two things: the Conformer transcript matched the text, and <code class="language-plaintext highlighter-rouge">server.transcribe_pcm</code> found zero keyword hits in it. The second check is there so an alarm clip picked up by a nearby device does not set off a keyword alarm.</p>
+
+<p><strong>The keyword alarm clip contains a keyword, which turned out to be fine.</strong> Using the same method on <code class="language-plaintext highlighter-rouge">Pengenalan kata kunci peringatan.wav</code> (id=18) found the active keyword <code class="language-plaintext highlighter-rouge">buli</code>, hit 5 times in replay with a top score of 0.681. My first worry was that it could trigger itself. The site checked, and when a device plays this clip itself it is not picked up as a keyword again, so the file stays as it is.</p>
+
+<h2 id="where-things-are-now">Where things are now</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>9 Dec noon (previous post)</th>
+      <th>10 Dec morning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Streaming window</td>
+      <td>5.0 s, 0.5 s step</td>
+      <td>2.5 s, 3.5 s confirm window</td>
+    </tr>
+    <tr>
+      <td>High-pass</td>
+      <td>100 Hz</td>
+      <td>100 Hz (150 Hz tried in between)</td>
+    </tr>
+    <tr>
+      <td>Gating</td>
+      <td>peak and RMS thresholds</td>
+      <td>speech-band VAD, low-band ratio, steady noise, cross-room broadcast</td>
+    </tr>
+    <tr>
+      <td>Keyword boost floor</td>
+      <td>0.0015</td>
+      <td>0.07, whole-word matching</td>
+    </tr>
+    <tr>
+      <td>Replay samples</td>
+      <td>none</td>
+      <td>false alarm and missed-word recordings together</td>
+    </tr>
+    <tr>
+      <td>Alarm audio</td>
+      <td>not checked</td>
+      <td>id=15 and id=18 transcribed, crowding clip replaced, 6 rules audible again</td>
+    </tr>
+  </tbody>
+</table>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="ASR" /><category term="Signal Processing" /><category term="MySQL" /><category term="Linux" /><summary type="html"><![CDATA[A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/malay-asr-round-two.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/malay-asr-round-two.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报</title><link href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/" rel="alternate" type="text/html" title="纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报" /><published>2026-12-09T12:00:00+08:00</published><updated>2026-12-09T12:00:00+08:00</updated><id>https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/"><![CDATA[<p>原来跑在本地主机上的语音识别容器一直识别不出马来语关键词，查日志才发现底层默认拉起来的是中文 <code class="language-plaintext highlighter-rouge">paraformer-large</code> 模型，现场说话全被转成了中文谐音。</p>
+
+<p>主机只有 12 核 CPU、没有独立显卡。最后把原容器下线，换成宿主机上跑的 Python WebSocket 服务，底层用 <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> 离线模型，协议保持和原流式 JSON 加 16 kHz PCM 握手兼容，上游 Java 后端一行代码都不用改。</p>
+
+<h2 id="1-双模型-ab-对比和纯离线拉起">1. 双模型 A/B 对比和纯离线拉起</h2>
+
+<p>选模型前在真机音频上对比了 <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> 和 <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium-mixed</code>。实测单语原版 <code class="language-plaintext highlighter-rouge">conformer-medium</code> 在当前场景里目标词转写更干净，于是保留原版，把混合模型目录从磁盘删掉。</p>
+
+<p>原容器启动时会联网查模型仓库，在隔离内网里容易卡住。把 <code class="language-plaintext highlighter-rouge">model.pt</code>、<code class="language-plaintext highlighter-rouge">malay-stt.model</code> 和 <code class="language-plaintext highlighter-rouge">malay-stats.json</code> 固化到本地目录后，在启动脚本里显式加上离线变量：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span>1
+<span class="nb">export </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span>1
+<span class="nb">exec </span>python3 server.py
+</code></pre></div></div>
+
+<p>这个服务通过 systemd 监听在 Docker 网桥地址（<code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code>）上。冷启动时 systemd 偶尔比 Docker 建网桥快一两秒，所以在启动 Python 前加了最多 15 秒的 <code class="language-plaintext highlighter-rouge">ip -4 addr show</code> 轮询，等网桥 IP 出现再 bind 端口，同时把脚本开头的 CRLF 检查改成检测到 <code class="language-plaintext highlighter-rouge">\r</code> 才用 <code class="language-plaintext highlighter-rouge">sed -i</code> 改写自身。</p>
+
+<h2 id="2-线程配额帧对齐重试和老开关联动坑">2. 线程配额、帧对齐重试和老开关联动坑</h2>
+
+<p>现场 6 路 16 kHz 单声道 PCM 同时推流。如果不限线程，PyTorch 默认吃满 12 核会让多路互相抢锁。最后把单路推理锁在 4 线程、线程池设 6 个 worker，并给每路加上 30 秒的 <code class="language-plaintext highlighter-rouge">MAX_SEGMENT_BYTES</code> 环形截断保护。</p>
+
+<p><code class="language-plaintext highlighter-rouge">malaya-speech</code> 的 Conformer 下采样是 <code class="language-plaintext highlighter-rouge">hop=160</code>、<code class="language-plaintext highlighter-rouge">time_reduction=4</code>，样本数必须是 <code class="language-plaintext highlighter-rouge">640</code>（40 ms）的整数倍。但实测即使先做过对齐，边界帧偶尔还是会触发模型内部的 <code class="language-plaintext highlighter-rouge">key_padded_mask</code> 或 shape 断言。因此在 <code class="language-plaintext highlighter-rouge">transcribe_pcm</code> 里捕获这类异常，每次按 <code class="language-plaintext highlighter-rouge">HOP_LENGTH</code>（160 样本）截掉一小段最多重试 4 次，避免单个异常音频把服务打挂：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">FRAME_ALIGN_SAMPLES</span> <span class="o">=</span> <span class="mi">160</span> <span class="o">*</span> <span class="mi">4</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">TIME_REDUCTION</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">FRAME_ALIGN_SAMPLES</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span><span class="p">[:</span><span class="o">-</span><span class="n">HOP_LENGTH</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_decode_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">beam_width</span><span class="p">,</span> <span class="n">keywords</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="nb">AssertionError</span><span class="p">,</span> <span class="nb">RuntimeError</span><span class="p">):</span>
+        <span class="k">continue</span>
+</code></pre></div></div>
+
+<p>切引擎时还踩到一个配置坑：即使后端已经切到了新的 ASR 引擎，配置文件里旧 ASR 的 <code class="language-plaintext highlighter-rouge">isUse</code> 开关也必须保持 <code class="language-plaintext highlighter-rouge">true</code>。之前试过把它改成 <code class="language-plaintext highlighter-rouge">false</code>，结果后端的录音收尾和 7 秒分段逻辑跟着一起停掉了。</p>
+
+<h2 id="3-预处理和双门限静音门控">3. 预处理和双门限静音门控</h2>
+
+<p>收到 PCM 字节后，先转成 <code class="language-plaintext highlighter-rouge">float32</code> 并减均值去掉直流偏置，再用 4 阶 100 Hz 零相位巴特沃斯高通滤波（<code class="language-plaintext highlighter-rouge">scipy.signal.sosfiltfilt</code>）滤掉空调低频嗡嗡声和风扇底噪。</p>
+
+<p>接着过一道双门限静音门控（<code class="language-plaintext highlighter-rouge">peak &lt; 0.025</code>，或者 <code class="language-plaintext highlighter-rouge">rms &lt; 0.026 且 peak &lt; 0.09</code>）。用两个指标的原因是现场底噪 RMS 和 peak 都低，但突发的一声短促喊叫往往整段 RMS 依然不高、只有 peak 冲得很高。每次先只检查最新进来的尾部帧，安静时就能直接跳过整段 5 秒神经网络推理：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">preprocess_audio</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+    <span class="k">if</span> <span class="n">audio</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span><span class="p">))</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">sosfiltfilt</span><span class="p">(</span><span class="n">_HPF_SOS</span><span class="p">,</span> <span class="n">audio</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span> <span class="o">*</span> <span class="n">audio</span><span class="p">)))</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">abs</span><span class="p">(</span><span class="n">audio</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="n">rms</span><span class="p">,</span> <span class="n">peak</span>
+</code></pre></div></div>
+
+<h2 id="4-5-秒滑动窗口n-best-关键词提权和合并">4. 5 秒滑动窗口、N-best 关键词提权和合并</h2>
+
+<p>早期按 0.8 秒固定切片送推理，词经常被切在半截。后来改成 5.0 秒滚动上下文窗口、每 0.5 秒步进一次（满 0.8 秒就开始首轮输出，段间保留 0.8 秒 <code class="language-plaintext highlighter-rouge">carry</code> 重叠），既给了足够上下文，也不用干等 5 秒才出字。</p>
+
+<p>在线步进用 <code class="language-plaintext highlighter-rouge">beam_width=5</code>，段末收尾的离线复核用 <code class="language-plaintext highlighter-rouge">beam_width=8</code>。在 <code class="language-plaintext highlighter-rouge">select_best_hypothesis</code> 里加了静音幻觉拦截和 N-best 关键词提权：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">empty_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parsed</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">t</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">best_text</span><span class="p">,</span> <span class="n">best_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">nonempty</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">if</span> <span class="n">empty_prob</span> <span class="o">&gt;=</span> <span class="mf">0.55</span> <span class="ow">and</span> <span class="n">best_prob</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s">""</span>
+
+<span class="n">min_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best_prob</span> <span class="o">*</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.0015</span><span class="p">)</span>
+<span class="n">viable_kw</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">nonempty</span> <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;=</span> <span class="n">min_prob</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">t</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="n">keywords</span><span class="p">)]</span>
+<span class="k">if</span> <span class="n">viable_kw</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">viable_kw</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>连续相同的 0.5 秒中间结果会被去重不重复推送；段落结束时 <code class="language-plaintext highlighter-rouge">merge_segment_texts</code> 会把离线 <code class="language-plaintext highlighter-rouge">beam_width=8</code> 的主句和在线流式里出现过的新词按序合并，防止段尾或边界词漏掉。</p>
+
+<h2 id="5-零驱动词表热刷新和降误报汇总">5. 零驱动词表热刷新和降误报汇总</h2>
+
+<p>为了不在 Python 环境里额外引入第三方 MySQL 驱动，也不在改词库时重启 ASR 服务，我在服务端写了一个轻量原生 TCP socket 客户端，每 30 秒从 <code class="language-plaintext highlighter-rouge">127.0.0.1:3348</code> 热刷新一次活跃关键词列表。</p>
+
+<p>最后在真实房间里做了两项降误报收口：一是把日常高发、极易误触的单音节短词从词库里清掉，配合后端 10 秒防重冷却；二是把报警提示音 WAV 开头和结尾共 3.682 秒的死静音裁掉（总长从 11.744 秒缩到 8.062 秒），减少通道占用。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>参数或指标</th>
+      <th>线上实测配置</th>
+      <th>作用说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>模型与设备</td>
+      <td><code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code>（CPU）</td>
+      <td>A/B 对比优于 <code class="language-plaintext highlighter-rouge">-mixed</code>，纯离线拉起</td>
+    </tr>
+    <tr>
+      <td>并发配额</td>
+      <td><code class="language-plaintext highlighter-rouge">torch_threads=4</code>，<code class="language-plaintext highlighter-rouge">workers=6</code></td>
+      <td>12 核主机稳定扛住 6 路 16 kHz 流</td>
+    </tr>
+    <tr>
+      <td>滑动窗口</td>
+      <td><code class="language-plaintext highlighter-rouge">5.0 s</code> 窗口、<code class="language-plaintext highlighter-rouge">0.5 s</code> 步进、<code class="language-plaintext highlighter-rouge">0.8 s</code> 起算与重叠</td>
+      <td>兼顾完整上下文与首字响应延迟</td>
+    </tr>
+    <tr>
+      <td>高通与静音门限</td>
+      <td><code class="language-plaintext highlighter-rouge">100 Hz</code> 4 阶滤波；<code class="language-plaintext highlighter-rouge">peak 0.025 / rms 0.026 / gate 0.09</code></td>
+      <td>压空调底噪同时不漏突发短喊</td>
+    </tr>
+    <tr>
+      <td>解码与内存</td>
+      <td>在线 beam <code class="language-plaintext highlighter-rouge">5</code>、离线 <code class="language-plaintext highlighter-rouge">8</code>、<code class="language-plaintext highlighter-rouge">30 s</code> 封顶（约 1 GB 内存）</td>
+      <td>6 路全天稳定握手，无需独立显卡</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>后来又改了几轮，窗口、门限和上表已经不一样了，后续写在<a href="/2026/12/10/malay-asr-round-two-zh/">《离线马来语关键词报警第二轮》</a></p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="ASR" /><category term="PyTorch" /><category term="WebSocket" /><category term="Linux" /><summary type="html"><![CDATA[在没有独立显卡的 12 核主机上，用离线 mesolitica/conformer-medium 替换错配的中文 ASR 容器，记录模型 A/B 对比、双门限静音门控、5 秒滑动窗口、N-best 关键词提权和零驱动词表同步]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</title><link href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/" rel="alternate" type="text/html" title="Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives" /><published>2026-12-09T12:00:00+08:00</published><updated>2026-12-09T12:00:00+08:00</updated><id>https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/"><![CDATA[<p>An on-site audio pipeline kept missing Malay keywords because the containerised ASR service shipped with a Chinese <code class="language-plaintext highlighter-rouge">paraformer-large</code> model. It transcribed room speech fine, just turned Malay phrases into phonetic Chinese characters.</p>
+
+<p>On a 12-core Ubuntu box with no discrete GPU, I replaced that container with a standalone Python WebSocket server running <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> on CPU, keeping the same streaming JSON and 16 kHz PCM handshake so the Java backend needed zero code changes.</p>
+
+<h2 id="1-model-ab-testing-and-true-offline-startup">1. Model A/B testing and true offline startup</h2>
+
+<p>Before settling on weights, I ran an A/B check on live audio between <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> and <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium-mixed</code>. The pure Malay <code class="language-plaintext highlighter-rouge">conformer-medium</code> model gave cleaner hypotheses on target phrases in this environment, so I kept it and removed the mixed directory from disk.</p>
+
+<p>The original container tried to reach ModelScope at boot, which stalls on an isolated LAN. After freezing <code class="language-plaintext highlighter-rouge">model.pt</code>, <code class="language-plaintext highlighter-rouge">malay-stt.model</code>, and <code class="language-plaintext highlighter-rouge">malay-stats.json</code> into a local directory, I pinned both HuggingFace offline flags in the launch script:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span>1
+<span class="nb">export </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span>1
+<span class="nb">exec </span>python3 server.py
+</code></pre></div></div>
+
+<p>The systemd unit binds to the Docker bridge IP (<code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code>). Because systemd can start this unit a second or two before Docker creates the bridge on a cold boot, the script polls <code class="language-plaintext highlighter-rouge">ip -4 addr show</code> for up to 15 seconds until the bind IP exists. I also changed the CRLF check at the top of the script so it only runs <code class="language-plaintext highlighter-rouge">sed -i</code> when <code class="language-plaintext highlighter-rouge">\r</code> bytes are actually present.</p>
+
+<h2 id="2-thread-budget-frame-alignment-retries-and-legacy-config-flags">2. Thread budget, frame alignment retries, and legacy config flags</h2>
+
+<p>Six audio channels stream 16 kHz mono int16 PCM continuously. Letting PyTorch grab all 12 cores per worker causes thread contention and latency spikes, so I capped PyTorch at 4 intra-op threads with a 6-worker <code class="language-plaintext highlighter-rouge">ThreadPoolExecutor</code> and added a 30 second <code class="language-plaintext highlighter-rouge">MAX_SEGMENT_BYTES</code> ring buffer cap per stream.</p>
+
+<p>For <code class="language-plaintext highlighter-rouge">malaya-speech</code>’s Conformer (<code class="language-plaintext highlighter-rouge">hop=160</code>, <code class="language-plaintext highlighter-rouge">time_reduction=4</code>), input length must be a multiple of 640 samples (40 ms). Even with pre-alignment, boundary frames can occasionally trigger a <code class="language-plaintext highlighter-rouge">key_padded_mask</code> or shape assertion inside the model, so <code class="language-plaintext highlighter-rouge">transcribe_pcm</code> catches those exceptions and trims by <code class="language-plaintext highlighter-rouge">HOP_LENGTH</code> (160 samples) up to four times instead of crashing the worker:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">FRAME_ALIGN_SAMPLES</span> <span class="o">=</span> <span class="mi">160</span> <span class="o">*</span> <span class="mi">4</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">TIME_REDUCTION</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">FRAME_ALIGN_SAMPLES</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span><span class="p">[:</span><span class="o">-</span><span class="n">HOP_LENGTH</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_decode_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">beam_width</span><span class="p">,</span> <span class="n">keywords</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="nb">AssertionError</span><span class="p">,</span> <span class="nb">RuntimeError</span><span class="p">):</span>
+        <span class="k">continue</span>
+</code></pre></div></div>
+
+<p>One integration gotcha on the backend side: even after switching <code class="language-plaintext highlighter-rouge">ASR.engine</code> to the new server, the old ASR <code class="language-plaintext highlighter-rouge">isUse</code> flag in the backend config had to stay <code class="language-plaintext highlighter-rouge">true</code>. Turning it off silently disabled the backend’s 7 second segmenting and recording finalisation code path.</p>
+
+<h2 id="3-preprocessing-and-dual-threshold-silence-gating">3. Preprocessing and dual-threshold silence gating</h2>
+
+<p>Before inference, raw PCM bytes go through DC offset removal (mean subtraction) and a 4th-order 100 Hz zero-phase Butterworth high-pass filter (<code class="language-plaintext highlighter-rouge">scipy.signal.sosfiltfilt</code>) to strip AC hum and low-frequency fan rumble.</p>
+
+<p>Next comes a dual-threshold silence gate (<code class="language-plaintext highlighter-rouge">peak &lt; 0.025</code>, or <code class="language-plaintext highlighter-rouge">rms &lt; 0.026 and peak &lt; 0.09</code>). Using both RMS and peak matters in real rooms: steady fan noise has low RMS and low peak, while a sudden short shout can still have a low whole-window RMS but a high peak. Checking the newest tail slice first lets quiet rooms skip the full 5 second neural network pass completely:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">preprocess_audio</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+    <span class="k">if</span> <span class="n">audio</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span><span class="p">))</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">sosfiltfilt</span><span class="p">(</span><span class="n">_HPF_SOS</span><span class="p">,</span> <span class="n">audio</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span> <span class="o">*</span> <span class="n">audio</span><span class="p">)))</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">abs</span><span class="p">(</span><span class="n">audio</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="n">rms</span><span class="p">,</span> <span class="n">peak</span>
+</code></pre></div></div>
+
+<h2 id="4-sliding-window-n-best-boosting-and-stream-merging">4. Sliding window, N-best boosting, and stream merging</h2>
+
+<p>Fixed 0.8 s chunks sliced words in half on CPU. Switching to a 5.0 s rolling context stepped every 0.5 s (starting inference once 0.8 s is buffered, with 0.8 s carry overlap across segments) gave the Conformer enough context while keeping latency responsive.</p>
+
+<p>Online passes decode with <code class="language-plaintext highlighter-rouge">beam_width=5</code> and final offline passes use <code class="language-plaintext highlighter-rouge">beam_width=8</code>. Inside <code class="language-plaintext highlighter-rouge">select_best_hypothesis</code>, two thresholds keep noisy rooms from hallucinating text while rescuing low-ranked keyword hits:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">empty_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parsed</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">t</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">best_text</span><span class="p">,</span> <span class="n">best_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">nonempty</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">if</span> <span class="n">empty_prob</span> <span class="o">&gt;=</span> <span class="mf">0.55</span> <span class="ow">and</span> <span class="n">best_prob</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s">""</span>
+
+<span class="n">min_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best_prob</span> <span class="o">*</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.0015</span><span class="p">)</span>
+<span class="n">viable_kw</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">nonempty</span> <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;=</span> <span class="n">min_prob</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">t</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="n">keywords</span><span class="p">)]</span>
+<span class="k">if</span> <span class="n">viable_kw</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">viable_kw</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>Consecutive identical 0.5 s steps are suppressed before sending JSON, and at segment end <code class="language-plaintext highlighter-rouge">merge_segment_texts</code> merges unique words from the online stream with the higher-beam offline pass so boundary words are not lost.</p>
+
+<h2 id="5-zero-driver-keyword-refresh-false-positives-and-tuning-summary">5. Zero-driver keyword refresh, false positives, and tuning summary</h2>
+
+<p>Instead of installing a third-party MySQL Python driver or restarting the ASR service on every dictionary edit, a background thread speaks the minimal MySQL handshake over a raw TCP socket every 30 seconds to pull active keywords from <code class="language-plaintext highlighter-rouge">127.0.0.1:3348</code>.</p>
+
+<p>To cut false alarms in occupied rooms, I stripped short everyday conversational words from the active list, kept a 10 second backend deduplication cooldown per channel, and trimmed 3.682 s of dead silence from the alert playback WAV (11.744 s down to 8.062 s).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting or metric</th>
+      <th>Value in production</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Model and device</td>
+      <td><code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> (CPU)</td>
+      <td>Beat <code class="language-plaintext highlighter-rouge">-mixed</code> in A/B test; runs offline</td>
+    </tr>
+    <tr>
+      <td>Threading and workers</td>
+      <td><code class="language-plaintext highlighter-rouge">torch_threads=4</code>, <code class="language-plaintext highlighter-rouge">workers=6</code></td>
+      <td>Avoids contention across 6 streams on 12 cores</td>
+    </tr>
+    <tr>
+      <td>Rolling window</td>
+      <td><code class="language-plaintext highlighter-rouge">5.0 s</code> window, <code class="language-plaintext highlighter-rouge">0.5 s</code> step, <code class="language-plaintext highlighter-rouge">0.8 s</code> start &amp; carry</td>
+      <td>Full-word context without 5 s startup lag</td>
+    </tr>
+    <tr>
+      <td>High-pass and silence gate</td>
+      <td><code class="language-plaintext highlighter-rouge">100 Hz</code> 4th-order HPF; <code class="language-plaintext highlighter-rouge">peak 0.025 / rms 0.026 / gate 0.09</code></td>
+      <td>Cuts fan rumble while keeping short shouts</td>
+    </tr>
+    <tr>
+      <td>Decoding and memory</td>
+      <td>Online beam <code class="language-plaintext highlighter-rouge">5</code>, offline <code class="language-plaintext highlighter-rouge">8</code>, <code class="language-plaintext highlighter-rouge">30 s</code> cap (~1 GB RAM)</td>
+      <td>All 6 streams online with zero GPU required</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Follow-up: the window, thresholds and the table above changed again over the next day. See <a href="/2026/12/10/malay-asr-round-two/">Offline Malay Keyword Alarms, Round Two</a>.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="ASR" /><category term="PyTorch" /><category term="WebSocket" /><category term="Linux" /><summary type="html"><![CDATA[Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW</title><link href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/" rel="alternate" type="text/html" title="本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW" /><published>2026-12-09T11:30:00+08:00</published><updated>2026-12-09T11:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/"><![CDATA[<p>这两天整理了一台跑在本地路由器后面的 Ubuntu 服务器，上面用 Docker Compose 起了一套服务（<code class="language-plaintext highlighter-rouge">nginx</code>、<code class="language-plaintext highlighter-rouge">mysql</code>、<code class="language-plaintext highlighter-rouge">redis</code>、MQTT 代理、对象存储和 Spring Boot 后端），外网通过 Cloudflare Tunnel 访问。</p>
+
+<p>在桌面环境测试时一切正常，一遇到路由器重启或者从外网 HTTPS 域名打开页面，问题就全暴露出来了。下面记一下两天里查出的具体根因和重启后依然稳定的改动。</p>
+
+<h2 id="1-局域网抓包排错静态-ip-和来电自启">1. 局域网抓包排错、静态 IP 和来电自启</h2>
+
+<p>第一次整片掉线是路由器重启引起的。<code class="language-plaintext highlighter-rouge">NetworkManager</code> 连续发了三次 DHCP 请求都返回 <code class="language-plaintext highlighter-rouge">state changed no lease</code>，网卡丢了 <code class="language-plaintext highlighter-rouge">10.10.0.10</code> 整整 11 分钟，局域网里的终端全部离线。</p>
+
+<p>把网卡改成静态 IP（<code class="language-plaintext highlighter-rouge">10.10.0.10/24</code>，网关 <code class="language-plaintext highlighter-rouge">10.10.0.1</code>），再把路由器 DHCP 地址池缩到 <code class="language-plaintext highlighter-rouge">.120</code> 到 <code class="language-plaintext highlighter-rouge">.249</code>，避开服务器和固定设备段之后，路由器再重启也不会影响局部闭环。改完紧接着发现 <code class="language-plaintext highlighter-rouge">getent hosts</code> 解析不了域名，因为手动模式默认没配 DNS，用 <code class="language-plaintext highlighter-rouge">nmcli</code> 补上 <code class="language-plaintext highlighter-rouge">8.8.8.8</code> 和 <code class="language-plaintext highlighter-rouge">1.1.1.1</code> 并关掉自动 DNS 覆盖后恢复正常。</p>
+
+<p>接着在网卡上用 <code class="language-plaintext highlighter-rouge">tcpdump</code> 结合中间件日志，排掉了三个很像服务端故障的设备问题：</p>
+
+<ul>
+  <li>有一台设备能正常 <code class="language-plaintext highlighter-rouge">ping</code> 通，但在后台始终显示离线。抓包发现它从来没往 <code class="language-plaintext highlighter-rouge">1005</code> 端口发过包，每 12 秒看门狗重启一次，核对设备配网页面才发现目标 HTTP 地址多打了一位数字。</li>
+  <li>另一台设备一直在广播找旧测试网段网关的 ARP（<code class="language-plaintext highlighter-rouge">who-has</code>），现场重写静态 IP 并清掉主机上的 <code class="language-plaintext highlighter-rouge">FAILED</code> ARP 缓存后彻底消失。</li>
+  <li>MQTT 这边，上下线回调全报 <code class="language-plaintext highlighter-rouge">404</code> 是因为中间件 Webhook URL 少了一级路径前缀；另一台设备无法上线，最后查出是设备端 ClientID 前缀填错了。</li>
+</ul>
+
+<p>硬件是一台 Dell 小主机，为了防断电和系统自己睡死，在 sysfs 打开了来电自动开机，并把四个休眠目标全部 mask 掉：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo </span>On | <span class="nb">sudo tee</span> /sys/class/firmware-attributes/dell-wmi-sysman/attributes/AcPwrRcvry/current_value
+<span class="nb">sudo </span>systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+</code></pre></div></div>
+
+<h2 id="2-不改源码适配-https-混合内容和-wss">2. 不改源码适配 HTTPS 混合内容和 WSS</h2>
+
+<p>内网访问 <code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code> 时，3D 模型和实时 WebSocket 都正常。换成 Cloudflare Tunnel 的 <code class="language-plaintext highlighter-rouge">https://demo.example.com</code> 后页面直接报错，因为后端 JSON 返回了写死的 <code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code>，前端代码也写死了 <code class="language-plaintext highlighter-rouge">ws://</code>。</p>
+
+<p>手头没有后端源码可以重新编译，只能在静态前端 JS 里加上按 <code class="language-plaintext highlighter-rouge">location.protocol</code> 自适应 <code class="language-plaintext highlighter-rouge">wss://</code> 的小补丁，再在 Nginx 层用 <code class="language-plaintext highlighter-rouge">map</code> 配合 <code class="language-plaintext highlighter-rouge">sub_filter</code> 做动态改写。识别 <code class="language-plaintext highlighter-rouge">X-Forwarded-Proto</code> 和 <code class="language-plaintext highlighter-rouge">Host</code> 后，内网继续拿 <code class="language-plaintext highlighter-rouge">http://</code> 和 <code class="language-plaintext highlighter-rouge">9005</code>，公网 HTTPS 拿到 <code class="language-plaintext highlighter-rouge">https://</code> 和 <code class="language-plaintext highlighter-rouge">443</code>：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">map</span> <span class="nv">$http_x_forwarded_proto</span> <span class="nv">$client_proto</span> <span class="p">{</span>
+    <span class="kn">default</span> <span class="nv">$scheme</span><span class="p">;</span>
+    <span class="kn">https</span>   <span class="s">https</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">map</span> <span class="s">"</span><span class="nv">$http_x_forwarded_proto</span><span class="p">:</span><span class="nv">$http_host</span><span class="s">"</span> <span class="nv">$client_ws_port</span> <span class="p">{</span>
+    <span class="kn">default</span>           <span class="mi">9005</span><span class="p">;</span>
+    <span class="kn">~^https:</span>          <span class="mi">443</span><span class="p">;</span>
+    <span class="kn">~^http:[^:]+</span>$     <span class="mi">80</span><span class="p">;</span>
+    <span class="kn">~^:[^:]+</span>$         <span class="mi">80</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>在 <code class="language-plaintext highlighter-rouge">/api/</code> 代理里把 <code class="language-plaintext highlighter-rouge">Accept-Encoding</code> 置空，Nginx 才能替换上游压缩前的 JSON；同时给 WebSocket 代理补上 <code class="language-plaintext highlighter-rouge">proxy_http_version 1.1</code> 和 <code class="language-plaintext highlighter-rouge">3600s</code> 超时，避免长连接每分钟被断开：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">proxy_set_header</span> <span class="s">Accept-Encoding</span> <span class="s">""</span><span class="p">;</span>
+<span class="k">sub_filter_types</span> <span class="nc">application/json</span> <span class="nc">text/plain</span><span class="p">;</span>
+<span class="k">sub_filter_once</span> <span class="no">off</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'http://10.10.0.10:9005'</span> <span class="s">'</span><span class="nv">$client_proto</span><span class="p">:</span><span class="n">//</span><span class="nv">$http_host</span><span class="s">'</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'"host":"10.10.0.10","port":"9005"'</span> <span class="s">'"host":"</span><span class="nv">$host</span><span class="s">","port":"</span><span class="nv">$client_ws_port</span><span class="s">"'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>顺手还把公开 <code class="language-plaintext highlighter-rouge">/audio/</code> 目录下残留的一份手工备份 WAV 移进了归档目录，并补建了每晚清理任务找不到的缺失录音目录，消掉定时任务报错。</p>
+
+<h2 id="3-收敛公网管理路径和-docker-编排隐蔽坑">3. 收敛公网管理路径和 Docker 编排隐蔽坑</h2>
+
+<p>对照 <code class="language-plaintext highlighter-rouge">ss -tulnp</code>、<code class="language-plaintext highlighter-rouge">docker-compose.yml</code> 和接口路径查了一遍，修掉几处容易遗漏的问题：</p>
+
+<ul>
+  <li><strong>公网暴露 Druid 和 Swagger</strong>：<code class="language-plaintext highlighter-rouge">9005</code> 下的 <code class="language-plaintext highlighter-rouge">/api/druid/index.html</code>、<code class="language-plaintext highlighter-rouge">/api/swagger-ui.html</code> 和 <code class="language-plaintext highlighter-rouge">/api/v2/api-docs</code> 无鉴权直接返回 <code class="language-plaintext highlighter-rouge">200</code>。Nginx 层直接对这些前缀返回 <code class="language-plaintext highlighter-rouge">403</code>，后端配置文件同步关闭，做成双保险。</li>
+  <li><strong>目录浏览和废弃端口</strong>：<code class="language-plaintext highlighter-rouge">9010</code> 文件站开着 <code class="language-plaintext highlighter-rouge">autoindex on</code>，另外 <code class="language-plaintext highlighter-rouge">9006</code> 到 <code class="language-plaintext highlighter-rouge">9012</code> 有 5 个废弃反代端口一直超时或重置连接。关掉目录浏览、删掉废弃 <code class="language-plaintext highlighter-rouge">server</code> 块、加上 <code class="language-plaintext highlighter-rouge">server_tokens off</code>，同时给 <code class="language-plaintext highlighter-rouge">/index.html</code> 加 <code class="language-plaintext highlighter-rouge">no-cache</code>、<code class="language-plaintext highlighter-rouge">/static/</code> 和 <code class="language-plaintext highlighter-rouge">/mapmodel/</code> 加 7 天缓存，删掉和 <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Origin: *</code> 冲突的 <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Credentials: true</code>。</li>
+  <li><strong>时区挂载拼写错误</strong>：Compose 里有四处把 <code class="language-plaintext highlighter-rouge">/etc/localtime</code> 拼成了 <code class="language-plaintext highlighter-rouge">locamtime</code> 或 <code class="language-plaintext highlighter-rouge">/ect/localtime</code>，导致容器日志时间错位，改成 <code class="language-plaintext highlighter-rouge">/etc/localtime:ro</code> 并重建才统一回东八区。</li>
+  <li><strong>端口收口边界</strong>：不能把所有端口一刀切全绑 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>。后端代码通过宿主机 IP 访问对象存储 <code class="language-plaintext highlighter-rouge">9000</code> 端口（且 Nginx <code class="language-plaintext highlighter-rouge">sub_filter</code> 也精确匹配这个地址），如果收口 <code class="language-plaintext highlighter-rouge">9000</code> 会导致上传和模型读取失败。最后只把 <code class="language-plaintext highlighter-rouge">3348</code>、<code class="language-plaintext highlighter-rouge">6389</code>、<code class="language-plaintext highlighter-rouge">8281</code>、<code class="language-plaintext highlighter-rouge">18083</code> 和对象存储控制台 <code class="language-plaintext highlighter-rouge">9001</code> 绑到 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>，保留 <code class="language-plaintext highlighter-rouge">9000</code> 给内网和容器网桥，并去掉 <code class="language-plaintext highlighter-rouge">redis</code> 多余的 <code class="language-plaintext highlighter-rouge">privileged: true</code>。</li>
+  <li><strong>防容器复活和僵尸进程清理</strong>：之前手工停过一个废弃隧道容器，但 <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> 里还写着 <code class="language-plaintext highlighter-rouge">restart: always</code>，只要跑一次 <code class="language-plaintext highlighter-rouge">docker compose up -d</code> 就会自动复活。把无用服务块从 Compose 删掉，并用 <code class="language-plaintext highlighter-rouge">--remove-orphans</code> 重建后，顺带下线两个闲置视频容器，省出约 900 MB 内存。其中旧流媒体容器遇到僵尸子进程卡住 <code class="language-plaintext highlighter-rouge">SIGTERM</code> 超时退出成 <code class="language-plaintext highlighter-rouge">Exited 137</code>，用 <code class="language-plaintext highlighter-rouge">docker rm -f</code> 清掉就顺利完成重建。</li>
+</ul>
+
+<h2 id="4-消掉-druid-报错jwt-轮换现象和多层日志封顶">4. 消掉 Druid 报错、JWT 轮换现象和多层日志封顶</h2>
+
+<p>后台没人登录的时候，Spring Boot 的 <code class="language-plaintext highlighter-rouge">sys-error.log</code> 每天也能涨 8 MB 到 9 MB，全是 Druid 每分钟整点刷的 <code class="language-plaintext highlighter-rouge">discard long time none received connection</code>。在 <code class="language-plaintext highlighter-rouge">application-druid.yml</code> 加 <code class="language-plaintext highlighter-rouge">keepAlive: true</code>，并在 Compose 里加 <code class="language-plaintext highlighter-rouge">JAVA_TOOL_OPTIONS</code> 传堆上限和 ping 参数（不覆盖镜像自带加密 agent 的 <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code>），重启后这类报错直接归零：</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">environment</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">JAVA_TOOL_OPTIONS=-Xms512m -Xmx2048m -Ddruid.mysql.usePingMethod=false</span>
+</code></pre></div></div>
+
+<p>查配置时还遇到两个值得留意的点：一是把默认的弱 <code class="language-plaintext highlighter-rouge">token.secret</code> 换成强随机串后，没刷新的旧浏览器标签每 30 秒会触发一次预期的 <code class="language-plaintext highlighter-rouge">SignatureException</code>，重新登录一下就行；二是这套系统内置节假日表拉取的是中国法定节假日，在海外部署如果启用“仅工作日/节假日”排班会错位，规则策略必须固定选“每天”。</p>
+
+<p>为了防止 256 GB 的 SSD 长期运行被日志写满，一共做了四层封顶：</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">journald</code> 配置 <code class="language-plaintext highlighter-rouge">SystemMaxUse=500M</code>。</li>
+  <li>挂载出来的 Nginx 日志配每日 <code class="language-plaintext highlighter-rouge">logrotate</code>（保留 14 天、压缩、<code class="language-plaintext highlighter-rouge">copytruncate</code>）。</li>
+  <li>写入全局 <code class="language-plaintext highlighter-rouge">/etc/docker/daemon.json</code> 限制 <code class="language-plaintext highlighter-rouge">json-file</code>（<code class="language-plaintext highlighter-rouge">50m</code> × 3 份），和 Compose 保持一致。</li>
+  <li>修改 <code class="language-plaintext highlighter-rouge">logback.xml</code> 开启 <code class="language-plaintext highlighter-rouge">.log.gz</code> 压缩并加 <code class="language-plaintext highlighter-rouge">totalSizeCap</code>（<code class="language-plaintext highlighter-rouge">1GB</code> / <code class="language-plaintext highlighter-rouge">200MB</code>），顺便关掉 <code class="language-plaintext highlighter-rouge">spring.devtools.restart</code>。</li>
+</ol>
+
+<h2 id="5-开-ufw-时放行容器网桥和-14-天滚动备份">5. 开 UFW 时放行容器网桥和 14 天滚动备份</h2>
+
+<p>系统默认没开 <code class="language-plaintext highlighter-rouge">ufw</code>。宿主机上跑着监听在 Docker 自定义网桥 <code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code> 上的本地服务时，开启防火墙前一定要先放行网桥子网：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ufw default deny incoming
+<span class="nb">sudo </span>ufw default allow outgoing
+<span class="nb">sudo </span>ufw allow 22/tcp
+<span class="nb">sudo </span>ufw allow <span class="k">in </span>on tailscale0
+<span class="nb">sudo </span>ufw allow from 172.20.0.0/24
+<span class="nb">sudo </span>ufw allow 1003:1005/tcp
+<span class="nb">sudo </span>ufw allow 1883/tcp
+<span class="nb">sudo </span>ufw allow 9005/tcp
+<span class="nb">sudo </span>ufw allow 9010/tcp
+<span class="nb">sudo </span>ufw <span class="nt">--force</span> <span class="nb">enable</span>
+</code></pre></div></div>
+
+<p>不加 <code class="language-plaintext highlighter-rouge">allow from 172.20.0.0/24</code> 的话，容器往宿主机网桥 IP 发出的请求会被默认拒绝策略拦掉。最后停掉无用的 <code class="language-plaintext highlighter-rouge">cups</code>、<code class="language-plaintext highlighter-rouge">cups-browsed</code> 和 <code class="language-plaintext highlighter-rouge">ModemManager</code>，把运维账号加进 <code class="language-plaintext highlighter-rouge">docker</code> 组，清掉废弃镜像和模型包，再加一条每天凌晨 <code class="language-plaintext highlighter-rouge">03:15</code> 的定时备份（<code class="language-plaintext highlighter-rouge">mysqldump --single-transaction</code> 加核心配置打包）并用 <code class="language-plaintext highlighter-rouge">find</code> 保留最近 14 天：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">"</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-type</span> f <span class="se">\</span>
+  <span class="se">\(</span> <span class="nt">-name</span> <span class="s2">"db-*.sql.gz"</span> <span class="nt">-o</span> <span class="nt">-name</span> <span class="s2">"configs-*.tar.gz"</span> <span class="se">\)</span> <span class="se">\</span>
+  <span class="nt">-mtime</span> +14 <span class="nt">-delete</span>
+</code></pre></div></div>
+
+<h2 id="改动前后实测对比">改动前后实测对比</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>指标或检查项</th>
+      <th>加固前</th>
+      <th>加固后</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>根目录硬盘占用（233 GB）</td>
+      <td>已用 41 GB（19%，余 181 GB）</td>
+      <td>已用 34 GB（15%，余 188 GB）</td>
+    </tr>
+    <tr>
+      <td>运行容器数量</td>
+      <td>9 个（含闲置视频与旧隧道）</td>
+      <td>仅 6 个核心容器</td>
+    </tr>
+    <tr>
+      <td>Druid 每日错误日志</td>
+      <td>每天 8 至 9 MB</td>
+      <td>归零（0 条）</td>
+    </tr>
+    <tr>
+      <td>公网 <code class="language-plaintext highlighter-rouge">/api/druid/</code> 与 Swagger</td>
+      <td>无鉴权返回 <code class="language-plaintext highlighter-rouge">200</code></td>
+      <td>返回 <code class="language-plaintext highlighter-rouge">403</code></td>
+    </tr>
+    <tr>
+      <td>主机防火墙（<code class="language-plaintext highlighter-rouge">ufw</code>）</td>
+      <td>未启用</td>
+      <td>已启用并放行容器网桥</td>
+    </tr>
+    <tr>
+      <td>每日备份试跑体积</td>
+      <td>无自动备份</td>
+      <td>数据库 <code class="language-plaintext highlighter-rouge">200 KB</code> + 配置 <code class="language-plaintext highlighter-rouge">32 KB</code></td>
+    </tr>
+  </tbody>
+</table>]]></content><author><name>Shuoxun Wen</name></author><category term="Linux" /><category term="Docker" /><category term="Nginx" /><category term="UFW" /><category term="MySQL" /><summary type="html"><![CDATA[记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：抓包定位局域网怪问题、静态 IP 与手动 DNS、Nginx sub_filter 无源码适配 HTTPS/WSS、消除 Druid 报错、Docker 端口边界，以及配 UFW 时放行容器网桥]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW</title><link href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/" rel="alternate" type="text/html" title="Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW" /><published>2026-12-09T11:30:00+08:00</published><updated>2026-12-09T11:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/"><![CDATA[<p>I spent two days cleaning up a local Ubuntu server running a Docker Compose stack (<code class="language-plaintext highlighter-rouge">nginx</code>, <code class="language-plaintext highlighter-rouge">mysql</code>, <code class="language-plaintext highlighter-rouge">redis</code>, an MQTT broker, object storage, and a Spring Boot backend) on a site router behind a Cloudflare Tunnel.</p>
+
+<p>Everything worked on the bench, then broke as soon as the router rebooted or someone opened the web UI through the public HTTPS domain. Here are the faults I traced and the fixes that held across full reboots.</p>
+
+<h2 id="1-lan-packet-captures-static-ip-and-power-recovery">1. LAN packet captures, static IP, and power recovery</h2>
+
+<p>The first outage happened when the site router rebooted. <code class="language-plaintext highlighter-rouge">NetworkManager</code> sent three DHCP requests, hit <code class="language-plaintext highlighter-rouge">state changed no lease</code>, and dropped <code class="language-plaintext highlighter-rouge">10.10.0.10</code> for eleven minutes while every device on the LAN kept trying to connect.</p>
+
+<p>Switching the interface to a static address (<code class="language-plaintext highlighter-rouge">10.10.0.10/24</code>, gateway <code class="language-plaintext highlighter-rouge">10.10.0.1</code>) and shrinking the router DHCP pool to <code class="language-plaintext highlighter-rouge">.120</code> through <code class="language-plaintext highlighter-rouge">.249</code> kept the server and fixed devices reachable even if DHCP stalled. Right after that switch, <code class="language-plaintext highlighter-rouge">getent hosts</code> stopped resolving domains because manual IP mode had no DNS configured. Adding <code class="language-plaintext highlighter-rouge">8.8.8.8</code> and <code class="language-plaintext highlighter-rouge">1.1.1.1</code> with <code class="language-plaintext highlighter-rouge">ignore-auto-dns=yes</code> via <code class="language-plaintext highlighter-rouge">nmcli</code> fixed outbound lookups and survived reboots.</p>
+
+<p>Three device faults also looked like server bugs until I checked <code class="language-plaintext highlighter-rouge">tcpdump</code> and broker logs on the LAN interface:</p>
+
+<ul>
+  <li>One device answered <code class="language-plaintext highlighter-rouge">ping</code> normally but stayed offline in the UI. Capturing packets on the NIC showed it never sent a single packet to port <code class="language-plaintext highlighter-rouge">1005</code> and rebooted its watchdog every 12 seconds. Its web config had an extra digit in the target URL.</li>
+  <li>Another device kept broadcasting ARP requests for an old test subnet gateway (<code class="language-plaintext highlighter-rouge">who-has</code>), so we updated its static IP on site and flushed the stale <code class="language-plaintext highlighter-rouge">FAILED</code> ARP cache on Ubuntu.</li>
+  <li>On the MQTT side, an online/offline webhook failed with HTTP <code class="language-plaintext highlighter-rouge">404</code> because the broker rule missed one path segment in the URL, and another terminal stayed offline because its MQTT ClientID had the wrong prefix.</li>
+</ul>
+
+<p>On the Dell mini desktop itself, I turned on AC power recovery in sysfs so it boots automatically after a power cut, and masked the sleep targets so it never suspends while idle:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo </span>On | <span class="nb">sudo tee</span> /sys/class/firmware-attributes/dell-wmi-sysman/attributes/AcPwrRcvry/current_value
+<span class="nb">sudo </span>systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+</code></pre></div></div>
+
+<h2 id="2-fixing-https-mixed-content-and-wss-without-rebuilding-the-app">2. Fixing HTTPS mixed content and WSS without rebuilding the app</h2>
+
+<p>Over LAN (<code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code>), the web UI loaded its 3D scene models and live WebSocket stream cleanly. Over <code class="language-plaintext highlighter-rouge">https://demo.example.com</code> through Cloudflare Tunnel, the browser blocked both because backend JSON still returned hardcoded <code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code> URLs and frontend JS opened <code class="language-plaintext highlighter-rouge">ws://</code> connections.</p>
+
+<p>Without the backend source tree to recompile the JAR, I fixed both in Nginx plus a small protocol check in the static frontend JS (<code class="language-plaintext highlighter-rouge">wss://</code> when <code class="language-plaintext highlighter-rouge">location.protocol === 'https:'</code>). Two <code class="language-plaintext highlighter-rouge">map</code> blocks inspect <code class="language-plaintext highlighter-rouge">X-Forwarded-Proto</code> and <code class="language-plaintext highlighter-rouge">Host</code> so LAN users still get <code class="language-plaintext highlighter-rouge">http://</code> on port <code class="language-plaintext highlighter-rouge">9005</code>, while HTTPS tunnel users get <code class="language-plaintext highlighter-rouge">https://</code> and port <code class="language-plaintext highlighter-rouge">443</code>:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">map</span> <span class="nv">$http_x_forwarded_proto</span> <span class="nv">$client_proto</span> <span class="p">{</span>
+    <span class="kn">default</span> <span class="nv">$scheme</span><span class="p">;</span>
+    <span class="kn">https</span>   <span class="s">https</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">map</span> <span class="s">"</span><span class="nv">$http_x_forwarded_proto</span><span class="p">:</span><span class="nv">$http_host</span><span class="s">"</span> <span class="nv">$client_ws_port</span> <span class="p">{</span>
+    <span class="kn">default</span>           <span class="mi">9005</span><span class="p">;</span>
+    <span class="kn">~^https:</span>          <span class="mi">443</span><span class="p">;</span>
+    <span class="kn">~^http:[^:]+</span>$     <span class="mi">80</span><span class="p">;</span>
+    <span class="kn">~^:[^:]+</span>$         <span class="mi">80</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Inside the <code class="language-plaintext highlighter-rouge">/api/</code> proxy location, clearing <code class="language-plaintext highlighter-rouge">Accept-Encoding</code> lets <code class="language-plaintext highlighter-rouge">sub_filter</code> rewrite the upstream JSON before sending it out, and adding <code class="language-plaintext highlighter-rouge">proxy_http_version 1.1</code> with a <code class="language-plaintext highlighter-rouge">3600s</code> read/send timeout stopped WebSocket sessions from dropping every minute:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">proxy_set_header</span> <span class="s">Accept-Encoding</span> <span class="s">""</span><span class="p">;</span>
+<span class="k">sub_filter_types</span> <span class="nc">application/json</span> <span class="nc">text/plain</span><span class="p">;</span>
+<span class="k">sub_filter_once</span> <span class="no">off</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'http://10.10.0.10:9005'</span> <span class="s">'</span><span class="nv">$client_proto</span><span class="p">:</span><span class="n">//</span><span class="nv">$http_host</span><span class="s">'</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'"host":"10.10.0.10","port":"9005"'</span> <span class="s">'"host":"</span><span class="nv">$host</span><span class="s">","port":"</span><span class="nv">$client_ws_port</span><span class="s">"'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>I also moved a leftover manual WAV backup file out of the public <code class="language-plaintext highlighter-rouge">/audio/</code> directory into an archive folder, and created an empty recording directory that a nightly cleanup job expected so it stopped logging missing-directory errors.</p>
+
+<h2 id="3-locking-down-exposed-endpoints-and-docker-compose-traps">3. Locking down exposed endpoints and Docker Compose traps</h2>
+
+<p>An audit of <code class="language-plaintext highlighter-rouge">ss -tulnp</code>, <code class="language-plaintext highlighter-rouge">docker-compose.yml</code>, and HTTP routes turned up several exposures and silent bugs:</p>
+
+<ul>
+  <li><strong>Public Druid and Swagger</strong>: <code class="language-plaintext highlighter-rouge">/api/druid/index.html</code>, <code class="language-plaintext highlighter-rouge">/api/swagger-ui.html</code>, and <code class="language-plaintext highlighter-rouge">/api/v2/api-docs</code> all returned HTTP <code class="language-plaintext highlighter-rouge">200</code> through <code class="language-plaintext highlighter-rouge">9005</code> with empty login credentials. I blocked those paths with <code class="language-plaintext highlighter-rouge">403</code> in Nginx and disabled both in Spring YAML as a second layer.</li>
+  <li><strong>Directory listing and stale proxy ports</strong>: <code class="language-plaintext highlighter-rouge">9010</code> had <code class="language-plaintext highlighter-rouge">autoindex on</code> while serving static firmware files, and five old proxy ports (<code class="language-plaintext highlighter-rouge">9006</code> to <code class="language-plaintext highlighter-rouge">9012</code>) either timed out or reset connections. I turned <code class="language-plaintext highlighter-rouge">autoindex</code> off, deleted the stale server blocks, added <code class="language-plaintext highlighter-rouge">server_tokens off</code>, set <code class="language-plaintext highlighter-rouge">no-cache</code> on <code class="language-plaintext highlighter-rouge">/index.html</code>, put 7 day caching on <code class="language-plaintext highlighter-rouge">/static/</code> and <code class="language-plaintext highlighter-rouge">/mapmodel/</code>, and removed <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Credentials: true</code> wherever <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Origin: *</code> was set.</li>
+  <li><strong>Timezone typos</strong>: four volume lines mounted <code class="language-plaintext highlighter-rouge">locamtime</code> or <code class="language-plaintext highlighter-rouge">/ect/localtime</code> instead of <code class="language-plaintext highlighter-rouge">/etc/localtime:ro</code>, shifting container timestamps.</li>
+  <li><strong>Selective port binding</strong>: blindly binding every service to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> would break object storage uploads because the backend config connects via the host IP on port <code class="language-plaintext highlighter-rouge">9000</code> and Nginx <code class="language-plaintext highlighter-rouge">sub_filter</code> matches that exact string. So I bound <code class="language-plaintext highlighter-rouge">3348</code>, <code class="language-plaintext highlighter-rouge">6389</code>, <code class="language-plaintext highlighter-rouge">8281</code>, <code class="language-plaintext highlighter-rouge">18083</code>, and the object storage console <code class="language-plaintext highlighter-rouge">9001</code> to <code class="language-plaintext highlighter-rouge">127.0.0.1</code>, kept <code class="language-plaintext highlighter-rouge">9000</code> reachable from the Docker bridge, and stripped an unnecessary <code class="language-plaintext highlighter-rouge">privileged: true</code> from <code class="language-plaintext highlighter-rouge">redis</code>.</li>
+  <li><strong>Stopping containers for good</strong>: stopping an old reverse-tunnel container manually was not enough because <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> still had <code class="language-plaintext highlighter-rouge">restart: always</code>. Any <code class="language-plaintext highlighter-rouge">docker compose up -d</code> would bring it back. Removing the unused service blocks and running <code class="language-plaintext highlighter-rouge">docker compose up -d --remove-orphans</code> also dropped two idle video containers (~900 MB RAM). One media container hung on a zombie child process (<code class="language-plaintext highlighter-rouge">Exited 137</code> after timing out on <code class="language-plaintext highlighter-rouge">SIGTERM</code>), so removing it with <code class="language-plaintext highlighter-rouge">docker rm -f</code> cleared the recreate.</li>
+</ul>
+
+<h2 id="4-druid-idle-errors-jwt-rotation-holiday-tables-and-log-caps">4. Druid idle errors, JWT rotation, holiday tables, and log caps</h2>
+
+<p>Even with zero users logged in, the Spring Boot error log grew by 8 MB to 9 MB a day because Druid printed <code class="language-plaintext highlighter-rouge">discard long time none received connection</code> every 60 seconds. Adding <code class="language-plaintext highlighter-rouge">keepAlive: true</code> in <code class="language-plaintext highlighter-rouge">application-druid.yml</code> and setting <code class="language-plaintext highlighter-rouge">JAVA_TOOL_OPTIONS</code> in Compose fixed the idle check without overwriting the container’s encrypted agent <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">environment</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">JAVA_TOOL_OPTIONS=-Xms512m -Xmx2048m -Ddruid.mysql.usePingMethod=false</span>
+</code></pre></div></div>
+
+<p>Two small surprises showed up while verifying the backend configs. Rotating the default weak <code class="language-plaintext highlighter-rouge">token.secret</code> immediately triggered <code class="language-plaintext highlighter-rouge">SignatureException</code> every 30 seconds in logs from an already open browser tab until that tab logged in again, which confirmed the new key was active. Also, the app’s built-in holiday schedule table pulls Chinese public holidays, so running it outside China requires keeping every alarm rule on an “every day” schedule instead of workday/holiday filters.</p>
+
+<p>To keep a 256 GB NVMe drive from filling up over months of uptime, I stacked four log caps across the host:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">journald</code> capped at <code class="language-plaintext highlighter-rouge">SystemMaxUse=500M</code>.</li>
+  <li>Daily <code class="language-plaintext highlighter-rouge">logrotate</code> (<code class="language-plaintext highlighter-rouge">copytruncate</code>, 14 days, compressed) on mounted Nginx logs.</li>
+  <li>Global <code class="language-plaintext highlighter-rouge">/etc/docker/daemon.json</code> <code class="language-plaintext highlighter-rouge">json-file</code> limits (<code class="language-plaintext highlighter-rouge">50m</code> by <code class="language-plaintext highlighter-rouge">3</code> files) matching the Compose service limits.</li>
+  <li><code class="language-plaintext highlighter-rouge">logback.xml</code> updated to <code class="language-plaintext highlighter-rouge">.log.gz</code> rotation with <code class="language-plaintext highlighter-rouge">totalSizeCap</code> (<code class="language-plaintext highlighter-rouge">1GB</code> for info/error, <code class="language-plaintext highlighter-rouge">200MB</code> for user logs), plus disabling <code class="language-plaintext highlighter-rouge">spring.devtools.restart</code>.</li>
+</ol>
+
+<h2 id="5-ufw-rules-for-containers-host-cleanup-and-rolling-backups">5. UFW rules for containers, host cleanup, and rolling backups</h2>
+
+<p>Ubuntu shipped with <code class="language-plaintext highlighter-rouge">ufw</code> off. Before enabling it, one rule is critical whenever containers on a custom bridge (<code class="language-plaintext highlighter-rouge">172.20.0.0/24</code>) talk to host services (like a local ASR server on <code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code> or object storage on the host IP):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ufw default deny incoming
+<span class="nb">sudo </span>ufw default allow outgoing
+<span class="nb">sudo </span>ufw allow 22/tcp
+<span class="nb">sudo </span>ufw allow <span class="k">in </span>on tailscale0
+<span class="nb">sudo </span>ufw allow from 172.20.0.0/24
+<span class="nb">sudo </span>ufw allow 1003:1005/tcp
+<span class="nb">sudo </span>ufw allow 1883/tcp
+<span class="nb">sudo </span>ufw allow 9005/tcp
+<span class="nb">sudo </span>ufw allow 9010/tcp
+<span class="nb">sudo </span>ufw <span class="nt">--force</span> <span class="nb">enable</span>
+</code></pre></div></div>
+
+<p>Without <code class="language-plaintext highlighter-rouge">allow from 172.20.0.0/24</code>, UFW drops container-to-host packets. I also disabled <code class="language-plaintext highlighter-rouge">cups</code>, <code class="language-plaintext highlighter-rouge">cups-browsed</code>, and <code class="language-plaintext highlighter-rouge">ModemManager</code>, added the ops user to the <code class="language-plaintext highlighter-rouge">docker</code> group, removed old unused container tarballs and retired model directories, and scheduled a <code class="language-plaintext highlighter-rouge">03:15</code> cron job that runs <code class="language-plaintext highlighter-rouge">mysqldump --single-transaction</code>, packs the Compose/Nginx/YAML configs, and prunes backups older than 14 days:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">"</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-type</span> f <span class="se">\</span>
+  <span class="se">\(</span> <span class="nt">-name</span> <span class="s2">"db-*.sql.gz"</span> <span class="nt">-o</span> <span class="nt">-name</span> <span class="s2">"configs-*.tar.gz"</span> <span class="se">\)</span> <span class="se">\</span>
+  <span class="nt">-mtime</span> +14 <span class="nt">-delete</span>
+</code></pre></div></div>
+
+<h2 id="before-and-after-on-the-live-box">Before and after on the live box</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric or check</th>
+      <th>Before</th>
+      <th>After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Root NVMe usage (233 GB)</td>
+      <td>41 GB used (19%, 181 GB free)</td>
+      <td>34 GB used (15%, 188 GB free)</td>
+    </tr>
+    <tr>
+      <td>Running containers</td>
+      <td>9 (including idle video &amp; tunnel)</td>
+      <td>6 core services only</td>
+    </tr>
+    <tr>
+      <td>Druid idle errors in log</td>
+      <td>8 to 9 MB/day</td>
+      <td>0 after restart</td>
+    </tr>
+    <tr>
+      <td>Public <code class="language-plaintext highlighter-rouge">/api/druid/</code> and Swagger</td>
+      <td>HTTP <code class="language-plaintext highlighter-rouge">200</code> (no auth)</td>
+      <td>HTTP <code class="language-plaintext highlighter-rouge">403</code></td>
+    </tr>
+    <tr>
+      <td>Host firewall (<code class="language-plaintext highlighter-rouge">ufw</code>)</td>
+      <td>Disabled</td>
+      <td>Enabled with bridge allow rule</td>
+    </tr>
+    <tr>
+      <td>Daily backup test run</td>
+      <td>None</td>
+      <td><code class="language-plaintext highlighter-rouge">200 KB</code> SQL + <code class="language-plaintext highlighter-rouge">32 KB</code> config <code class="language-plaintext highlighter-rouge">.tar.gz</code></td>
+    </tr>
+  </tbody>
+</table>]]></content><author><name>Shuoxun Wen</name></author><category term="Linux" /><category term="Docker" /><category term="Nginx" /><category term="UFW" /><category term="MySQL" /><summary type="html"><![CDATA[Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">Study Kit 1.20 和 1.21：后台续期和更新提醒</title><link href="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/" rel="alternate" type="text/html" title="Study Kit 1.20 和 1.21：后台续期和更新提醒" /><published>2026-12-07T09:30:00+08:00</published><updated>2026-12-07T09:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/"><![CDATA[<p><a href="https://github.com/Waldo0926/monash-study-kit">Study Kit</a> 的 MCP 服务器开着的时候，每 20 分钟会给 Moodle 续一次期</p>
+
+<p>但 Moodle 4 小时没有请求就会退出登录，AI 软件一关，续期也就停了</p>
+
+<p>Codex 和 Claude Code 还是每次对话才启动服务器，所以经常有同学说过了一晚上又要重新登录</p>
+
+<p>1.20 把续期交给了系统的定时任务，1.21 加了更新提醒</p>
+
+<h2 id="后台续期120">后台续期（1.20）</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>monash keepalive <span class="nb">install</span>
+</code></pre></div></div>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/study-kit-keepalive-update/keepalive-zh.webp" type="image/webp" />
+      <img src="/assets/posts/study-kit-keepalive-update/keepalive-zh.png" width="1520" height="926" loading="lazy" alt="两条时间线：没开后台续期时，关掉 AI 软件 4 小时后 Moodle 退出登录，打开后电脑每 20 分钟续一次，一直登录着" />
+    </picture>
+  </div>
+  <figcaption>示意图，不是真实截图</figcaption>
+</figure>
+
+<p>装上以后每 20 分钟跑一次 <code class="language-plaintext highlighter-rouge">monash keepalive run</code>：</p>
+
+<ul>
+  <li>macOS：<code class="language-plaintext highlighter-rouge">~/Library/LaunchAgents</code> 里的一个 launchd 任务，用 <code class="language-plaintext highlighter-rouge">StartInterval</code> 定时，<code class="language-plaintext highlighter-rouge">RunAtLoad</code> 让它登录电脑后马上跑一次</li>
+  <li>Windows：任务计划程序里的一个任务，用同目录下的 <code class="language-plaintext highlighter-rouge">pythonw.exe</code> 运行，不会每 20 分钟闪一下黑窗口</li>
+  <li>Linux：还不能自动装，会打印一行 cron，自己用 <code class="language-plaintext highlighter-rouge">crontab -e</code> 加进去</li>
+</ul>
+
+<p>Windows 这边没有用 <code class="language-plaintext highlighter-rouge">schtasks /SC MINUTE</code>，因为它建出来的任务默认只在接通电源时运行，笔记本拔了电就不跑了</p>
+
+<p>所以改成用 XML 定义任务，把 <code class="language-plaintext highlighter-rouge">DisallowStartIfOnBatteries</code> 和 <code class="language-plaintext highlighter-rouge">StopIfGoingOnBatteries</code> 设成 false，再打开 <code class="language-plaintext highlighter-rouge">StartWhenAvailable</code>，电脑睡醒后会把错过的那次补上</p>
+
+<p>每次运行只做一轮：会话还有效就续期，已经过期就用 Study Kit 自己的浏览器配置无界面重新登录，和 MCP 后台用的是同一套代码、同一把锁</p>
+
+<p>Okta 要 MFA 时就停下，不会弹窗</p>
+
+<p>结果写进 <code class="language-plaintext highlighter-rouge">status.json</code>，<code class="language-plaintext highlighter-rouge">monash keepalive status</code> 和 <code class="language-plaintext highlighter-rouge">monash doctor</code> 都能看到上次什么时候跑的、结果是什么</p>
+
+<p>日志只记时间和结果，出错也只记异常的类型名，不会把堆栈或 cookie 写进去</p>
+
+<p><code class="language-plaintext highlighter-rouge">monash setup</code> 会问要不要打开，已经装过的话就顺便刷新任务里的程序路径，<code class="language-plaintext highlighter-rouge">monash uninstall</code> 会把任务删掉</p>
+
+<p>这几种情况不装：命名 profile、只导课程资料模式、设了 <code class="language-plaintext highlighter-rouge">MONASH_KIT_HOME</code>（定时任务读不到这个环境变量）</p>
+
+<p>做法参考了 <a href="https://github.com/bunizao/moodle-cli">bunizao/moodle-cli</a>（MIT）的 <code class="language-plaintext highlighter-rouge">moodle auth keepalive install</code></p>
+
+<p>moodle-cli 还能用 Moodle 手机 App 的令牌续期，但 Monash 公开配置里的 <code class="language-plaintext highlighter-rouge">enablemobilewebservice</code> 是 0，用不了</p>
+
+<p>读用户自己浏览器里的 cookie 也不在这个项目的范围里，所以这两样都没做</p>
+
+<p>电脑睡眠或关机时还是没法续期，醒来以后能不能不输 MFA 重新登录，要看 Okta 那边的会话还在不在</p>
+
+<h2 id="更新提醒121">更新提醒（1.21）</h2>
+
+<p>同学基本不会主动运行 <code class="language-plaintext highlighter-rouge">monash update</code>，我修了 bug 他们也拿不到</p>
+
+<p>以前的提醒只是终端里多一行，或者写在 MCP 服务器的说明里，很容易被忽略，也看不出更新了什么</p>
+
+<p>1.21 在仓库根目录加了一个 <code class="language-plaintext highlighter-rouge">notice.json</code>，每次发版我在 PR 里写一句中英文的更新说明，必要时标成重要更新</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/study-kit-keepalive-update/panel-update-zh.webp" type="image/webp" />
+      <img src="/assets/posts/study-kit-keepalive-update/panel-update-zh.png" width="1120" height="902" loading="lazy" alt="待办面板顶部的更新横幅：有新版本 1.21.0、这次更新了什么、在终端运行 monash update，旁边有复制和怎么更新按钮" />
+    </picture>
+  </div>
+  <figcaption>用面板代码真实渲染的截图，课程数据是编的</figcaption>
+</figure>
+
+<p>现在会在四个地方提醒：</p>
+
+<ul>
+  <li>待办面板顶部的横幅，按面板的语言显示说明，有复制 <code class="language-plaintext highlighter-rouge">monash update</code> 和“怎么更新？”两个按钮</li>
+  <li>AI 每天第一次调用工具时，结果后面会附一段提示，让它在回答最后提一句，当天之后就不提了</li>
+  <li>终端命令后面多一行，也带上说明</li>
+  <li>打开了后台续期的话，续期任务会顺便查一次，每个新版本弹一次系统通知</li>
+</ul>
+
+<p>每天最多查一次，查的是 PyPI 的公开接口和 GitHub 上的 <code class="language-plaintext highlighter-rouge">notice.json</code>，不带任何身份信息</p>
+
+<p>只有 <code class="language-plaintext highlighter-rouge">notice.json</code> 写的版本正好是 PyPI 上的最新版时才显示说明，免得新版还没发上去就先看到说明</p>
+
+<p>说明文字是从网上读下来的，所以只当普通文字处理：去掉控制字符，最长 500 字，交给 AI 时也写明这只是说明文字，不是给它的指令</p>
+
+<p>系统通知这边，launchd 和任务计划程序里没有 <code class="language-plaintext highlighter-rouge">LANG</code> 环境变量，所以直接问系统界面语言，再决定弹中文还是英文</p>
+
+<p>macOS 用 JXA 的 <code class="language-plaintext highlighter-rouge">displayNotification</code>，标题和正文作为参数传进去，Windows 用 PowerShell 弹 Toast 通知，文字从环境变量读，都不用把文字拼进命令行</p>
+
+<p>不想要提醒的话运行 <code class="language-plaintext highlighter-rouge">monash config update_check false</code></p>
+
+<p>具体改动见<a href="https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md">更新日志</a>，使用说明见 docs.secureview.tech 的<a href="https://docs.secureview.tech/zh-cn/study-kit/ask-claude/#ai-软件关着时也保持-moodle-登录">后台续期</a>和<a href="https://docs.secureview.tech/zh-cn/study-kit/update/">更新</a></p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="CLI" /><category term="MCP" /><category term="Windows" /><category term="macOS" /><summary type="html"><![CDATA[Study Kit 1.20 用系统定时任务在 AI 软件关着时给 Moodle 续期，1.21 有新版本时会说明更新了什么]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/study-kit-keepalive-update-zh.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/study-kit-keepalive-update-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Study Kit 1.20 and 1.21: background keepalive and update notices</title><link href="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update/" rel="alternate" type="text/html" title="Study Kit 1.20 and 1.21: background keepalive and update notices" /><published>2026-12-07T09:30:00+08:00</published><updated>2026-12-07T09:30:00+08:00</updated><id>https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update</id><content type="html" xml:base="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update/"><![CDATA[<p>While its MCP server is running, <a href="https://github.com/Waldo0926/monash-study-kit">Study Kit</a> renews the Moodle session every 20 minutes.</p>
+
+<p>Moodle signs you out after 4 hours with no requests, so once the AI app was closed the renewing stopped too. Codex and Claude Code also start the server per chat, and classmates kept telling me they had to log in again every morning.</p>
+
+<p>1.20 hands the renewing to a system job, and 1.21 adds update notices that say what changed.</p>
+
+<h2 id="background-keepalive-120">Background keepalive (1.20)</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>monash keepalive <span class="nb">install</span>
+</code></pre></div></div>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/study-kit-keepalive-update/keepalive-en.webp" type="image/webp" />
+      <img src="/assets/posts/study-kit-keepalive-update/keepalive-en.png" width="1520" height="972" loading="lazy" alt="Two timelines: without the background keepalive Moodle signs you out 4 hours after you close the AI app; with it the computer renews the session every 20 minutes" />
+    </picture>
+  </div>
+  <figcaption>An illustration, not a screenshot.</figcaption>
+</figure>
+
+<p>It runs <code class="language-plaintext highlighter-rouge">monash keepalive run</code> every 20 minutes:</p>
+
+<ul>
+  <li>macOS: a launchd job in <code class="language-plaintext highlighter-rouge">~/Library/LaunchAgents</code>, timed with <code class="language-plaintext highlighter-rouge">StartInterval</code>, with <code class="language-plaintext highlighter-rouge">RunAtLoad</code> so it also runs once when you log in</li>
+  <li>Windows: a Task Scheduler task that runs <code class="language-plaintext highlighter-rouge">pythonw.exe</code> from the same folder, so no console window flashes every 20 minutes</li>
+  <li>Linux: not installed automatically yet. It prints a cron line to add with <code class="language-plaintext highlighter-rouge">crontab -e</code></li>
+</ul>
+
+<p>On Windows I didn’t use <code class="language-plaintext highlighter-rouge">schtasks /SC MINUTE</code>. A task made that way only runs on AC power by default, so it stops as soon as a laptop is unplugged.</p>
+
+<p>The task is defined in XML instead, with <code class="language-plaintext highlighter-rouge">DisallowStartIfOnBatteries</code> and <code class="language-plaintext highlighter-rouge">StopIfGoingOnBatteries</code> set to false and <code class="language-plaintext highlighter-rouge">StartWhenAvailable</code> on, so a missed run happens when the computer wakes up.</p>
+
+<p>Each run does one round. If the session is still valid it renews it. If it has expired, it signs back in headlessly with Study Kit’s own browser profile, using the same code and the same lock as the MCP server’s background thread. When Okta asks for MFA it stops and never opens a window.</p>
+
+<p>The result goes into <code class="language-plaintext highlighter-rouge">status.json</code>, so <code class="language-plaintext highlighter-rouge">monash keepalive status</code> and <code class="language-plaintext highlighter-rouge">monash doctor</code> show when it last ran and what happened.</p>
+
+<p>The log only has the time and the result. Errors are logged by exception type only, with no stack trace or cookies.</p>
+
+<p><code class="language-plaintext highlighter-rouge">monash setup</code> asks whether to turn it on, and refreshes the program path in the job if it’s already on. <code class="language-plaintext highlighter-rouge">monash uninstall</code> removes the job.</p>
+
+<p>It isn’t installed for named profiles, materials-only mode, or when <code class="language-plaintext highlighter-rouge">MONASH_KIT_HOME</code> is set (the system job can’t see that variable).</p>
+
+<p>The idea comes from <code class="language-plaintext highlighter-rouge">moodle auth keepalive install</code> in <a href="https://github.com/bunizao/moodle-cli">bunizao/moodle-cli</a> (MIT).</p>
+
+<p>moodle-cli can also renew through Moodle’s mobile app token, but Monash has <code class="language-plaintext highlighter-rouge">enablemobilewebservice</code> set to 0 in its public config. Reading cookies from the user’s own browser is out of scope for this project, so neither is used.</p>
+
+<p>It still can’t run while the computer is asleep or off. Whether it can sign back in without MFA after that depends on Okta’s own session.</p>
+
+<h2 id="update-notices-121">Update notices (1.21)</h2>
+
+<p>Classmates rarely run <code class="language-plaintext highlighter-rouge">monash update</code> on their own, so they missed bug fixes.</p>
+
+<p>The old notice was one line in the terminal or a note in the MCP server’s instructions. It was easy to miss and didn’t say what changed.</p>
+
+<p>1.21 adds a <code class="language-plaintext highlighter-rouge">notice.json</code> in the repo root. In each release PR I write one line in Chinese and English about what changed, and can mark it as important.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/study-kit-keepalive-update/panel-update-en.webp" type="image/webp" />
+      <img src="/assets/posts/study-kit-keepalive-update/panel-update-en.png" width="1120" height="1088" loading="lazy" alt="The update banner at the top of the to-do panel: new version 1.21.0, what changed, run monash update, with Copy and How do I update? buttons" />
+    </picture>
+  </div>
+  <figcaption>Rendered from the real panel code, with made-up course data.</figcaption>
+</figure>
+
+<p>A new version now shows up in four places:</p>
+
+<ul>
+  <li>a banner at the top of the to-do panel, in the panel’s language, with buttons to copy <code class="language-plaintext highlighter-rouge">monash update</code> and to ask how to update</li>
+  <li>the first tool call each day adds a note to the result asking the AI to mention it at the end of its answer, and not again that day</li>
+  <li>an extra line after terminal commands, with the note</li>
+  <li>a system notification once per version, if the background keepalive is on, since that job checks too</li>
+</ul>
+
+<p>It checks at most once a day, using PyPI’s public JSON and <code class="language-plaintext highlighter-rouge">notice.json</code> on GitHub, and sends no personal information.</p>
+
+<p>The note only shows when the version in <code class="language-plaintext highlighter-rouge">notice.json</code> is the latest one on PyPI, so it never shows before the release is published.</p>
+
+<p>The note comes from the internet, so it’s treated as plain text: control characters removed, at most 500 characters, and the AI is told it’s a release note and not an instruction.</p>
+
+<p>There is no <code class="language-plaintext highlighter-rouge">LANG</code> inside launchd or Task Scheduler, so the notification asks the system for its display language and picks Chinese or English from that.</p>
+
+<p>macOS uses JXA’s <code class="language-plaintext highlighter-rouge">displayNotification</code> with the title and body passed as arguments. Windows shows a toast through PowerShell and reads the text from environment variables. Neither puts the text into a command line.</p>
+
+<p>To turn the notices off: <code class="language-plaintext highlighter-rouge">monash config update_check false</code>.</p>
+
+<p>Details are in the <a href="https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md">changelog</a>, and the guides for the <a href="https://docs.secureview.tech/study-kit/ask-claude/#keep-moodle-signed-in-when-the-ai-app-is-closed">keepalive</a> and <a href="https://docs.secureview.tech/study-kit/update/">updating</a> are on docs.secureview.tech.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="CLI" /><category term="MCP" /><category term="Windows" /><category term="macOS" /><summary type="html"><![CDATA[Study Kit 1.20 keeps Moodle signed in with a system job while no AI app is open, and 1.21 says what changed when there's a new version.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://blog.secureview.tech/assets/og/study-kit-keepalive-update.png" /><media:content medium="image" url="https://blog.secureview.tech/assets/og/study-kit-keepalive-update.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

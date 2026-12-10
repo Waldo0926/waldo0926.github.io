@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Adding pure-Python OnTrack/Doubtfire support with strict upload and MCP boundaries, patching Hermes YAML configs without a YAML library, and fixing Windows UTF-8 BOM breakage across 7 AI clients." />
+<meta property="og:description" content="Adding pure-Python OnTrack/Doubtfire support with strict upload and MCP boundaries, patching Hermes YAML configs without a YAML library, and fixing Windows UTF-8 BOM breakage across 7 AI clients." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/study-kit-ontrack-config-patching.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T12:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/study-kit-ontrack-config-patching.png" />
+<meta property="twitter:title" content="Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T12:00:00+08:00","datePublished":"2026-12-06T12:00:00+08:00","description":"Adding pure-Python OnTrack/Doubtfire support with strict upload and MCP boundaries, patching Hermes YAML configs without a YAML library, and fixing Windows UTF-8 BOM breakage across 7 AI clients.","headline":"Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes","image":"https://blog.secureview.tech/assets/og/study-kit-ontrack-config-patching.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/study-kit-ontrack-config-patching-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Study Kit</span>
+    </p>
+    <h1 class="display post-title">Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes</h1><p class="lede">Adding pure-Python OnTrack/Doubtfire support with strict upload and MCP boundaries, patching Hermes YAML configs without a YAML library, and fixing Windows UTF-8 BOM breakage across 7 AI clients.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T12:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>4 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/monash-study-kit" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/study-kit-ontrack-config-patching/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/06/study-kit-ontrack-config-patching-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>Between <code class="language-plaintext highlighter-rouge">v1.18.0</code> and <code class="language-plaintext highlighter-rouge">v1.19.1</code> (<code class="language-plaintext highlighter-rouge">monash-study-kit</code> PRs #64, #66, #67 and #68), most of the work went into three things: adding OnTrack support without dragging in Node.js, connecting another AI client without adding a YAML dependency, and fixing a Windows encoding bug that broke setup across seven clients at once.</p>
+
+<h2 id="pure-python-ontrack--doubtfire-support-v1180-v1181">Pure-Python OnTrack / Doubtfire support (<code class="language-plaintext highlighter-rouge">v1.18.0</code>, <code class="language-plaintext highlighter-rouge">v1.18.1</code>)</h2>
+
+<p>FIT units at Monash use OnTrack (Doubtfire) for task sheets, submissions and tutor feedback. Inspired by <code class="language-plaintext highlighter-rouge">bunizao/ontrack-cli</code> (MIT), PR #64 added <code class="language-plaintext highlighter-rouge">monash ontrack</code> using only the Python standard library and the existing <code class="language-plaintext highlighter-rouge">pypdf</code> dependency. It stays off by default (<code class="language-plaintext highlighter-rouge">ontrack_enabled</code>) so students without OnTrack pay zero overhead. In <code class="language-plaintext highlighter-rouge">v1.18.1</code> (PR #66), <code class="language-plaintext highlighter-rouge">ontrack_url</code> defaulted to <code class="language-plaintext highlighter-rouge">https://ontrack.infotech.monash.edu</code>, so <code class="language-plaintext highlighter-rouge">monash ontrack login</code> works without passing <code class="language-plaintext highlighter-rouge">--url</code> while still respecting <code class="language-plaintext highlighter-rouge">--url</code>, <code class="language-plaintext highlighter-rouge">MONASH_KIT_ONTRACK_URL</code>, <code class="language-plaintext highlighter-rouge">ONTRACK_BASE_URL</code> and <code class="language-plaintext highlighter-rouge">monash config ontrack_url</code>.</p>
+
+<p>Auth reuses Study Kit’s isolated <code class="language-plaintext highlighter-rouge">browser-profile</code> for interactive sign-in and silent headless renewal, backed by <code class="language-plaintext highlighter-rouge">POST /api/auth/access-token</code> refresh-cookie renewal and a <code class="language-plaintext highlighter-rouge">--paste</code> fallback. Because the client handles student tokens and real assignment files, <code class="language-plaintext highlighter-rouge">ontrack.py</code> enforces a few strict boundaries:</p>
+
+<ul>
+  <li>Credentialed requests block HTTP redirects so a misconfigured or hijacked endpoint cannot forward tokens cross-origin, and tokens are redacted from errors and logs.</li>
+  <li>Downloads validate ZIP, PDF and <code class="language-plaintext highlighter-rouge">Content-Range</code> headers under a 256 MiB cap; uploads reject symlinks and guard against TOCTOU races under a 100 MiB cap.</li>
+  <li>Mutating CLI commands (<code class="language-plaintext highlighter-rouge">set</code>, <code class="language-plaintext highlighter-rouge">submit</code>, <code class="language-plaintext highlighter-rouge">chat-send</code>, and single-task <code class="language-plaintext highlighter-rouge">chats</code> which marks comments read upstream) require <code class="language-plaintext highlighter-rouge">--confirm</code> or <code class="language-plaintext highlighter-rouge">--yes</code> and support <code class="language-plaintext highlighter-rouge">--dry-run</code>.</li>
+  <li>MCP access fails closed: read-only tools (<code class="language-plaintext highlighter-rouge">ontrack_units</code>, <code class="language-plaintext highlighter-rouge">ontrack_tasks</code>, <code class="language-plaintext highlighter-rouge">ontrack_task_sheet</code>, <code class="language-plaintext highlighter-rouge">ontrack_chats</code>) stay behind <code class="language-plaintext highlighter-rouge">ontrack_enabled</code>; preview-and-confirm writes (<code class="language-plaintext highlighter-rouge">ontrack_prepare_action</code> and <code class="language-plaintext highlighter-rouge">execute_student_action</code>) stay behind <code class="language-plaintext highlighter-rouge">ontrack_write_enabled</code>, never expose file submission via MCP, and are blocked in <code class="language-plaintext highlighter-rouge">materials_only</code> profiles.</li>
+</ul>
+
+<p>When enabled, synced OnTrack tasks and unread tutor comments also appear in <code class="language-plaintext highlighter-rouge">monash todo</code>, <code class="language-plaintext highlighter-rouge">monash semester</code>, <code class="language-plaintext highlighter-rouge">monash status</code> and <code class="language-plaintext highlighter-rouge">monash doctor</code>.</p>
+
+<h2 id="patching-hermes-yaml-without-a-yaml-library-v1190">Patching Hermes YAML without a YAML library (<code class="language-plaintext highlighter-rouge">v1.19.0</code>)</h2>
+
+<p>A classmate asked whether Study Kit works with the Gemini desktop app. It does not, because the Gemini desktop and web apps cannot launch local MCP tools, whereas Gemini CLI and Hermes Agent can.</p>
+
+<p>PR #67 added <code class="language-plaintext highlighter-rouge">monash connect hermes</code> to write the <code class="language-plaintext highlighter-rouge">monash</code> entry under <code class="language-plaintext highlighter-rouge">mcp_servers</code> in <code class="language-plaintext highlighter-rouge">~/.hermes/config.yaml</code> (or <code class="language-plaintext highlighter-rouge">$HERMES_HOME/config.yaml</code>). Study Kit has no YAML parser in its runtime dependencies, and adding one just to insert six lines felt heavy. Following the same approach as our Codex TOML writer, <code class="language-plaintext highlighter-rouge">clients.py</code> edits the YAML file line by line:</p>
+
+<ul>
+  <li>Saves a backup before writing and modifies only the <code class="language-plaintext highlighter-rouge">monash</code> block, leaving other servers and comments untouched.</li>
+  <li>Refuses to rewrite inline <code class="language-plaintext highlighter-rouge">mcp_servers</code> maps or tab-indented files, printing the YAML snippet for manual paste instead.</li>
+  <li>Treats <code class="language-plaintext highlighter-rouge">mcp_servers: {}</code> as empty, and leaves <code class="language-plaintext highlighter-rouge">mcp_servers: {}</code> rather than <code class="language-plaintext highlighter-rouge">null</code> when <code class="language-plaintext highlighter-rouge">--remove</code> deletes the last server.</li>
+</ul>
+
+<p>Tests verify round trips through PyYAML when installed, plus Windows paths, <code class="language-plaintext highlighter-rouge">--print</code>, <code class="language-plaintext highlighter-rouge">--remove</code>, <code class="language-plaintext highlighter-rouge">monash connect</code> status and <code class="language-plaintext highlighter-rouge">monash uninstall</code>.</p>
+
+<h2 id="windows-utf-8-bom-and-config-edge-cases-v1191">Windows UTF-8 BOM and config edge cases (<code class="language-plaintext highlighter-rouge">v1.19.1</code>)</h2>
+
+<p>Right after <code class="language-plaintext highlighter-rouge">v1.19.0</code>, testing on Windows turned up a class of config-parsing bugs across every supported client (PR #68):</p>
+
+<ul>
+  <li>If a user opened and saved their desktop app config in Windows Notepad or PowerShell 5, it gained a UTF-8 BOM (<code class="language-plaintext highlighter-rouge">\ufeff</code>). <code class="language-plaintext highlighter-rouge">monash setup</code> crashed at the final step with a JSON error, and the same bug affected Codex, Cursor, VS Code, Windsurf, Gemini CLI and Hermes (all 7 clients). Reading configs with <code class="language-plaintext highlighter-rouge">utf-8-sig</code> fixed all of them.</li>
+  <li>Invalid JSON in the desktop app config used to throw a raw parse error in both <code class="language-plaintext highlighter-rouge">monash setup</code> and <code class="language-plaintext highlighter-rouge">monash uninstall</code>; setup now leaves the broken file alone and prints the snippet, and uninstall continues and tells the user what to remove. <code class="language-plaintext highlighter-rouge">"mcpServers": null</code> is also treated as empty instead of crashing <code class="language-plaintext highlighter-rouge">monash connect</code>.</li>
+  <li>The line-by-line Hermes matcher was too loose and mistook top-level keys like <code class="language-plaintext highlighter-rouge">mcp_servers_disabled:</code> for <code class="language-plaintext highlighter-rouge">mcp_servers:</code>; it now matches only the exact <code class="language-plaintext highlighter-rouge">mcp_servers:</code> key.</li>
+  <li>Querying Ed without a token used to create an empty <code class="language-plaintext highlighter-rouge">ed.db</code>, making <code class="language-plaintext highlighter-rouge">monash todo</code>, <code class="language-plaintext highlighter-rouge">monash semester</code> and <code class="language-plaintext highlighter-rouge">study_todo</code> stop saying Ed had not been synced. <code class="language-plaintext highlighter-rouge">_ed_conn</code> in <code class="language-plaintext highlighter-rouge">todo.py</code> now checks for a finished row in <code class="language-plaintext highlighter-rouge">runs</code> (<code class="language-plaintext highlighter-rouge">finished_at</code>).</li>
+  <li>MCP <code class="language-plaintext highlighter-rouge">initialize</code> in <code class="language-plaintext highlighter-rouge">mcp_server.py</code> now checks <code class="language-plaintext highlighter-rouge">SUPPORTED_PROTOCOLS</code> instead of echoing back arbitrary client protocol versions.</li>
+</ul>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#pure-python-ontrack--doubtfire-support-v1180-v1181">Pure-Python OnTrack / Doubtfire support (v1.18.0, v1.18.1)</a></li><li><a href="#patching-hermes-yaml-without-a-yaml-library-v1190">Patching Hermes YAML without a YAML library (v1.19.0)</a></li><li><a href="#windows-utf-8-bom-and-config-edge-cases-v1191">Windows UTF-8 BOM and config edge cases (v1.19.1)</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/07/study-kit-keepalive-update/">Study Kit 1.20 and 1.21: background keepalive and update notices</a></li><li><a href="/2026/11/21/study-kit-download-choices/">Study Kit 1.16.0: download size limit and skipped files list</a></li><li><a href="/2026/11/19/study-kit-uninstall/">Study Kit 1.15.0: revoking Google access on uninstall</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/06/secureview-deterministic-security-agent/">
+      <span class="more-label">Previous · SecureView</span>
+      <span class="more-title">A deterministic security agent, an isolated tamper lab and MySQL-enforced audit boundaries</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/hub-403-deferred-vs-failed/">
+      <span class="more-label">Next · Monash Hub</span>
+      <span class="more-title">Separating deferred pages from fetch failures after a 403 cleared our fee badges</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

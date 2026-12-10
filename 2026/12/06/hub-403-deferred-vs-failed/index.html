@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Separating deferred pages from fetch failures after a 403 cleared our fee badges | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Separating deferred pages from fetch failures after a 403 cleared our fee badges" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How a 403 after 85 of 1,466 pages wiped verification badges on every Malaysia tuition fee row, and the fixes across deferred-vs-failed tracking, priority queues, host cooldowns and 300-page rotating budgets." />
+<meta property="og:description" content="How a 403 after 85 of 1,466 pages wiped verification badges on every Malaysia tuition fee row, and the fixes across deferred-vs-failed tracking, priority queues, host cooldowns and 300-page rotating budgets." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/hub-403-deferred-vs-failed/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/hub-403-deferred-vs-failed/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/hub-403-deferred-vs-failed.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T13:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/hub-403-deferred-vs-failed.png" />
+<meta property="twitter:title" content="Separating deferred pages from fetch failures after a 403 cleared our fee badges" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T13:00:00+08:00","datePublished":"2026-12-06T13:00:00+08:00","description":"How a 403 after 85 of 1,466 pages wiped verification badges on every Malaysia tuition fee row, and the fixes across deferred-vs-failed tracking, priority queues, host cooldowns and 300-page rotating budgets.","headline":"Separating deferred pages from fetch failures after a 403 cleared our fee badges","image":"https://blog.secureview.tech/assets/og/hub-403-deferred-vs-failed.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/hub-403-deferred-vs-failed/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/hub-403-deferred-vs-failed/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/hub-403-deferred-vs-failed/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/hub-403-deferred-vs-failed-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/hub-403-deferred-vs-failed-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Monash Hub</span>
+    </p>
+    <h1 class="display post-title">Separating deferred pages from fetch failures after a 403 cleared our fee badges</h1><p class="lede">How a 403 after 85 of 1,466 pages wiped verification badges on every Malaysia tuition fee row, and the fixes across deferred-vs-failed tracking, priority queues, host cooldowns and 300-page rotating budgets.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T13:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>3 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/monash-hub" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/hub-403-deferred-vs-failed/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/06/hub-403-deferred-vs-failed-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>On 2026-12-05 I opened Monash Hub’s <code class="language-plaintext highlighter-rouge">/fees</code> page and saw every single Malaysia tuition row marked <code class="language-plaintext highlighter-rouge">未核实</code> (unverified). All 58 rows had been fine the week before.</p>
+
+<p>The cause traced back to the 2026-12-02 harvest. During that run, <code class="language-plaintext highlighter-rouge">www.monash.edu.my</code> returned HTTP 403 on the graduations FAQ (even through a real browser) after 85 of its 1,466 due pages. Because <code class="language-plaintext highlighter-rouge">/ugfees</code> and <code class="language-plaintext highlighter-rouge">/pgfees</code> sat later in the queue, they were never fetched, yet the crawler recorded all 1,380 unrequested pages as <code class="language-plaintext highlighter-rouge">refresh_failed</code>, stripping the published badge from the entire fee table.</p>
+
+<h2 id="pausing-a-host-was-only-half-the-fix-298">Pausing a host was only half the fix (#298)</h2>
+
+<p>A week earlier, PR #298 had already slowed down official crawls so the site would not get hammered. Both <code class="language-plaintext highlighter-rouge">monash-hub-refresh-official.timer</code> and <code class="language-plaintext highlighter-rouge">monash-hub-harvest.timer</code> moved to weekly Wednesday runs, default fetch pacing went up to 10 seconds, dynamic and admin pages moved to a 7-day interval, the harvest delivery threshold became 240 hours, and the relay enforced a 6-day cooldown even after failed runs. On a final 403 or exhausted 429, the crawler stopped requesting more pages from that host for the rest of the run.</p>
+
+<p>That stopped further requests, but it left a state-modeling bug behind: every page skipped after the host pause was saved with the same failure status as a page that actually returned an error.</p>
+
+<h2 id="recording-deferred-separately-from-failed-307-310">Recording <code class="language-plaintext highlighter-rouge">deferred</code> separately from <code class="language-plaintext highlighter-rouge">failed</code> (#307, #310)</h2>
+
+<p>First I recovered production data directly after dumping <code class="language-plaintext highlighter-rouge">official_pages</code> as a backup: those 1,380 unrequested rows were restored to their last good read (tuition pages had last read cleanly on 2026-11-23, unchanged since 11-04) and their crawl history rows were updated to <code class="language-plaintext highlighter-rouge">deferred</code>. The API immediately returned all 58 fee rows as published again.</p>
+
+<p>In code, PR #307 separated the two outcomes cleanly:</p>
+
+<ul>
+  <li>Pages skipped because a host paused are recorded as <code class="language-plaintext highlighter-rouge">deferred</code> in crawl history while preserving their last successful page state and verification date.</li>
+  <li>Crawl alerts still trigger for incomplete runs, reporting attempted failures separately from deferred targets so an operator can tell whether pages broke or were merely postponed.</li>
+  <li>Resumed harvests automatically retry deferred pages.</li>
+</ul>
+
+<p>Next, PR #310 added <code class="language-plaintext highlighter-rouge">read_order</code> in <code class="language-plaintext highlighter-rouge">crawler/official/seeds.py</code> so any harvest or official run reads fee pages and key date pages (<code class="language-plaintext highlighter-rouge">FIRST_SLUGS</code>) first, followed by the dynamic tier and then the rest. Because the harvest relay machine has no database packages installed, the priority list is written explicitly in code and verified by a unit test against <code class="language-plaintext highlighter-rouge">tuition.SOURCES</code> and <code class="language-plaintext highlighter-rouge">key_dates</code>. Fees stay published for 30 days from their last good read, so even if a later page triggers a 403, the critical tables are already refreshed at the front of the run.</p>
+
+<h2 id="capping-the-malaysia-host-at-300-pages-per-run-312-313">Capping the Malaysia host at 300 pages per run (#312, #313)</h2>
+
+<p>Even with <code class="language-plaintext highlighter-rouge">deferred</code> status and priority ordering, asking <code class="language-plaintext highlighter-rouge">www.monash.edu.my</code> for 1,466 pages in one sitting was what triggered the 403 in the first place.</p>
+
+<p>PR #312 added <code class="language-plaintext highlighter-rouge">HOST_LIMITS</code> in <code class="language-plaintext highlighter-rouge">crawler/official/due.py</code>, capping <code class="language-plaintext highlighter-rouge">www.monash.edu.my</code> at 300 pages per run when <code class="language-plaintext highlighter-rouge">official-due</code> builds the queue:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">FIRST_SLUGS</code> (tuition fees and key dates).</li>
+  <li>Dynamic and medium tiers (about 220 pages on that host, so all of them still refresh every week).</li>
+  <li>Stable policy and explainer pages (1,323 pages), choosing never-read pages first and then the oldest last-good-read first.</li>
+</ol>
+
+<p>Under this cap, the stable pages rotate roughly once every 4 months instead of every 2 weeks, while every feature-backing page still updates weekly. <code class="language-plaintext highlighter-rouge">www.monash.edu</code> has read its full list without trouble and stays uncapped. Operators can still override the cap with <code class="language-plaintext highlighter-rouge">deployment/crawl.sh official-due HOST --limit N</code> (or <code class="language-plaintext highlighter-rouge">--limit 0</code> for everything), and the relay needed no code changes because it simply fetches whatever list the server hands back.</p>
+
+<p>Finally, PR #313 dropped 34 dead official pages from <code class="language-plaintext highlighter-rouge">crawler/official/seeds_coverage.py</code> that returned 404 or redirects (old study abroad tour pages, Cambodia eligibility, Caulfield program cost, double degree enrolment, posthumous awards and four stale graduation subpages) so the 300-page budget is not spent on dead URLs, and added a dedicated <code class="language-plaintext highlighter-rouge">malaysia-maybank-account</code> FAQ after seeing Maybank questions fall through to special consideration.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#pausing-a-host-was-only-half-the-fix-298">Pausing a host was only half the fix (#298)</a></li><li><a href="#recording-deferred-separately-from-failed-307-310">Recording deferred separately from failed (#307, #310)</a></li><li><a href="#capping-the-malaysia-host-at-300-pages-per-run-312-313">Capping the Malaysia host at 300 pages per run (#312, #313)</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/06/hub-ssr-dark-mode-design-check/">SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub</a></li><li><a href="/2026/11/27/hub-home-layout-and-e2e/">Rebalancing the Monash Hub home page, and what Playwright caught</a></li><li><a href="/2026/11/27/hub-cross-border-sync/">Syncing 18 public PostgreSQL tables across a lossy cross-border link</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/06/study-kit-ontrack-config-patching/">
+      <span class="more-label">Previous · Study Kit</span>
+      <span class="more-title">Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/bot-eval-six-fixes/">
+      <span class="more-label">Next · Q&A bot</span>
+      <span class="more-title">Six failure modes the 1,208-question bot eval exposed</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

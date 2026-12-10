@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>用 NumPy 从零写六种模式识别算法时踩到的数值坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="用 NumPy 从零写六种模式识别算法时踩到的数值坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="用 NumPy 从零重写六种模式识别算法并与 scikit-learn 对照时，记录下来的数值稳定性细节" />
+<meta property="og:description" content="用 NumPy 从零重写六种模式识别算法并与 scikit-learn 对照时，记录下来的数值稳定性细节" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/pattern-recognition-numpy-stability-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/pattern-recognition-numpy-stability-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/pattern-recognition-numpy-stability-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T10:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/pattern-recognition-numpy-stability-zh.png" />
+<meta property="twitter:title" content="用 NumPy 从零写六种模式识别算法时踩到的数值坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T10:00:00+08:00","datePublished":"2026-12-06T10:00:00+08:00","description":"用 NumPy 从零重写六种模式识别算法并与 scikit-learn 对照时，记录下来的数值稳定性细节","headline":"用 NumPy 从零写六种模式识别算法时踩到的数值坑","image":"https://blog.secureview.tech/assets/og/pattern-recognition-numpy-stability-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/pattern-recognition-numpy-stability-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/pattern-recognition-numpy-stability-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/pattern-recognition-numpy-stability-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/pattern-recognition-numpy-stability/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/pattern-recognition-numpy-stability/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Data & ML</span>
+    </p>
+    <h1 class="display post-title">用 NumPy 从零写六种模式识别算法时踩到的数值坑</h1><p class="lede">用 NumPy 从零重写六种模式识别算法并与 scikit-learn 对照时，<wbr>记录下来的数值稳定性细节</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T10:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 7 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/pattern-recognition-from-scratch" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/pattern-recognition-numpy-stability/">English</a>
+        <a href="/2026/12/06/pattern-recognition-numpy-stability-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>把本科模式识别课程的实验整理成 <a href="https://github.com/Waldo0926/pattern-recognition-from-scratch">pattern-recognition-from-scratch</a> 时，照着公式把代码敲出来很快，真正花时间的几乎全是数值问题：概率连乘下溢、散度矩阵接近奇异，以及聚类评估直接拿簇编号去比类别标签。</p>
+
+<p>仓库的 <code class="language-plaintext highlighter-rouge">prlib/</code> 里用 NumPy 写了 6 种经典算法：Gaussian Naive Bayes、Multiclass Perceptron、K-Means、Fuzzy C-Means、Fisher LDA 和离散隐马尔可夫模型（HMM）。每个实验都在固定划分和 <code class="language-plaintext highlighter-rouge">random_state=42</code> 下和 <code class="language-plaintext highlighter-rouge">scikit-learn</code> 或已知生成模型做了对照。</p>
+
+<h2 id="对数域朴素贝叶斯与方差平滑">对数域朴素贝叶斯与方差平滑</h2>
+
+<p>以前课堂版的高斯朴素贝叶斯在 Digits 数据集上直接把 64 维高斯密度连乘起来。64 个小数相乘很快在 float64 里下溢成 <code class="language-plaintext highlighter-rouge">0.0</code>，算后验概率时直接出现 <code class="language-plaintext highlighter-rouge">0 / 0 = NaN</code>。</p>
+
+<p><code class="language-plaintext highlighter-rouge">prlib/naive_bayes.py</code> 把整条链路移到了对数域。每个类别的方差加上 <code class="language-plaintext highlighter-rouge">var_smoothing=1e-9</code> 乘以 <code class="language-plaintext highlighter-rouge">max(global_variance.max(), 1.0)</code> 的平滑项，防止手写数字边缘全零像素导致除零。<code class="language-plaintext highlighter-rouge">predict_log_proba</code> 用 log-sum-exp 做归一化：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">max_joint</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">joint</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">log_evidence</span> <span class="o">=</span> <span class="n">max_joint</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">exp</span><span class="p">(</span><span class="n">joint</span> <span class="o">-</span> <span class="n">max_joint</span><span class="p">).</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+<span class="k">return</span> <span class="n">joint</span> <span class="o">-</span> <span class="n">log_evidence</span>
+</code></pre></div></div>
+
+<p>在 75/25 分层划分的 Digits 测试集上，准确率和 <code class="language-plaintext highlighter-rouge">sklearn.naive_bayes.GaussianNB</code> 完全一致，都是 <code class="language-plaintext highlighter-rouge">0.8289</code>。</p>
+
+<h2 id="多分类感知机的-argmax-更新">多分类感知机的 argmax 更新</h2>
+
+<p><code class="language-plaintext highlighter-rouge">prlib/perceptron.py</code> 为每个类别维护一条权重向量，预测出错时同时把真实类别的权重向样本拉近、把误判类别的权重推远。在标准化后的 Digits 上（<code class="language-plaintext highlighter-rouge">learning_rate=0.1</code>、<code class="language-plaintext highlighter-rouge">max_epochs=60</code>），准确率达到 <code class="language-plaintext highlighter-rouge">0.9467</code>，高于 <code class="language-plaintext highlighter-rouge">sklearn.linear_model.Perceptron</code> 的 <code class="language-plaintext highlighter-rouge">0.9311</code>，后者采用的是十个独立的一对其余二分类器。</p>
+
+<h2 id="聚类的距离下限与标签对齐">聚类的距离下限与标签对齐</h2>
+
+<p>K-Means（<code class="language-plaintext highlighter-rouge">prlib/kmeans.py</code>）用了 k-means++ 初始化，遇到空簇时会把距离当前中心最远的样本拉来做新中心。Fuzzy C-Means（<code class="language-plaintext highlighter-rouge">prlib/fuzzy_cmeans.py</code>）通过距离比值更新隶属度矩阵：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">distances</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="bp">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">centers</span><span class="p">[</span><span class="bp">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">distances</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">)</span>
+<span class="n">ratios</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[:,</span> <span class="p">:,</span> <span class="bp">None</span><span class="p">]</span> <span class="o">/</span> <span class="n">distances</span><span class="p">[:,</span> <span class="bp">None</span><span class="p">,</span> <span class="p">:]</span>
+<span class="n">new_membership</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">np</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">ratios</span><span class="o">**</span><span class="n">exponent</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>如果少了 <code class="language-plaintext highlighter-rouge">1e-12</code> 的下限保护，只要某个样本正好落在簇中心上，<code class="language-plaintext highlighter-rouge">ratios</code> 就会出现除零。</p>
+
+<p>评估聚类时也不能直接比较 <code class="language-plaintext highlighter-rouge">y_true == cluster_labels</code>，因为簇编号 <code class="language-plaintext highlighter-rouge">0</code> 不一定对应类别 <code class="language-plaintext highlighter-rouge">0</code>。<code class="language-plaintext highlighter-rouge">prlib/metrics.py</code> 按列联表公式实现了 Adjusted Rand Index，并用 SciPy 的 <code class="language-plaintext highlighter-rouge">linear_sum_assignment</code>（匈牙利算法）做最优标签匹配。在 Wine 数据集上，K-Means 和 Fuzzy C-Means 都得到 <code class="language-plaintext highlighter-rouge">0.8975</code> ARI 和 <code class="language-plaintext highlighter-rouge">0.9663</code> 匹配准确率，和 <code class="language-plaintext highlighter-rouge">sklearn</code> K-Means 的 <code class="language-plaintext highlighter-rouge">0.8975</code> ARI 一致。</p>
+
+<h2 id="正则化-fisher-lda">正则化 Fisher LDA</h2>
+
+<p>特征共线性或样本较少时，类内散度矩阵 <code class="language-plaintext highlighter-rouge">Sw</code> 直接求逆很容易数值发散。<code class="language-plaintext highlighter-rouge">prlib/lda.py</code> 在求特征值之前先按迹缩放加对角正则项，再配合伪逆求解：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">trace</span><span class="p">(</span><span class="n">sw</span><span class="p">)</span> <span class="o">/</span> <span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="p">.</span><span class="n">trace</span><span class="p">(</span><span class="n">sw</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+<span class="n">sw_regularized</span> <span class="o">=</span> <span class="n">sw</span> <span class="o">+</span> <span class="bp">self</span><span class="p">.</span><span class="n">reg</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">eye</span><span class="p">(</span><span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">pinv</span><span class="p">(</span><span class="n">sw_regularized</span><span class="p">)</span> <span class="o">@</span> <span class="n">sb</span>
+</code></pre></div></div>
+
+<p>把标准化后的 Wine 投影到 2 维判别子空间并按最近质心分类，在这个 25% 测试集上拿到 <code class="language-plaintext highlighter-rouge">1.0000</code> 准确率，<code class="language-plaintext highlighter-rouge">sklearn</code> LDA 为 <code class="language-plaintext highlighter-rouge">0.9556</code>。这个测试集只有 45 条样本，100% 只能说明小基准上实现没跑偏，不能当成一般结论。</p>
+
+<h2 id="hmm-前向后向缩放">HMM 前向后向缩放</h2>
+
+<p>不做缩放的前向概率会随序列长度指数衰减，跑不到 100 步就下溢。<code class="language-plaintext highlighter-rouge">prlib/hmm.py</code> 在每个时间步用 <code class="language-plaintext highlighter-rouge">scales[t] = max(alpha[t].sum(), 1e-300)</code> 归一化 <code class="language-plaintext highlighter-rouge">alpha[t]</code>，最后把 <code class="language-plaintext highlighter-rouge">np.log(scales).sum()</code> 当作整条序列的对数似然。<code class="language-plaintext highlighter-rouge">backward()</code> 用同一个 <code class="language-plaintext highlighter-rouge">scales[t + 1]</code> 缩放，保证 Baum-Welch 里的 <code class="language-plaintext highlighter-rouge">alpha * beta</code> 稳定；<code class="language-plaintext highlighter-rouge">decode()</code> 的维特比解码全程在对数域完成，并以 <code class="language-plaintext highlighter-rouge">1e-300</code> 做概率下限。</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>算法</th>
+      <th>数据集 / 任务</th>
+      <th style="text-align: right">自实现结果</th>
+      <th style="text-align: right">对照基准</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Gaussian Naive Bayes</td>
+      <td>Digits（64 维）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8289</code> 准确率</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.8289</code></td>
+    </tr>
+    <tr>
+      <td>Multiclass Perceptron</td>
+      <td>Digits（标准化）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.9467</code> 准确率</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.9311</code></td>
+    </tr>
+    <tr>
+      <td>K-Means</td>
+      <td>Wine 聚类</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8975</code> ARI / <code class="language-plaintext highlighter-rouge">0.9663</code> 准确率</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.8975</code> ARI</td>
+    </tr>
+    <tr>
+      <td>Fuzzy C-Means</td>
+      <td>Wine 聚类</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8975</code> ARI / <code class="language-plaintext highlighter-rouge">0.9663</code> 准确率</td>
+      <td style="text-align: right">同上划分</td>
+    </tr>
+    <tr>
+      <td>Fisher LDA + 最近质心</td>
+      <td>Wine（2 维投影）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">1.0000</code> 准确率</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.9556</code></td>
+    </tr>
+    <tr>
+      <td>离散 HMM</td>
+      <td>合成序列（2 状态 3 观测）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8333</code> 匹配准确率</td>
+      <td style="text-align: right">已知生成模型</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>在 12 条长度 100 的合成序列上，带 <code class="language-plaintext highlighter-rouge">pseudocount=1e-6</code> 的 Baum-Welch 把总对数似然从 <code class="language-plaintext highlighter-rouge">-1483.26</code> 提升到了 <code class="language-plaintext highlighter-rouge">-1278.95</code>。</p>
+
+<p>完整的基准快照和 21 个 pytest 测试都在 <a href="https://github.com/Waldo0926/pattern-recognition-from-scratch/blob/main/results/benchmarks.md">pattern-recognition-from-scratch</a>。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#对数域朴素贝叶斯与方差平滑">对数域朴素贝叶斯与方差平滑</a></li><li><a href="#多分类感知机的-argmax-更新">多分类感知机的 argmax 更新</a></li><li><a href="#聚类的距离下限与标签对齐">聚类的距离下限与标签对齐</a></li><li><a href="#正则化-fisher-lda">正则化 Fisher LDA</a></li><li><a href="#hmm-前向后向缩放">HMM 前向后向缩放</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/06/million-row-tweets-streaming-pipeline-zh/">用 Bash、Python csv.reader 和 base R 流式处理 147 万条压缩推文</a></li><li><a href="/2026/12/06/student-performance-leakage-macro-f1-zh/">重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/million-row-tweets-streaming-pipeline-zh/">
+      <span class="more-label">上一篇 · Data & ML</span>
+      <span class="more-title">用 Bash、Python csv.reader 和 base R 流式处理 147 万条压缩推文</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/secureview-deterministic-security-agent-zh/">
+      <span class="more-label">下一篇 · SecureView</span>
+      <span class="more-title">用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

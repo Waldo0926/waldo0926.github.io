@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="The backend is an encrypted jar with no source, so every fix had to live in Nginx and the frontend’s static files: alarm recordings stuck at 0:00, an auth_request gate that stops a read-only account from writing, WhatsApp alerts in place of an app push that never fired, and a three-language layer in the frontend." />
+<meta property="og:description" content="The backend is an encrypted jar with no source, so every fix had to live in Nginx and the frontend’s static files: alarm recordings stuck at 0:00, an auth_request gate that stops a read-only account from writing, WhatsApp alerts in place of an app push that never fired, and a three-language layer in the frontend." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-10T17:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes.png" />
+<meta property="twitter:title" content="An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-10T17:40:00+08:00","datePublished":"2026-12-10T17:40:00+08:00","description":"The backend is an encrypted jar with no source, so every fix had to live in Nginx and the frontend’s static files: alarm recordings stuck at 0:00, an auth_request gate that stops a read-only account from writing, WhatsApp alerts in place of an app push that never fired, and a three-language layer in the frontend.","headline":"An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts","image":"https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</h1><p class="lede">The backend is an encrypted jar with no source, so every fix had to live in Nginx and the frontend's static files: alarm recordings stuck at 0:00, an auth_request gate that stops a read-only account from writing, WhatsApp alerts in place of an app push that never fired, and a three-language layer in the frontend.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-10T17:40:00+08:00">10 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>8 min read</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/10/closed-alarm-platform-gateway-fixes/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>This is the same server as the <a href="/2026/12/09/ubuntu-docker-server-hardening/">hardening post</a>.</p>
+
+<p>The alarm platform’s backend is a vendor <code class="language-plaintext highlighter-rouge">app.jar</code> encrypted with <code class="language-plaintext highlighter-rouge">class-winter</code>, so it cannot be decompiled, and the frontend only exists as a built <code class="language-plaintext highlighter-rouge">dist</code> folder. The only things I can change are the Nginx config, the data in the database and the frontend’s static files.</p>
+
+<p>Between the afternoon of 9 Dec and the morning of 10 Dec several issues came in from the site. The four below were all worked around within that limit.</p>
+
+<h2 id="1-alarm-recordings-stuck-at-000">1. Alarm recordings stuck at 0:00</h2>
+
+<p>Opening a recording on the alarm page showed <code class="language-plaintext highlighter-rouge">0:00 / 0:00</code> and nothing played. Four problems were stacked together:</p>
+
+<ol>
+  <li>The frontend first calls <code class="language-plaintext highlighter-rouge">/api/sys/audio/audio-file-addr</code> for the recording address, which returns <code class="language-plaintext highlighter-rouge">{"host":"10.10.0.10","port":"9010","path":""}</code>. The hardening post used <code class="language-plaintext highlighter-rouge">sub_filter</code> to rewrite the internal address for <code class="language-plaintext highlighter-rouge">9005</code> but missed <code class="language-plaintext highlighter-rouge">9010</code>, so over public HTTPS both the page and the app built recording URLs that pointed into the LAN.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">/audio/</code> location had <code class="language-plaintext highlighter-rouge">add_header Content-Type audio/x-wav;</code>. <code class="language-plaintext highlighter-rouge">add_header</code> does not replace an existing header, so responses carried two <code class="language-plaintext highlighter-rouge">Content-Type</code> headers, <code class="language-plaintext highlighter-rouge">application/octet-stream</code> and <code class="language-plaintext highlighter-rouge">audio/x-wav</code>. With <code class="language-plaintext highlighter-rouge">X-Content-Type-Options: nosniff</code> on top, the browser refused to play. There were also no CORS headers exposing <code class="language-plaintext highlighter-rouge">Range</code>.</li>
+  <li>The frontend did not strip the default <code class="language-plaintext highlighter-rouge">:443</code> when building the URL, and closing the popup did not pause the <code class="language-plaintext highlighter-rouge">&lt;audio&gt;</code> element.</li>
+  <li>Separately, 6 old alarms have <code class="language-plaintext highlighter-rouge">alarm_audio_url</code> set to <code class="language-plaintext highlighter-rouge">NULL</code> because the backend failed to save the recording. Those cannot be recovered. The other 127 are complete 16 kHz mono WAV files.</li>
+</ol>
+
+<p>In Nginx, the <code class="language-plaintext highlighter-rouge">sub_filter</code> rules for <code class="language-plaintext highlighter-rouge">/api/</code> and <code class="language-plaintext highlighter-rouge">/open/api/</code> now also rewrite <code class="language-plaintext highlighter-rouge">"port":"9010"</code>, to <code class="language-plaintext highlighter-rouge">443</code> for public requests. <code class="language-plaintext highlighter-rouge">/audio/</code> no longer uses <code class="language-plaintext highlighter-rouge">add_header Content-Type</code> and has this instead:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">types</span> <span class="p">{</span> <span class="kn">audio/wav</span> <span class="s">wav</span><span class="p">;</span> <span class="kn">audio/mpeg</span> <span class="s">mp3</span><span class="p">;</span> <span class="kn">audio/ogg</span> <span class="s">ogg</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">default_type</span> <span class="nc">audio/wav</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Content-Type</code> is now decided by <code class="language-plaintext highlighter-rouge">types</code> and <code class="language-plaintext highlighter-rouge">default_type</code>, not added with <code class="language-plaintext highlighter-rouge">add_header</code>. CORS headers and <code class="language-plaintext highlighter-rouge">Access-Control-Expose-Headers</code> were added so the frontend can read the <code class="language-plaintext highlighter-rouge">Range</code> related response headers.</p>
+
+<p>The frontend chunk now handles <code class="language-plaintext highlighter-rouge">:443</code>, the popup is 440px wide, and closing it pauses the player. Requesting a recording through the public domain now returns <code class="language-plaintext highlighter-rouge">200</code> and <code class="language-plaintext highlighter-rouge">206</code> with type <code class="language-plaintext highlighter-rouge">audio/wav</code>. The site also played an alarm recording in the mobile app and it worked.</p>
+
+<h2 id="2-a-read-only-account-could-edit-rules">2. A read-only account could edit rules</h2>
+
+<p>The site wanted a view-only account, <code class="language-plaintext highlighter-rouge">user1</code>, for teachers. In the database its role is <code class="language-plaintext highlighter-rouge">User (View Only)</code> (<code class="language-plaintext highlighter-rouge">role_id=3</code>, <code class="language-plaintext highlighter-rouge">role_str=user</code>), and <code class="language-plaintext highlighter-rouge">sys_role_perm</code> only gives it <code class="language-plaintext highlighter-rouge">:view</code> on a few pages.</p>
+
+<p>The trouble is that permissions in this system only cover page routes. The write APIs for editing rules, changing devices, toggling keywords and handling alarms have no permission keys of their own, and the backend does not block <code class="language-plaintext highlighter-rouge">POST</code>, <code class="language-plaintext highlighter-rouge">PUT</code> or <code class="language-plaintext highlighter-rouge">DELETE</code> by role. So <code class="language-plaintext highlighter-rouge">user1</code> could see every edit button, and clicking them really wrote to the database.</p>
+
+<p>The backend could not be changed, so the check went into the gateway. I added a small Python guard container, <code class="language-plaintext highlighter-rouge">readonly_guard</code>, on the Docker network <code class="language-plaintext highlighter-rouge">app_net</code>, listening on <code class="language-plaintext highlighter-rouge">8099</code>. It takes the Bearer token from the request, calls the backend’s own <code class="language-plaintext highlighter-rouge">GET /sys/user/login/info</code> to get the current user, then looks up <code class="language-plaintext highlighter-rouge">sys_user_role_relation</code> and <code class="language-plaintext highlighter-rouge">sys_role</code> to decide whether that user is read-only. Admin accounts and the warden accounts used by the app are not affected.</p>
+
+<p>Then <code class="language-plaintext highlighter-rouge">auth_request</code> goes on <code class="language-plaintext highlighter-rouge">/api/</code> and <code class="language-plaintext highlighter-rouge">/open/api/</code> in Nginx. Simplified, it looks like this:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="n">/api/</span> <span class="p">{</span>
+    <span class="kn">auth_request</span> <span class="n">/_readonly_guard</span><span class="p">;</span>
+    <span class="kn">error_page</span> <span class="mi">403</span> <span class="p">=</span> <span class="s">@readonly_denied</span><span class="p">;</span>
+    <span class="c1"># existing proxy_pass and sub_filter unchanged</span>
+<span class="p">}</span>
+
+<span class="k">location</span> <span class="s">@readonly_denied</span> <span class="p">{</span>
+    <span class="kn">default_type</span> <span class="nc">application/json</span><span class="p">;</span>
+    <span class="kn">return</span> <span class="mi">200</span> <span class="s">'</span><span class="p">{</span><span class="kn">"code":405,"msg":"..."</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>The guard’s rules:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">GET</code> (WebSocket included), <code class="language-plaintext highlighter-rouge">HEAD</code> and <code class="language-plaintext highlighter-rouge">OPTIONS</code> pass.</li>
+  <li>10 <code class="language-plaintext highlighter-rouge">POST</code> paths for login, queries and statistics are on an allow list and pass.</li>
+  <li>Every other <code class="language-plaintext highlighter-rouge">PUT</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">PATCH</code> and <code class="language-plaintext highlighter-rouge">POST</code> is blocked.</li>
+  <li>A few <code class="language-plaintext highlighter-rouge">GET</code> requests change state, such as <code class="language-plaintext highlighter-rouge">/reboot</code>, starting point cloud capture and switching cameras. Those are blocked one by one.</li>
+</ul>
+
+<p>A blocked request does not get HTTP 403. It gets <code class="language-plaintext highlighter-rouge">200</code> with business code <code class="language-plaintext highlighter-rouge">code=405</code> and a message in Chinese and English. The frontend’s Axios interceptor treats 403 as an expired login and throws the user back to the login page. With 200 and a business code, the frontend shows a normal error toast and the user stays where they are.</p>
+
+<p>The frontend changed too. A new <code class="language-plaintext highlighter-rouge">GET /api/readonly-flag</code> is called once after login. For a read-only account it shows a read-only badge in three languages in the top bar, hides the add, edit, delete, save, restart, bind and upload buttons, and disables switches and upload widgets. Viewing tracks, recordings and details, searching and paging still work.</p>
+
+<p>Hiding buttons is only for the user’s benefit. What actually stops writes is the gateway, so even a direct call to a write API returns <code class="language-plaintext highlighter-rouge">只读账号无修改权限</code> (read-only account cannot modify). The site logged in once as <code class="language-plaintext highlighter-rouge">user1</code> and once as <code class="language-plaintext highlighter-rouge">admin</code> to check it: the read-only account could not change anything, and admin actions all worked.</p>
+
+<h2 id="3-no-push-when-the-app-is-in-the-background-so-whatsapp-instead">3. No push when the app is in the background, so WhatsApp instead</h2>
+
+<p>The site reported that the mobile app showed alarms while it was open, but nothing at all once it was in the background or the phone was locked.</p>
+
+<p>In the foreground the app pulls the alarm list over WebSocket (<code class="language-plaintext highlighter-rouge">app-alarm-msg-42</code>). Background alerts depend on the backend calling UniPush. What I found:</p>
+
+<ul>
+  <li>The <code class="language-plaintext highlighter-rouge">uni_push</code> table held CIDs for 6 devices, <code class="language-plaintext highlighter-rouge">application-const.yml</code> had UniPush credentials, and the server could reach <code class="language-plaintext highlighter-rouge">https://restapi.getui.com/</code> with a <code class="language-plaintext highlighter-rouge">200</code>.</li>
+  <li>But across 9 days of <code class="language-plaintext highlighter-rouge">sys-info.log</code> and <code class="language-plaintext highlighter-rouge">sys-error.log</code>, from 1 Dec to 9 Dec, there were only records of <code class="language-plaintext highlighter-rouge">/api/sys/uni-app/saveCid</code> saving CIDs. <code class="language-plaintext highlighter-rouge">uniAppPush</code> never ran once, and there was not even a log of a failed token request. The backend’s alarm callback simply never calls push.</li>
+  <li>Even if it did, Android phones in Malaysia do not have the Chinese vendors’ push channels. Without FCM in the app, nothing arrives once the process is killed.</li>
+</ul>
+
+<p>The jar could not be changed and the app could not be rebuilt, so this went around both.</p>
+
+<p>There were three candidates: CallMeBot, free but only to one person; Meta Cloud API; or a self-hosted WhatsApp Web bridge such as whatsmeow, which can post to groups and needs a number to scan a QR code. After the site agreed, I went with the self-hosted bridge plus a container that polls the database:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>whatsapp_bridge    go-whatsapp-web-multidevice, bound to 127.0.0.1:3005 only
+                   Basic Auth, --base-path=/wa-admin, proxied by Nginx for QR login
+whatsapp_notifier  python:3.11-alpine + pymysql
+                   rereads config.json every 3 s, polls alarm_msg incrementally
+</code></pre></div></div>
+
+<p>The notifier is simple:</p>
+
+<ul>
+  <li>It polls with <code class="language-plaintext highlighter-rouge">alarm_msg_id &gt; last_alarm_id</code> and keeps the cursor in <code class="language-plaintext highlighter-rouge">state.json</code>.</li>
+  <li>On first start it sets the cursor to the current max ID, otherwise every old alarm would be sent again.</li>
+  <li>For a new alarm it waits up to 8 seconds for the backend to write the recording path, then sends the details in Chinese and English with a public link to the recording.</li>
+  <li>If <code class="language-plaintext highlighter-rouge">config.json</code> has no <code class="language-plaintext highlighter-rouge">targets</code>, it skips sending and does not move the cursor, so alarms from before the group is set up are not lost.</li>
+</ul>
+
+<p>This uses the unofficial WhatsApp Web protocol, which can get a number banned. The QR code was scanned with a spare number that is not used for anything else. <code class="language-plaintext highlighter-rouge">/wa-admin</code> returns <code class="language-plaintext highlighter-rouge">401</code> without credentials, and once the group is set up that public entry can be removed.</p>
+
+<p>One more fix came on 10 Dec. The night before, the <code class="language-plaintext highlighter-rouge">location_desc</code> of the devices in the database had been changed to shorter names. The notifier’s English location dictionary was keyed on the full names, so it missed and WhatsApp showed the location in Malay. Adding both the 4 short names and the full names to the dictionary and rebuilding the container fixed it.</p>
+
+<h2 id="4-three-languages-in-the-frontend-only">4. Three languages, in the frontend only</h2>
+
+<p>Rule names, atomic rule parameters, default alarm sounds, building, floor and room names and device names are all stored in Malay in MySQL. That is fine for the Malaysian teachers, but colleagues in China switching the interface to Chinese or English could not make sense of the rules they were editing.</p>
+
+<p>The database cannot be translated, because the teachers and the mobile app read those fields directly. So I added a translation layer in the frontend, <code class="language-plaintext highlighter-rouge">ui-v2.js</code>, that leaves the data alone:</p>
+
+<ul>
+  <li>It reads <code class="language-plaintext highlighter-rouge">localStorage.getItem("language")</code> for the current language (<code class="language-plaintext highlighter-rouge">zh-CN</code>, <code class="language-plaintext highlighter-rouge">en-US</code> or Malay).</li>
+  <li>It only changes displayed text: 5 complex rules, 5 atomic rules, 18 atomic rule parameters, 5 default alarm sounds, <code class="language-plaintext highlighter-rouge">&lt;el-select&gt;</code> options, and the multi-level <code class="language-plaintext highlighter-rouge">.el-cascader</code> paths for buildings, floors and rooms.</li>
+  <li>Editable <code class="language-plaintext highlighter-rouge">&lt;input&gt;</code> fields keep their original value, with a <code class="language-plaintext highlighter-rouge">.i18n-hint</code> line underneath showing the Chinese or English. What gets saved is still the Malay original.</li>
+  <li>The unit in alarm details used to be garbled as <code class="language-plaintext highlighter-rouge">Mikrogram setiap meter padu??g/m?</code> and now shows <code class="language-plaintext highlighter-rouge">μg/m³</code>.</li>
+</ul>
+
+<p>New versions reach browsers through the <code class="language-plaintext highlighter-rouge">?v=</code> query in <code class="language-plaintext highlighter-rouge">index.html</code>.</p>
+
+<p>On the morning of 10 Dec I found that <code class="language-plaintext highlighter-rouge">index.html</code> had been rolled back at 20:36:08 the day before. It no longer loaded <code class="language-plaintext highlighter-rouge">ui-v2.js</code> or <code class="language-plaintext highlighter-rouge">ui-v2.css</code>, so the translations and the layout fixes were both gone. It is the same kind of problem as the overwritten <code class="language-plaintext highlighter-rouge">server.py</code> in the <a href="/2026/12/10/malay-asr-round-two/">other post</a>. After restoring from the backup folder the version became <code class="language-plaintext highlighter-rouge">?v=20261210a</code>, and <code class="language-plaintext highlighter-rouge">?v=20261210b</code> when read-only mode went in.</p>
+
+<h2 id="every-step-has-a-backup">Every step has a backup</h2>
+
+<p>Each of these changes is written up in <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code> with the time, backup path and check result. Nginx changes go through <code class="language-plaintext highlighter-rouge">nginx -t</code> first, JS changes through <code class="language-plaintext highlighter-rouge">node --check</code>, and then <code class="language-plaintext highlighter-rouge">curl</code> checks what the public domain returns. I am not the only person changing this machine, so with these records I at least know which file changed when, and can roll back from the backups.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-alarm-recordings-stuck-at-000">1. Alarm recordings stuck at 0:00</a></li><li><a href="#2-a-read-only-account-could-edit-rules">2. A read-only account could edit rules</a></li><li><a href="#3-no-push-when-the-app-is-in-the-background-so-whatsapp-instead">3. No push when the app is in the background, so WhatsApp instead</a></li><li><a href="#4-three-languages-in-the-frontend-only">4. Three languages, in the frontend only</a></li><li><a href="#every-step-has-a-backup">Every step has a backup</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/10/malay-asr-round-two/">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</a></li><li><a href="/2026/12/09/cpu-offline-malay-asr-tuning/">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</a></li><li><a href="/2026/12/09/ubuntu-docker-server-hardening/">Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/10/malay-asr-round-two/">
+      <span class="more-label">Previous · Server Ops</span>
+      <span class="more-title">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

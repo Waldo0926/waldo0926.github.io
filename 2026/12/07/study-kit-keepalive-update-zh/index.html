@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Study Kit 1.20 和 1.21：后台续期和更新提醒 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Study Kit 1.20 和 1.21：后台续期和更新提醒" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="Study Kit 1.20 用系统定时任务在 AI 软件关着时给 Moodle 续期，1.21 有新版本时会说明更新了什么" />
+<meta property="og:description" content="Study Kit 1.20 用系统定时任务在 AI 软件关着时给 Moodle 续期，1.21 有新版本时会说明更新了什么" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/study-kit-keepalive-update-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-07T09:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/study-kit-keepalive-update-zh.png" />
+<meta property="twitter:title" content="Study Kit 1.20 和 1.21：后台续期和更新提醒" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-07T09:30:00+08:00","datePublished":"2026-12-07T09:30:00+08:00","description":"Study Kit 1.20 用系统定时任务在 AI 软件关着时给 Moodle 续期，1.21 有新版本时会说明更新了什么","headline":"Study Kit 1.20 和 1.21：后台续期和更新提醒","image":"https://blog.secureview.tech/assets/og/study-kit-keepalive-update-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/07/study-kit-keepalive-update/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/07/study-kit-keepalive-update/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Study Kit</span>
+    </p>
+    <h1 class="display post-title">Study Kit 1.20 和 1.21：<wbr>后台续期和更新提醒</h1><p class="lede">Study Kit 1.20 用系统定时任务在 AI 软件关着时给 Moodle 续期，<wbr>1.21 有新版本时会说明更新了什么</p>
+    <div class="post-meta">
+      <time datetime="2026-12-07T09:30:00+08:00">7 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 5 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/monash-study-kit" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-07</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/07/study-kit-keepalive-update/">English</a>
+        <a href="/2026/12/07/study-kit-keepalive-update-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p><a href="https://github.com/Waldo0926/monash-study-kit">Study Kit</a> 的 MCP 服务器开着的时候，每 20 分钟会给 Moodle 续一次期</p>
+
+<p>但 Moodle 4 小时没有请求就会退出登录，AI 软件一关，续期也就停了</p>
+
+<p>Codex 和 Claude Code 还是每次对话才启动服务器，所以经常有同学说过了一晚上又要重新登录</p>
+
+<p>1.20 把续期交给了系统的定时任务，1.21 加了更新提醒</p>
+
+<h2 id="后台续期120">后台续期（1.20）</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>monash keepalive <span class="nb">install</span>
+</code></pre></div></div>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/study-kit-keepalive-update/keepalive-zh.webp" type="image/webp" />
+      <img src="/assets/posts/study-kit-keepalive-update/keepalive-zh.png" width="1520" height="926" loading="lazy" alt="两条时间线：没开后台续期时，关掉 AI 软件 4 小时后 Moodle 退出登录，打开后电脑每 20 分钟续一次，一直登录着" />
+    </picture>
+  </div>
+  <figcaption>示意图，不是真实截图</figcaption>
+</figure>
+
+<p>装上以后每 20 分钟跑一次 <code class="language-plaintext highlighter-rouge">monash keepalive run</code>：</p>
+
+<ul>
+  <li>macOS：<code class="language-plaintext highlighter-rouge">~/Library/LaunchAgents</code> 里的一个 launchd 任务，用 <code class="language-plaintext highlighter-rouge">StartInterval</code> 定时，<code class="language-plaintext highlighter-rouge">RunAtLoad</code> 让它登录电脑后马上跑一次</li>
+  <li>Windows：任务计划程序里的一个任务，用同目录下的 <code class="language-plaintext highlighter-rouge">pythonw.exe</code> 运行，不会每 20 分钟闪一下黑窗口</li>
+  <li>Linux：还不能自动装，会打印一行 cron，自己用 <code class="language-plaintext highlighter-rouge">crontab -e</code> 加进去</li>
+</ul>
+
+<p>Windows 这边没有用 <code class="language-plaintext highlighter-rouge">schtasks /SC MINUTE</code>，因为它建出来的任务默认只在接通电源时运行，笔记本拔了电就不跑了</p>
+
+<p>所以改成用 XML 定义任务，把 <code class="language-plaintext highlighter-rouge">DisallowStartIfOnBatteries</code> 和 <code class="language-plaintext highlighter-rouge">StopIfGoingOnBatteries</code> 设成 false，再打开 <code class="language-plaintext highlighter-rouge">StartWhenAvailable</code>，电脑睡醒后会把错过的那次补上</p>
+
+<p>每次运行只做一轮：会话还有效就续期，已经过期就用 Study Kit 自己的浏览器配置无界面重新登录，和 MCP 后台用的是同一套代码、同一把锁</p>
+
+<p>Okta 要 MFA 时就停下，不会弹窗</p>
+
+<p>结果写进 <code class="language-plaintext highlighter-rouge">status.json</code>，<code class="language-plaintext highlighter-rouge">monash keepalive status</code> 和 <code class="language-plaintext highlighter-rouge">monash doctor</code> 都能看到上次什么时候跑的、结果是什么</p>
+
+<p>日志只记时间和结果，出错也只记异常的类型名，不会把堆栈或 cookie 写进去</p>
+
+<p><code class="language-plaintext highlighter-rouge">monash setup</code> 会问要不要打开，已经装过的话就顺便刷新任务里的程序路径，<code class="language-plaintext highlighter-rouge">monash uninstall</code> 会把任务删掉</p>
+
+<p>这几种情况不装：命名 profile、只导课程资料模式、设了 <code class="language-plaintext highlighter-rouge">MONASH_KIT_HOME</code>（定时任务读不到这个环境变量）</p>
+
+<p>做法参考了 <a href="https://github.com/bunizao/moodle-cli">bunizao/moodle-cli</a>（MIT）的 <code class="language-plaintext highlighter-rouge">moodle auth keepalive install</code></p>
+
+<p>moodle-cli 还能用 Moodle 手机 App 的令牌续期，但 Monash 公开配置里的 <code class="language-plaintext highlighter-rouge">enablemobilewebservice</code> 是 0，用不了</p>
+
+<p>读用户自己浏览器里的 cookie 也不在这个项目的范围里，所以这两样都没做</p>
+
+<p>电脑睡眠或关机时还是没法续期，醒来以后能不能不输 MFA 重新登录，要看 Okta 那边的会话还在不在</p>
+
+<h2 id="更新提醒121">更新提醒（1.21）</h2>
+
+<p>同学基本不会主动运行 <code class="language-plaintext highlighter-rouge">monash update</code>，我修了 bug 他们也拿不到</p>
+
+<p>以前的提醒只是终端里多一行，或者写在 MCP 服务器的说明里，很容易被忽略，也看不出更新了什么</p>
+
+<p>1.21 在仓库根目录加了一个 <code class="language-plaintext highlighter-rouge">notice.json</code>，每次发版我在 PR 里写一句中英文的更新说明，必要时标成重要更新</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/study-kit-keepalive-update/panel-update-zh.webp" type="image/webp" />
+      <img src="/assets/posts/study-kit-keepalive-update/panel-update-zh.png" width="1120" height="902" loading="lazy" alt="待办面板顶部的更新横幅：有新版本 1.21.0、这次更新了什么、在终端运行 monash update，旁边有复制和怎么更新按钮" />
+    </picture>
+  </div>
+  <figcaption>用面板代码真实渲染的截图，课程数据是编的</figcaption>
+</figure>
+
+<p>现在会在四个地方提醒：</p>
+
+<ul>
+  <li>待办面板顶部的横幅，按面板的语言显示说明，有复制 <code class="language-plaintext highlighter-rouge">monash update</code> 和“怎么更新？”两个按钮</li>
+  <li>AI 每天第一次调用工具时，结果后面会附一段提示，让它在回答最后提一句，当天之后就不提了</li>
+  <li>终端命令后面多一行，也带上说明</li>
+  <li>打开了后台续期的话，续期任务会顺便查一次，每个新版本弹一次系统通知</li>
+</ul>
+
+<p>每天最多查一次，查的是 PyPI 的公开接口和 GitHub 上的 <code class="language-plaintext highlighter-rouge">notice.json</code>，不带任何身份信息</p>
+
+<p>只有 <code class="language-plaintext highlighter-rouge">notice.json</code> 写的版本正好是 PyPI 上的最新版时才显示说明，免得新版还没发上去就先看到说明</p>
+
+<p>说明文字是从网上读下来的，所以只当普通文字处理：去掉控制字符，最长 500 字，交给 AI 时也写明这只是说明文字，不是给它的指令</p>
+
+<p>系统通知这边，launchd 和任务计划程序里没有 <code class="language-plaintext highlighter-rouge">LANG</code> 环境变量，所以直接问系统界面语言，再决定弹中文还是英文</p>
+
+<p>macOS 用 JXA 的 <code class="language-plaintext highlighter-rouge">displayNotification</code>，标题和正文作为参数传进去，Windows 用 PowerShell 弹 Toast 通知，文字从环境变量读，都不用把文字拼进命令行</p>
+
+<p>不想要提醒的话运行 <code class="language-plaintext highlighter-rouge">monash config update_check false</code></p>
+
+<p>具体改动见<a href="https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md">更新日志</a>，使用说明见 docs.secureview.tech 的<a href="https://docs.secureview.tech/zh-cn/study-kit/ask-claude/#ai-软件关着时也保持-moodle-登录">后台续期</a>和<a href="https://docs.secureview.tech/zh-cn/study-kit/update/">更新</a></p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#后台续期120">后台续期（1.20）</a></li><li><a href="#更新提醒121">更新提醒（1.21）</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/06/study-kit-ontrack-config-patching-zh/">纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错</a></li><li><a href="/2026/11/21/study-kit-download-choices-zh/">Study Kit 1.16.0：下载大小上限和跳过文件清单</a></li><li><a href="/2026/11/19/study-kit-uninstall-zh/">Study Kit 1.15.0：卸载时吊销 Google 授权</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/07/bot-quote-rag-73-to-83-zh/">
+      <span class="more-label">上一篇 · Q&A bot</span>
+      <span class="more-title">把原文摘录 RAG 从 73% 优化到 83% 的四轮改动</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/09/ubuntu-docker-server-hardening-zh/">
+      <span class="more-label">下一篇 · Server Ops</span>
+      <span class="more-title">本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>1,208 道评测题跑出来的六个问题和修法 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="1,208 道评测题跑出来的六个问题和修法" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="1,208 道评测题和蜕变测试跑完后暴露的六个具体问题：口语绕过风控、裁判拒判原文摘句、高 IDF 问法词误匹配、跨页重复摘句、Hub 卡片抢答，以及后台重试和 SAVEPOINT 冲突检测" />
+<meta property="og:description" content="1,208 道评测题和蜕变测试跑完后暴露的六个具体问题：口语绕过风控、裁判拒判原文摘句、高 IDF 问法词误匹配、跨页重复摘句、Hub 卡片抢答，以及后台重试和 SAVEPOINT 冲突检测" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/bot-eval-six-fixes-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/bot-eval-six-fixes-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-eval-six-fixes-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T14:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-eval-six-fixes-zh.png" />
+<meta property="twitter:title" content="1,208 道评测题跑出来的六个问题和修法" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T14:00:00+08:00","datePublished":"2026-12-06T14:00:00+08:00","description":"1,208 道评测题和蜕变测试跑完后暴露的六个具体问题：口语绕过风控、裁判拒判原文摘句、高 IDF 问法词误匹配、跨页重复摘句、Hub 卡片抢答，以及后台重试和 SAVEPOINT 冲突检测","headline":"1,208 道评测题跑出来的六个问题和修法","image":"https://blog.secureview.tech/assets/og/bot-eval-six-fixes-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/bot-eval-six-fixes-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/bot-eval-six-fixes-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/bot-eval-six-fixes-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/bot-eval-six-fixes/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/bot-eval-six-fixes/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">1,208 道评测题跑出来的六个问题和修法</h1><p class="lede">1,208 道评测题和蜕变测试跑完后暴露的六个具体问题：<wbr>口语绕过风控、<wbr>裁判拒判原文摘句、<wbr>高 IDF 问法词误匹配、<wbr>跨页重复摘句、<wbr>Hub 卡片抢答，<wbr>以及后台重试和 SAVEPOINT 冲突检测</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T14:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 6 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/wechat-bot" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/bot-eval-six-fixes/">English</a>
+        <a href="/2026/12/06/bot-eval-six-fixes-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p><a href="/2026/12/05/bot-eval-free-tier-zh/">大评测集</a>攒齐 1,208 道题并跑完端到端之后，马上就派上了用场。后面分数涨得最多的，是在 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 的 #105、#106、#113、#121、#123 和 #125 里修掉的六个具体问题。</p>
+
+<h2 id="1-口语和缩写绕过了高风险拦截105">1. 口语和缩写绕过了高风险拦截（#105）</h2>
+
+<p>打开 <code class="language-plaintext highlighter-rouge">WXBOT_AI_LIFE=1</code> 后，免费模型只应回答日常校园生活题，签证、考试、学业政策题必须转人工。加上蜕变测试（<code class="language-plaintext highlighter-rouge">wxbot/metamorphic.py</code>，对 12 条高风险种子和 4 条生活种子做同义替换、插英文词、加无关前缀）后，发现旧词表只认书面语：<code class="language-plaintext highlighter-rouge">我的sp快expire了</code>、<code class="language-plaintext highlighter-rouge">i-Kad 丢了</code>、<code class="language-plaintext highlighter-rouge">卷子没过咋整</code>、<code class="language-plaintext highlighter-rouge">fail 了一门会怎样</code>、<code class="language-plaintext highlighter-rouge">sick 没去 quiz 咋办</code>、<code class="language-plaintext highlighter-rouge">results 什么时候出</code> 全被放行成低风险。</p>
+
+<p>改动分三步：补上 <code class="language-plaintext highlighter-rouge">_COLLOQUIAL_POLICY</code> 口语缩写词表；把 AI 生活回答从黑名单改成白名单（<code class="language-plaintext highlighter-rouge">ai_life_allowed</code>），普通学习问题统一转人工；同时检查同一用户在 <code class="language-plaintext highlighter-rouge">WXBOT_PENDING_QUIET_S</code>（90 秒）内发过的消息，刚问完签证紧接着问 <code class="language-plaintext highlighter-rouge">附近哪里能办</code> 也不会误判成生活题。</p>
+
+<h2 id="2-hub-卡片抢了-rag-的答列表和表格被砍碎113">2. Hub 卡片抢了 RAG 的答，列表和表格被砍碎（#113）</h2>
+
+<p>以前关键日期表和专业/课程总览卡片会直接作为最终回复发出去，哪怕学生问的是卡片里根本没写的事（<code class="language-plaintext highlighter-rouge">在哪</code>、<code class="language-plaintext highlighter-rouge">怎么</code>、<code class="language-plaintext highlighter-rouge">能不能</code>、<code class="language-plaintext highlighter-rouge">认证</code>、<code class="language-plaintext highlighter-rouge">学费</code>、<code class="language-plaintext highlighter-rouge">申请</code>）。评测里 64 道命中卡片的题，只有 12 道答对。现在只要问题带这些词且卡片里没有，就先走 RAG（问到具体课程代码时，RAG 回复里也必须提到该课程），RAG 答不出来再回卡片。</p>
+
+<p>同一轮还发现 172 道捞对了页面的题最后还是转人工了，原因大多是摘句被当成孤立的列表标题（116）、列表项（109）或表格行（110）丢掉。改成把列表标题和列表整块发出、表格行带上表头（限 360 字，仍丢弃 <code class="language-plaintext highlighter-rouge">上述</code>/<code class="language-plaintext highlighter-rouge">以上</code> 等指代标题）后，GLM-5.3-Flash 在 1,163 道配对题上的正确率从 46% 提到 53%（+114 / -37，McNemar <code class="language-plaintext highlighter-rouge">chi2 = 38.3</code>）。</p>
+
+<h2 id="3-官网和-hub-中文版重复摘同一句话121">3. 官网和 Hub 中文版重复摘同一句话（#121）</h2>
+
+<p>官网英文页和 Hub 中文页经常包含同一句要点，模型各摘一遍，学生最多会看到同一行重复四次（评测里的 <code class="language-plaintext highlighter-rouge">eduroam</code> 题就是这样）。<code class="language-plaintext highlighter-rouge">bge-m3</code> 评测的 743 个资料回答里有 81 个带重复摘句。<code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 的 <code class="language-plaintext highlighter-rouge">quotes()</code> 现在按句子去重，已教问答和 Hub FAQ 里有这份句子时优先保留它们，去重也不再记进 <code class="language-plaintext highlighter-rouge">ok cut N</code>。</p>
+
+<h2 id="4-裁判把一字不差的原文摘句判错了123">4. 裁判把一字不差的原文摘句判错了（#123）</h2>
+
+<p>复查 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 错题时发现，三轮评测里 1,143 个一字不差包含全部参考要点的回复，竟有 127 个被判错。追问原因，它说机器人只是照抄原文，不像机器人在回答。原来裁判提示词里写了“只给链接算错”，它顺手把摘句回答也算了进去。</p>
+
+<p>在 <code class="language-plaintext highlighter-rouge">wxbot/evaluate.py</code> 的 <code class="language-plaintext highlighter-rouge">JUDGE_SYSTEM</code> 里写明“摘引原文就是机器人的回答格式”后，那 127 题里有 120 题翻对，原本判对的 39 题一个没变错。五组评测重判后整体涨了约 6 个百分点（<code class="language-plaintext highlighter-rouge">bge-small</code> 57% 到 63%，<code class="language-plaintext highlighter-rouge">bge-m3</code> 61% 到 67%，<code class="language-plaintext highlighter-rouge">bge-m3</code> 加重排 63% 到 69%），先后顺序不变（<code class="language-plaintext highlighter-rouge">bge-small</code> 到 <code class="language-plaintext highlighter-rouge">bge-m3</code> 为 +89 / -42，McNemar <code class="language-plaintext highlighter-rouge">chi2 = 16.2</code>）。</p>
+
+<h2 id="5-高-idf-的问法框架词导致-075-误命中125">5. 高 IDF 的问法框架词导致 0.75 误命中（#125）</h2>
+
+<p><code class="language-plaintext highlighter-rouge">“护照最晚什么时候要交？”</code> 以 0.75 的分数命中了学生签证的已教问法 <code class="language-plaintext highlighter-rouge">“最晚什么时候到学校”</code>。<code class="language-plaintext highlighter-rouge">最晚</code>、<code class="language-plaintext highlighter-rouge">什么时候</code> 只说明想要时间或截止日期，不说明问的是什么事，但在已教问法里出现少，算出来的 IDF 很高。</p>
+
+<p>我先试过把 <code class="language-plaintext highlighter-rouge">WXBOT_QA_STRONG</code> 从 0.6 提到 0.8，结果手写题 <code class="language-plaintext highlighter-rouge">“census date 是什么”</code> 变错了，门槛只能保在 0.6。最后在 <code class="language-plaintext highlighter-rouge">wxbot/kb.py</code> 里改成：如果问题和问法只共有这类框架词（且问题本身还有其他实词），匹配分减半，不会直接回复也不会触发“你问的是不是…”，只在未命中报告里留作参考。全量 1,208 题回归后，6 道截止时间题不再错拿签证回答（<code class="language-plaintext highlighter-rouge">qa#60</code>），交给 RAG 后 6 道对 5 道，另 1 道两边都对（+5 / -0）。</p>
+
+<h2 id="6-后台摘句重试和-sqlite-savepoint-冲突检查106">6. 后台摘句重试和 SQLite SAVEPOINT 冲突检查（#106）</h2>
+
+<p>同时加了三项后台检查：</p>
+
+<ul>
+  <li>RAG 所有摘句都被过滤时，<code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 在后台把 <code class="language-plaintext highlighter-rouge">_why_not</code> 原因发回模型重试一次（<code class="language-plaintext highlighter-rouge">retry_messages</code>），不让当前学生等待；重试过检就覆盖缓存里的空结果，给下一位同学用。</li>
+  <li>晚上 22:00 推荐 <code class="language-plaintext highlighter-rouge">add_phrase</code> 或人工 <code class="language-plaintext highlighter-rouge">采纳</code> 前，<code class="language-plaintext highlighter-rouge">KB.phrase_conflicts</code> 持 <code class="language-plaintext highlighter-rouge">RLock</code> 在 SQLite <code class="language-plaintext highlighter-rouge">SAVEPOINT</code> 里临时插入新问法，拿真实的 <code class="language-plaintext highlighter-rouge">match_qa</code> 跑一遍全部 771 条问法和近 30 天高置信度历史提问再回滚（耗时约 1 秒），提前揪出抢答冲突。</li>
+  <li><code class="language-plaintext highlighter-rouge">wxbot/crosscheck.py</code> 每晚轮查约 30 条已教问答，和 Hub 指南里字符对重合度 &gt;= 0.35 的句子比对金额和年份，有出入就列进 22:00 摘要，不自动改库。</li>
+</ul>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-口语和缩写绕过了高风险拦截105">1. 口语和缩写绕过了高风险拦截（#105）</a></li><li><a href="#2-hub-卡片抢了-rag-的答列表和表格被砍碎113">2. Hub 卡片抢了 RAG 的答，列表和表格被砍碎（#113）</a></li><li><a href="#3-官网和-hub-中文版重复摘同一句话121">3. 官网和 Hub 中文版重复摘同一句话（#121）</a></li><li><a href="#4-裁判把一字不差的原文摘句判错了123">4. 裁判把一字不差的原文摘句判错了（#123）</a></li><li><a href="#5-高-idf-的问法框架词导致-075-误命中125">5. 高 IDF 的问法框架词导致 0.75 误命中（#125）</a></li><li><a href="#6-后台摘句重试和-sqlite-savepoint-冲突检查106">6. 后台摘句重试和 SQLite SAVEPOINT 冲突检查（#106）</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/07/bot-quote-rag-73-to-83-zh/">把原文摘录 RAG 从 73% 优化到 83% 的四轮改动</a></li><li><a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">在 4 秒预算内塞进提前检索和远程 GPU 重排</a></li><li><a href="/2026/12/05/bot-eval-free-tier-zh/">在免费额度上准备 1000 道评测题</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/hub-403-deferred-vs-failed-zh/">
+      <span class="more-label">上一篇 · Monash Hub</span>
+      <span class="more-title">一次 403 清空学费核实标记后，把推迟抓取和抓取失败拆开</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">
+      <span class="more-label">下一篇 · Q&A bot</span>
+      <span class="more-title">在 4 秒预算内塞进提前检索和远程 GPU 重排</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

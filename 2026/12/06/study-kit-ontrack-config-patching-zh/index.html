@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="给 Monash Study Kit 加上纯 Python 的 OnTrack/Doubtfire 支持、不引入 YAML 依赖给 Hermes 改配置，以及修复 Windows UTF-8 BOM 导致 7 个 AI 客户端报错的问题" />
+<meta property="og:description" content="给 Monash Study Kit 加上纯 Python 的 OnTrack/Doubtfire 支持、不引入 YAML 依赖给 Hermes 改配置，以及修复 Windows UTF-8 BOM 导致 7 个 AI 客户端报错的问题" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/study-kit-ontrack-config-patching-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T12:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/study-kit-ontrack-config-patching-zh.png" />
+<meta property="twitter:title" content="纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T12:00:00+08:00","datePublished":"2026-12-06T12:00:00+08:00","description":"给 Monash Study Kit 加上纯 Python 的 OnTrack/Doubtfire 支持、不引入 YAML 依赖给 Hermes 改配置，以及修复 Windows UTF-8 BOM 导致 7 个 AI 客户端报错的问题","headline":"纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错","image":"https://blog.secureview.tech/assets/og/study-kit-ontrack-config-patching-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/study-kit-ontrack-config-patching/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/study-kit-ontrack-config-patching/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Study Kit</span>
+    </p>
+    <h1 class="display post-title">纯 Python 接入 OnTrack、<wbr>零依赖改 YAML 和修 Windows BOM 报错</h1><p class="lede">给 Monash Study Kit 加上纯 Python 的 OnTrack/Doubtfire 支持、<wbr>不引入 YAML 依赖给 Hermes 改配置，<wbr>以及修复 Windows UTF-8 BOM 导致 7 个 AI 客户端报错的问题</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T12:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 6 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/monash-study-kit" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/study-kit-ontrack-config-patching/">English</a>
+        <a href="/2026/12/06/study-kit-ontrack-config-patching-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>从 <code class="language-plaintext highlighter-rouge">v1.18.0</code> 到 <code class="language-plaintext highlighter-rouge">v1.19.1</code>（<code class="language-plaintext highlighter-rouge">monash-study-kit</code> 的 #64、#66、#67、#68），主要干了三件偏工程细节的事：不引入 Node.js 接入 OnTrack，不引入 YAML 库适配 Hermes Agent，以及修掉 Windows 记事本和 PowerShell 5 写入 BOM 导致 7 个客户端一起报错的问题。</p>
+
+<h2 id="纯-python-接入-ontrack--doubtfirev1180v1181">纯 Python 接入 OnTrack / Doubtfire（<code class="language-plaintext highlighter-rouge">v1.18.0</code>、<code class="language-plaintext highlighter-rouge">v1.18.1</code>）</h2>
+
+<p>Monash 不少 FIT 课程用 OnTrack（Doubtfire）发任务单、交作业和看助教评论。参考 <code class="language-plaintext highlighter-rouge">bunizao/ontrack-cli</code>（MIT 协议）的思路，#64 用纯 Python 标准库加现有的 <code class="language-plaintext highlighter-rouge">pypdf</code> 实现了 <code class="language-plaintext highlighter-rouge">monash ontrack</code>，没有增加新的运行时依赖，默认关闭（<code class="language-plaintext highlighter-rouge">ontrack_enabled</code>），不用 OnTrack 的同学零开销。<code class="language-plaintext highlighter-rouge">v1.18.1</code>（#66）把 <code class="language-plaintext highlighter-rouge">ontrack_url</code> 默认设为 <code class="language-plaintext highlighter-rouge">https://ontrack.infotech.monash.edu</code>，直接跑 <code class="language-plaintext highlighter-rouge">monash ontrack login</code> 就行，同时也保留 <code class="language-plaintext highlighter-rouge">--url</code>、<code class="language-plaintext highlighter-rouge">MONASH_KIT_ONTRACK_URL</code>、<code class="language-plaintext highlighter-rouge">ONTRACK_BASE_URL</code> 和 <code class="language-plaintext highlighter-rouge">monash config ontrack_url</code> 覆盖。</p>
+
+<p>登录复用了 Study Kit 原本隔离出来的 <code class="language-plaintext highlighter-rouge">browser-profile</code>，支持无头静默续期、<code class="language-plaintext highlighter-rouge">POST /api/auth/access-token</code> 刷新 Cookie 续期和 <code class="language-plaintext highlighter-rouge">--paste</code> 备用。因为涉及到学生凭据和作业文件，<code class="language-plaintext highlighter-rouge">ontrack.py</code> 里把几条安全边界写死：</p>
+
+<ul>
+  <li>带凭据的请求禁止跟随 HTTP 重定向，防止令牌跨源泄漏，报错和日志里对令牌做脱敏。</li>
+  <li>下载校验 ZIP、PDF 和 <code class="language-plaintext highlighter-rouge">Content-Range</code> 响应头，上限 256 MiB；上传拒绝符号链接并防 TOCTOU 竞态，上限 100 MiB。</li>
+  <li>会改远端状态的命令（<code class="language-plaintext highlighter-rouge">set</code>、<code class="language-plaintext highlighter-rouge">submit</code>、<code class="language-plaintext highlighter-rouge">chat-send</code>，以及会把评论标为已读的单任务 <code class="language-plaintext highlighter-rouge">chats</code>）必须加 <code class="language-plaintext highlighter-rouge">--confirm</code> 或 <code class="language-plaintext highlighter-rouge">--yes</code>，并支持 <code class="language-plaintext highlighter-rouge">--dry-run</code>。</li>
+  <li>MCP 侧默认闭合：只读工具（<code class="language-plaintext highlighter-rouge">ontrack_units</code>、<code class="language-plaintext highlighter-rouge">ontrack_tasks</code>、<code class="language-plaintext highlighter-rouge">ontrack_task_sheet</code>、<code class="language-plaintext highlighter-rouge">ontrack_chats</code>）需打开 <code class="language-plaintext highlighter-rouge">ontrack_enabled</code>；预览加确认写操作（<code class="language-plaintext highlighter-rouge">ontrack_prepare_action</code> 和 <code class="language-plaintext highlighter-rouge">execute_student_action</code>）单独放在 <code class="language-plaintext highlighter-rouge">ontrack_write_enabled</code> 开关后，MCP 永远不暴露文件提交，且在 <code class="language-plaintext highlighter-rouge">materials_only</code> 配置下全部禁用。</li>
+</ul>
+
+<p>启用后，同步下来的待交任务和未读助教评论也会一并出现在 <code class="language-plaintext highlighter-rouge">monash todo</code>、<code class="language-plaintext highlighter-rouge">monash semester</code>、<code class="language-plaintext highlighter-rouge">monash status</code> 和 <code class="language-plaintext highlighter-rouge">monash doctor</code> 里。</p>
+
+<h2 id="不引-yaml-库逐行修改-hermes-配置v1190">不引 YAML 库逐行修改 Hermes 配置（<code class="language-plaintext highlighter-rouge">v1.19.0</code>）</h2>
+
+<p>有同学问 Study Kit 能不能接 Gemini 桌面端。接不了，因为 Gemini 桌面端和网页端目前没法启动本地 MCP 工具，但 Gemini CLI 和 Hermes Agent 可以。</p>
+
+<p>#67 加了 <code class="language-plaintext highlighter-rouge">monash connect hermes</code>，把 <code class="language-plaintext highlighter-rouge">monash</code> 写进 <code class="language-plaintext highlighter-rouge">~/.hermes/config.yaml</code>（或 <code class="language-plaintext highlighter-rouge">$HERMES_HOME/config.yaml</code>）的 <code class="language-plaintext highlighter-rouge">mcp_servers</code> 下。项目依赖里没有 YAML 解析库，为了插几行配置去加一个第三方库不划算，所以照着之前 Codex TOML 的写法，在 <code class="language-plaintext highlighter-rouge">clients.py</code> 里逐行改写：</p>
+
+<ul>
+  <li>写入前先留备份，只动 <code class="language-plaintext highlighter-rouge">monash</code> 这一段，保留其余服务和注释。</li>
+  <li>碰到行内写法的 <code class="language-plaintext highlighter-rouge">mcp_servers</code> 或 Tab 缩进时直接不动原文件，改为打印片段让用户手动粘。</li>
+  <li>把 <code class="language-plaintext highlighter-rouge">mcp_servers: {}</code> 视为为空，<code class="language-plaintext highlighter-rouge">--remove</code> 删掉最后一个服务后留 <code class="language-plaintext highlighter-rouge">mcp_servers: {}</code> 而不是 <code class="language-plaintext highlighter-rouge">null</code>。</li>
+</ul>
+
+<p>测试覆盖了装有 PyYAML 时的往返解析校验、Windows 路径、<code class="language-plaintext highlighter-rouge">--print</code>、<code class="language-plaintext highlighter-rouge">--remove</code>、<code class="language-plaintext highlighter-rouge">monash connect</code> 状态和 <code class="language-plaintext highlighter-rouge">monash uninstall</code>。</p>
+
+<h2 id="修掉-windows-utf-8-bom-和配置边界问题v1191">修掉 Windows UTF-8 BOM 和配置边界问题（<code class="language-plaintext highlighter-rouge">v1.19.1</code>）</h2>
+
+<p><code class="language-plaintext highlighter-rouge">v1.19.0</code> 发完之后，Windows 实测顺手揪出一批配置文件边界问题（#68）：</p>
+
+<ul>
+  <li>在 Windows 上，如果用记事本或 PowerShell 5 保存过桌面端配置，文件开头会多一个 UTF-8 BOM（<code class="language-plaintext highlighter-rouge">\ufeff</code>），<code class="language-plaintext highlighter-rouge">monash setup</code> 到最后一步就会报 JSON 错误，Codex、Cursor、VS Code、Windsurf、Gemini CLI 和 Hermes 共 7 个客户端全受影响。统一改成 <code class="language-plaintext highlighter-rouge">utf-8-sig</code> 读取后全部恢复。</li>
+  <li>桌面端配置本身 JSON 坏掉时，以前 <code class="language-plaintext highlighter-rouge">monash setup</code> 和 <code class="language-plaintext highlighter-rouge">monash uninstall</code> 都会直接抛出原始解析异常；现在安装时保留原文件并打印手动片段，卸载时继续执行并提示要删哪几行。<code class="language-plaintext highlighter-rouge">"mcpServers": null</code> 也不再让 <code class="language-plaintext highlighter-rouge">monash connect</code> 崩溃。</li>
+  <li>Hermes 逐行匹配之前写宽了，会把 <code class="language-plaintext highlighter-rouge">mcp_servers_disabled:</code> 误认成 <code class="language-plaintext highlighter-rouge">mcp_servers:</code> 区块，现改为只认精确的 <code class="language-plaintext highlighter-rouge">mcp_servers:</code> 键。</li>
+  <li>没配令牌就查 Ed 时会建一个空的 <code class="language-plaintext highlighter-rouge">ed.db</code>，导致 <code class="language-plaintext highlighter-rouge">monash todo</code>、<code class="language-plaintext highlighter-rouge">monash semester</code> 和 <code class="language-plaintext highlighter-rouge">study_todo</code> 不再提示 Ed 尚未同步。<code class="language-plaintext highlighter-rouge">todo.py</code> 的 <code class="language-plaintext highlighter-rouge">_ed_conn</code> 现在要求 <code class="language-plaintext highlighter-rouge">runs</code> 表里有带 <code class="language-plaintext highlighter-rouge">finished_at</code> 的记录才算同步过。</li>
+  <li><code class="language-plaintext highlighter-rouge">mcp_server.py</code> 的 <code class="language-plaintext highlighter-rouge">initialize</code> 改成对照 <code class="language-plaintext highlighter-rouge">SUPPORTED_PROTOCOLS</code> 协商版本，不再盲目回显客户端传来的任意协议号。</li>
+</ul>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#纯-python-接入-ontrack--doubtfirev1180v1181">纯 Python 接入 OnTrack / Doubtfire（v1.18.0、v1.18.1）</a></li><li><a href="#不引-yaml-库逐行修改-hermes-配置v1190">不引 YAML 库逐行修改 Hermes 配置（v1.19.0）</a></li><li><a href="#修掉-windows-utf-8-bom-和配置边界问题v1191">修掉 Windows UTF-8 BOM 和配置边界问题（v1.19.1）</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/07/study-kit-keepalive-update-zh/">Study Kit 1.20 和 1.21：后台续期和更新提醒</a></li><li><a href="/2026/11/21/study-kit-download-choices-zh/">Study Kit 1.16.0：下载大小上限和跳过文件清单</a></li><li><a href="/2026/11/19/study-kit-uninstall-zh/">Study Kit 1.15.0：卸载时吊销 Google 授权</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/secureview-deterministic-security-agent-zh/">
+      <span class="more-label">上一篇 · SecureView</span>
+      <span class="more-title">用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/hub-403-deferred-vs-failed-zh/">
+      <span class="more-label">下一篇 · Monash Hub</span>
+      <span class="more-title">一次 403 清空学费核实标记后，把推迟抓取和抓取失败拆开</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

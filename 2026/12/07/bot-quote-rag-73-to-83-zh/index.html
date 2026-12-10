@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>把原文摘录 RAG 从 73% 优化到 83% 的四轮改动 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="把原文摘录 RAG 从 73% 优化到 83% 的四轮改动" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="在不改写原文、不引入付费模型的前提下，四轮检索、路由和摘句过滤优化把微信问答机器人在 1,208 题上的准确率从 73.08% 提到 82.98%，并完成四裁判校准与生产免费模型抽检。" />
+<meta property="og:description" content="在不改写原文、不引入付费模型的前提下，四轮检索、路由和摘句过滤优化把微信问答机器人在 1,208 题上的准确率从 73.08% 提到 82.98%，并完成四裁判校准与生产免费模型抽检。" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-quote-rag-73-to-83-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-07T07:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-quote-rag-73-to-83-zh.png" />
+<meta property="twitter:title" content="把原文摘录 RAG 从 73% 优化到 83% 的四轮改动" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-07T07:30:00+08:00","datePublished":"2026-12-07T07:30:00+08:00","description":"在不改写原文、不引入付费模型的前提下，四轮检索、路由和摘句过滤优化把微信问答机器人在 1,208 题上的准确率从 73.08% 提到 82.98%，并完成四裁判校准与生产免费模型抽检。","headline":"把原文摘录 RAG 从 73% 优化到 83% 的四轮改动","image":"https://blog.secureview.tech/assets/og/bot-quote-rag-73-to-83-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/07/bot-quote-rag-73-to-83/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">把原文摘录 RAG 从 73% 优化到 83% 的四轮改动</h1><p class="lede">在不改写原文、<wbr>不引入付费模型的前提下，<wbr>四轮检索、<wbr>路由和摘句过滤优化把微信问答机器人在 1,208 题上的准确率从 73.08% 提到 82.98%，<wbr>并完成四裁判校准与生产免费模型抽检。<wbr></p>
+    <div class="post-meta">
+      <time datetime="2026-12-07T07:30:00+08:00">7 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 21 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/wechat-bot" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-07</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/07/bot-quote-rag-73-to-83/">English</a>
+        <a href="/2026/12/07/bot-quote-rag-73-to-83-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>做完 <a href="/2026/12/06/bot-eval-six-fixes-zh/">上一轮六个评测修复</a> 和 <a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">提前检索加远程 GPU 重排</a> 之后，微信问答机器人在 1,208 道评测题上的可回答准确率停在 73.08%（790/1,081，配置为 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_PICK=ids</code>、<code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code>，本地 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 同时答题和打分）。</p>
+
+<p>这个机器人只发资料原文：模型只能挑出资料里的句子编号，由 Python 按编号复制原文并逐条过检，不改写，线上也只用免费模型。查了一遍 SQLite 片段表，1,081 道可回答题里有 1,080 道的期望链接（99.91%）已经在索引里，剩下的 27% 空间主要卡在检索、路由和摘句过滤上。</p>
+
+<p>通过 <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code> PR #2 和 <code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #128 的四轮迭代，1,081 道可回答题的准确率在本地裁判 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 下从 73.08% 升到 82.98%（+137 / -30，McNemar <code class="language-plaintext highlighter-rouge">chi2 = 67.28</code>），在独立云端裁判 <code class="language-plaintext highlighter-rouge">deepseek-flash</code> 下从 69.20% 升到 79.56%（+138 / -26，<code class="language-plaintext highlighter-rouge">chi2 = 75.13</code>）。</p>
+
+<h2 id="1-动机器人之前先修好重排服务的显存-oom">1. 动机器人之前，先修好重排服务的显存 OOM</h2>
+
+<p>扩大重排候选池之前，得先解决共享 20 GB RTX 4000 Ada 机器上 <code class="language-plaintext highlighter-rouge">/v1/rerank</code> 偶发 HTTP 500 的问题。只要 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 占着约 18.1 至 18.9 GiB 显存，<code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code> 按 PyTorch fp16 加载就会触发 <code class="language-plaintext highlighter-rouge">torch.OutOfMemoryError</code>。</p>
+
+<p>在 <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code> PR #2（<code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code>）里，我加了不申请 CUDA 上下文的 <code class="language-plaintext highlighter-rouge">nvidia-smi</code> 显存检测（剩余显存至少 2,800 MiB 才走 GPU），并配了一个常驻单会话 ONNX INT8 CPU 回退（占 544 MB 内存，10 个 worker，2 线程）。从 VPS 经隧道发 10 段 <code class="language-plaintext highlighter-rouge">kb.sqlite</code> 里的中文片段（每对中位数 250 token）实测：</p>
+
+<ul>
+  <li><strong>GPU fp16 模式（<code class="language-plaintext highlighter-rouge">cuda</code>，1,602 MiB 显存）</strong>：P50 61.9 ms，P95 63.0 ms。</li>
+  <li><strong>CPU ONNX INT8 兜底模式（<code class="language-plaintext highlighter-rouge">cpu</code>，0 MiB 显存）</strong>：P50 685.2 ms，P95 725.9 ms，仍在机器人的 1.5 秒 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_TIMEOUT</code> 内。</li>
+</ul>
+
+<p>接着在 VPS 上拿全部 1,081 道可回答题对比了三种检索方案，确认收益后再给线上打开两级重排（优先走 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_URL</code>，失败回退本地 <code class="language-plaintext highlighter-rouge">Xenova/bge-reranker-base</code> ONNX）：</p>
+
+<ul>
+  <li>不重排：Hit@5 76.50%（827/1,081），0 ms。</li>
+  <li>本地 VPS CPU 跑 <code class="language-plaintext highlighter-rouge">bge-reranker-base</code>：79.09%（855/1,081），P50 651 ms / P95 682 ms（对比不重排 +51 / -23，<code class="language-plaintext highlighter-rouge">chi2 = 9.85</code>）。</li>
+  <li>远程 <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code>：80.67%（872/1,081），P50 68 ms / P95 98 ms（对比 <code class="language-plaintext highlighter-rouge">base</code> +21 / -4，<code class="language-plaintext highlighter-rouge">chi2 = 10.24</code>，成功率 100%）。</li>
+</ul>
+
+<h2 id="2-从-7308-到-8298-的四轮迭代wechat-bot-pr-128">2. 从 73.08% 到 82.98% 的四轮迭代（<code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #128）</h2>
+
+<p>四轮都在同一套 1,208 题（1,081 道可回答：43 道手写 <code class="language-plaintext highlighter-rouge">q*</code> 加 1,038 道生成 <code class="language-plaintext highlighter-rouge">g*</code>，另加 127 道不可回答）上跑全量，固定 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 答题和打分。同时核对过上下文长度，把 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_LIMIT</code> 从 5 提到 6 后最大 prompt 为 3,892 token（<code class="language-plaintext highlighter-rouge">r2</code> 为 3,146 token），没有触发 4,096 截断。</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">轮次</th>
+      <th style="text-align: center">Hit@5</th>
+      <th style="text-align: center">带链接</th>
+      <th style="text-align: center">可回答（<code class="language-plaintext highlighter-rouge">gemma4</code>）</th>
+      <th style="text-align: center">复判（<code class="language-plaintext highlighter-rouge">deepseek</code>）</th>
+      <th style="text-align: center">拒答 (127)</th>
+      <th style="text-align: left">McNemar 对比 <code class="language-plaintext highlighter-rouge">r2</code></th>
+      <th style="text-align: right">P50 / P95</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r2</code>（基线）</td>
+      <td style="text-align: center">79.19% (856)</td>
+      <td style="text-align: center">58% (631)</td>
+      <td style="text-align: center">73.08% (790)</td>
+      <td style="text-align: center">69.20% (748)</td>
+      <td style="text-align: center">67.7% (86)</td>
+      <td style="text-align: left">基线</td>
+      <td style="text-align: right">1.3s / 2.3s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r3</code>（过滤与路由）</td>
+      <td style="text-align: center">79.19% (856)</td>
+      <td style="text-align: center">62% (668)</td>
+      <td style="text-align: center">77.61% (839)</td>
+      <td style="text-align: center">N/A</td>
+      <td style="text-align: center">70.1% (89)</td>
+      <td style="text-align: left">+62 / -13（+49），<code class="language-plaintext highlighter-rouge">chi2 = 30.72</code></td>
+      <td style="text-align: right">1.4s / 2.4s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r4</code>（<code class="language-plaintext highlighter-rouge">v2-m3</code> 池 30）</td>
+      <td style="text-align: center">83.26% (900)</td>
+      <td style="text-align: center">66% (717)</td>
+      <td style="text-align: center">80.85% (874)</td>
+      <td style="text-align: center">N/A</td>
+      <td style="text-align: center">63.8% (81)</td>
+      <td style="text-align: left">+121 / -37（+84），<code class="language-plaintext highlighter-rouge">chi2 = 43.60</code></td>
+      <td style="text-align: right">1.6s / 2.7s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r5</code>（主题/阈值 0.05）</td>
+      <td style="text-align: center">82.52% (892)</td>
+      <td style="text-align: center">67% (725)</td>
+      <td style="text-align: center">81.78% (884)</td>
+      <td style="text-align: center">78.45% (848)</td>
+      <td style="text-align: center">70.1% (89)</td>
+      <td style="text-align: left">+132 / -38（+94），<code class="language-plaintext highlighter-rouge">chi2 = 50.88</code></td>
+      <td style="text-align: right">1.6s / 2.7s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code>（PR #128）</td>
+      <td style="text-align: center">83.72% (905)</td>
+      <td style="text-align: center">68% (736)</td>
+      <td style="text-align: center">82.98% (897)</td>
+      <td style="text-align: center">79.56% (860)</td>
+      <td style="text-align: center">66.1% (84)</td>
+      <td style="text-align: left">+137 / -30（+107），<code class="language-plaintext highlighter-rouge">chi2 = 67.28</code></td>
+      <td style="text-align: right">1.7s / 2.8s</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>每轮结束后翻 <code class="language-plaintext highlighter-rouge">quotes left out</code> 日志和错题，找出了五个具体问题。</p>
+
+<h3 id="把-fit20042000-kb-和-rm2000-删掉的年份正则">把 <code class="language-plaintext highlighter-rouge">FIT2004</code>、<code class="language-plaintext highlighter-rouge">2000 KB</code> 和 <code class="language-plaintext highlighter-rouge">RM2000</code> 删掉的年份正则</h3>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 会过滤掉年份全在过去的句子，防止把往年考表发给学生。旧正则写的是 <code class="language-plaintext highlighter-rouge">(?&lt;!\d)(20\d\d)(?!\d)</code>，因为 <code class="language-plaintext highlighter-rouge">(?&lt;!\d)</code> 在字母和货币符号后面也成立，所有包含课程代码（<code class="language-plaintext highlighter-rouge">FIT2004</code>）、学位代码（<code class="language-plaintext highlighter-rouge">A2006</code>）、上传大小上限（<code class="language-plaintext highlighter-rouge">2000 KB</code>）和奖学金津贴（<code class="language-plaintext highlighter-rouge">RM2000</code>）的原句全被当成 <code class="language-plaintext highlighter-rouge">past year</code> 静默删掉了。长期生效政策（<code class="language-plaintext highlighter-rouge">2018年1月1日或之后</code>、<code class="language-plaintext highlighter-rouge">从2025年3月1日起</code>）、入学年份规则（<code class="language-plaintext highlighter-rouge">2023年入学起</code>）、法案名称（<code class="language-plaintext highlighter-rouge">《2003年高等教育支持法》</code>）以及本来就在问历史年份的问题也会被删掉。</p>
+
+<p>收紧 <code class="language-plaintext highlighter-rouge">_YEAR</code> 的前后瞻边界，豁免法案、完整生效日期和入学年份规则，并把 <code class="language-plaintext highlighter-rouge">question</code> 传进 <code class="language-plaintext highlighter-rouge">_why_not</code> 后，过期的往年日期照样拦截，正常政策句全部恢复。</p>
+
+<h3 id="url-里的-其他-开头和-500-字列表上限">URL 里的 <code class="language-plaintext highlighter-rouge">?</code>、<code class="language-plaintext highlighter-rouge">其他</code> 开头和 500 字列表上限</h3>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 里还有三个误伤模型已选对句子的细节：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">_END = "。！？!?"</code> 会在 URL 的 <code class="language-plaintext highlighter-rouge">?</code> 处断句（例如 <code class="language-plaintext highlighter-rouge">.../electives?exam=none</code>），把链接拦腰截断后再按 <code class="language-plaintext highlighter-rouge">a question</code> 丢掉。在 <code class="language-plaintext highlighter-rouge">sentence()</code> 和 <code class="language-plaintext highlighter-rouge">_spans()</code> 里加上 <code class="language-plaintext highlighter-rouge">_is_url_qmark</code> 解决。</li>
+  <li><code class="language-plaintext highlighter-rouge">_LEANS_BACK</code> 用裸的 <code class="language-plaintext highlighter-rouge">其</code> 拦下依赖上文的句子（如 <code class="language-plaintext highlighter-rouge">其流程如下</code>），顺手把 <code class="language-plaintext highlighter-rouge">其他考核加起来 45 分以上</code> 也拦掉了。改成 <code class="language-plaintext highlighter-rouge">其(?!他|余|中)</code> 后既放行 <code class="language-plaintext highlighter-rouge">其他/其余/其中</code>，又保住原规则。</li>
+  <li><code class="language-plaintext highlighter-rouge">MAX_BLOCK = 500</code> 在 <code class="language-plaintext highlighter-rouge">r5</code> 里删掉了 50 个列表块，包括我自己写进知识库的 650 字 MPU 通识课清单（<code class="language-plaintext highlighter-rouge">g0029</code>）。把 <code class="language-plaintext highlighter-rouge">MAX_BLOCK</code> 放到 900（保持 <code class="language-plaintext highlighter-rouge">MAX_ITEMS = 10</code>，微信 2,000 字节上限仍由 <code class="language-plaintext highlighter-rouge">render()</code> 限制），同时把 <code class="language-plaintext highlighter-rouge">MAX_SENTENCE</code> 放到 320，并补齐两列独立 <code class="language-plaintext highlighter-rouge">键 | 值</code> 表格行、换行表头和分号结尾列表项的支持。</li>
+</ul>
+
+<h3 id="触发了-203-次的-not-curated-误删">触发了 203 次的 <code class="language-plaintext highlighter-rouge">not curated</code> 误删</h3>
+
+<p>为了防止旧 FAQ 和我教过的问答打架，<code class="language-plaintext highlighter-rouge">quotes()</code> 只要在同一条回复里看到已教问答或 Hub FAQ，就会把官网指南的摘句全删掉。接入 <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code> 后，对的官网页面经常排在第 1 位（<code class="language-plaintext highlighter-rouge">rerank = 0.98</code>），结果排在第 5 位、相关性只有 <code class="language-plaintext highlighter-rouge">0.08</code> 的已教问答把第 1 位的官网删了，在 <code class="language-plaintext highlighter-rouge">r4</code> 里总共触发了 203 次 <code class="language-plaintext highlighter-rouge">not curated</code>。</p>
+
+<p><code class="language-plaintext highlighter-rouge">r5</code> 先试了要求 <code class="language-plaintext highlighter-rouge">max(curated) &gt;= max(other) - 0.15</code>，结果次数几乎没动（203 降到 202），因为 <code class="language-plaintext highlighter-rouge">v2-m3</code> 的 sigmoid 分数扎堆在 0.85 到 0.99 之间。<code class="language-plaintext highlighter-rouge">r6</code> 改成精选来源必须反超 <code class="language-plaintext highlighter-rouge">&gt; 0.05</code> 才压制其他来源（同时只要问题没问澳洲，马来西亚已教问答旁边仍会隔离澳洲页面），<code class="language-plaintext highlighter-rouge">not curated</code> 降到 131 次，WES 选课、缴费步骤、Allocate 排课这类详细官网回复都能正常发出来了。</p>
+
+<h3 id="问答主题词缺口检查和-hub-卡片回退">问答主题词缺口检查和 Hub 卡片回退</h3>
+
+<p>强匹配已教问答（<code class="language-plaintext highlighter-rouge">score &gt;= 0.6</code>）和 Hub 卡片有时会抢答细节问题。在 <code class="language-plaintext highlighter-rouge">wxbot/brain.py</code> 新增 <code class="language-plaintext highlighter-rouge">_qa_misses_topic</code>，检查问题里提到的英文专有词（<code class="language-plaintext highlighter-rouge">CGPA</code>、<code class="language-plaintext highlighter-rouge">OSHC</code>、<code class="language-plaintext highlighter-rouge">Allocate</code>）或中文主题词是不是完全没出现在命中的问答里，缺了就降级成 <code class="language-plaintext highlighter-rouge">check</code>，先走 RAG，RAG 答不出再回退原问答。<code class="language-plaintext highlighter-rouge">route=qa</code> 错题从 <code class="language-plaintext highlighter-rouge">r4</code> 的 19 道降到 <code class="language-plaintext highlighter-rouge">r5</code>/<code class="language-plaintext highlighter-rouge">r6</code> 的 5 道。</p>
+
+<p>另一边把 <code class="language-plaintext highlighter-rouge">BEYOND_CARD</code> 拆细成 <code class="language-plaintext highlighter-rouge">BEYOND_OVERVIEW</code> 和 <code class="language-plaintext highlighter-rouge">BEYOND_KEY_DATES</code>，把 <code class="language-plaintext highlighter-rouge">handbook_offering</code> 和 <code class="language-plaintext highlighter-rouge">official_search</code>（带课程代码但 Hub 只返回搜索链接列表的情况）也纳入 <code class="language-plaintext highlighter-rouge">check</code>，并让 <code class="language-plaintext highlighter-rouge">other unit</code> 校验去读 <code class="language-plaintext highlighter-rouge">Result.cited_hits</code> 的完整文本与链接，<code class="language-plaintext highlighter-rouge">route=hub</code> 错题从 <code class="language-plaintext highlighter-rouge">r2</code> 的 26 道降到 <code class="language-plaintext highlighter-rouge">r6</code> 的 6 道。</p>
+
+<h3 id="多样化远程重排池80---50与-sigmoid-下限校准">多样化远程重排池（<code class="language-plaintext highlighter-rouge">80 -&gt; 50</code>）与 sigmoid 下限校准</h3>
+
+<p><code class="language-plaintext highlighter-rouge">r2</code> 的 <code class="language-plaintext highlighter-rouge">RERANK_POOL = 10</code> 只重排 RRF 前 10（前 10 里最多只有 82.4% 带对页面），但 RRF 前 30 里其实已经包含 90.8% 的目标页。把 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_CANDIDATES</code> 提到 80、<code class="language-plaintext highlighter-rouge">WXBOT_RERANK_REMOTE_POOL</code> 提到 50，按每个链接先取 2 段再补齐（<code class="language-plaintext highlighter-rouge">POOL_PER_URL = 2</code>，同时本地 VPS CPU 回退仍锁在 10 段），Hit@5 升至 83.72%（905/1,081）。</p>
+
+<p>校准远程 sigmoid 下限时，小样本和全量结果不太一样：在 217 道分层题加 127 道不可回答题上，<code class="language-plaintext highlighter-rouge">RERANK_MIN = 0.05</code> 拦掉了 43.3%（55/127）的不可回答题，且 217 题里 0 损失。放到 <code class="language-plaintext highlighter-rouge">r5</code> 全量 1,081 题上，<code class="language-plaintext highlighter-rouge">0.05</code> 误杀了 10 道可回答题（<code class="language-plaintext highlighter-rouge">no chunks</code>），其中 8 道分数在 0.0265 至 0.0486，7 道前 5 里本来就有正确链接。<code class="language-plaintext highlighter-rouge">r6</code> 放宽到 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MIN = 0.02</code>、<code class="language-plaintext highlighter-rouge">WXBOT_RERANK_CHUNK_MIN = 0.002</code> 后，这 10 道误杀都消失了。</p>
+
+<h2 id="3-四裁判-60-题校准与双裁判全量复判">3. 四裁判 60 题校准与双裁判全量复判</h2>
+
+<p>因为本地一直是 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 既答题又打分，为了确认没有裁判口径偏差，我从 <code class="language-plaintext highlighter-rouge">r5</code> 里抽了 60 道分层回复（30 道 <code class="language-plaintext highlighter-rouge">gemma4=0</code> 加 30 道 <code class="language-plaintext highlighter-rouge">gemma4=1</code>），用同一套 <code class="language-plaintext highlighter-rouge">JUDGE_SYSTEM</code> 提示词跑了四模型盲评：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">裁判模型</th>
+      <th style="text-align: left">请求参数</th>
+      <th style="text-align: center">成功率</th>
+      <th style="text-align: center">判对比例</th>
+      <th style="text-align: right">P50 耗时</th>
+      <th style="text-align: center">与 <code class="language-plaintext highlighter-rouge">gemma4</code> 一致率</th>
+      <th style="text-align: center">与 <code class="language-plaintext highlighter-rouge">deepseek</code> 一致率</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">step-5</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">max_tokens=1024</code></td>
+      <td style="text-align: center">59/60（1 次 503）</td>
+      <td style="text-align: center">44.1% (26/59)</td>
+      <td style="text-align: right">2,665 ms</td>
+      <td style="text-align: center">94.9% (56/59)</td>
+      <td style="text-align: center">88.1% (52/59)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4:26b</code></td>
+      <td style="text-align: left">本地 Ollama</td>
+      <td style="text-align: center">60/60</td>
+      <td style="text-align: center">50.0% (30/60)</td>
+      <td style="text-align: right">本地 GPU</td>
+      <td style="text-align: center">100.0%</td>
+      <td style="text-align: center">93.3% (56/60)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">deepseek-flash</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">thinking: disabled</code>，<code class="language-plaintext highlighter-rouge">max_tokens=16</code></td>
+      <td style="text-align: center">60/60</td>
+      <td style="text-align: center">56.7% (34/60)</td>
+      <td style="text-align: right">272 ms</td>
+      <td style="text-align: center">93.3% (56/60)</td>
+      <td style="text-align: center">100.0%</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">glm-5.3-flash</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">reasoning_effort: low</code>，<code class="language-plaintext highlighter-rouge">max_tokens=512</code></td>
+      <td style="text-align: center">60/60</td>
+      <td style="text-align: center">60.0% (36/60)</td>
+      <td style="text-align: right">824 ms</td>
+      <td style="text-align: center">86.7% (52/60)</td>
+      <td style="text-align: center">90.0% (54/60)</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>测裁判时遇到一个问题：带思考链的模型做裁判时，如果沿用低 <code class="language-plaintext highlighter-rouge">max_tokens</code>（比如 5 或 16），模型会把预算全耗在 <code class="language-plaintext highlighter-rouge">reasoning_content</code> 里，最终 <code class="language-plaintext highlighter-rouge">content</code> 为空导致解析失败。关掉思考（<code class="language-plaintext highlighter-rouge">deepseek-flash</code>）或者调大 <code class="language-plaintext highlighter-rouge">max_tokens</code>（<code class="language-plaintext highlighter-rouge">step-5</code> 和不支持关闭思考、传 <code class="language-plaintext highlighter-rouge">disabled</code> 会报 HTTP 400 的 <code class="language-plaintext highlighter-rouge">glm-5.3-flash</code>）后才恢复正常。</p>
+
+<p>用 <code class="language-plaintext highlighter-rouge">deepseek-flash</code> 做独立第二裁判，以 16 并发重判全部 1,081 道可回答题（0 错误，每轮约 19 秒），趋势一致：<code class="language-plaintext highlighter-rouge">r2</code> 69.20%（748/1,081）-&gt; <code class="language-plaintext highlighter-rouge">r5</code> 78.45%（848/1,081，<code class="language-plaintext highlighter-rouge">chi2 = 57.65</code>）-&gt; <code class="language-plaintext highlighter-rouge">r6</code> 79.56%（860/1,081，+138 / -26，净增 +112，<code class="language-plaintext highlighter-rouge">chi2 = 75.13</code>）。</p>
+
+<h2 id="4-线上免费生产模型对比与切换qwenqwen38-27b-vs-openaigpt-oss-120b">4. 线上免费生产模型对比与切换（<code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> vs <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>）</h2>
+
+<p>决定把线上切换到 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_PICK=ids</code> 前，我在 80 道分层题（20 道手写 <code class="language-plaintext highlighter-rouge">q*</code>、50 道生成 <code class="language-plaintext highlighter-rouge">g*</code>、10 道不可回答）上把 Groq 免费层的两个模型（<code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> 和 <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>）做了同口径 A/B 对比，统一用 <code class="language-plaintext highlighter-rouge">deepseek-flash</code> 打分：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">配置（80 道分层题，统一 <code class="language-plaintext highlighter-rouge">deepseek-flash</code> 裁判）</th>
+      <th style="text-align: center">可回答 (70)</th>
+      <th style="text-align: center">手写 <code class="language-plaintext highlighter-rouge">q*</code> (20)</th>
+      <th style="text-align: center">生成 <code class="language-plaintext highlighter-rouge">g*</code> (50)</th>
+      <th style="text-align: center">拒答 (10)</th>
+      <th style="text-align: center">超过 4 秒</th>
+      <th style="text-align: right">P50 / P95</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r2</code> 基线（<code class="language-plaintext highlighter-rouge">gemma4:26b</code>，<code class="language-plaintext highlighter-rouge">ids</code>）</td>
+      <td style="text-align: center">72.9% (51/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">68.0% (34/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0%</td>
+      <td style="text-align: right">1.24s / 2.20s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code>（<code class="language-plaintext highlighter-rouge">gemma4:26b</code>，<code class="language-plaintext highlighter-rouge">ids</code>）</td>
+      <td style="text-align: center">78.6% (55/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">76.0% (38/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0%</td>
+      <td style="text-align: right">1.60s / 2.65s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code>（<code class="language-plaintext highlighter-rouge">deepseek-flash</code>，<code class="language-plaintext highlighter-rouge">ids</code>）</td>
+      <td style="text-align: center">77.1% (54/70)</td>
+      <td style="text-align: center">80.0% (16/20)</td>
+      <td style="text-align: center">76.0% (38/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0% (0/80)</td>
+      <td style="text-align: right">0.76s / 1.80s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code>（Groq <code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code>，<code class="language-plaintext highlighter-rouge">ids</code>）</td>
+      <td style="text-align: center">74.3% (52/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">70.0% (35/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0% (0/80)</td>
+      <td style="text-align: right">0.75s / 1.85s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code>（Groq <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>，<code class="language-plaintext highlighter-rouge">ids</code>）</td>
+      <td style="text-align: center">74.3% (52/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">70.0% (35/50)</td>
+      <td style="text-align: center">70% (7/10)</td>
+      <td style="text-align: center">0% (0/80)</td>
+      <td style="text-align: right">1.10s / 2.20s</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>两个免费模型里，<code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code>（<code class="language-plaintext highlighter-rouge">reasoning_effort: none</code>）与大 4 倍参数的 <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>（<code class="language-plaintext highlighter-rouge">reasoning_effort: low</code>）在准确率上完全打平（74.3%），但拒答率更高（80% vs 70%）、摘句被删更少（16% vs 20%）、延迟快了 32%（P50 0.75 s vs 1.10 s）。<code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #128 合并后，线上继续保留 <code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> 并将 <code class="language-plaintext highlighter-rouge">.env</code> 切到 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_PICK=ids</code>，VPS 实机测试 RAG 耗时 0.4 秒，<code class="language-plaintext highlighter-rouge">/health</code> 正常。</p>
+
+<h2 id="5-第五轮尝试r7和-1038-道生成题复查">5. 第五轮尝试（<code class="language-plaintext highlighter-rouge">r7</code>）和 1,038 道生成题复查</h2>
+
+<p>接着又试了一轮（<code class="language-plaintext highlighter-rouge">r7</code>），把结构化分块 <code class="language-plaintext highlighter-rouge">split_guide()</code>（跨块续带表头和列表冒号标题，增量重算 690 段 <code class="language-plaintext highlighter-rouge">bge-m3</code> 向量）、<code class="language-plaintext highlighter-rouge">PASSAGE_CHARS = 800</code>、<code class="language-plaintext highlighter-rouge">SYSTEM_IDS</code> 多要点提示词、预算内同步重试、放宽 <code class="language-plaintext highlighter-rouge">not curated</code> 以及内置双语同义词一起跑了全量 1,208 题。结果没能通过双裁判 McNemar 检验：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">gemma4:26b</code>：83.07%（898/1,081），对比 <code class="language-plaintext highlighter-rouge">r6</code> 为 +24 / -23（净 +1，<code class="language-plaintext highlighter-rouge">chi2 = 0.00</code>）。</li>
+  <li><code class="language-plaintext highlighter-rouge">deepseek-flash</code>：79.00%（854/1,081），对比 <code class="language-plaintext highlighter-rouge">r6</code> 为 +21 / -27（净 -6，<code class="language-plaintext highlighter-rouge">chi2 = 0.52</code>）。</li>
+  <li>拉长片段上限让超时从 4 次增至 8 次，额外提示词也让模型多挑了一些干扰句。因为没达到统计显著性，这一轮改动没有合并。</li>
+</ul>
+
+<p>翻看剩下的 184 道错题，发现不少问题出在题目本身。我用 <code class="language-plaintext highlighter-rouge">deepseek-flash</code>（关闭思考，36.2 秒，0 错误）对全部 1,038 道生成的可回答题做了盲审，只给模型看题目、来源页标题和参考要点，不看机器人的回答和对错：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">860</code> 题主语清晰、自包含（<code class="language-plaintext highlighter-rouge">ok</code>；加上 43 道手写题 <code class="language-plaintext highlighter-rouge">q*</code>，共 <code class="language-plaintext highlighter-rouge">903</code> 道干净可回答题）。</li>
+  <li><code class="language-plaintext highlighter-rouge">169</code> 题属于 <code class="language-plaintext highlighter-rouge">missing_subject</code>：生成题目时漏掉了具体专业、活动或专访主语（比如 <code class="language-plaintext highlighter-rouge">被封后怎么解除？</code> 实为学费逾期封号，<code class="language-plaintext highlighter-rouge">缴费期限是多久？</code> 实为入台证办理，或没写专业直接问 <code class="language-plaintext highlighter-rouge">ATAR 要多少才能申请？</code>）。</li>
+  <li><code class="language-plaintext highlighter-rouge">9</code> 题属于 <code class="language-plaintext highlighter-rouge">outdated_event</code>：问的是 2020 至 2024 年已结束的一次性讲座、咖啡聊或峰会日期，本就应该被 <code class="language-plaintext highlighter-rouge">past year</code> 规则拦下。</li>
+</ul>
+
+<p>按这份盲审标签重新拆分已跑完的 <code class="language-plaintext highlighter-rouge">r2</code> 和 <code class="language-plaintext highlighter-rouge">r6</code> 结果（直接按原有结果分组，没有重跑）：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">题集范围（盲审拆分）</th>
+      <th style="text-align: center">题数</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">r6</code> 命中@5</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">gemma4:26b</code>（<code class="language-plaintext highlighter-rouge">r2</code> -&gt; <code class="language-plaintext highlighter-rouge">r6</code>）</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">deepseek-flash</code>（<code class="language-plaintext highlighter-rouge">r2</code> -&gt; <code class="language-plaintext highlighter-rouge">r6</code>）</th>
+      <th style="text-align: left">配对 McNemar（<code class="language-plaintext highlighter-rouge">r2</code> -&gt; <code class="language-plaintext highlighter-rouge">r6</code>）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">原始全集（含问题题）</td>
+      <td style="text-align: center">1,081</td>
+      <td style="text-align: center">83.72%</td>
+      <td style="text-align: center">73.08% -&gt; 82.98% (897)</td>
+      <td style="text-align: center">69.20% -&gt; 79.56% (860)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4</code> <code class="language-plaintext highlighter-rouge">chi2 = 67.28</code>；<code class="language-plaintext highlighter-rouge">deepseek</code> <code class="language-plaintext highlighter-rouge">chi2 = 75.13</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">盲审自包含干净子集</td>
+      <td style="text-align: center">903</td>
+      <td style="text-align: center">87.60%</td>
+      <td style="text-align: center">77.85% -&gt; 87.49% (790)</td>
+      <td style="text-align: center">73.98% -&gt; 84.50% (763)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4</code> +113 / -26（<code class="language-plaintext highlighter-rouge">chi2 = 53.21</code>）；<code class="language-plaintext highlighter-rouge">deepseek</code> +116 / -21（<code class="language-plaintext highlighter-rouge">chi2 = 64.50</code>）</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">被标出的问题题（缺主语 / 过期）</td>
+      <td style="text-align: center">178</td>
+      <td style="text-align: center">64.04%</td>
+      <td style="text-align: center">48.88% -&gt; 60.11% (107)</td>
+      <td style="text-align: center">44.94% -&gt; 54.49% (97)</td>
+      <td style="text-align: left">把全集平均分拉低了约 4.5 个百分点</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>清洗后的 1,199 题 v2 评测集（169 道缺主语题已补全具体专业/活动名并保留 <code class="language-plaintext highlighter-rouge">original_question</code>，9 道过期一次性活动已移除）连同逐题盲审报告已归档，供后续迭代使用。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-动机器人之前先修好重排服务的显存-oom">1. 动机器人之前，先修好重排服务的显存 OOM</a></li><li><a href="#2-从-7308-到-8298-的四轮迭代wechat-bot-pr-128">2. 从 73.08% 到 82.98% 的四轮迭代（wechat-bot PR #128）</a></li><li><a href="#3-四裁判-60-题校准与双裁判全量复判">3. 四裁判 60 题校准与双裁判全量复判</a></li><li><a href="#4-线上免费生产模型对比与切换qwenqwen38-27b-vs-openaigpt-oss-120b">4. 线上免费生产模型对比与切换（qwen/qwen3.8-27b vs openai/gpt-oss-120b）</a></li><li><a href="#5-第五轮尝试r7和-1038-道生成题复查">5. 第五轮尝试（r7）和 1,038 道生成题复查</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">在 4 秒预算内塞进提前检索和远程 GPU 重排</a></li><li><a href="/2026/12/06/bot-eval-six-fixes-zh/">1,208 道评测题跑出来的六个问题和修法</a></li><li><a href="/2026/12/05/bot-eval-free-tier-zh/">在免费额度上准备 1000 道评测题</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/hub-ssr-dark-mode-design-check-zh/">
+      <span class="more-label">上一篇 · Monash Hub</span>
+      <span class="more-title">Monash Hub 前端整理：SSR 暗色模式、CI 样式检查和热搜词清洗</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/07/study-kit-keepalive-update-zh/">
+      <span class="more-label">下一篇 · Study Kit</span>
+      <span class="more-title">Study Kit 1.20 和 1.21：后台续期和更新提醒</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

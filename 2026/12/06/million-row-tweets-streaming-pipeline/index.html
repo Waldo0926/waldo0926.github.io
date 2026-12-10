@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Streaming 1,471,793 gzipped tweets through a 63-line Python csv.reader boundary, Unix pipes and base R, plus the edge cases that broke naive shell commands." />
+<meta property="og:description" content="Streaming 1,471,793 gzipped tweets through a 63-line Python csv.reader boundary, Unix pipes and base R, plus the edge cases that broke naive shell commands." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/million-row-tweets-streaming-pipeline/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/million-row-tweets-streaming-pipeline/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/million-row-tweets-streaming-pipeline.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T09:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/million-row-tweets-streaming-pipeline.png" />
+<meta property="twitter:title" content="Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T09:30:00+08:00","datePublished":"2026-12-06T09:30:00+08:00","description":"Streaming 1,471,793 gzipped tweets through a 63-line Python csv.reader boundary, Unix pipes and base R, plus the edge cases that broke naive shell commands.","headline":"Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R","image":"https://blog.secureview.tech/assets/og/million-row-tweets-streaming-pipeline.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/million-row-tweets-streaming-pipeline/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/million-row-tweets-streaming-pipeline/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/million-row-tweets-streaming-pipeline/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/million-row-tweets-streaming-pipeline-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/million-row-tweets-streaming-pipeline-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Data & ML</span>
+    </p>
+    <h1 class="display post-title">Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R</h1><p class="lede">Streaming 1,471,793 gzipped tweets through a 63-line Python csv.reader boundary, Unix pipes and base R, plus the edge cases that broke naive shell commands.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T09:30:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>3 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/million-row-tweet-analysis-bash-r" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/million-row-tweets-streaming-pipeline/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/06/million-row-tweets-streaming-pipeline-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>When I turned my FIT1043 tweet-analysis coursework into <a href="https://github.com/Waldo0926/million-row-tweet-analysis-bash-r">million-row-tweet-analysis-bash-r</a>, the goal was to analyze a 1,471,793-row Sentiment140-style <code class="language-plaintext highlighter-rouge">.csv.gz</code> archive (626,684 unique users) without extracting the archive to disk or loading the whole table into pandas.</p>
+
+<p>Unix pipes handle streaming well, but naive shell one-liners quietly give wrong numbers on real CSV files.</p>
+
+<h2 id="why-awk--f-corrupts-tweet-text">Why <code class="language-plaintext highlighter-rouge">awk -F','</code> corrupts tweet text</h2>
+
+<p>The quick classroom command was <code class="language-plaintext highlighter-rouge">awk -F',' '{print $6}'</code>. Sentiment140 has six headerless columns (sentiment, id, timestamp, query, user, text), and tweet text frequently contains commas inside quotes, like <code class="language-plaintext highlighter-rouge">"coffee is bad, work is worse"</code>. Splitting on raw commas cuts off everything after the first comma inside the tweet.</p>
+
+<p>Instead of abandoning shell pipes, I put a 63-line Python helper (<code class="language-plaintext highlighter-rouge">scripts/stream_csv.py</code>) at the parsing boundary. It opens <code class="language-plaintext highlighter-rouge">.csv.gz</code> directly via <code class="language-plaintext highlighter-rouge">gzip.open(..., "rt", encoding="latin-1", newline="", errors="replace")</code>, iterates rows with <code class="language-plaintext highlighter-rouge">csv.reader</code>, replaces embedded newlines with spaces, and emits one column per line:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python3 scripts/stream_csv.py data.csv.gz <span class="nt">--field</span> text <span class="nt">--sentiment</span> 0 <span class="se">\</span>
+  | <span class="nb">grep</span> <span class="nt">-iwF</span> <span class="nt">--</span> <span class="s2">"coffee"</span> <span class="se">\</span>
+  | <span class="nb">wc</span> <span class="nt">-l</span>
+</code></pre></div></div>
+
+<p>That keeps memory flat while letting <code class="language-plaintext highlighter-rouge">grep</code>, <code class="language-plaintext highlighter-rouge">tr</code>, <code class="language-plaintext highlighter-rouge">LC_ALL=C sort</code>, <code class="language-plaintext highlighter-rouge">uniq -c</code>, and <code class="language-plaintext highlighter-rouge">wc -l</code> do the counting. On the 1.47M-row reference archive, whole-word counts came out to <code class="language-plaintext highlighter-rouge">2,311</code> negative vs <code class="language-plaintext highlighter-rouge">3,662</code> positive tweets for <code class="language-plaintext highlighter-rouge">coffee</code>, and <code class="language-plaintext highlighter-rouge">40,102</code> negative vs <code class="language-plaintext highlighter-rouge">17,288</code> positive for <code class="language-plaintext highlighter-rouge">work</code>.</p>
+
+<h2 id="why-tail-gave-the-wrong-end-date">Why <code class="language-plaintext highlighter-rouge">tail</code> gave the wrong end date</h2>
+
+<p>Looking at the first and last lines of the file gives:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>Timestamp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First record (<code class="language-plaintext highlighter-rouge">head</code>)</td>
+      <td><code class="language-plaintext highlighter-rouge">Mon Apr 06 22:19:49 PDT 2009</code></td>
+    </tr>
+    <tr>
+      <td>Last record (<code class="language-plaintext highlighter-rouge">tail</code>)</td>
+      <td><code class="language-plaintext highlighter-rouge">Tue Jun 16 08:40:50 PDT 2009</code></td>
+    </tr>
+    <tr>
+      <td>Global minimum</td>
+      <td><code class="language-plaintext highlighter-rouge">2009-04-06 22:19:49</code></td>
+    </tr>
+    <tr>
+      <td>Global maximum</td>
+      <td><code class="language-plaintext highlighter-rouge">2009-06-25 10:28:31</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The archive is not globally sorted by time. Checking <code class="language-plaintext highlighter-rouge">head</code> and <code class="language-plaintext highlighter-rouge">tail</code> misses nine full days at the end of June. <code class="language-plaintext highlighter-rouge">scripts/date_range.py</code> streams every row, strips the timezone token (<code class="language-plaintext highlighter-rouge">PDT</code>) before <code class="language-plaintext highlighter-rouge">datetime.strptime</code>, and tracks the actual min and max across all rows.</p>
+
+<h2 id="locale-and-timezone-issues-in-base-r">Locale and timezone issues in base R</h2>
+
+<p>For the daily mention chart, <code class="language-plaintext highlighter-rouge">scripts/extract_mentions.py</code> pulls timestamps for whole-word <code class="language-plaintext highlighter-rouge">Australia</code> mentions while filtering out <code class="language-plaintext highlighter-rouge">@...australia...</code> handles (<code class="language-plaintext highlighter-rouge">1,286</code> tweets, peaking at <code class="language-plaintext highlighter-rouge">97</code> on <code class="language-plaintext highlighter-rouge">2009-06-06</code>). Then <code class="language-plaintext highlighter-rouge">r/daily_activity.R</code> aggregates by day and renders the bar chart using base R only.</p>
+
+<p>Two things broke across machines when parsing strings like <code class="language-plaintext highlighter-rouge">Mon Apr 06 22:19:49 PDT 2009</code> in R:</p>
+
+<ul>
+  <li>Platform <code class="language-plaintext highlighter-rouge">strptime</code> support for timezone abbreviations like <code class="language-plaintext highlighter-rouge">PDT</code> is inconsistent, so the script strips the 3 to 4 letter zone token first with <code class="language-plaintext highlighter-rouge">sub(' [A-Z]{3,4} ', ' ', ts_clean)</code> and parses as UTC.</li>
+  <li>Non-English system locales reject English weekday and month names (<code class="language-plaintext highlighter-rouge">Mon</code>, <code class="language-plaintext highlighter-rouge">Apr</code>). The script saves <code class="language-plaintext highlighter-rouge">Sys.getlocale("LC_TIME")</code>, switches to <code class="language-plaintext highlighter-rouge">"C"</code> with <code class="language-plaintext highlighter-rouge">on.exit()</code> cleanup, and falls back from <code class="language-plaintext highlighter-rouge">%d</code> to <code class="language-plaintext highlighter-rouge">%e</code> if any single-digit day fails to parse.</li>
+</ul>
+
+<h2 id="edge-cases-i-spotted-when-reviewing-the-scripts">Edge cases I spotted when reviewing the scripts</h2>
+
+<p>Re-reading the shell scripts with <code class="language-plaintext highlighter-rouge">set -euo pipefail</code> turned up three subtler bugs still worth fixing in the next pass:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">grep</code> exit code 1 on zero matches</strong>: in <code class="language-plaintext highlighter-rouge">scripts/keyword_sentiment.sh</code>, <code class="language-plaintext highlighter-rouge">stream_csv.py | grep -iwF -- "$KEYWORD" | wc -l</code> aborts the whole script under <code class="language-plaintext highlighter-rouge">set -euo pipefail</code> whenever a keyword has zero matches, because <code class="language-plaintext highlighter-rouge">grep</code> exits <code class="language-plaintext highlighter-rouge">1</code>. Wrapping it with <code class="language-plaintext highlighter-rouge">{ grep -iwF -- "$KEYWORD" || true; }</code> (or checking <code class="language-plaintext highlighter-rouge">$? -eq 1</code>) avoids crashing on rare terms.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">sort | head</code> and <code class="language-plaintext highlighter-rouge">SIGPIPE</code></strong>: <code class="language-plaintext highlighter-rouge">scripts/top_words.sh</code> ends with <code class="language-plaintext highlighter-rouge">sort -nr | head -n "$TOP_N"</code> under <code class="language-plaintext highlighter-rouge">set -o pipefail</code>. On small fixtures <code class="language-plaintext highlighter-rouge">sort</code> finishes writing into the pipe buffer before <code class="language-plaintext highlighter-rouge">head</code> exits, but on a million-row stream <code class="language-plaintext highlighter-rouge">head</code> closes stdin early and sends <code class="language-plaintext highlighter-rouge">SIGPIPE</code> (exit <code class="language-plaintext highlighter-rouge">141</code>) back to <code class="language-plaintext highlighter-rouge">sort</code>, making the pipeline return non-zero.</li>
+  <li><strong>Over-broad handle exclusion</strong>: <code class="language-plaintext highlighter-rouge">scripts/extract_mentions.py</code> skips an entire tweet whenever <code class="language-plaintext highlighter-rouge">handle.search(text)</code> matches <code class="language-plaintext highlighter-rouge">@...australia...</code>. A tweet that both tags <code class="language-plaintext highlighter-rouge">@australia123</code> and says <code class="language-plaintext highlighter-rouge">Australia</code> in the body gets dropped. Stripping <code class="language-plaintext highlighter-rouge">@[A-Za-z0-9_]+</code> before running the word search would avoid dropping real mentions.</li>
+</ul>
+
+<p>The scripts, reference CSVs, and <code class="language-plaintext highlighter-rouge">unittest</code> fixtures (including quoted commas and <code class="language-plaintext highlighter-rouge">@australia123</code>) are in <a href="https://github.com/Waldo0926/million-row-tweet-analysis-bash-r">million-row-tweet-analysis-bash-r</a>.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#why-awk--f-corrupts-tweet-text">Why awk -F',' corrupts tweet text</a></li><li><a href="#why-tail-gave-the-wrong-end-date">Why tail gave the wrong end date</a></li><li><a href="#locale-and-timezone-issues-in-base-r">Locale and timezone issues in base R</a></li><li><a href="#edge-cases-i-spotted-when-reviewing-the-scripts">Edge cases I spotted when reviewing the scripts</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/06/pattern-recognition-numpy-stability/">Numerical stability notes from rewriting six pattern recognition algorithms in NumPy</a></li><li><a href="/2026/12/06/student-performance-leakage-macro-f1/">Student grade classification: moving imputation into CV and checking Macro-F1</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/06/bike-share-cpp17-forensics/">
+      <span class="more-label">Previous · C++</span>
+      <span class="more-title">Eight bugs I found while rewriting a 2021 MFC C++ coursework project</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/pattern-recognition-numpy-stability/">
+      <span class="more-label">Next · Data & ML</span>
+      <span class="more-title">Numerical stability notes from rewriting six pattern recognition algorithms in NumPy</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

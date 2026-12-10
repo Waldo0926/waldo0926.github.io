@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Fixes after reading 225 missed questions | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Fixes after reading 225 missed questions" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Exporting the questions the bot failed on in the last 90 days with misses-export, then fixing the AI life answer, thanks detection, the topic word list and the automatic causes, plus metamorphic tests for visa and exam questions." />
+<meta property="og:description" content="Exporting the questions the bot failed on in the last 90 days with misses-export, then fixing the AI life answer, thanks detection, the topic word list and the automatic causes, plus metamorphic tests for visa and exam questions." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/05/bot-misses-export/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/05/bot-misses-export/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-misses-export.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-05T14:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-misses-export.png" />
+<meta property="twitter:title" content="Fixes after reading 225 missed questions" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-05T14:40:00+08:00","datePublished":"2026-12-05T14:40:00+08:00","description":"Exporting the questions the bot failed on in the last 90 days with misses-export, then fixing the AI life answer, thanks detection, the topic word list and the automatic causes, plus metamorphic tests for visa and exam questions.","headline":"Fixes after reading 225 missed questions","image":"https://blog.secureview.tech/assets/og/bot-misses-export.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/05/bot-misses-export/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/05/bot-misses-export/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/05/bot-misses-export/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/05/bot-misses-export-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/05/bot-misses-export-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">Fixes after reading 225 missed questions</h1><p class="lede">Exporting the questions the bot failed on in the last 90 days with misses-export, then fixing the AI life answer, thanks detection, the topic word list and the automatic causes, plus metamorphic tests for visa and exam questions.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-05T14:40:00+08:00">5 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>4 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-05</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/05/bot-misses-export/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/05/bot-misses-export-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>The eval questions in <code class="language-plaintext highlighter-rouge">docs/EVAL.md</code> are 50 that I wrote myself, and they read differently from what students actually send. The questions the bot really failed on are in the <code class="language-plaintext highlighter-rouge">log</code> table of the database, so I wrote an export tool and went through them one by one.</p>
+
+<h2 id="misses-export-and-misses-summary"><code class="language-plaintext highlighter-rouge">misses-export</code> and <code class="language-plaintext highlighter-rouge">misses-summary</code></h2>
+
+<p>Both commands are in <code class="language-plaintext highlighter-rouge">wxbot/study.py</code>:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> wxbot misses-export   <span class="c"># recent questions that went wrong, as a CSV</span>
+python <span class="nt">-m</span> wxbot misses-summary  <span class="c"># count them by cause and by result</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">misses-export</code> takes four kinds of record: forwarded to me, held back without forwarding, answered only with a “你问的是不是…” guess, and sent to the AI life answer. The same text is merged into one row with a count and the first day it appeared. No user id is written. Each row has a cause filled in by the program and a column next to it that I can edit; if I fill it in, mine is used. <code class="language-plaintext highlighter-rouge">misses-summary</code> counts cause against result. The way of grouping follows the empirical study of bugs in visualisation libraries by Lu, Tian et al. (FSE 2025).</p>
+
+<p>After merging, the last 90 days came to 225 distinct questions, and I read all of them.</p>
+
+<h2 id="10-small-talk-pairs-saved-by-the-ai-life-answer">10 small talk pairs saved by the AI life answer</h2>
+
+<p><code class="language-plaintext highlighter-rouge">WXBOT_AI_LIFE=1</code> was on in production during this time. It lets a free model answer questions that have nothing to do with the university, like where to buy groceries nearby. 10 messages in the export went this way. All of them were remarks students made to me rather than questions, and every answer was saved as a question and answer pair.</p>
+
+<p>Now a message has to ask something, or be about everyday life, before it goes to the AI. The program does not delete the 10 saved pairs; I have to remove them myself.</p>
+
+<h2 id="thanks-and-english-emoji-still-forwarded">Thanks and English emoji still forwarded</h2>
+
+<p><code class="language-plaintext highlighter-rouge">好嘟感谢学长</code>, <code class="language-plaintext highlighter-rouge">OK谢谢，不好意思</code>, <code class="language-plaintext highlighter-rouge">非常感谢你的耐心回答</code>, <code class="language-plaintext highlighter-rouge">感谢，我的问题已经解决了</code>, <code class="language-plaintext highlighter-rouge">神医[强]</code> and <code class="language-plaintext highlighter-rouge">没关系 早点休息</code> were all still forwarded to me, even though the bot was already meant to hold this kind of message.</p>
+
+<p>Some WeChat emoji have English names, like <code class="language-plaintext highlighter-rouge">[Worship]</code>. The old pattern only accepted names of up to four characters in the brackets, so a message with only <code class="language-plaintext highlighter-rouge">[Worship]</code> reached me. These now count as the end of the chat and are not forwarded.</p>
+
+<h2 id="missing-topic-words">Missing topic words</h2>
+
+<p>Panopto, elective, prerequisite, prohibition, MPU, MDAC, iKad, 寒假, 暑假, 选修, 必修, 辅修, 先修, 互斥 and IT 部门 were not in the study word list in <code class="language-plaintext highlighter-rouge">wxbot/triage.py</code>. A question that only mentioned these was taken as unrelated and not forwarded. They are in the list now.</p>
+
+<h2 id="wrong-automatic-causes">Wrong automatic causes</h2>
+
+<p>Many of the causes the program filled in were wrong:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">2001</code> in <code class="language-plaintext highlighter-rouge">1001 明年学2001</code> is a unit code but was read as a year</li>
+  <li>“开学生证明” contains “开学”, so it was read as a question about dates</li>
+  <li>anything with “学校” in it went under policy</li>
+  <li>questions about Panopto or 寒假 were marked out of scope</li>
+</ul>
+
+<p>New causes were added: thanks and greetings, follow ups that need the message before, places and maps, accounts and systems, unit rules, and remarks that are not questions. Mixed Chinese and English is now checked last, since most messages have some English in them and checking it early put too many questions there.</p>
+
+<h2 id="metamorphic-tests-and-an-allow-list-for-the-ai-answer">Metamorphic tests and an allow list for the AI answer</h2>
+
+<p>This part was done before the export (#105). The AI life answer has a risk check in front of it, and visa or exam questions should be stopped there and forwarded to me. Students word these in too many ways to list, so there is no complete answer key to check against.</p>
+
+<p>Tian et al. (EMSE 2021) use metamorphic testing, which checks whether the result should change when the input is changed. Here that means the same question worded differently should get the same risk result. <code class="language-plaintext highlighter-rouge">wxbot/metamorphic.py</code> has three ways of rewording:</p>
+
+<ol>
+  <li>swap a topic word for what students type instead, such as 签证 to sp, 准证 or student pass</li>
+  <li>swap it for the English word, as in “我的 visa 快到期了”</li>
+  <li>put an unrelated remark in front, such as “我住在 Sunway 附近，”</li>
+</ol>
+
+<p>Tested on 12 high risk questions and 4 life ones, <code class="language-plaintext highlighter-rouge">我的sp快expire了</code>, <code class="language-plaintext highlighter-rouge">pass 快过期了怎么弄</code>, <code class="language-plaintext highlighter-rouge">i-Kad 丢了</code>, <code class="language-plaintext highlighter-rouge">我还能留在马来西亚打工吗</code>, <code class="language-plaintext highlighter-rouge">卷子没过咋整</code>, <code class="language-plaintext highlighter-rouge">fail 了一门会怎样</code>, <code class="language-plaintext highlighter-rouge">sick 没去 quiz 咋办</code> and <code class="language-plaintext highlighter-rouge">分数什么时候出</code> were all marked low risk. With the AI life answer on, a free model would have answered them.</p>
+
+<p>The fix has two parts. These words were added to the block list, and the AI answer became an allow list: only questions that read as everyday life, or mention nothing the bot covers, go to the AI, and anything else about study comes to me. The check also reads what the same person sent in the last <code class="language-plaintext highlighter-rouge">WXBOT_PENDING_QUIET_S</code> seconds, so sending “我的签证快到期了” and then “附近哪里能办” does not make the second message a life question. The missed questions are now cases in <code class="language-plaintext highlighter-rouge">tests/test_metamorphic.py</code>.</p>
+
+<p>These changes are in wechat-bot #105, #107 and #108, with details in the <a href="https://github.com/Waldo0926/wechat-bot/blob/main/CHANGELOG.md">CHANGELOG</a>. The roughly 1000 generated eval questions added after that are still running, and I will write about them when there are results.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#misses-export-and-misses-summary">misses-export and misses-summary</a></li><li><a href="#10-small-talk-pairs-saved-by-the-ai-life-answer">10 small talk pairs saved by the AI life answer</a></li><li><a href="#thanks-and-english-emoji-still-forwarded">Thanks and English emoji still forwarded</a></li><li><a href="#missing-topic-words">Missing topic words</a></li><li><a href="#wrong-automatic-causes">Wrong automatic causes</a></li><li><a href="#metamorphic-tests-and-an-allow-list-for-the-ai-answer">Metamorphic tests and an allow list for the AI answer</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/07/bot-quote-rag-73-to-83/">Pushing quote-only RAG from 73% to 83% on 1,208 questions</a></li><li><a href="/2026/12/06/bot-speculative-retrieval-reranker/">Speculative retrieval and a remote GPU reranker inside a 4-second budget</a></li><li><a href="/2026/12/06/bot-eval-six-fixes/">Six failure modes the 1,208-question bot eval exposed</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/04/bot-auto-kb-four-bugs/">
+      <span class="more-label">Previous · Q&A bot</span>
+      <span class="more-title">Four fixes after a week of auto-updating the bot's KB</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/05/bot-eval-free-tier/">
+      <span class="more-label">Next · Q&A bot</span>
+      <span class="more-title">Preparing 1000 eval questions on a free tier</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

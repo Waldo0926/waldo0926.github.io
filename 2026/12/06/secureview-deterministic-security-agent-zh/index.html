@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="SecureView 的安全 Agent 为什么用 13 条规则而不用大模型，如何用单元测试限制只读和仅元数据查询、做隔离密文篡改演练，以及用 MySQL 权限防止清理脚本删掉审计日志" />
+<meta property="og:description" content="SecureView 的安全 Agent 为什么用 13 条规则而不用大模型，如何用单元测试限制只读和仅元数据查询、做隔离密文篡改演练，以及用 MySQL 权限防止清理脚本删掉审计日志" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/secureview-deterministic-security-agent-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/secureview-deterministic-security-agent-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/secureview-deterministic-security-agent-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T11:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/secureview-deterministic-security-agent-zh.png" />
+<meta property="twitter:title" content="用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T11:00:00+08:00","datePublished":"2026-12-06T11:00:00+08:00","description":"SecureView 的安全 Agent 为什么用 13 条规则而不用大模型，如何用单元测试限制只读和仅元数据查询、做隔离密文篡改演练，以及用 MySQL 权限防止清理脚本删掉审计日志","headline":"用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制","image":"https://blog.secureview.tech/assets/og/secureview-deterministic-security-agent-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/secureview-deterministic-security-agent-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/secureview-deterministic-security-agent-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/secureview-deterministic-security-agent-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/secureview-deterministic-security-agent/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/secureview-deterministic-security-agent/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>SecureView</span>
+    </p>
+    <h1 class="display post-title">用规则写 SecureView 安全 Agent，<wbr>加上篡改演练和 MySQL 权限限制</h1><p class="lede">SecureView 的安全 Agent 为什么用 13 条规则而不用大模型，<wbr>如何用单元测试限制只读和仅元数据查询、<wbr>做隔离密文篡改演练，<wbr>以及用 MySQL 权限防止清理脚本删掉审计日志</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T11:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 7 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/jsonrar/fyp-secure-file-platform" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/secureview-deterministic-security-agent/">English</a>
+        <a href="/2026/12/06/secureview-deterministic-security-agent-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>前面写过 <a href="/2026/10/24/secureview-keys-zh/">SecureView</a> 怎么在浏览器里做端到端加密，让服务器拿不到密钥和明文。毕业设计里有一项 AI Agent 要求，导师明确提出不要随便套一个聊天框，要解决具体的运维问题，写清输入数据、规则、四级严重度（Critical / High / Medium / Low）和建议动作。</p>
+
+<h2 id="为什么用-13-条确定性规则不用大模型">为什么用 13 条确定性规则，不用大模型</h2>
+
+<p>平台本身已经记了很多证据：哈希链审计日志、完整性巡检、登录限流桶和恢复请求。管理员不可能翻几千行日志去发现撞库或密文损坏。但如果把包含用户名、来源 IP 和文件 ID 的审计日志发给外部大模型，既会泄漏敏感元数据，分级结果也不稳定。</p>
+
+<p>所以 <code class="language-plaintext highlighter-rouge">backend/app/services/security_agent_rules.py</code> 用了 13 条命名规则和固定阈值，按 24 小时或 7 天窗口扫描（每类事件最多取最新 5,000 条，触及上限会在报告里说明）：</p>
+
+<ul>
+  <li><strong>完整性与审计链</strong>：<code class="language-plaintext highlighter-rouge">INTEGRITY_DAMAGE</code>（<code class="language-plaintext highlighter-rouge">MODIFIED</code> 为 Critical，<code class="language-plaintext highlighter-rouge">MISSING</code> 为 High，<code class="language-plaintext highlighter-rouge">ERROR</code> 为 Medium）、<code class="language-plaintext highlighter-rouge">AUDIT_CHAIN_BROKEN</code>（调 <code class="language-plaintext highlighter-rouge">AuditQueryService.verify_chain</code>，Critical）和 <code class="language-plaintext highlighter-rouge">SCAN_NOT_RUNNING</code>（有文件但 36 小时没巡检为 Medium）。文件损坏时，建议动作会根据该文件的巡检历史推算哪几批备份一定包含原文件，且只给出 <code class="language-plaintext highlighter-rouge">scripts/restore_file.py --file-id ...</code> 的预演（dry run）命令。</li>
+  <li><strong>登录攻击与限流</strong>：<code class="language-plaintext highlighter-rouge">LOGIN_GUESSING_SOURCE</code>（15 分钟 10 次以上失败为 Medium，30 次以上 High）、<code class="language-plaintext highlighter-rouge">LOGIN_GUESSING_ACCOUNT</code>（跨 2 个及以上来源 15 分钟 10 次以上失败为 Medium）、<code class="language-plaintext highlighter-rouge">SIGN_IN_AFTER_GUESSING</code>（同账号或同来源前 15 分钟有 5 次以上失败随后登录成功为 High，管理员账号为 Critical）、<code class="language-plaintext highlighter-rouge">SIGN_IN_THROTTLE_ACTIVE</code>、<code class="language-plaintext highlighter-rouge">SESSION_TOKEN_REUSE</code>（High）和 <code class="language-plaintext highlighter-rouge">PASSWORD_CHANGE_GUESSING</code>（15 分钟 5 次以上失败为 Medium）。</li>
+  <li><strong>高频行为与恢复</strong>：<code class="language-plaintext highlighter-rouge">DOWNLOAD_BURST</code>（10 分钟 20 次 Medium，60 次 High）、<code class="language-plaintext highlighter-rouge">SHARE_BURST</code>（1 小时 10 次 Low）、<code class="language-plaintext highlighter-rouge">UPLOAD_BURST</code>（10 分钟 30 次 Medium，100 次 High）和 <code class="language-plaintext highlighter-rouge">RECOVERY_EXECUTED</code>（已执行为 Medium，待处理超 24 小时为 Low）。</li>
+</ul>
+
+<p>有两处设计来自真实踩坑。第一，<code class="language-plaintext highlighter-rouge">SIGN_IN_AFTER_GUESSING</code> 会把同一来源连续撞开多个账号的记录合并成一条告警：2026-10-09 压测清理阶段产生了 68 次失败和 32 次登录，之前拆成 32 条重复告警，把 5 条真实突发流量全埋住了。第二，登录限流拒绝的 429 请求故意不写进审计日志，防止攻击者刷爆带锁的哈希链；所以 <code class="language-plaintext highlighter-rouge">SIGN_IN_THROTTLE_ACTIVE</code> 只从 <code class="language-plaintext highlighter-rouge">auth_login_throttles</code> 读当前生效的封禁计数，绝不读取哈希后的键。</p>
+
+<h2 id="用单元测试限制查询范围">用单元测试限制查询范围</h2>
+
+<p>写在文档里的约束很容易在迭代时松动。<code class="language-plaintext highlighter-rouge">tests/unit/test_security_agent_service.py</code> 直接检查 Agent 的 SQL 是否只选了命名元数据列（不含限流哈希、密钥、口令或密文），只要相关模块或定时脚本出现任何写库或追加审计日志的路径测试就失败，同时校验没有任何 HTTP 路由能调到定时任务内部入口（<code class="language-plaintext highlighter-rouge">verify_chain_for_trusted_job</code>、<code class="language-plaintext highlighter-rouge">report_for_scheduled_check</code>）。</p>
+
+<p>每日巡检由 <code class="language-plaintext highlighter-rouge">mcs21-security-agent.timer</code> 在吉隆坡时间 06:00 触发 <code class="language-plaintext highlighter-rouge">backend/scripts/security_agent_check.py</code>（紧跟 05:30 的完整性扫描），服务开 <code class="language-plaintext highlighter-rouge">ProtectSystem=strict</code> 且屏蔽密文存储目录。<code class="language-plaintext highlighter-rouge">tests/unit/test_security_agent_check.py</code> 断言标准输出只含各级别计数、触发的规则 ID 和截断类型，绝不出现用户名、地址或文件名。当 <code class="language-plaintext highlighter-rouge">critical + high &gt; 0</code> 时进程以退出码 3 结束，触发 <code class="language-plaintext highlighter-rouge">mcs21-alert@%n.service</code> 发固定文案邮件，不夹带日志正文，细节留在管理员后台。</p>
+
+<h2 id="隔离的密文篡改演练">隔离的密文篡改演练</h2>
+
+<p>因为审计日志只能追加且带哈希链，不能为了演示造假事件。<code class="language-plaintext highlighter-rouge">security-lab/run.sh</code>（Issue #90）在同一台主机上拉起独立的内部 Docker 网络、MySQL 8.4 <code class="language-plaintext highlighter-rouge">_test</code> 库和密文卷。两个应用容器丢弃全部 Linux capability，根文件系统只读，不挂载任何生产目录或生产环境；两个 Python 入口也会分别拒绝非 <code class="language-plaintext highlighter-rouge">_test</code> 数据库和生产挂载。</p>
+
+<p>每次运行通过真实 <code class="language-plaintext highlighter-rouge">FileService</code> 生成一份合成加密文件，跑完五步验证后销毁全部容器、卷和一次性凭据：</p>
+
+<ol>
+  <li>基线密文状态 <code class="language-plaintext highlighter-rouge">VALID</code>、持久状态 <code class="language-plaintext highlighter-rouge">ACTIVE</code>，允许下载。</li>
+  <li>翻转一个密文字节后返回 <code class="language-plaintext highlighter-rouge">MODIFIED</code>、持久状态变 <code class="language-plaintext highlighter-rouge">CORRUPTED</code>，拒绝下载。</li>
+  <li>恢复原字节后状态自愈回 <code class="language-plaintext highlighter-rouge">ACTIVE</code>。</li>
+  <li>临时移走对象文件返回 <code class="language-plaintext highlighter-rouge">MISSING</code>，不永久改写文件持久状态。</li>
+  <li>即使攻击者同时控制磁盘和数据库、把 <code class="language-plaintext highlighter-rouge">files</code> 表的摘要改成篡改后的值，完整性检查仍会对照哈希链审计日志里上传时记录的原始摘要，照样判 <code class="language-plaintext highlighter-rouge">MODIFIED</code> 并拦截下载（若连审计日志都失陷，最后还有客户端 AEAD 认证标签校验）。</li>
+</ol>
+
+<h2 id="用-mysql-权限挡住清理脚本误删审计日志">用 MySQL 权限挡住清理脚本误删审计日志</h2>
+
+<p>同样思路用在过期数据清理上。<code class="language-plaintext highlighter-rouge">backend/scripts/reconcile.py</code>（<code class="language-plaintext highlighter-rouge">docs/RECONCILIATION_RUNBOOK.md</code>，Issue #57）只清理超过 30 天的四张表（<code class="language-plaintext highlighter-rouge">session_refresh_tokens</code>、<code class="language-plaintext highlighter-rouge">user_sessions</code>、<code class="language-plaintext highlighter-rouge">auth_login_throttles</code>、<code class="language-plaintext highlighter-rouge">email_verification_codes</code>），在一个数据库事务提交后再去删超过 60 分钟宽限期的孤立密文和临时上传文件。</p>
+
+<p>即使脚本写出 Bug，数据库层也已经做了权限限制：<code class="language-plaintext highlighter-rouge">database/mysql/02-schema.sql</code> 给运行时账号 <code class="language-plaintext highlighter-rouge">fyp_user</code> 在 <code class="language-plaintext highlighter-rouge">audit_logs</code> 上只授了 <code class="language-plaintext highlighter-rouge">SELECT, INSERT</code>，在 <code class="language-plaintext highlighter-rouge">audit_chain_heads</code> 上只授了 <code class="language-plaintext highlighter-rouge">SELECT, UPDATE (last_log_id, current_hash, updated_at)</code>，物理上删不动审计证据。<code class="language-plaintext highlighter-rouge">test_reconcile.py</code> 和 <code class="language-plaintext highlighter-rouge">test_reconcile_mysql.py</code> 会拦截全部 SQL，只要碰到受保护的表就失败。每天 05:00 执行前，服务还会等 <code class="language-plaintext highlighter-rouge">/run/lock/mcs21-backup.lock</code>，确认 3 小时内有成功备份才动；一旦待删条目超 <code class="language-plaintext highlighter-rouge">--max-deletions</code>（1,000）或孤立密文超 <code class="language-plaintext highlighter-rouge">--max-object-deletions</code>（10），直接退出码 3 报警，一条不删。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#为什么用-13-条确定性规则不用大模型">为什么用 13 条确定性规则，不用大模型</a></li><li><a href="#用单元测试限制查询范围">用单元测试限制查询范围</a></li><li><a href="#隔离的密文篡改演练">隔离的密文篡改演练</a></li><li><a href="#用-mysql-权限挡住清理脚本误删审计日志">用 MySQL 权限挡住清理脚本误删审计日志</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/11/19/secureview-passphrase-zh/">SecureView 的密码检查</a></li><li><a href="/2026/11/01/mysql-concurrency-zh/">SecureView 的并发测试</a></li><li><a href="/2026/10/24/secureview-pool-zh/">SecureView 压测：100 人同时上传时的失败</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/pattern-recognition-numpy-stability-zh/">
+      <span class="more-label">上一篇 · Data & ML</span>
+      <span class="more-title">用 NumPy 从零写六种模式识别算法时踩到的数值坑</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/study-kit-ontrack-config-patching-zh/">
+      <span class="more-label">下一篇 · Study Kit</span>
+      <span class="more-title">纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

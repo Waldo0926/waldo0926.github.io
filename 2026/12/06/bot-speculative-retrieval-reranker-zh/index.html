@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>在 4 秒预算内塞进提前检索和远程 GPU 重排 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="在 4 秒预算内塞进提前检索和远程 GPU 重排" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="在微信 4 秒同步预算内给问答机器人加上 bge-m3 和远程 GPU 重排：规则前提前检索、1.5 秒超时加 60 秒熔断，以及一次静默的向量模型不匹配" />
+<meta property="og:description" content="在微信 4 秒同步预算内给问答机器人加上 bge-m3 和远程 GPU 重排：规则前提前检索、1.5 秒超时加 60 秒熔断，以及一次静默的向量模型不匹配" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-speculative-retrieval-reranker-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T15:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-speculative-retrieval-reranker-zh.png" />
+<meta property="twitter:title" content="在 4 秒预算内塞进提前检索和远程 GPU 重排" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T15:00:00+08:00","datePublished":"2026-12-06T15:00:00+08:00","description":"在微信 4 秒同步预算内给问答机器人加上 bge-m3 和远程 GPU 重排：规则前提前检索、1.5 秒超时加 60 秒熔断，以及一次静默的向量模型不匹配","headline":"在 4 秒预算内塞进提前检索和远程 GPU 重排","image":"https://blog.secureview.tech/assets/og/bot-speculative-retrieval-reranker-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/bot-speculative-retrieval-reranker/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">在 4 秒预算内塞进提前检索和远程 GPU 重排</h1><p class="lede">在微信 4 秒同步预算内给问答机器人加上 bge-m3 和远程 GPU 重排：<wbr>规则前提前检索、<wbr>1.5 秒超时加 60 秒熔断，<wbr>以及一次静默的向量模型不匹配</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T15:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 6 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/wechat-bot" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/bot-speculative-retrieval-reranker/">English</a>
+        <a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>1,208 道评测题跑出完整结果后，最大的短板不在生成模型。RAG 提示词每次只放 5 段资料，用 <code class="language-plaintext highlighter-rouge">bge-small</code> 时，1,081 道有答案的题里有 29% 根本没把正确页面捞进前 5 段（recall@5 只有 71%）。</p>
+
+<p>换更大的检索和重排模型，立刻会撞上微信公众号 5 秒超时（机器人内部把预算压在 4 秒）。这组改动落在 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 的 #118、#120、#122 和 #124，配合 <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code> 里的 <code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code>。</p>
+
+<h2 id="把检索提前到规则之前">把检索提前到规则之前</h2>
+
+<p>#118 先把向量模型换成了 <code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code>（<code class="language-plaintext highlighter-rouge">WXBOT_EMBED_MODEL=BAAI/bge-m3</code>），1,081 道有答案的题前 5 段命中率从 71% 提到 77%，单次查询 0.13 秒。再加上可选的交叉编码器重排（<code class="language-plaintext highlighter-rouge">wxbot/rerank.py</code>，<code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MODEL</code>）重排前 10 段，命中率到了 79%，但在 VPS CPU 上要多花约 0.7 秒。</p>
+
+<p>如果按原来的顺序等规则层跑完再检索，这 0.7 秒会直接挤占 4 秒预算。在 300 题抽样里，模型调用有 40% 超时，答对率反而从 52% 掉到 42%。</p>
+
+<p>改法是收到问题后，先在后台线程启动检索，同时主线程照常跑已教问答和 Monash Hub 接口查询。规则层直接命中就把后台结果扔掉；真走到 RAG 时，检索时间已经和 Hub 查询重叠掉了。在 90 题验证里，超时率回到 8%，答对率升到 61%（不重排是 58%）。</p>
+
+<p>把检索挪到后台线程后，马上暴露了两个问题：</p>
+
+<ul>
+  <li>规则线程和检索线程共用同一个 SQLite 连接，评测时直接报 <code class="language-plaintext highlighter-rouge">"bad parameter or other API misuse"</code>，最后给检索器单独开了连接（#118）。</li>
+  <li>命令行工具 <code class="language-plaintext highlighter-rouge">ask</code> 和 <code class="language-plaintext highlighter-rouge">coverage</code> 是新进程，第一次搜索要现场建 11,000 段资料的词索引，超过了 #118 新加的检索超时，每次 <code class="language-plaintext highlighter-rouge">ask --rag</code> 都打印 <code class="language-plaintext highlighter-rouge">"rag search timeout"</code>。改成命令启动时先预热索引就解决了；线上常驻进程本来就在启动时预热，没有受影响（#120）。</li>
+</ul>
+
+<h2 id="线上切到-bge-m3">线上切到 <code class="language-plaintext highlighter-rouge">bge-m3</code></h2>
+
+<p>重新给 11,000 段资料算一遍向量大约要 40 分钟，切换前我用本地 GPU 上的 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 把 1,208 道题完整跑了三遍，只换检索配置（#120）：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">bge-small</code>：57% 答对</li>
+  <li><code class="language-plaintext highlighter-rouge">bge-m3</code>：61% 答对（相对 <code class="language-plaintext highlighter-rouge">bge-small</code> 为 +97 / -54，McNemar <code class="language-plaintext highlighter-rouge">chi2 = 11.7</code>）</li>
+  <li><code class="language-plaintext highlighter-rouge">bge-m3</code> 加本地重排：63% 答对（相对 <code class="language-plaintext highlighter-rouge">bge-m3</code> 为 +69 / -53，<code class="language-plaintext highlighter-rouge">chi2 = 1.8</code>，当时还不显著，慢 0.4 秒）</li>
+</ul>
+
+<p>于是线上在 <code class="language-plaintext highlighter-rouge">.env</code> 里启用了 <code class="language-plaintext highlighter-rouge">WXBOT_EMBED_MODEL=BAAI/bge-m3</code>，并把切换前的 <code class="language-plaintext highlighter-rouge">data/backups/kb-before-bge-m3.sqlite</code> 留作回滚备份。</p>
+
+<h2 id="一次静默的向量模型不匹配">一次静默的向量模型不匹配</h2>
+
+<p>2026-12-06 跑 200 题模型对比第二轮（R2）时，180 道可答题里检索命中从第一轮的 128 掉到了 120，看起来像是新代码把检索改坏了。</p>
+
+<p>排查后发现不是代码问题：跑 R2 的命令没加载 <code class="language-plaintext highlighter-rouge">.env</code>，进程用默认的 <code class="language-plaintext highlighter-rouge">bge-small</code> 去编码问题，而线上索引里存的已经是 <code class="language-plaintext highlighter-rouge">bge-m3</code> 的向量。两种模型的向量不能比，<code class="language-plaintext highlighter-rouge">Retriever._load</code> 跳过全部向量，静默退回了纯词语检索，日志里什么也没写。同一组 180 题，纯词语检索能找到 120 题，<code class="language-plaintext highlighter-rouge">bge-small</code> 是 128 题，<code class="language-plaintext highlighter-rouge">bge-m3</code> 是 143 题。</p>
+
+<p>#122 在 <code class="language-plaintext highlighter-rouge">Retriever._load</code> 里加了警告：只要超过一半段落的向量模型和当前配置不一致，就在日志里同时打出两个模型名，运维手册也补上了跑 <code class="language-plaintext highlighter-rouge">ask</code>、<code class="language-plaintext highlighter-rouge">coverage</code>、<code class="language-plaintext highlighter-rouge">eval</code> 前必须加载 <code class="language-plaintext highlighter-rouge">.env</code> 的提醒。</p>
+
+<h2 id="远程-gpu-重排15-秒超时加-60-秒熔断">远程 GPU 重排：1.5 秒超时加 60 秒熔断</h2>
+
+<p>后来提示词改成按编号挑句子后，本地 <code class="language-plaintext highlighter-rouge">bge-reranker-base</code> 在 1,081 道有答案的题上把答对率从 63.1% 提到了 66.0%（+77 / -46，McNemar <code class="language-plaintext highlighter-rouge">chi2 = 7.3</code>），已经统计显著，但仍占 0.7 秒 VPS CPU。</p>
+
+<p>为了让工作站上的显卡分担重排，我在 <code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code> 暴露了 <code class="language-plaintext highlighter-rouge">/v1/rerank</code>（fp16 跑 <code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code>，空闲 300 秒自动卸载），并在机器人里加了 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_URL</code>（#124）。工作站可能重启，也可能显存不足（比如 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 占掉 20 GB 里的 18.65 GB 时接口会返回 500），所以客户端把远程重排当成纯可选项：</p>
+
+<ol>
+  <li>优先请求 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_URL</code>，超时 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_TIMEOUT</code> 设成 1.5 秒。</li>
+  <li>超时或报错时，如果配了本地 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MODEL</code> 就退回本地重排，否则保持检索原顺序。</li>
+  <li>任意一次失败后触发 60 秒熔断，期间直接跳过远程主机，避免每个问题都白等 1.5 秒。</li>
+</ol>
+
+<p><code class="language-plaintext highlighter-rouge">search</code> 命令在重排生效时会多打一个 <code class="language-plaintext highlighter-rouge">rr</code> 分数，方便核对走的是哪条路。默认配置下远程和本地重排都关闭，工作站掉线也不会拖慢线上回复。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#把检索提前到规则之前">把检索提前到规则之前</a></li><li><a href="#线上切到-bge-m3">线上切到 bge-m3</a></li><li><a href="#一次静默的向量模型不匹配">一次静默的向量模型不匹配</a></li><li><a href="#远程-gpu-重排15-秒超时加-60-秒熔断">远程 GPU 重排：1.5 秒超时加 60 秒熔断</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/07/bot-quote-rag-73-to-83-zh/">把原文摘录 RAG 从 73% 优化到 83% 的四轮改动</a></li><li><a href="/2026/12/06/bot-eval-six-fixes-zh/">1,208 道评测题跑出来的六个问题和修法</a></li><li><a href="/2026/12/05/bot-eval-free-tier-zh/">在免费额度上准备 1000 道评测题</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/bot-eval-six-fixes-zh/">
+      <span class="more-label">上一篇 · Q&A bot</span>
+      <span class="more-title">1,208 道评测题跑出来的六个问题和修法</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/rtx4000-11-model-benchmark-zh/">
+      <span class="more-label">下一篇 · Homelab</span>
+      <span class="more-title">在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

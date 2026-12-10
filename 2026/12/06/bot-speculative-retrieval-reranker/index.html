@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Speculative retrieval and a remote GPU reranker inside a 4-second budget | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Speculative retrieval and a remote GPU reranker inside a 4-second budget" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Upgrading the WeChat Q&amp;A bot to bge-m3 and a remote GPU reranker inside a 4-second reply budget: speculative retrieval before rules, a 1.5s timeout with circuit breaker, and a silent vector mismatch bug." />
+<meta property="og:description" content="Upgrading the WeChat Q&amp;A bot to bge-m3 and a remote GPU reranker inside a 4-second reply budget: speculative retrieval before rules, a 1.5s timeout with circuit breaker, and a silent vector mismatch bug." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-speculative-retrieval-reranker.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T15:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-speculative-retrieval-reranker.png" />
+<meta property="twitter:title" content="Speculative retrieval and a remote GPU reranker inside a 4-second budget" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T15:00:00+08:00","datePublished":"2026-12-06T15:00:00+08:00","description":"Upgrading the WeChat Q&amp;A bot to bge-m3 and a remote GPU reranker inside a 4-second reply budget: speculative retrieval before rules, a 1.5s timeout with circuit breaker, and a silent vector mismatch bug.","headline":"Speculative retrieval and a remote GPU reranker inside a 4-second budget","image":"https://blog.secureview.tech/assets/og/bot-speculative-retrieval-reranker.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/bot-speculative-retrieval-reranker-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/bot-speculative-retrieval-reranker-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">Speculative retrieval and a remote GPU reranker inside a 4-second budget</h1><p class="lede">Upgrading the WeChat Q&A bot to bge-m3 and a remote GPU reranker inside a 4-second reply budget: speculative retrieval before rules, a 1.5s timeout with circuit breaker, and a silent vector mismatch bug.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T15:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>4 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/wechat-bot" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/bot-speculative-retrieval-reranker/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>When the 1,208-question eval started returning real numbers, the biggest bottleneck was not the language model. The RAG prompt only receives 5 passages, and with <code class="language-plaintext highlighter-rouge">bge-small</code>, the right page was missing from those 5 passages on 29% of the 1,081 answerable questions (71% recall@5).</p>
+
+<p>Fixing retrieval meant larger models, which immediately collided with WeChat’s 5-second passive reply limit (the bot targets 4 seconds internally). These changes went in across <code class="language-plaintext highlighter-rouge">wechat-bot</code> PRs #118, #120, #122 and #124, paired with <code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code> in <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code>.</p>
+
+<h2 id="starting-retrieval-before-the-rules-run">Starting retrieval before the rules run</h2>
+
+<p>In PR #118, switching the embedding model to <code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code> (<code class="language-plaintext highlighter-rouge">WXBOT_EMBED_MODEL=BAAI/bge-m3</code>) pushed recall@5 on all 1,081 answerable questions from 71% to 77% at 0.13 s per query. Adding an optional cross-encoder reranker (<code class="language-plaintext highlighter-rouge">wxbot/rerank.py</code>, <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MODEL</code>) over the top 10 passages reached 79%, at about 0.7 s extra CPU time on the VPS.</p>
+
+<p>Running that reranker in sequence after the rule layers broke the latency budget. On a 300-question sample, 40% of model calls timed out and correct answers fell from 52% to 42%.</p>
+
+<p>The fix was to start passage retrieval in a background thread before checking rules and the Monash Hub API. If a taught Q&amp;A or rule answers the question, the background result is simply ignored; if the request reaches RAG, the retrieval has already overlapped the Hub lookup. On a 90-question check, timeouts dropped back to 8% and accuracy rose to 61% (versus 58% without the reranker).</p>
+
+<p>Two small bugs surfaced immediately after moving retrieval to a worker thread:</p>
+
+<ul>
+  <li>Sharing one SQLite connection between the rules thread and the retriever thread failed during eval with <code class="language-plaintext highlighter-rouge">"bad parameter or other API misuse"</code>. Giving the retriever its own connection fixed it (#118).</li>
+  <li>Fresh CLI commands (<code class="language-plaintext highlighter-rouge">ask</code> and <code class="language-plaintext highlighter-rouge">coverage</code>) built the word index over 11,000 passages on their first search, exceeding the new search timeout and printing <code class="language-plaintext highlighter-rouge">"rag search timeout"</code>. Warming the index before searching fixed the CLI; the long-running bot already warmed it at startup (#120).</li>
+</ul>
+
+<h2 id="switching-production-to-bge-m3">Switching production to <code class="language-plaintext highlighter-rouge">bge-m3</code></h2>
+
+<p>Re-embedding all 11,000 passages takes about 40 minutes, so I verified the full 1,208-question set three times with <code class="language-plaintext highlighter-rouge">gemma4:26b</code> on the local GPU before changing production (#120). Changing only retrieval:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">bge-small</code>: 57% right</li>
+  <li><code class="language-plaintext highlighter-rouge">bge-m3</code>: 61% right (+97 / -54 over <code class="language-plaintext highlighter-rouge">bge-small</code>, McNemar <code class="language-plaintext highlighter-rouge">chi2 = 11.7</code>)</li>
+  <li><code class="language-plaintext highlighter-rouge">bge-m3</code> + local reranker: 63% right (+69 / -53 over <code class="language-plaintext highlighter-rouge">bge-m3</code>, <code class="language-plaintext highlighter-rouge">chi2 = 1.8</code>, not significant yet, 0.4 s slower)</li>
+</ul>
+
+<p>Production switched to <code class="language-plaintext highlighter-rouge">WXBOT_EMBED_MODEL=BAAI/bge-m3</code> with a backup (<code class="language-plaintext highlighter-rouge">data/backups/kb-before-bge-m3.sqlite</code>) kept for rollback.</p>
+
+<h2 id="the-silent-embedding-model-mismatch">The silent embedding-model mismatch</h2>
+
+<p>During Round 2 of the 200-question model comparison on 2026-12-06, retrieval on the 180 answerable questions dropped from 128/180 in Round 1 to 120/180. It looked like a code regression.</p>
+
+<p>It was not. Round 2 had been started without loading <code class="language-plaintext highlighter-rouge">.env</code>, so the process embedded queries with the default <code class="language-plaintext highlighter-rouge">bge-small</code> while the live SQLite database now held <code class="language-plaintext highlighter-rouge">bge-m3</code> vectors. Vectors from two models cannot be compared, so <code class="language-plaintext highlighter-rouge">Retriever._load</code> skipped every vector and fell back to keyword-only search without logging a warning. On those same 180 questions, keyword-only finds 120, <code class="language-plaintext highlighter-rouge">bge-small</code> finds 128 and <code class="language-plaintext highlighter-rouge">bge-m3</code> finds 143.</p>
+
+<p>PR #122 added a warning in <code class="language-plaintext highlighter-rouge">Retriever._load</code> whenever fewer than half of the passages match the active embedding model, printing both model names, and documented loading <code class="language-plaintext highlighter-rouge">.env</code> before running <code class="language-plaintext highlighter-rouge">ask</code>, <code class="language-plaintext highlighter-rouge">coverage</code> or <code class="language-plaintext highlighter-rouge">eval</code>.</p>
+
+<h2 id="offloading-the-reranker-with-a-timeout-and-circuit-breaker">Offloading the reranker with a timeout and circuit breaker</h2>
+
+<p>After switching the RAG prompt to pick quotes by number, the local <code class="language-plaintext highlighter-rouge">bge-reranker-base</code> crossed statistical significance on the 1,081 answerable questions: 63.1% to 66.0% (+77 / -46, McNemar <code class="language-plaintext highlighter-rouge">chi2 = 7.3</code>), still at 0.7 s of VPS CPU time.</p>
+
+<p>To run the larger <code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code> without spending VPS CPU, I exposed <code class="language-plaintext highlighter-rouge">/v1/rerank</code> in <code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code> on the workstation (fp16 on CUDA, auto-unloaded after 300 idle seconds) and wired <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_URL</code> into the bot (#124). Because the shared GPU box can reboot or run out of VRAM (returning HTTP 500 when <code class="language-plaintext highlighter-rouge">gemma4:26b</code> holds 18.65 of 20 GB), the client treats it as strictly optional:</p>
+
+<ol>
+  <li>Call <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_URL</code> first with <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_TIMEOUT</code> set to 1.5 s.</li>
+  <li>On timeout or HTTP error, fall back to local <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MODEL</code> if set, otherwise keep the existing retrieval order.</li>
+  <li>Open a 60-second circuit breaker after any failure so subsequent questions skip the remote host instead of burning 1.5 s each.</li>
+</ol>
+
+<p>The <code class="language-plaintext highlighter-rouge">search</code> CLI also prints an <code class="language-plaintext highlighter-rouge">rr</code> score whenever a reranker responds, making it easy to confirm which path ran. Both remote and local rerankers stay off until enabled in <code class="language-plaintext highlighter-rouge">.env</code>, so a GPU outage cannot slow down live student replies.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#starting-retrieval-before-the-rules-run">Starting retrieval before the rules run</a></li><li><a href="#switching-production-to-bge-m3">Switching production to bge-m3</a></li><li><a href="#the-silent-embedding-model-mismatch">The silent embedding-model mismatch</a></li><li><a href="#offloading-the-reranker-with-a-timeout-and-circuit-breaker">Offloading the reranker with a timeout and circuit breaker</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/07/bot-quote-rag-73-to-83/">Pushing quote-only RAG from 73% to 83% on 1,208 questions</a></li><li><a href="/2026/12/06/bot-eval-six-fixes/">Six failure modes the 1,208-question bot eval exposed</a></li><li><a href="/2026/12/05/bot-eval-free-tier/">Preparing 1000 eval questions on a free tier</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/06/bot-eval-six-fixes/">
+      <span class="more-label">Previous · Q&A bot</span>
+      <span class="more-title">Six failure modes the 1,208-question bot eval exposed</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/rtx4000-11-model-benchmark/">
+      <span class="more-label">Next · Homelab</span>
+      <span class="more-title">Benchmarking 11 local models on a shared 20 GB RTX 4000 Ada</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

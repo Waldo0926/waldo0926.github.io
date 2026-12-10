@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Lato’s capital Z and ASP.NET postbacks: two real bugs from Attendance Helper | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Lato’s capital Z and ASP.NET postbacks: two real bugs from Attendance Helper" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Two real bugs from Monash Attendance Helper: Tesseract misreading Lato’s capital Z as z or 7, and ASP.NET full-page forms reporting 2/2 submitted without signing in." />
+<meta property="og:description" content="Two real bugs from Monash Attendance Helper: Tesseract misreading Lato’s capital Z as z or 7, and ASP.NET full-page forms reporting 2/2 submitted without signing in." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/attendance-ocr-lato-and-postback/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/attendance-ocr-lato-and-postback/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/attendance-ocr-lato-and-postback.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T08:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/attendance-ocr-lato-and-postback.png" />
+<meta property="twitter:title" content="Lato’s capital Z and ASP.NET postbacks: two real bugs from Attendance Helper" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T08:00:00+08:00","datePublished":"2026-12-06T08:00:00+08:00","description":"Two real bugs from Monash Attendance Helper: Tesseract misreading Lato’s capital Z as z or 7, and ASP.NET full-page forms reporting 2/2 submitted without signing in.","headline":"Lato’s capital Z and ASP.NET postbacks: two real bugs from Attendance Helper","image":"https://blog.secureview.tech/assets/og/attendance-ocr-lato-and-postback.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/attendance-ocr-lato-and-postback/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/attendance-ocr-lato-and-postback/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/attendance-ocr-lato-and-postback/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/attendance-ocr-lato-and-postback-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/attendance-ocr-lato-and-postback-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Attendance Helper</span>
+    </p>
+    <h1 class="display post-title">Lato's capital Z and ASP.NET postbacks: two real bugs from Attendance Helper</h1><p class="lede">Two real bugs from Monash Attendance Helper: Tesseract misreading Lato's capital Z as z or 7, and ASP.NET full-page forms reporting 2/2 submitted without signing in.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T08:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>4 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/monash-attendance-reminder" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/attendance-ocr-lato-and-postback/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/06/attendance-ocr-lato-and-postback-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>In <a href="/2026/10/26/chrome-store/">my Chrome Web Store prep note</a>, I mentioned cleaning up permissions and remote URLs for <a href="https://github.com/Waldo0926/monash-attendance-reminder">Monash Attendance Helper</a>. Right before that release, real usage on Weeks 9 to 11 courses surfaced two much nastier bugs (PR #4 / v1.3.50 and PR #5 / v1.3.51) that unit tests on synthetic strings had missed.</p>
+
+<h2 id="bug-1-latos-capital-z-and-a-team-name-posing-as-a-code">Bug 1: Lato’s capital <code class="language-plaintext highlighter-rouge">Z</code>, and a team name posing as a code</h2>
+
+<p>Three things went wrong in the same week:</p>
+
+<ul>
+  <li>FIT2109 Week 11 Workshop 02 (<code class="language-plaintext highlighter-rouge">GU2ZP</code>) came up as “not found” even though the Ed screenshot clearly contained it.</li>
+  <li>FIT2102 Week 10 Workshop 01 (<code class="language-plaintext highlighter-rouge">W4ZVD</code>) was reported as <code class="language-plaintext highlighter-rouge">W47VD</code> with <strong>high confidence</strong>.</li>
+  <li>FIT3162 Studio 01 matched <code class="language-plaintext highlighter-rouge">MCS21</code>, which was our project team name in an email that also mentioned <code class="language-plaintext highlighter-rouge">"Thursday 15 October"</code>.</li>
+</ul>
+
+<p>The code tables posted on Ed use the Lato font, and Tesseract often reads Lato’s capital <code class="language-plaintext highlighter-rouge">Z</code> as a lowercase <code class="language-plaintext highlighter-rouge">z</code>. On the full-table pass, <code class="language-plaintext highlighter-rouge">GU2ZP</code> came back as <code class="language-plaintext highlighter-rouge">GU2zP</code>, and the matcher only kept uppercase five-character codes, so the row disappeared. On the cropped code-column pass, <code class="language-plaintext highlighter-rouge">tessedit_char_whitelist</code> only allowed uppercase letters and digits, so Tesseract could not output <code class="language-plaintext highlighter-rouge">z</code> and forced the same glyph into <code class="language-plaintext highlighter-rouge">7</code>, turning <code class="language-plaintext highlighter-rouge">W4ZVD</code> into <code class="language-plaintext highlighter-rouge">W47VD</code>.</p>
+
+<p>Instead of guessing which single pass was right, PR #4 changed <code class="language-plaintext highlighter-rouge">extension/ocr.js</code> and <code class="language-plaintext highlighter-rouge">extension/shared.js</code> to compare passes and downgrade disagreement:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">upperCaseCodeTokens()</code> folds plausible five-character tokens (containing a digit or at least two uppercase letters) to uppercase after OCR, recovering <code class="language-plaintext highlighter-rouge">GU2zP</code> as <code class="language-plaintext highlighter-rouge">GU2ZP</code> while leaving normal words like <code class="language-plaintext highlighter-rouge">Codes</code> or <code class="language-plaintext highlighter-rouge">Thurs</code> alone.</li>
+  <li>The code column is now read both with and without the whitelist (<code class="language-plaintext highlighter-rouge">wide-code-zone-plain</code>, <code class="language-plaintext highlighter-rouge">code-zone-plain</code>) plus three extra resized <code class="language-plaintext highlighter-rouge">codeVoteBlobs</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">conflictingReadings()</code> groups any readings that are one edit apart (<code class="language-plaintext highlighter-rouge">oneEditApart</code>, using Hamming distance or single insertion/deletion) via union-find. When a group contains more than one spelling, <code class="language-plaintext highlighter-rouge">flagOcrDoubts()</code> drops the item from <code class="language-plaintext highlighter-rouge">high</code> to <code class="language-plaintext highlighter-rouge">review</code> and lists all candidate spellings (<code class="language-plaintext highlighter-rouge">W47VD / W4ZVD</code>) so it is never pre-ticked for submission.</li>
+  <li><code class="language-plaintext highlighter-rouge">pairRowsWithCodeColumn()</code> stops stitching a crop reading onto a row that already has a reading one edit away, and <code class="language-plaintext highlighter-rouge">matchCodesToAttendance()</code> sets <code class="language-plaintext highlighter-rouge">notARow</code> whenever a candidate line names neither a class type nor a time, rejecting <code class="language-plaintext highlighter-rouge">MCS21</code>.</li>
+</ol>
+
+<p>Tested in Chromium against all 11 real FIT2109 and FIT2102 screenshots from Weeks 9 to 11 (47 codes total):</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Metric (47 real codes)</th>
+      <th style="text-align: right">Before v1.3.50</th>
+      <th style="text-align: right">After v1.3.50</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Correct with high confidence</td>
+      <td style="text-align: right">38</td>
+      <td style="text-align: right">34</td>
+    </tr>
+    <tr>
+      <td>Wrong with high confidence</td>
+      <td style="text-align: right">3</td>
+      <td style="text-align: right">0</td>
+    </tr>
+    <tr>
+      <td>Flagged for manual review</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">8 (5 showing the right code, 2 listing it in alternatives)</td>
+    </tr>
+    <tr>
+      <td>Missing</td>
+      <td style="text-align: right">3</td>
+      <td style="text-align: right">2</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Zero wrong high-confidence codes was the main bar: asking a student to glance at a screenshot is fine, silently submitting the wrong code is not.</p>
+
+<h2 id="bug-2-aspnet-postbacks-saying-22-handled-while-leaving-a-class-unmarked">Bug 2: ASP.NET postbacks saying “2/2 handled” while leaving a class unmarked</h2>
+
+<p>After v1.3.50, submitting FIT3162 Studio 01 (<code class="language-plaintext highlighter-rouge">BY5YY</code>) and FIT2109 Workshop 02 showed <code class="language-plaintext highlighter-rouge">"已处理 2/2"</code>, yet Monash Attendance still displayed a question mark for Studio 01. Clicking submit again skipped both classes because the extension had recorded the click as already submitted.</p>
+
+<p>The culprit in <code class="language-plaintext highlighter-rouge">extension/content.js</code> was how ASP.NET structures pages: the whole page is wrapped in one <code class="language-plaintext highlighter-rouge">&lt;form&gt;</code>. Running <code class="language-plaintext highlighter-rouge">form.querySelectorAll("button,input[type=submit],input[type=button],a")</code> picked up navigation links in the header and footer, and matched the first element whose text contained words like <code class="language-plaintext highlighter-rouge">enter</code>. On top of that, clicking synchronously before <code class="language-plaintext highlighter-rouge">sendResponse</code> risked a full postback unloading the content script before the reply arrived.</p>
+
+<p>PR #5 (v1.3.51) fixed both the click and the definition of success:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">findSubmitButton()</code> checks visible real buttons (<code class="language-plaintext highlighter-rouge">button</code>, <code class="language-plaintext highlighter-rouge">input[type=submit]</code>, <code class="language-plaintext highlighter-rouge">input[type=button]</code>, <code class="language-plaintext highlighter-rouge">input[type=image]</code>) first, only allows <code class="language-plaintext highlighter-rouge">&lt;a&gt;</code> links whose <code class="language-plaintext highlighter-rouge">href</code> starts with <code class="language-plaintext highlighter-rouge">javascript:</code> or <code class="language-plaintext highlighter-rouge">#</code>, and explicitly filters out <code class="language-plaintext highlighter-rouge">logout</code>, <code class="language-plaintext highlighter-rouge">cancel</code>, <code class="language-plaintext highlighter-rouge">back</code>, and <code class="language-plaintext highlighter-rouge">home</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">FILL_ATTENDANCE_CODE</code> answers first with <code class="language-plaintext highlighter-rouge">describeNode(button)</code> and triggers <code class="language-plaintext highlighter-rouge">button.click()</code> inside a 50 ms <code class="language-plaintext highlighter-rouge">setTimeout</code>.</li>
+  <li>In <code class="language-plaintext highlighter-rouge">extension/reconciliation-v3.js</code>, <code class="language-plaintext highlighter-rouge">checkAttendanceSession()</code> opens <code class="language-plaintext highlighter-rouge">Units.aspx#&lt;key&gt;</code> in a fresh background tab (<code class="language-plaintext highlighter-rouge">reuse: false</code>, so an already-open tab with the same hash cannot serve stale pre-submit DOM) and only marks a class as submitted when its row actually shows <code class="language-plaintext highlighter-rouge">completed</code>.</li>
+</ul>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">url</span> <span class="o">=</span> <span class="s2">`https://attendance.monash.edu.my/student/Units.aspx#</span><span class="p">${</span><span class="nx">key</span><span class="p">}</span><span class="s2">`</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">page</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">withTimeout</span><span class="p">(</span>
+  <span class="nx">runOnPage</span><span class="p">(</span><span class="nx">url</span><span class="p">,</span> <span class="nx">extractAttendanceRows</span><span class="p">,</span> <span class="p">[</span><span class="nx">key</span><span class="p">],</span> <span class="mi">3</span><span class="p">,</span> <span class="p">{</span> <span class="na">reuse</span><span class="p">:</span> <span class="kc">false</span> <span class="p">}),</span>
+  <span class="mi">55000</span><span class="p">,</span>
+  <span class="dl">"</span><span class="s2">核对页面超时</span><span class="dl">"</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<p>Failed or unverified rows now stay retryable, and the confirm page prints per-class outcomes with the clicked element logged. Both PRs landed with regression suites (<code class="language-plaintext highlighter-rouge">172</code> then <code class="language-plaintext highlighter-rouge">177</code> passing tests under <code class="language-plaintext highlighter-rouge">node --test</code>) and are in <a href="https://github.com/Waldo0926/monash-attendance-reminder/pull/4">PR #4</a> and <a href="https://github.com/Waldo0926/monash-attendance-reminder/pull/5">PR #5</a>.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#bug-1-latos-capital-z-and-a-team-name-posing-as-a-code">Bug 1: Lato’s capital Z, and a team name posing as a code</a></li><li><a href="#bug-2-aspnet-postbacks-saying-22-handled-while-leaving-a-class-unmarked">Bug 2: ASP.NET postbacks saying “2/2 handled” while leaving a class unmarked</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/10/26/chrome-store/">Preparing a Chrome extension for the Web Store</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/05/shared-gpu-isolated-stack/">
+      <span class="more-label">Previous · Homelab</span>
+      <span class="more-title">Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/student-performance-leakage-macro-f1/">
+      <span class="more-label">Next · Data & ML</span>
+      <span class="more-title">Student grade classification: moving imputation into CV and checking Macro-F1</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="把 FIT1043 的学生成绩预测 Notebook 重构为无泄漏 sklearn Pipeline：审计 100 条 GPA/GradeClass 冲突、推迟 21 处缺失值填充，以及为什么 Macro-F1 比 Accuracy 更靠谱" />
+<meta property="og:description" content="把 FIT1043 的学生成绩预测 Notebook 重构为无泄漏 sklearn Pipeline：审计 100 条 GPA/GradeClass 冲突、推迟 21 处缺失值填充，以及为什么 Macro-F1 比 Accuracy 更靠谱" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/student-performance-leakage-macro-f1-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T08:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/student-performance-leakage-macro-f1-zh.png" />
+<meta property="twitter:title" content="重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T08:30:00+08:00","datePublished":"2026-12-06T08:30:00+08:00","description":"把 FIT1043 的学生成绩预测 Notebook 重构为无泄漏 sklearn Pipeline：审计 100 条 GPA/GradeClass 冲突、推迟 21 处缺失值填充，以及为什么 Macro-F1 比 Accuracy 更靠谱","headline":"重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1","image":"https://blog.secureview.tech/assets/og/student-performance-leakage-macro-f1-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/student-performance-leakage-macro-f1/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/student-performance-leakage-macro-f1/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Data & ML</span>
+    </p>
+    <h1 class="display post-title">重构学生成绩分类实验：<wbr>把缺失值填充放进交叉验证，<wbr>再看 Macro-F1</h1><p class="lede">把 FIT1043 的学生成绩预测 Notebook 重构为无泄漏 sklearn Pipeline：<wbr>审计 100 条 GPA/GradeClass 冲突、<wbr>推迟 21 处缺失值填充，<wbr>以及为什么 Macro-F1 比 Accuracy 更靠谱</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T08:30:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 6 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/student-performance-ml-pipeline" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/student-performance-leakage-macro-f1/">English</a>
+        <a href="/2026/12/06/student-performance-leakage-macro-f1-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>以前 FIT1043 课程的 Notebook 用一份 2,100 行的数据（来自 Kaggle Students Performance 数据集的课程裁剪版）做五分类成绩预测（<code class="language-plaintext highlighter-rouge">A</code>、<code class="language-plaintext highlighter-rouge">B</code>、<code class="language-plaintext highlighter-rouge">C</code>、<code class="language-plaintext highlighter-rouge">D</code>、<code class="language-plaintext highlighter-rouge">F</code>）。当时的 Notebook 能跑出结果，但回头看有两个典型问题：在划分训练/测试集之前就做了全局中位数填充，而且在严重不平衡的类别上只盯着 Accuracy 看。</p>
+
+<p>重构成 <a href="https://github.com/Waldo0926/student-performance-ml-pipeline">student-performance-ml-pipeline</a> 时，我把确定性清洗和依赖统计量的预处理彻底分开，并把模型选择指标换成了 Macro-F1 和 Balanced Accuracy。</p>
+
+<h2 id="用-gpa-审计标签再把-gpa-剔除出特征">用 <code class="language-plaintext highlighter-rouge">GPA</code> 审计标签，再把 <code class="language-plaintext highlighter-rouge">GPA</code> 剔除出特征</h2>
+
+<p>课程数据集里刻意埋了脏数据。<code class="language-plaintext highlighter-rouge">src/student_performance/data.py</code> 中的 <code class="language-plaintext highlighter-rouge">clean_training_frame()</code> 在切分数据前只做确定性审计：</p>
+
+<ul>
+  <li>输入样本：<code class="language-plaintext highlighter-rouge">2,100</code> 行</li>
+  <li>删除非法 <code class="language-plaintext highlighter-rouge">Absences</code>（负数、非整数或超过 100）：<code class="language-plaintext highlighter-rouge">2</code> 行，剩余 <code class="language-plaintext highlighter-rouge">2,098</code> 行</li>
+  <li>按既定阈值（<code class="language-plaintext highlighter-rouge">A &gt;= 3.5</code>、<code class="language-plaintext highlighter-rouge">B &gt;= 3.0</code>、<code class="language-plaintext highlighter-rouge">C &gt;= 2.5</code>、<code class="language-plaintext highlighter-rouge">D &gt;= 2.0</code>、<code class="language-plaintext highlighter-rouge">F &lt; 2.0</code>）发现并修复 <code class="language-plaintext highlighter-rouge">GradeClass</code> 与 <code class="language-plaintext highlighter-rouge">GPA</code> 冲突：<code class="language-plaintext highlighter-rouge">100</code> 行</li>
+  <li>保留 <code class="language-plaintext highlighter-rouge">StudyTimeWeekly</code> 缺失值（<code class="language-plaintext highlighter-rouge">NaN</code>）不提前填补：<code class="language-plaintext highlighter-rouge">21</code> 处</li>
+</ul>
+
+<p>用 <code class="language-plaintext highlighter-rouge">GPA</code> 核对并修复 <code class="language-plaintext highlighter-rouge">GradeClass</code> 没问题，因为等级本身就是按这套阈值定义的。但如果把 <code class="language-plaintext highlighter-rouge">GPA</code> 留在特征矩阵 <code class="language-plaintext highlighter-rouge">X</code> 里，分类器就只是在背标签映射规则，属于直接的目标泄漏。<code class="language-plaintext highlighter-rouge">select_features_and_target()</code> 会显式剔除 <code class="language-plaintext highlighter-rouge">StudentID</code> 和 <code class="language-plaintext highlighter-rouge">GPA</code>，只保留 <code class="language-plaintext highlighter-rouge">Age</code>、<code class="language-plaintext highlighter-rouge">StudyTimeWeekly</code>、<code class="language-plaintext highlighter-rouge">Absences</code> 和 <code class="language-plaintext highlighter-rouge">ParentalSupport</code>。</p>
+
+<h2 id="把-21-处缺失值填充推迟到交叉验证折内">把 21 处缺失值填充推迟到交叉验证折内</h2>
+
+<p>如果在 <code class="language-plaintext highlighter-rouge">train_test_split</code> 之前用整列中位数填掉那 21 个 <code class="language-plaintext highlighter-rouge">NaN</code>，测试集的分布信息就会漏进训练集。改法很直接：清洗阶段原样保留 <code class="language-plaintext highlighter-rouge">NaN</code>，把 <code class="language-plaintext highlighter-rouge">SimpleImputer</code> 放进 <code class="language-plaintext highlighter-rouge">ColumnTransformer</code> 和 <code class="language-plaintext highlighter-rouge">Pipeline</code> 里（<code class="language-plaintext highlighter-rouge">src/student_performance/modeling.py</code>）：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numeric_pipe</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+    <span class="n">steps</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"median"</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"scaler"</span><span class="p">,</span> <span class="n">scaler</span><span class="p">),</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+<span class="n">categorical_pipe</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+    <span class="n">steps</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"most_frequent"</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"onehot"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s">"ignore"</span><span class="p">)),</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>这样在 5 折 <code class="language-plaintext highlighter-rouge">StratifiedKFold</code> 交叉验证里，每一折都只用当前训练折的中位数和缩放器参数，不会碰到验证折和 30% 留出测试集。</p>
+
+<h2 id="为什么-random-forest-赢了-accuracy却输了-macro-f1">为什么 Random Forest 赢了 Accuracy，却输了 Macro-F1</h2>
+
+<p>在 630 行的分层测试集里，类别分布极不均衡：光 <code class="language-plaintext highlighter-rouge">F</code> 类就有 <code class="language-plaintext highlighter-rouge">338</code> 人（占 53.7%），<code class="language-plaintext highlighter-rouge">D</code> 有 <code class="language-plaintext highlighter-rouge">111</code> 人、<code class="language-plaintext highlighter-rouge">C</code> 有 <code class="language-plaintext highlighter-rouge">102</code> 人、<code class="language-plaintext highlighter-rouge">B</code> 有 <code class="language-plaintext highlighter-rouge">61</code> 人，而 <code class="language-plaintext highlighter-rouge">A</code> 只有 <code class="language-plaintext highlighter-rouge">18</code> 人。</p>
+
+<p>同一份测试集上的三组结果（<code class="language-plaintext highlighter-rouge">results/metrics.csv</code>）：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>模型</th>
+      <th style="text-align: right">Accuracy</th>
+      <th style="text-align: right">Macro-F1</th>
+      <th style="text-align: right">Balanced Accuracy</th>
+      <th style="text-align: right">A 类 Recall / F1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Baseline RBF SVM（<code class="language-plaintext highlighter-rouge">StandardScaler</code>）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.714</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.565</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.605</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.667</code> / <code class="language-plaintext highlighter-rouge">0.453</code></td>
+    </tr>
+    <tr>
+      <td>Random Forest（<code class="language-plaintext highlighter-rouge">n_estimators=400</code>）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.721</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.528</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.518</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.222</code> / <code class="language-plaintext highlighter-rouge">0.276</code></td>
+    </tr>
+    <tr>
+      <td>Tuned RBF SVM（<code class="language-plaintext highlighter-rouge">RobustScaler</code>, <code class="language-plaintext highlighter-rouge">C=15</code>, <code class="language-plaintext highlighter-rouge">gamma=0.2</code>）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.727</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.585</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.629</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.722</code> / <code class="language-plaintext highlighter-rouge">0.481</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>只看 Accuracy，Random Forest（<code class="language-plaintext highlighter-rouge">0.721</code>）比基线 SVM（<code class="language-plaintext highlighter-rouge">0.714</code>）高。拆开分类报告就能看出问题：Random Forest 在大类 <code class="language-plaintext highlighter-rouge">F</code> 上拿了 <code class="language-plaintext highlighter-rouge">0.941</code> 的召回率（F1 <code class="language-plaintext highlighter-rouge">0.926</code>），却漏掉了将近五分之四的 <code class="language-plaintext highlighter-rouge">A</code> 类学生（召回率只有 <code class="language-plaintext highlighter-rouge">0.222</code>，F1 <code class="language-plaintext highlighter-rouge">0.276</code>）。</p>
+
+<p>把 <code class="language-plaintext highlighter-rouge">GridSearchCV</code> 的评估指标改成 <code class="language-plaintext highlighter-rouge">scoring="f1_macro"</code>，对四种缩放器（<code class="language-plaintext highlighter-rouge">StandardScaler</code>、<code class="language-plaintext highlighter-rouge">RobustScaler</code>、<code class="language-plaintext highlighter-rouge">MinMaxScaler</code>、<code class="language-plaintext highlighter-rouge">QuantileTransformer</code>）以及 <code class="language-plaintext highlighter-rouge">C</code>、<code class="language-plaintext highlighter-rouge">gamma</code> 做网格搜索后，最优组合落在 <code class="language-plaintext highlighter-rouge">RobustScaler</code>、<code class="language-plaintext highlighter-rouge">C=15.0</code>、<code class="language-plaintext highlighter-rouge">gamma=0.2</code>（5 折 CV Macro-F1 为 <code class="language-plaintext highlighter-rouge">0.597</code>）。在留出测试集上，Macro-F1 提升到 <code class="language-plaintext highlighter-rouge">0.585</code>，Balanced Accuracy 到 <code class="language-plaintext highlighter-rouge">0.629</code>，<code class="language-plaintext highlighter-rouge">A</code> 类召回率拉到 <code class="language-plaintext highlighter-rouge">0.722</code>，整体 Accuracy 也同步涨到了 <code class="language-plaintext highlighter-rouge">0.727</code>。</p>
+
+<p>只用 4 个特征预测五档成绩，中间档位（<code class="language-plaintext highlighter-rouge">B</code> 类 F1 <code class="language-plaintext highlighter-rouge">0.417</code>、<code class="language-plaintext highlighter-rouge">C</code> 类 F1 <code class="language-plaintext highlighter-rouge">0.520</code>）依然有明显噪声，但把预处理关进 Pipeline 并按 Macro-F1 选型，至少能保证结果可复现，评估指标也不会把少数类掩盖掉。代码和评估表在 <a href="https://github.com/Waldo0926/student-performance-ml-pipeline">student-performance-ml-pipeline</a>。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#用-gpa-审计标签再把-gpa-剔除出特征">用 GPA 审计标签，再把 GPA 剔除出特征</a></li><li><a href="#把-21-处缺失值填充推迟到交叉验证折内">把 21 处缺失值填充推迟到交叉验证折内</a></li><li><a href="#为什么-random-forest-赢了-accuracy却输了-macro-f1">为什么 Random Forest 赢了 Accuracy，却输了 Macro-F1</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/06/pattern-recognition-numpy-stability-zh/">用 NumPy 从零写六种模式识别算法时踩到的数值坑</a></li><li><a href="/2026/12/06/million-row-tweets-streaming-pipeline-zh/">用 Bash、Python csv.reader 和 base R 流式处理 147 万条压缩推文</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/attendance-ocr-lato-and-postback-zh/">
+      <span class="more-label">上一篇 · Attendance Helper</span>
+      <span class="more-title">Lato 字体的大写 Z 与 ASP.NET 整页表单：签到助手修掉的两个真实 bug</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/bike-share-cpp17-forensics-zh/">
+      <span class="more-label">下一篇 · C++</span>
+      <span class="more-title">重写 2021 年的 MFC C++ 课程项目时，查出的八个 bug</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

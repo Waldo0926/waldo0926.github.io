@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="后端是加密过的 jar，没有源码，只能在 Nginx 和前端静态文件上动手：修好一直 0:00 的报警录音，用 auth_request 给只读账号拦住写操作，App 后台推送不工作就自己搭 WhatsApp 推送，再在前端加一层三语显示" />
+<meta property="og:description" content="后端是加密过的 jar，没有源码，只能在 Nginx 和前端静态文件上动手：修好一直 0:00 的报警录音，用 auth_request 给只读账号拦住写操作，App 后台推送不工作就自己搭 WhatsApp 推送，再在前端加一层三语显示" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-10T17:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes-zh.png" />
+<meta property="twitter:title" content="没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-10T17:40:00+08:00","datePublished":"2026-12-10T17:40:00+08:00","description":"后端是加密过的 jar，没有源码，只能在 Nginx 和前端静态文件上动手：修好一直 0:00 的报警录音，用 auth_request 给只读账号拦住写操作，App 后台推送不工作就自己搭 WhatsApp 推送，再在前端加一层三语显示","headline":"没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送","image":"https://blog.secureview.tech/assets/og/closed-alarm-platform-gateway-fixes-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/10/closed-alarm-platform-gateway-fixes/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/10/closed-alarm-platform-gateway-fixes/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">没有后端源码的告警平台：<wbr>补录音播放、<wbr>只读账号和 WhatsApp 推送</h1><p class="lede">后端是加密过的 jar，<wbr>没有源码，<wbr>只能在 Nginx 和前端静态文件上动手：<wbr>修好一直 0:00 的报警录音，<wbr>用 auth_request 给只读账号拦住写操作，<wbr>App 后台推送不工作就自己搭 WhatsApp 推送，<wbr>再在前端加一层三语显示</p>
+    <div class="post-meta">
+      <time datetime="2026-12-10T17:40:00+08:00">10 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 11 分钟</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/10/closed-alarm-platform-gateway-fixes/">English</a>
+        <a href="/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>还是<a href="/2026/12/09/ubuntu-docker-server-hardening-zh/">上一篇加固</a>的那台服务器</p>
+
+<p>上面跑的告警平台后端是厂商给的 <code class="language-plaintext highlighter-rouge">app.jar</code>，用 <code class="language-plaintext highlighter-rouge">class-winter</code> 加过密，反编译不出来，前端也只有打包好的 <code class="language-plaintext highlighter-rouge">dist</code>。能改的只有 Nginx 配置、数据库里的数据和前端静态文件</p>
+
+<p>12-09 下午到 12-10 上午这段时间，现场陆续报上来几个问题，下面四个都是在这个限制下绕过去的</p>
+
+<h2 id="1-报警录音一直显示-000">1. 报警录音一直显示 0:00</h2>
+
+<p>报警管理页点开录音，播放器显示 <code class="language-plaintext highlighter-rouge">0:00 / 0:00</code>，点了没反应。查下来是四个问题叠在一起：</p>
+
+<ol>
+  <li>前端先调 <code class="language-plaintext highlighter-rouge">/api/sys/audio/audio-file-addr</code> 拿录音地址，返回的是 <code class="language-plaintext highlighter-rouge">{"host":"10.10.0.10","port":"9010","path":""}</code>。上一篇用 <code class="language-plaintext highlighter-rouge">sub_filter</code> 改写了 <code class="language-plaintext highlighter-rouge">9005</code> 的内网地址，<code class="language-plaintext highlighter-rouge">9010</code> 这个端口漏了，所以从公网 HTTPS 打开时，页面和 App 拼出来的录音地址都是内网的</li>
+  <li><code class="language-plaintext highlighter-rouge">/audio/</code> 这个 location 里写了 <code class="language-plaintext highlighter-rouge">add_header Content-Type audio/x-wav;</code>。<code class="language-plaintext highlighter-rouge">add_header</code> 不会替换已有的头，响应里于是有两个 <code class="language-plaintext highlighter-rouge">Content-Type</code>：<code class="language-plaintext highlighter-rouge">application/octet-stream</code> 和 <code class="language-plaintext highlighter-rouge">audio/x-wav</code>，再加上 <code class="language-plaintext highlighter-rouge">X-Content-Type-Options: nosniff</code>，浏览器就不播了。同时也没给 <code class="language-plaintext highlighter-rouge">Range</code> 暴露 CORS 头</li>
+  <li>前端拼录音 URL 时没去掉默认的 <code class="language-plaintext highlighter-rouge">:443</code>，弹窗关了也不会暂停 <code class="language-plaintext highlighter-rouge">&lt;audio&gt;</code></li>
+  <li>另外有 6 条历史报警的 <code class="language-plaintext highlighter-rouge">alarm_audio_url</code> 本来就是 <code class="language-plaintext highlighter-rouge">NULL</code>，是后端异步存录音时失败了，这几条修不回来。剩下的 127 条都是完整的 16 kHz 单声道 WAV</li>
+</ol>
+
+<p>Nginx 这边，<code class="language-plaintext highlighter-rouge">/api/</code> 和 <code class="language-plaintext highlighter-rouge">/open/api/</code> 的 <code class="language-plaintext highlighter-rouge">sub_filter</code> 补上了 <code class="language-plaintext highlighter-rouge">"port":"9010"</code> 的改写，公网访问时换成 <code class="language-plaintext highlighter-rouge">443</code>。<code class="language-plaintext highlighter-rouge">/audio/</code> 去掉了 <code class="language-plaintext highlighter-rouge">add_header Content-Type</code>，改成：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">types</span> <span class="p">{</span> <span class="kn">audio/wav</span> <span class="s">wav</span><span class="p">;</span> <span class="kn">audio/mpeg</span> <span class="s">mp3</span><span class="p">;</span> <span class="kn">audio/ogg</span> <span class="s">ogg</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">default_type</span> <span class="nc">audio/wav</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Content-Type</code> 交给 <code class="language-plaintext highlighter-rouge">types</code> 和 <code class="language-plaintext highlighter-rouge">default_type</code> 决定，不再用 <code class="language-plaintext highlighter-rouge">add_header</code> 去加。另外补上 CORS 头和 <code class="language-plaintext highlighter-rouge">Access-Control-Expose-Headers</code>，让前端能拿到 <code class="language-plaintext highlighter-rouge">Range</code> 相关的响应头</p>
+
+<p>前端的 chunk 文件补了 <code class="language-plaintext highlighter-rouge">:443</code> 的处理，弹窗宽度改成 440px，关闭时暂停播放器。改完用公网域名请求录音，返回 <code class="language-plaintext highlighter-rouge">200</code> 和 <code class="language-plaintext highlighter-rouge">206</code>，类型是 <code class="language-plaintext highlighter-rouge">audio/wav</code>。现场在手机 App 上点开带录音的报警也试听过，能正常播放</p>
+
+<h2 id="2-只读账号可以改规则">2. 只读账号可以改规则</h2>
+
+<p>现场要给老师开一个只看不改的账号 <code class="language-plaintext highlighter-rouge">user1</code>。数据库里它绑的角色叫 <code class="language-plaintext highlighter-rouge">User (View Only)</code>（<code class="language-plaintext highlighter-rouge">role_id=3</code>，<code class="language-plaintext highlighter-rouge">role_str=user</code>），<code class="language-plaintext highlighter-rouge">sys_role_perm</code> 里也只给了几个页面的 <code class="language-plaintext highlighter-rouge">:view</code> 权限</p>
+
+<p>但这套系统的权限只管页面路由，规则编辑、设备修改、关键词开关、处理报警这些写接口都没有单独的权限标识，后端也不按角色拦 <code class="language-plaintext highlighter-rouge">POST</code>、<code class="language-plaintext highlighter-rouge">PUT</code>、<code class="language-plaintext highlighter-rouge">DELETE</code>。结果 <code class="language-plaintext highlighter-rouge">user1</code> 登录后编辑按钮都在，点了接口也真的写进了数据库</p>
+
+<p>后端改不了，就在网关拦。做法是加一个很小的 Python 守卫容器 <code class="language-plaintext highlighter-rouge">readonly_guard</code>，接在 Docker 内网 <code class="language-plaintext highlighter-rouge">app_net</code> 上，监听 <code class="language-plaintext highlighter-rouge">8099</code>。它拿请求里的 Bearer Token 去调后端自己的 <code class="language-plaintext highlighter-rouge">GET /sys/user/login/info</code>，得到当前用户，再查 <code class="language-plaintext highlighter-rouge">sys_user_role_relation</code> 和 <code class="language-plaintext highlighter-rouge">sys_role</code>，判断这个人是不是只读角色。管理员账号和 App 用的舍监账号都不受影响</p>
+
+<p>然后在 Nginx 的 <code class="language-plaintext highlighter-rouge">/api/</code> 和 <code class="language-plaintext highlighter-rouge">/open/api/</code> 上挂 <code class="language-plaintext highlighter-rouge">auth_request</code>，结构简化后大概是这样：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="n">/api/</span> <span class="p">{</span>
+    <span class="kn">auth_request</span> <span class="n">/_readonly_guard</span><span class="p">;</span>
+    <span class="kn">error_page</span> <span class="mi">403</span> <span class="p">=</span> <span class="s">@readonly_denied</span><span class="p">;</span>
+    <span class="c1"># 原来的 proxy_pass 和 sub_filter 不变</span>
+<span class="p">}</span>
+
+<span class="k">location</span> <span class="s">@readonly_denied</span> <span class="p">{</span>
+    <span class="kn">default_type</span> <span class="nc">application/json</span><span class="p">;</span>
+    <span class="kn">return</span> <span class="mi">200</span> <span class="s">'</span><span class="p">{</span><span class="kn">"code":405,"msg":"..."</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>守卫的规则：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">GET</code>（包括 WebSocket）、<code class="language-plaintext highlighter-rouge">HEAD</code>、<code class="language-plaintext highlighter-rouge">OPTIONS</code> 放行</li>
+  <li>登录、查询、统计这类 10 个 <code class="language-plaintext highlighter-rouge">POST</code> 路径在白名单里，放行</li>
+  <li>其余 <code class="language-plaintext highlighter-rouge">PUT</code>、<code class="language-plaintext highlighter-rouge">DELETE</code>、<code class="language-plaintext highlighter-rouge">PATCH</code>、<code class="language-plaintext highlighter-rouge">POST</code> 一律拦</li>
+  <li>有些 <code class="language-plaintext highlighter-rouge">GET</code> 也会改状态，比如 <code class="language-plaintext highlighter-rouge">/reboot</code>、启动点云采集、切换摄像头，这几个单独拦</li>
+</ul>
+
+<p>被拦的请求不返回 HTTP 403，而是返回 <code class="language-plaintext highlighter-rouge">200</code>，body 里业务码 <code class="language-plaintext highlighter-rouge">code=405</code>，带中英文提示</p>
+
+<p>原因是前端 Axios 拦截器看到 403 会当成登录失效，直接把人踢回登录页。返回 200 加业务码，前端会按普通错误弹一个提示，人还留在页面上</p>
+
+<p>前端也配合改了一下：新增了一个 <code class="language-plaintext highlighter-rouge">GET /api/readonly-flag</code>，登录后前端调一次，是只读账号就在顶栏显示三语的只读标记，把新增、编辑、删除、保存、重启、绑定、上传这些按钮藏掉，禁用开关和上传组件。查看轨迹、录音、详情、搜索、分页这些照常能用</p>
+
+<p>前端隐藏只是体验上的，真正挡住写操作的是网关，就算绕过页面直接调写接口，拿到的也是 <code class="language-plaintext highlighter-rouge">只读账号无修改权限</code>。现场用 <code class="language-plaintext highlighter-rouge">user1</code> 和 <code class="language-plaintext highlighter-rouge">admin</code> 各登录了一次验收，只读账号改不了东西，管理员的操作都正常</p>
+
+<h2 id="3-app-后台收不到推送改走-whatsapp">3. App 后台收不到推送，改走 WhatsApp</h2>
+
+<p>现场反馈手机 App 开着的时候能看到报警，切到后台或者锁屏就没有任何提示</p>
+
+<p>App 在前台时是通过 WebSocket（<code class="language-plaintext highlighter-rouge">app-alarm-msg-42</code>）拉报警列表，后台提醒要靠后端调 UniPush。查下来：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">uni_push</code> 表里存了 6 个设备的 CID，<code class="language-plaintext highlighter-rouge">application-const.yml</code> 里 UniPush 的凭据也配了，服务器访问 <code class="language-plaintext highlighter-rouge">https://restapi.getui.com/</code> 返回 <code class="language-plaintext highlighter-rouge">200</code></li>
+  <li>但翻了 12-01 到 12-09 连续 9 天的 <code class="language-plaintext highlighter-rouge">sys-info.log</code> 和 <code class="language-plaintext highlighter-rouge">sys-error.log</code>，只有 <code class="language-plaintext highlighter-rouge">/api/sys/uni-app/saveCid</code> 保存 CID 的记录，一次 <code class="language-plaintext highlighter-rouge">uniAppPush</code> 都没执行过，连获取推送 Token 失败的日志都没有。后端报警回调里根本没接推送</li>
+  <li>就算后端会推，马来西亚的安卓手机没有国内厂商的推送通道，App 没集成 FCM 的话，进程被杀以后照样收不到</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">jar</code> 改不了，App 也重新打包不了，就绕开它</p>
+
+<p>候选方案有三个：CallMeBot 免费但只能给单人发；Meta Cloud API；或者自建 whatsmeow 这类 WhatsApp Web 桥，能发群，需要一个号扫码。现场确认后选了自建桥，再加一个轮询数据库的推送容器：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>whatsapp_bridge    go-whatsapp-web-multidevice，只绑 127.0.0.1:3005
+                   Basic Auth，--base-path=/wa-admin，Nginx 反代出去扫码
+whatsapp_notifier  python:3.11-alpine + pymysql
+                   每 3 秒重读 config.json，增量查 alarm_msg
+</code></pre></div></div>
+
+<p>推送容器的逻辑很简单：</p>
+
+<ul>
+  <li>用 <code class="language-plaintext highlighter-rouge">alarm_msg_id &gt; last_alarm_id</code> 做增量轮询，游标存在 <code class="language-plaintext highlighter-rouge">state.json</code></li>
+  <li>第一次启动时把游标直接设成当前最大 ID，不然会把历史报警全部重发一遍</li>
+  <li>新报警出来后最多等 8 秒，等后端把录音路径写进去，再把中英文详情和公网录音链接一起发出去</li>
+  <li><code class="language-plaintext highlighter-rouge">config.json</code> 里没配 <code class="language-plaintext highlighter-rouge">targets</code> 时直接跳过，并且不推进游标，等配好群以后不会漏掉这段时间的报警</li>
+</ul>
+
+<p>这条路走的是非官方的 WhatsApp Web 协议，有被封号的可能，扫码用的是一个平时不用的备用号。<code class="language-plaintext highlighter-rouge">/wa-admin</code> 没授权时返回 <code class="language-plaintext highlighter-rouge">401</code>，等群配好以后也可以把这个公网入口关掉</p>
+
+<p>12-10 又补了一个小问题</p>
+
+<p>前一天晚上数据库里设备的 <code class="language-plaintext highlighter-rouge">location_desc</code> 被改成了更短的写法，推送容器里按完整名字查的英文地点字典就对不上，WhatsApp 里的英文地点直接显示成马来文。字典里把 4 个缩短后的写法和完整写法都加上，重建容器就好了</p>
+
+<h2 id="4-三语显示只做在前端">4. 三语显示只做在前端</h2>
+
+<p>后台的规则名、原子规则参数、默认报警音、楼栋楼层房间和设备名，在 MySQL 里全是马来文。马来方的老师看着没问题，国内同事切到中文或英文界面以后，配规则时看不懂</p>
+
+<p>数据库不能改成中文，马来方的老师和手机 App 都直接读这些字段。所以在前端加了一个不改原数据的翻译层 <code class="language-plaintext highlighter-rouge">ui-v2.js</code>：</p>
+
+<ul>
+  <li>按 <code class="language-plaintext highlighter-rouge">localStorage.getItem("language")</code> 判断当前语言（<code class="language-plaintext highlighter-rouge">zh-CN</code>、<code class="language-plaintext highlighter-rouge">en-US</code> 或马来语）</li>
+  <li>只改页面上显示的文字：5 条复杂规则、5 条原子规则、18 个原子规则参数、5 种默认报警音、<code class="language-plaintext highlighter-rouge">&lt;el-select&gt;</code> 的选项，以及楼栋楼层房间的 <code class="language-plaintext highlighter-rouge">.el-cascader</code> 多级路径</li>
+  <li>可以编辑的 <code class="language-plaintext highlighter-rouge">&lt;input&gt;</code> 保留原值不动，在下面加一行 <code class="language-plaintext highlighter-rouge">.i18n-hint</code> 提示对应的中文或英文，保存回去的还是马来文原文</li>
+  <li>报警详情里的单位原来是乱码 <code class="language-plaintext highlighter-rouge">Mikrogram setiap meter padu??g/m?</code>，顺手改成 <code class="language-plaintext highlighter-rouge">μg/m³</code></li>
+</ul>
+
+<p>新版本靠 <code class="language-plaintext highlighter-rouge">index.html</code> 里的 <code class="language-plaintext highlighter-rouge">?v=</code> 版本号让浏览器重新拉文件</p>
+
+<p>12-10 早上发现 <code class="language-plaintext highlighter-rouge">index.html</code> 在前一天 20:36:08 被人回滚过，不再引用 <code class="language-plaintext highlighter-rouge">ui-v2.js</code> 和 <code class="language-plaintext highlighter-rouge">ui-v2.css</code>，三语和布局修正一起没了，跟<a href="/2026/12/10/malay-asr-round-two-zh/">另一篇</a>里 <code class="language-plaintext highlighter-rouge">server.py</code> 被覆盖是同一类问题。从备份目录恢复后，版本号改到 <code class="language-plaintext highlighter-rouge">?v=20261210a</code>，加只读模式时又改成 <code class="language-plaintext highlighter-rouge">?v=20261210b</code></p>
+
+<h2 id="每一步都留了备份">每一步都留了备份</h2>
+
+<p>这几处改动都在 <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code> 里写了时间、备份路径和验证结果，Nginx 每次改完先 <code class="language-plaintext highlighter-rouge">nginx -t</code>，JS 每次改完先 <code class="language-plaintext highlighter-rouge">node --check</code>，再用 <code class="language-plaintext highlighter-rouge">curl</code> 看一遍公网返回。这台机器上不止我一个人在改，有了这些记录，出问题时至少知道哪个文件在什么时候变过，可以按备份退回去</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-报警录音一直显示-000">1. 报警录音一直显示 0:00</a></li><li><a href="#2-只读账号可以改规则">2. 只读账号可以改规则</a></li><li><a href="#3-app-后台收不到推送改走-whatsapp">3. App 后台收不到推送，改走 WhatsApp</a></li><li><a href="#4-三语显示只做在前端">4. 三语显示只做在前端</a></li><li><a href="#每一步都留了备份">每一步都留了备份</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/10/malay-asr-round-two-zh/">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</a></li><li><a href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/">纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报</a></li><li><a href="/2026/12/09/ubuntu-docker-server-hardening-zh/">本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/10/malay-asr-round-two-zh/">
+      <span class="more-label">上一篇 · Server Ops</span>
+      <span class="more-title">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

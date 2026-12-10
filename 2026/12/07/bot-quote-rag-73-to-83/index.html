@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Pushing quote-only RAG from 73% to 83% on 1,208 questions | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Pushing quote-only RAG from 73% to 83% on 1,208 questions" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How four rounds of retrieval, routing and quote-filter fixes pushed the verbatim quote-only Q&amp;A bot from 73.08% to 82.98% on 1,208 questions, checked with a 4-model judge calibration and the free production model." />
+<meta property="og:description" content="How four rounds of retrieval, routing and quote-filter fixes pushed the verbatim quote-only Q&amp;A bot from 73.08% to 82.98% on 1,208 questions, checked with a 4-model judge calibration and the free production model." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-quote-rag-73-to-83.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-07T07:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-quote-rag-73-to-83.png" />
+<meta property="twitter:title" content="Pushing quote-only RAG from 73% to 83% on 1,208 questions" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-07T07:30:00+08:00","datePublished":"2026-12-07T07:30:00+08:00","description":"How four rounds of retrieval, routing and quote-filter fixes pushed the verbatim quote-only Q&amp;A bot from 73.08% to 82.98% on 1,208 questions, checked with a 4-model judge calibration and the free production model.","headline":"Pushing quote-only RAG from 73% to 83% on 1,208 questions","image":"https://blog.secureview.tech/assets/og/bot-quote-rag-73-to-83.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/07/bot-quote-rag-73-to-83-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/07/bot-quote-rag-73-to-83-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">Pushing quote-only RAG from 73% to 83% on 1,208 questions</h1><p class="lede">How four rounds of retrieval, routing and quote-filter fixes pushed the verbatim quote-only Q&A bot from 73.08% to 82.98% on 1,208 questions, checked with a 4-model judge calibration and the free production model.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-07T07:30:00+08:00">7 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>10 min read</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/wechat-bot" rel="noopener external" target="_blank">Source repository</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>Source reviewed: 2026-12-07</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/07/bot-quote-rag-73-to-83/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/07/bot-quote-rag-73-to-83-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>After <a href="/2026/12/06/bot-eval-six-fixes/">the first six eval fixes</a> and <a href="/2026/12/06/bot-speculative-retrieval-reranker/">adding speculative retrieval with a remote GPU reranker</a>, the WeChat Q&amp;A bot sat at 73.08% answerable accuracy (790/1,081) on the 1,208-question benchmark (<code class="language-plaintext highlighter-rouge">WXBOT_RAG_PICK=ids</code>, <code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code>, answered and judged locally by <code class="language-plaintext highlighter-rouge">gemma4:26b</code>).</p>
+
+<p>The bot only sends verbatim quotes: the model picks sentence numbers from retrieved passages, and Python copies and checks each sentence word for word before sending anything. No rewriting, no free-form synthesis and no paid APIs in production. Checking the SQLite chunk table showed that 1,080 of the 1,081 answerable questions (99.91%) already had their expected URL indexed, so most of the remaining 27% gap was in retrieval, routing and quote filtering.</p>
+
+<p>Across <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code> PR #2 and <code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #128, four measured rounds lifted answerable accuracy from 73.08% to 82.98% under <code class="language-plaintext highlighter-rouge">gemma4:26b</code> (+137 / -30, McNemar <code class="language-plaintext highlighter-rouge">chi2 = 67.28</code>), and from 69.20% to 79.56% under an independent <code class="language-plaintext highlighter-rouge">deepseek-flash</code> judge (+138 / -26, <code class="language-plaintext highlighter-rouge">chi2 = 75.13</code>).</p>
+
+<h2 id="1-stopping-reranker-ooms-before-touching-the-bot">1. Stopping reranker OOMs before touching the bot</h2>
+
+<p>Before running wider retrieval pools, I had to stop <code class="language-plaintext highlighter-rouge">/v1/rerank</code> on the shared 20 GB RTX 4000 Ada workstation from throwing HTTP 500s. Whenever <code class="language-plaintext highlighter-rouge">gemma4:26b</code> was resident (~18.1 to 18.9 GiB VRAM), loading <code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code> in PyTorch fp16 hit <code class="language-plaintext highlighter-rouge">torch.OutOfMemoryError</code>.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code> PR #2 (<code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code>), I added a VRAM check through <code class="language-plaintext highlighter-rouge">nvidia-smi</code> (requiring at least 2,800 MiB free before touching CUDA, without initializing a CUDA context) paired with a resident single-session ONNX INT8 CPU fallback (544 MB RAM, 10 worker threads, 2 intra-op threads). Measured end to end from the VPS over the loopback tunnel on 10 Chinese passages from <code class="language-plaintext highlighter-rouge">kb.sqlite</code> (median 250 tokens per pair):</p>
+
+<ul>
+  <li><strong>GPU fp16 (<code class="language-plaintext highlighter-rouge">cuda</code>, 1,602 MiB VRAM)</strong>: P50 61.9 ms, P95 63.0 ms.</li>
+  <li><strong>CPU ONNX INT8 fallback (<code class="language-plaintext highlighter-rouge">cpu</code>, 0 MiB VRAM)</strong>: P50 685.2 ms, P95 725.9 ms, still inside the bot’s 1.5 s <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_TIMEOUT</code>.</li>
+</ul>
+
+<p>Running all 1,081 answerable questions through the three retrieval options on the VPS confirmed the gain before turning two-tier reranking on in production (<code class="language-plaintext highlighter-rouge">WXBOT_RERANK_URL</code> first, local <code class="language-plaintext highlighter-rouge">Xenova/bge-reranker-base</code> ONNX second):</p>
+
+<ul>
+  <li>No reranker: 76.50% Hit@5 (827/1,081), 0 ms.</li>
+  <li>Local <code class="language-plaintext highlighter-rouge">bge-reranker-base</code> on VPS CPU: 79.09% (855/1,081), P50 651 ms / P95 682 ms (+51 / -23 over none, <code class="language-plaintext highlighter-rouge">chi2 = 9.85</code>).</li>
+  <li>Remote <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code>: 80.67% (872/1,081), P50 68 ms / P95 98 ms (+21 / -4 over <code class="language-plaintext highlighter-rouge">base</code>, <code class="language-plaintext highlighter-rouge">chi2 = 10.24</code>, 100% success).</li>
+</ul>
+
+<h2 id="2-four-rounds-from-7308-to-8298-wechat-bot-pr-128">2. Four rounds from 73.08% to 82.98% (<code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #128)</h2>
+
+<p>Every round ran on the same 1,208 questions (1,081 answerable: 43 hand-written <code class="language-plaintext highlighter-rouge">q*</code> plus 1,038 generated <code class="language-plaintext highlighter-rouge">g*</code>, and 127 unanswerable), with <code class="language-plaintext highlighter-rouge">gemma4:26b</code> as both answering model and fixed local judge. Checking prompt lengths also confirmed <code class="language-plaintext highlighter-rouge">gemma4:26b</code> never hit its 4,096-token context ceiling (max 3,146 tokens in <code class="language-plaintext highlighter-rouge">r2</code>, max 3,892 tokens once <code class="language-plaintext highlighter-rouge">WXBOT_RAG_LIMIT</code> moved from 5 to 6).</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Run</th>
+      <th style="text-align: center">Hit@5</th>
+      <th style="text-align: center">Link</th>
+      <th style="text-align: center">Answerable (<code class="language-plaintext highlighter-rouge">gemma4</code>)</th>
+      <th style="text-align: center">Answerable (<code class="language-plaintext highlighter-rouge">deepseek</code>)</th>
+      <th style="text-align: center">Refused (127)</th>
+      <th style="text-align: left">McNemar vs <code class="language-plaintext highlighter-rouge">r2</code></th>
+      <th style="text-align: right">P50 / P95</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r2</code> (<code class="language-plaintext highlighter-rouge">main</code>)</td>
+      <td style="text-align: center">79.19% (856)</td>
+      <td style="text-align: center">58% (631)</td>
+      <td style="text-align: center">73.08% (790)</td>
+      <td style="text-align: center">69.20% (748)</td>
+      <td style="text-align: center">67.7% (86)</td>
+      <td style="text-align: left">Baseline</td>
+      <td style="text-align: right">1.3s / 2.3s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r3</code> (filters + routing)</td>
+      <td style="text-align: center">79.19% (856)</td>
+      <td style="text-align: center">62% (668)</td>
+      <td style="text-align: center">77.61% (839)</td>
+      <td style="text-align: center">N/A</td>
+      <td style="text-align: center">70.1% (89)</td>
+      <td style="text-align: left">+62 / -13 (+49), <code class="language-plaintext highlighter-rouge">chi2 = 30.72</code></td>
+      <td style="text-align: right">1.4s / 2.4s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r4</code> (<code class="language-plaintext highlighter-rouge">v2-m3</code> pool 30)</td>
+      <td style="text-align: center">83.26% (900)</td>
+      <td style="text-align: center">66% (717)</td>
+      <td style="text-align: center">80.85% (874)</td>
+      <td style="text-align: center">N/A</td>
+      <td style="text-align: center">63.8% (81)</td>
+      <td style="text-align: left">+121 / -37 (+84), <code class="language-plaintext highlighter-rouge">chi2 = 43.60</code></td>
+      <td style="text-align: right">1.6s / 2.7s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r5</code> (topic, floor 0.05)</td>
+      <td style="text-align: center">82.52% (892)</td>
+      <td style="text-align: center">67% (725)</td>
+      <td style="text-align: center">81.78% (884)</td>
+      <td style="text-align: center">78.45% (848)</td>
+      <td style="text-align: center">70.1% (89)</td>
+      <td style="text-align: left">+132 / -38 (+94), <code class="language-plaintext highlighter-rouge">chi2 = 50.88</code></td>
+      <td style="text-align: right">1.6s / 2.7s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code> (PR #128)</td>
+      <td style="text-align: center">83.72% (905)</td>
+      <td style="text-align: center">68% (736)</td>
+      <td style="text-align: center">82.98% (897)</td>
+      <td style="text-align: center">79.56% (860)</td>
+      <td style="text-align: center">66.1% (84)</td>
+      <td style="text-align: left">+137 / -30 (+107), <code class="language-plaintext highlighter-rouge">chi2 = 67.28</code></td>
+      <td style="text-align: right">1.7s / 2.8s</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Reading the <code class="language-plaintext highlighter-rouge">quotes left out</code> logs and wrong answers after each run turned up five bugs in the pipeline.</p>
+
+<h3 id="the-year-regex-that-deleted-fit2004-2000-kb-and-rm2000">The year regex that deleted <code class="language-plaintext highlighter-rouge">FIT2004</code>, <code class="language-plaintext highlighter-rouge">2000 KB</code> and <code class="language-plaintext highlighter-rouge">RM2000</code></h3>
+
+<p><code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> drops sentences whose years are all in the past so old exam timetables are not sent as current dates. The original regex was <code class="language-plaintext highlighter-rouge">(?&lt;!\d)(20\d\d)(?!\d)</code>. Because <code class="language-plaintext highlighter-rouge">(?&lt;!\d)</code> matches after letters and currency symbols, it silently deleted any quote containing Monash unit codes (<code class="language-plaintext highlighter-rouge">FIT2004</code>), degree codes (<code class="language-plaintext highlighter-rouge">A2006</code>), upload limits (<code class="language-plaintext highlighter-rouge">2000 KB</code>) or scholarship stipends (<code class="language-plaintext highlighter-rouge">RM2000</code>) as <code class="language-plaintext highlighter-rouge">past year</code>. Ongoing policy clauses (<code class="language-plaintext highlighter-rouge">2018年1月1日或之后</code>, <code class="language-plaintext highlighter-rouge">从2025年3月1日起</code>), cohort rules (<code class="language-plaintext highlighter-rouge">2023年入学起</code>), statutes (<code class="language-plaintext highlighter-rouge">《2003年高等教育支持法》</code>) and questions explicitly asking about a past year were dropped too.</p>
+
+<p>Tightening <code class="language-plaintext highlighter-rouge">_YEAR</code> with proper lookbehind/lookahead exclusions, exempting statutes, full effective dates and cohort rules, and passing <code class="language-plaintext highlighter-rouge">question</code> into <code class="language-plaintext highlighter-rouge">_why_not</code> kept old dates blocked while restoring valid answers.</p>
+
+<h3 id="url--cuts-其他-prefixes-and-the-500-character-list-ceiling">URL <code class="language-plaintext highlighter-rouge">?</code> cuts, <code class="language-plaintext highlighter-rouge">其他</code> prefixes and the 500-character list ceiling</h3>
+
+<p>Three smaller bugs in <code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> threw away exact answers that the model had already picked:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">_END = "。！？!?"</code> split sentences at <code class="language-plaintext highlighter-rouge">?</code> inside URLs (<code class="language-plaintext highlighter-rouge">.../electives?exam=none</code>), chopping the link in half and then dropping it as <code class="language-plaintext highlighter-rouge">a question</code>. Adding <code class="language-plaintext highlighter-rouge">_is_url_qmark</code> fixed both <code class="language-plaintext highlighter-rouge">sentence()</code> and <code class="language-plaintext highlighter-rouge">_spans()</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">_LEANS_BACK</code> matched bare <code class="language-plaintext highlighter-rouge">其</code> to block dangling sentences like <code class="language-plaintext highlighter-rouge">其流程如下</code>, which also matched <code class="language-plaintext highlighter-rouge">其他考核加起来 45 分以上</code>. Changing it to <code class="language-plaintext highlighter-rouge">其(?!他|余|中)</code> stopped the false drops without weakening the guard.</li>
+  <li><code class="language-plaintext highlighter-rouge">MAX_BLOCK = 500</code> dropped 50 list blocks in <code class="language-plaintext highlighter-rouge">r5</code>, including the 650-character MPU course list in a taught Q&amp;A (<code class="language-plaintext highlighter-rouge">g0029</code>). Raising <code class="language-plaintext highlighter-rouge">MAX_BLOCK</code> to 900 (keeping <code class="language-plaintext highlighter-rouge">MAX_ITEMS = 10</code> and letting <code class="language-plaintext highlighter-rouge">render()</code> enforce WeChat’s <code class="language-plaintext highlighter-rouge">REPLY_BYTES = 2000</code> limit) and raising <code class="language-plaintext highlighter-rouge">MAX_SENTENCE</code> to 320 recovered those lists. Two-column standalone <code class="language-plaintext highlighter-rouge">Label | Value</code> table rows, wrapped table headers and semicolon-terminated list items were also added.</li>
+</ul>
+
+<h3 id="the-203x-not-curated-over-drop">The 203x <code class="language-plaintext highlighter-rouge">not curated</code> over-drop</h3>
+
+<p>To stop an old FAQ page from contradicting a verified taught Q&amp;A, <code class="language-plaintext highlighter-rouge">quotes()</code> dropped every non-curated guide quote whenever any taught Q&amp;A or Hub FAQ quote appeared in the same reply. Once <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code> started retrieving exact official pages, <code class="language-plaintext highlighter-rouge">not curated</code> fired 203 times in <code class="language-plaintext highlighter-rouge">r4</code>: a loosely related Q&amp;A at rank 5 (<code class="language-plaintext highlighter-rouge">rerank = 0.08</code>) was deleting the exact official guide at rank 1 (<code class="language-plaintext highlighter-rouge">rerank = 0.98</code>).</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">r5</code>, I first tried requiring <code class="language-plaintext highlighter-rouge">max(curated) &gt;= max(other) - 0.15</code>, which barely changed the count (203 down to 202) because <code class="language-plaintext highlighter-rouge">v2-m3</code> sigmoid scores cluster tightly between 0.85 and 0.99. In <code class="language-plaintext highlighter-rouge">r6</code>, switching to <code class="language-plaintext highlighter-rouge">max(curated) &gt; max(other) + 0.05</code> (while still isolating Australian guides next to a Malaysia Q&amp;A unless the student asks about Australia) dropped <code class="language-plaintext highlighter-rouge">not curated</code> cuts from 202 to 131 and restored step-by-step official payment, WES and Allocate answers.</p>
+
+<h3 id="topic-gap-qa-routing-and-card-fallbacks">Topic-gap Q&amp;A routing and card fallbacks</h3>
+
+<p>Strong Q&amp;A matches (<code class="language-plaintext highlighter-rouge">score &gt;= 0.6</code>) and Hub cards were still short-circuiting RAG on specific questions. Adding <code class="language-plaintext highlighter-rouge">_qa_misses_topic</code> in <code class="language-plaintext highlighter-rouge">wxbot/brain.py</code> checks whether a question names a specific English acronym (<code class="language-plaintext highlighter-rouge">CGPA</code>, <code class="language-plaintext highlighter-rouge">OSHC</code>, <code class="language-plaintext highlighter-rouge">Allocate</code>) or Chinese topic noun absent from the matched Q&amp;A and demotes that match to <code class="language-plaintext highlighter-rouge">check</code> so RAG tries first and falls back to the Q&amp;A if RAG has nothing. That cut <code class="language-plaintext highlighter-rouge">route=qa</code> errors from 19 in <code class="language-plaintext highlighter-rouge">r4</code> to 5 in <code class="language-plaintext highlighter-rouge">r5</code> and <code class="language-plaintext highlighter-rouge">r6</code>.</p>
+
+<p>Similarly, splitting <code class="language-plaintext highlighter-rouge">BEYOND_CARD</code> into <code class="language-plaintext highlighter-rouge">BEYOND_OVERVIEW</code> and <code class="language-plaintext highlighter-rouge">BEYOND_KEY_DATES</code>, including <code class="language-plaintext highlighter-rouge">handbook_offering</code> and <code class="language-plaintext highlighter-rouge">official_search</code> (for unit-code queries where Hub returns a list of links instead of a Handbook card), and checking <code class="language-plaintext highlighter-rouge">Result.cited_hits</code> full text/URL for <code class="language-plaintext highlighter-rouge">other unit</code> cut <code class="language-plaintext highlighter-rouge">route=hub</code> errors from 26 in <code class="language-plaintext highlighter-rouge">r2</code> to 6 in <code class="language-plaintext highlighter-rouge">r6</code>.</p>
+
+<h3 id="diversified-remote-pool-80---50-and-calibrating-the-sigmoid-floor">Diversified remote pool (<code class="language-plaintext highlighter-rouge">80 -&gt; 50</code>) and calibrating the sigmoid floor</h3>
+
+<p>In <code class="language-plaintext highlighter-rouge">r2</code>, <code class="language-plaintext highlighter-rouge">RERANK_POOL = 10</code> capped the reranker to RRF top-10 (recall ceiling 82.4%), even though RRF top-30 already held 90.8% of target pages. Raising <code class="language-plaintext highlighter-rouge">WXBOT_RAG_CANDIDATES</code> to 80 and <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_REMOTE_POOL</code> to 50 with a two-pass URL diversity cap (<code class="language-plaintext highlighter-rouge">POOL_PER_URL = 2</code> first, then backfill) lifted Hit@5 to 83.72% (905/1,081) while keeping local VPS CPU fallback capped at <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_POOL = 10</code>.</p>
+
+<p>Calibrating the remote sigmoid floor showed the limit of small samples. On a 217-question stratified check plus all 127 unanswerable questions, <code class="language-plaintext highlighter-rouge">RERANK_MIN = 0.05</code> rejected 43.3% (55/127) of unanswerables with 0/217 answerable loss. On the full 1,081 set in <code class="language-plaintext highlighter-rouge">r5</code>, however, <code class="language-plaintext highlighter-rouge">0.05</code> caused 10 answerable <code class="language-plaintext highlighter-rouge">no chunks</code> misses: 8 scored between 0.0265 and 0.0486, and 7 of those 10 had the right URL in top 5. Relaxing to <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MIN = 0.02</code> and <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_CHUNK_MIN = 0.002</code> in <code class="language-plaintext highlighter-rouge">r6</code> cleared all 10 false <code class="language-plaintext highlighter-rouge">no chunks</code> misses.</p>
+
+<h2 id="3-calibrating-four-judges-and-running-dual-judge-mcnemar">3. Calibrating four judges and running dual-judge McNemar</h2>
+
+<p>Because <code class="language-plaintext highlighter-rouge">gemma4:26b</code> was both answering and judging locally, I ran a blind 60-question calibration (<code class="language-plaintext highlighter-rouge">30</code> <code class="language-plaintext highlighter-rouge">gemma4=0</code> and <code class="language-plaintext highlighter-rouge">30</code> <code class="language-plaintext highlighter-rouge">gemma4=1</code> from <code class="language-plaintext highlighter-rouge">r5</code>) across four judges using the exact <code class="language-plaintext highlighter-rouge">JUDGE_SYSTEM</code> prompt:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Judge model</th>
+      <th style="text-align: left">Request settings</th>
+      <th style="text-align: center">Success</th>
+      <th style="text-align: center">Positive rate</th>
+      <th style="text-align: right">P50 latency</th>
+      <th style="text-align: center">Agreement vs <code class="language-plaintext highlighter-rouge">gemma4</code></th>
+      <th style="text-align: center">Agreement vs <code class="language-plaintext highlighter-rouge">deepseek</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">step-5</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">max_tokens=1024</code></td>
+      <td style="text-align: center">59/60 (1x HTTP 503)</td>
+      <td style="text-align: center">44.1% (26/59)</td>
+      <td style="text-align: right">2,665 ms</td>
+      <td style="text-align: center">94.9% (56/59)</td>
+      <td style="text-align: center">88.1% (52/59)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4:26b</code></td>
+      <td style="text-align: left">local Ollama</td>
+      <td style="text-align: center">60/60</td>
+      <td style="text-align: center">50.0% (30/60)</td>
+      <td style="text-align: right">local GPU</td>
+      <td style="text-align: center">100.0%</td>
+      <td style="text-align: center">93.3% (56/60)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">deepseek-flash</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">thinking: disabled</code>, <code class="language-plaintext highlighter-rouge">max_tokens=16</code></td>
+      <td style="text-align: center">60/60</td>
+      <td style="text-align: center">56.7% (34/60)</td>
+      <td style="text-align: right">272 ms</td>
+      <td style="text-align: center">93.3% (56/60)</td>
+      <td style="text-align: center">100.0%</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">glm-5.3-flash</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">reasoning_effort: low</code>, <code class="language-plaintext highlighter-rouge">max_tokens=512</code></td>
+      <td style="text-align: center">60/60</td>
+      <td style="text-align: center">60.0% (36/60)</td>
+      <td style="text-align: right">824 ms</td>
+      <td style="text-align: center">86.7% (52/60)</td>
+      <td style="text-align: center">90.0% (54/60)</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>One issue showed up right away: reasoning models spent small <code class="language-plaintext highlighter-rouge">max_tokens</code> budgets inside <code class="language-plaintext highlighter-rouge">reasoning_content</code> and returned an empty <code class="language-plaintext highlighter-rouge">content</code> string until thinking was disabled (<code class="language-plaintext highlighter-rouge">deepseek-flash</code>) or <code class="language-plaintext highlighter-rouge">max_tokens</code> was raised (<code class="language-plaintext highlighter-rouge">step-5</code> and <code class="language-plaintext highlighter-rouge">glm-5.3-flash</code>, which rejects <code class="language-plaintext highlighter-rouge">thinking: disabled</code> with HTTP 400).</p>
+
+<p>Re-judging all 1,081 answerable replies independently with <code class="language-plaintext highlighter-rouge">deepseek-flash</code> (0 errors, ~19 s per run at 16x concurrency) confirmed the exact trend: <code class="language-plaintext highlighter-rouge">r2</code> 69.20% (748/1,081) -&gt; <code class="language-plaintext highlighter-rouge">r5</code> 78.45% (848/1,081, <code class="language-plaintext highlighter-rouge">chi2 = 57.65</code>) -&gt; <code class="language-plaintext highlighter-rouge">r6</code> 79.56% (860/1,081, +138 / -26, net +112, <code class="language-plaintext highlighter-rouge">chi2 = 75.13</code>).</p>
+
+<h2 id="4-checking-the-free-production-models-qwenqwen38-27b-vs-openaigpt-oss-120b">4. Checking the free production models (<code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> vs <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>)</h2>
+
+<p>Before switching live WeChat traffic to <code class="language-plaintext highlighter-rouge">WXBOT_RAG_PICK=ids</code>, I ran an 80-question stratified sample (20 hand-written <code class="language-plaintext highlighter-rouge">q*</code>, 50 generated <code class="language-plaintext highlighter-rouge">g*</code>, 10 unanswerable) across both free Groq models (<code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> and <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>) and compared all five setups under the same <code class="language-plaintext highlighter-rouge">deepseek-flash</code> judge:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Setup (<code class="language-plaintext highlighter-rouge">questions-strat80</code>, <code class="language-plaintext highlighter-rouge">deepseek-flash</code> judge)</th>
+      <th style="text-align: center">Answerable (70)</th>
+      <th style="text-align: center">Hand-written <code class="language-plaintext highlighter-rouge">q*</code> (20)</th>
+      <th style="text-align: center">Generated <code class="language-plaintext highlighter-rouge">g*</code> (50)</th>
+      <th style="text-align: center">Refused (10)</th>
+      <th style="text-align: center">Over 4s</th>
+      <th style="text-align: right">P50 / P95</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r2</code> baseline (<code class="language-plaintext highlighter-rouge">gemma4:26b</code>, <code class="language-plaintext highlighter-rouge">ids</code>)</td>
+      <td style="text-align: center">72.9% (51/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">68.0% (34/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0%</td>
+      <td style="text-align: right">1.24s / 2.20s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code> (<code class="language-plaintext highlighter-rouge">gemma4:26b</code>, <code class="language-plaintext highlighter-rouge">ids</code>)</td>
+      <td style="text-align: center">78.6% (55/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">76.0% (38/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0%</td>
+      <td style="text-align: right">1.60s / 2.65s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code> (<code class="language-plaintext highlighter-rouge">deepseek-flash</code>, <code class="language-plaintext highlighter-rouge">ids</code>)</td>
+      <td style="text-align: center">77.1% (54/70)</td>
+      <td style="text-align: center">80.0% (16/20)</td>
+      <td style="text-align: center">76.0% (38/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0% (0/80)</td>
+      <td style="text-align: right">0.76s / 1.80s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code> (Groq <code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code>, <code class="language-plaintext highlighter-rouge">ids</code>)</td>
+      <td style="text-align: center">74.3% (52/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">70.0% (35/50)</td>
+      <td style="text-align: center">80% (8/10)</td>
+      <td style="text-align: center">0% (0/80)</td>
+      <td style="text-align: right">0.75s / 1.85s</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">r6</code> (Groq <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>, <code class="language-plaintext highlighter-rouge">ids</code>)</td>
+      <td style="text-align: center">74.3% (52/70)</td>
+      <td style="text-align: center">85.0% (17/20)</td>
+      <td style="text-align: center">70.0% (35/50)</td>
+      <td style="text-align: center">70% (7/10)</td>
+      <td style="text-align: center">0% (0/80)</td>
+      <td style="text-align: right">1.10s / 2.20s</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Between the two free Groq models, <code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> (<code class="language-plaintext highlighter-rouge">reasoning_effort: none</code>) tied <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code> (<code class="language-plaintext highlighter-rouge">reasoning_effort: low</code>) at 74.3% while giving higher unanswerable refusal (80% vs 70%), fewer quote cuts (16% vs 20%) and 32% faster latency (0.75 s vs 1.10 s P50). After merging <code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #128, production kept <code class="language-plaintext highlighter-rouge">qwen/qwen3.8-27b</code> and switched <code class="language-plaintext highlighter-rouge">.env</code> to <code class="language-plaintext highlighter-rouge">WXBOT_RAG_PICK=ids</code> (verified live on the VPS at 0.4 s RAG latency and <code class="language-plaintext highlighter-rouge">/health</code> <code class="language-plaintext highlighter-rouge">ok: true</code>).</p>
+
+<h2 id="5-testing-a-fifth-round-r7-and-auditing-the-1038-generated-questions">5. Testing a fifth round (<code class="language-plaintext highlighter-rouge">r7</code>) and auditing the 1,038 generated questions</h2>
+
+<p>I ran one more 1,208-question round (<code class="language-plaintext highlighter-rouge">r7</code>) bundling structure-aware guide chunking (repeating table headers and list intros across chunks, re-embedding 690 changed <code class="language-plaintext highlighter-rouge">bge-m3</code> passages), <code class="language-plaintext highlighter-rouge">PASSAGE_CHARS = 800</code>, multi-aspect <code class="language-plaintext highlighter-rouge">SYSTEM_IDS</code> wording, in-budget sync retry, wider <code class="language-plaintext highlighter-rouge">not curated</code> margins and default bilingual retrieval synonyms. It did not pass the McNemar check on either judge:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">gemma4:26b</code>: 83.07% (898/1,081), +24 / -23 vs <code class="language-plaintext highlighter-rouge">r6</code> (net +1, <code class="language-plaintext highlighter-rouge">chi2 = 0.00</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">deepseek-flash</code>: 79.00% (854/1,081), +21 / -27 vs <code class="language-plaintext highlighter-rouge">r6</code> (net -6, <code class="language-plaintext highlighter-rouge">chi2 = 0.52</code>).</li>
+  <li>Longer chunks doubled timeouts from 4 to 8, and the extra prompt wording made the model pick more distracting sentences. I did not merge <code class="language-plaintext highlighter-rouge">r7</code>.</li>
+</ul>
+
+<p>Looking through the remaining 184 wrong answers showed that many of them came from the generated questions themselves. Using <code class="language-plaintext highlighter-rouge">deepseek-flash</code> (<code class="language-plaintext highlighter-rouge">thinking: disabled</code>, 36.2 s, 0 errors), I checked all 1,038 generated answerable <code class="language-plaintext highlighter-rouge">g*</code> questions with only <code class="language-plaintext highlighter-rouge">(question, source_page_title, expected_points)</code> and no bot replies or scores:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">860</code> questions were self-contained (<code class="language-plaintext highlighter-rouge">ok</code>; together with the 43 hand-written <code class="language-plaintext highlighter-rouge">q*</code> questions, <code class="language-plaintext highlighter-rouge">903</code> clean answerable questions).</li>
+  <li><code class="language-plaintext highlighter-rouge">169</code> were <code class="language-plaintext highlighter-rouge">missing_subject</code>: generated questions that omitted the specific degree, program, event or interview subject (for example <code class="language-plaintext highlighter-rouge">"被封后怎么解除？"</code>, <code class="language-plaintext highlighter-rouge">"缴费期限是多久？"</code> for a Taiwan entry permit, or <code class="language-plaintext highlighter-rouge">"ATAR 要多少才能申请？"</code> without naming the degree).</li>
+  <li><code class="language-plaintext highlighter-rouge">9</code> were <code class="language-plaintext highlighter-rouge">outdated_event</code>: one-off 2020 to 2024 lectures, coffee chats or summits that the <code class="language-plaintext highlighter-rouge">past year</code> rule is supposed to reject.</li>
+</ul>
+
+<p>Splitting the already-completed <code class="language-plaintext highlighter-rouge">r2</code> and <code class="language-plaintext highlighter-rouge">r6</code> runs by these labels gives the numbers for each group:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Subset (blind audit)</th>
+      <th style="text-align: center">Count</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">r6</code> Hit@5</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">gemma4:26b</code> (<code class="language-plaintext highlighter-rouge">r2</code> -&gt; <code class="language-plaintext highlighter-rouge">r6</code>)</th>
+      <th style="text-align: center"><code class="language-plaintext highlighter-rouge">deepseek-flash</code> (<code class="language-plaintext highlighter-rouge">r2</code> -&gt; <code class="language-plaintext highlighter-rouge">r6</code>)</th>
+      <th style="text-align: left">Paired McNemar (<code class="language-plaintext highlighter-rouge">r2</code> -&gt; <code class="language-plaintext highlighter-rouge">r6</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">All answerable (raw)</td>
+      <td style="text-align: center">1,081</td>
+      <td style="text-align: center">83.72%</td>
+      <td style="text-align: center">73.08% -&gt; 82.98% (897)</td>
+      <td style="text-align: center">69.20% -&gt; 79.56% (860)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4</code> <code class="language-plaintext highlighter-rouge">chi2 = 67.28</code>; <code class="language-plaintext highlighter-rouge">deepseek</code> <code class="language-plaintext highlighter-rouge">chi2 = 75.13</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Clean self-contained only</td>
+      <td style="text-align: center">903</td>
+      <td style="text-align: center">87.60%</td>
+      <td style="text-align: center">77.85% -&gt; 87.49% (790)</td>
+      <td style="text-align: center">73.98% -&gt; 84.50% (763)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4</code> +113 / -26 (<code class="language-plaintext highlighter-rouge">chi2 = 53.21</code>); <code class="language-plaintext highlighter-rouge">deepseek</code> +116 / -21 (<code class="language-plaintext highlighter-rouge">chi2 = 64.50</code>)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Flagged (<code class="language-plaintext highlighter-rouge">missing_subject</code> / <code class="language-plaintext highlighter-rouge">outdated_event</code>)</td>
+      <td style="text-align: center">178</td>
+      <td style="text-align: center">64.04%</td>
+      <td style="text-align: center">48.88% -&gt; 60.11% (107)</td>
+      <td style="text-align: center">44.94% -&gt; 54.49% (97)</td>
+      <td style="text-align: left">Pulled the overall average down by ~4.5 points</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The cleaned 1,199-question v2 dataset (with all 169 <code class="language-plaintext highlighter-rouge">missing_subject</code> questions rewritten to include their explicit subject while preserving <code class="language-plaintext highlighter-rouge">original_question</code>, and the 9 expired one-off events dropped) is now saved alongside the audit report for future evaluations.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-stopping-reranker-ooms-before-touching-the-bot">1. Stopping reranker OOMs before touching the bot</a></li><li><a href="#2-four-rounds-from-7308-to-8298-wechat-bot-pr-128">2. Four rounds from 73.08% to 82.98% (wechat-bot PR #128)</a></li><li><a href="#3-calibrating-four-judges-and-running-dual-judge-mcnemar">3. Calibrating four judges and running dual-judge McNemar</a></li><li><a href="#4-checking-the-free-production-models-qwenqwen38-27b-vs-openaigpt-oss-120b">4. Checking the free production models (qwen/qwen3.8-27b vs openai/gpt-oss-120b)</a></li><li><a href="#5-testing-a-fifth-round-r7-and-auditing-the-1038-generated-questions">5. Testing a fifth round (r7) and auditing the 1,038 generated questions</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/06/bot-speculative-retrieval-reranker/">Speculative retrieval and a remote GPU reranker inside a 4-second budget</a></li><li><a href="/2026/12/06/bot-eval-six-fixes/">Six failure modes the 1,208-question bot eval exposed</a></li><li><a href="/2026/12/05/bot-eval-free-tier/">Preparing 1000 eval questions on a free tier</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/06/hub-ssr-dark-mode-design-check/">
+      <span class="more-label">Previous · Monash Hub</span>
+      <span class="more-title">SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/07/study-kit-keepalive-update/">
+      <span class="more-label">Next · Study Kit</span>
+      <span class="more-title">Study Kit 1.20 and 1.21: background keepalive and update notices</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

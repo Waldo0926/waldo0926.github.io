@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic." />
+<meta property="og:description" content="Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-09T11:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening.png" />
+<meta property="twitter:title" content="Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-09T11:30:00+08:00","datePublished":"2026-12-09T11:30:00+08:00","description":"Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic.","headline":"Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW","image":"https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/09/ubuntu-docker-server-hardening-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW</h1><p class="lede">Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-09T11:30:00+08:00">9 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>6 min read</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/09/ubuntu-docker-server-hardening/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/09/ubuntu-docker-server-hardening-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>I spent two days cleaning up a local Ubuntu server running a Docker Compose stack (<code class="language-plaintext highlighter-rouge">nginx</code>, <code class="language-plaintext highlighter-rouge">mysql</code>, <code class="language-plaintext highlighter-rouge">redis</code>, an MQTT broker, object storage, and a Spring Boot backend) on a site router behind a Cloudflare Tunnel.</p>
+
+<p>Everything worked on the bench, then broke as soon as the router rebooted or someone opened the web UI through the public HTTPS domain. Here are the faults I traced and the fixes that held across full reboots.</p>
+
+<h2 id="1-lan-packet-captures-static-ip-and-power-recovery">1. LAN packet captures, static IP, and power recovery</h2>
+
+<p>The first outage happened when the site router rebooted. <code class="language-plaintext highlighter-rouge">NetworkManager</code> sent three DHCP requests, hit <code class="language-plaintext highlighter-rouge">state changed no lease</code>, and dropped <code class="language-plaintext highlighter-rouge">10.10.0.10</code> for eleven minutes while every device on the LAN kept trying to connect.</p>
+
+<p>Switching the interface to a static address (<code class="language-plaintext highlighter-rouge">10.10.0.10/24</code>, gateway <code class="language-plaintext highlighter-rouge">10.10.0.1</code>) and shrinking the router DHCP pool to <code class="language-plaintext highlighter-rouge">.120</code> through <code class="language-plaintext highlighter-rouge">.249</code> kept the server and fixed devices reachable even if DHCP stalled. Right after that switch, <code class="language-plaintext highlighter-rouge">getent hosts</code> stopped resolving domains because manual IP mode had no DNS configured. Adding <code class="language-plaintext highlighter-rouge">8.8.8.8</code> and <code class="language-plaintext highlighter-rouge">1.1.1.1</code> with <code class="language-plaintext highlighter-rouge">ignore-auto-dns=yes</code> via <code class="language-plaintext highlighter-rouge">nmcli</code> fixed outbound lookups and survived reboots.</p>
+
+<p>Three device faults also looked like server bugs until I checked <code class="language-plaintext highlighter-rouge">tcpdump</code> and broker logs on the LAN interface:</p>
+
+<ul>
+  <li>One device answered <code class="language-plaintext highlighter-rouge">ping</code> normally but stayed offline in the UI. Capturing packets on the NIC showed it never sent a single packet to port <code class="language-plaintext highlighter-rouge">1005</code> and rebooted its watchdog every 12 seconds. Its web config had an extra digit in the target URL.</li>
+  <li>Another device kept broadcasting ARP requests for an old test subnet gateway (<code class="language-plaintext highlighter-rouge">who-has</code>), so we updated its static IP on site and flushed the stale <code class="language-plaintext highlighter-rouge">FAILED</code> ARP cache on Ubuntu.</li>
+  <li>On the MQTT side, an online/offline webhook failed with HTTP <code class="language-plaintext highlighter-rouge">404</code> because the broker rule missed one path segment in the URL, and another terminal stayed offline because its MQTT ClientID had the wrong prefix.</li>
+</ul>
+
+<p>On the Dell mini desktop itself, I turned on AC power recovery in sysfs so it boots automatically after a power cut, and masked the sleep targets so it never suspends while idle:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo </span>On | <span class="nb">sudo tee</span> /sys/class/firmware-attributes/dell-wmi-sysman/attributes/AcPwrRcvry/current_value
+<span class="nb">sudo </span>systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+</code></pre></div></div>
+
+<h2 id="2-fixing-https-mixed-content-and-wss-without-rebuilding-the-app">2. Fixing HTTPS mixed content and WSS without rebuilding the app</h2>
+
+<p>Over LAN (<code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code>), the web UI loaded its 3D scene models and live WebSocket stream cleanly. Over <code class="language-plaintext highlighter-rouge">https://demo.example.com</code> through Cloudflare Tunnel, the browser blocked both because backend JSON still returned hardcoded <code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code> URLs and frontend JS opened <code class="language-plaintext highlighter-rouge">ws://</code> connections.</p>
+
+<p>Without the backend source tree to recompile the JAR, I fixed both in Nginx plus a small protocol check in the static frontend JS (<code class="language-plaintext highlighter-rouge">wss://</code> when <code class="language-plaintext highlighter-rouge">location.protocol === 'https:'</code>). Two <code class="language-plaintext highlighter-rouge">map</code> blocks inspect <code class="language-plaintext highlighter-rouge">X-Forwarded-Proto</code> and <code class="language-plaintext highlighter-rouge">Host</code> so LAN users still get <code class="language-plaintext highlighter-rouge">http://</code> on port <code class="language-plaintext highlighter-rouge">9005</code>, while HTTPS tunnel users get <code class="language-plaintext highlighter-rouge">https://</code> and port <code class="language-plaintext highlighter-rouge">443</code>:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">map</span> <span class="nv">$http_x_forwarded_proto</span> <span class="nv">$client_proto</span> <span class="p">{</span>
+    <span class="kn">default</span> <span class="nv">$scheme</span><span class="p">;</span>
+    <span class="kn">https</span>   <span class="s">https</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">map</span> <span class="s">"</span><span class="nv">$http_x_forwarded_proto</span><span class="p">:</span><span class="nv">$http_host</span><span class="s">"</span> <span class="nv">$client_ws_port</span> <span class="p">{</span>
+    <span class="kn">default</span>           <span class="mi">9005</span><span class="p">;</span>
+    <span class="kn">~^https:</span>          <span class="mi">443</span><span class="p">;</span>
+    <span class="kn">~^http:[^:]+</span>$     <span class="mi">80</span><span class="p">;</span>
+    <span class="kn">~^:[^:]+</span>$         <span class="mi">80</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Inside the <code class="language-plaintext highlighter-rouge">/api/</code> proxy location, clearing <code class="language-plaintext highlighter-rouge">Accept-Encoding</code> lets <code class="language-plaintext highlighter-rouge">sub_filter</code> rewrite the upstream JSON before sending it out, and adding <code class="language-plaintext highlighter-rouge">proxy_http_version 1.1</code> with a <code class="language-plaintext highlighter-rouge">3600s</code> read/send timeout stopped WebSocket sessions from dropping every minute:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">proxy_set_header</span> <span class="s">Accept-Encoding</span> <span class="s">""</span><span class="p">;</span>
+<span class="k">sub_filter_types</span> <span class="nc">application/json</span> <span class="nc">text/plain</span><span class="p">;</span>
+<span class="k">sub_filter_once</span> <span class="no">off</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'http://10.10.0.10:9005'</span> <span class="s">'</span><span class="nv">$client_proto</span><span class="p">:</span><span class="n">//</span><span class="nv">$http_host</span><span class="s">'</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'"host":"10.10.0.10","port":"9005"'</span> <span class="s">'"host":"</span><span class="nv">$host</span><span class="s">","port":"</span><span class="nv">$client_ws_port</span><span class="s">"'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>I also moved a leftover manual WAV backup file out of the public <code class="language-plaintext highlighter-rouge">/audio/</code> directory into an archive folder, and created an empty recording directory that a nightly cleanup job expected so it stopped logging missing-directory errors.</p>
+
+<h2 id="3-locking-down-exposed-endpoints-and-docker-compose-traps">3. Locking down exposed endpoints and Docker Compose traps</h2>
+
+<p>An audit of <code class="language-plaintext highlighter-rouge">ss -tulnp</code>, <code class="language-plaintext highlighter-rouge">docker-compose.yml</code>, and HTTP routes turned up several exposures and silent bugs:</p>
+
+<ul>
+  <li><strong>Public Druid and Swagger</strong>: <code class="language-plaintext highlighter-rouge">/api/druid/index.html</code>, <code class="language-plaintext highlighter-rouge">/api/swagger-ui.html</code>, and <code class="language-plaintext highlighter-rouge">/api/v2/api-docs</code> all returned HTTP <code class="language-plaintext highlighter-rouge">200</code> through <code class="language-plaintext highlighter-rouge">9005</code> with empty login credentials. I blocked those paths with <code class="language-plaintext highlighter-rouge">403</code> in Nginx and disabled both in Spring YAML as a second layer.</li>
+  <li><strong>Directory listing and stale proxy ports</strong>: <code class="language-plaintext highlighter-rouge">9010</code> had <code class="language-plaintext highlighter-rouge">autoindex on</code> while serving static firmware files, and five old proxy ports (<code class="language-plaintext highlighter-rouge">9006</code> to <code class="language-plaintext highlighter-rouge">9012</code>) either timed out or reset connections. I turned <code class="language-plaintext highlighter-rouge">autoindex</code> off, deleted the stale server blocks, added <code class="language-plaintext highlighter-rouge">server_tokens off</code>, set <code class="language-plaintext highlighter-rouge">no-cache</code> on <code class="language-plaintext highlighter-rouge">/index.html</code>, put 7 day caching on <code class="language-plaintext highlighter-rouge">/static/</code> and <code class="language-plaintext highlighter-rouge">/mapmodel/</code>, and removed <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Credentials: true</code> wherever <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Origin: *</code> was set.</li>
+  <li><strong>Timezone typos</strong>: four volume lines mounted <code class="language-plaintext highlighter-rouge">locamtime</code> or <code class="language-plaintext highlighter-rouge">/ect/localtime</code> instead of <code class="language-plaintext highlighter-rouge">/etc/localtime:ro</code>, shifting container timestamps.</li>
+  <li><strong>Selective port binding</strong>: blindly binding every service to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> would break object storage uploads because the backend config connects via the host IP on port <code class="language-plaintext highlighter-rouge">9000</code> and Nginx <code class="language-plaintext highlighter-rouge">sub_filter</code> matches that exact string. So I bound <code class="language-plaintext highlighter-rouge">3348</code>, <code class="language-plaintext highlighter-rouge">6389</code>, <code class="language-plaintext highlighter-rouge">8281</code>, <code class="language-plaintext highlighter-rouge">18083</code>, and the object storage console <code class="language-plaintext highlighter-rouge">9001</code> to <code class="language-plaintext highlighter-rouge">127.0.0.1</code>, kept <code class="language-plaintext highlighter-rouge">9000</code> reachable from the Docker bridge, and stripped an unnecessary <code class="language-plaintext highlighter-rouge">privileged: true</code> from <code class="language-plaintext highlighter-rouge">redis</code>.</li>
+  <li><strong>Stopping containers for good</strong>: stopping an old reverse-tunnel container manually was not enough because <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> still had <code class="language-plaintext highlighter-rouge">restart: always</code>. Any <code class="language-plaintext highlighter-rouge">docker compose up -d</code> would bring it back. Removing the unused service blocks and running <code class="language-plaintext highlighter-rouge">docker compose up -d --remove-orphans</code> also dropped two idle video containers (~900 MB RAM). One media container hung on a zombie child process (<code class="language-plaintext highlighter-rouge">Exited 137</code> after timing out on <code class="language-plaintext highlighter-rouge">SIGTERM</code>), so removing it with <code class="language-plaintext highlighter-rouge">docker rm -f</code> cleared the recreate.</li>
+</ul>
+
+<h2 id="4-druid-idle-errors-jwt-rotation-holiday-tables-and-log-caps">4. Druid idle errors, JWT rotation, holiday tables, and log caps</h2>
+
+<p>Even with zero users logged in, the Spring Boot error log grew by 8 MB to 9 MB a day because Druid printed <code class="language-plaintext highlighter-rouge">discard long time none received connection</code> every 60 seconds. Adding <code class="language-plaintext highlighter-rouge">keepAlive: true</code> in <code class="language-plaintext highlighter-rouge">application-druid.yml</code> and setting <code class="language-plaintext highlighter-rouge">JAVA_TOOL_OPTIONS</code> in Compose fixed the idle check without overwriting the container’s encrypted agent <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">environment</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">JAVA_TOOL_OPTIONS=-Xms512m -Xmx2048m -Ddruid.mysql.usePingMethod=false</span>
+</code></pre></div></div>
+
+<p>Two small surprises showed up while verifying the backend configs. Rotating the default weak <code class="language-plaintext highlighter-rouge">token.secret</code> immediately triggered <code class="language-plaintext highlighter-rouge">SignatureException</code> every 30 seconds in logs from an already open browser tab until that tab logged in again, which confirmed the new key was active. Also, the app’s built-in holiday schedule table pulls Chinese public holidays, so running it outside China requires keeping every alarm rule on an “every day” schedule instead of workday/holiday filters.</p>
+
+<p>To keep a 256 GB NVMe drive from filling up over months of uptime, I stacked four log caps across the host:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">journald</code> capped at <code class="language-plaintext highlighter-rouge">SystemMaxUse=500M</code>.</li>
+  <li>Daily <code class="language-plaintext highlighter-rouge">logrotate</code> (<code class="language-plaintext highlighter-rouge">copytruncate</code>, 14 days, compressed) on mounted Nginx logs.</li>
+  <li>Global <code class="language-plaintext highlighter-rouge">/etc/docker/daemon.json</code> <code class="language-plaintext highlighter-rouge">json-file</code> limits (<code class="language-plaintext highlighter-rouge">50m</code> by <code class="language-plaintext highlighter-rouge">3</code> files) matching the Compose service limits.</li>
+  <li><code class="language-plaintext highlighter-rouge">logback.xml</code> updated to <code class="language-plaintext highlighter-rouge">.log.gz</code> rotation with <code class="language-plaintext highlighter-rouge">totalSizeCap</code> (<code class="language-plaintext highlighter-rouge">1GB</code> for info/error, <code class="language-plaintext highlighter-rouge">200MB</code> for user logs), plus disabling <code class="language-plaintext highlighter-rouge">spring.devtools.restart</code>.</li>
+</ol>
+
+<h2 id="5-ufw-rules-for-containers-host-cleanup-and-rolling-backups">5. UFW rules for containers, host cleanup, and rolling backups</h2>
+
+<p>Ubuntu shipped with <code class="language-plaintext highlighter-rouge">ufw</code> off. Before enabling it, one rule is critical whenever containers on a custom bridge (<code class="language-plaintext highlighter-rouge">172.20.0.0/24</code>) talk to host services (like a local ASR server on <code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code> or object storage on the host IP):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ufw default deny incoming
+<span class="nb">sudo </span>ufw default allow outgoing
+<span class="nb">sudo </span>ufw allow 22/tcp
+<span class="nb">sudo </span>ufw allow <span class="k">in </span>on tailscale0
+<span class="nb">sudo </span>ufw allow from 172.20.0.0/24
+<span class="nb">sudo </span>ufw allow 1003:1005/tcp
+<span class="nb">sudo </span>ufw allow 1883/tcp
+<span class="nb">sudo </span>ufw allow 9005/tcp
+<span class="nb">sudo </span>ufw allow 9010/tcp
+<span class="nb">sudo </span>ufw <span class="nt">--force</span> <span class="nb">enable</span>
+</code></pre></div></div>
+
+<p>Without <code class="language-plaintext highlighter-rouge">allow from 172.20.0.0/24</code>, UFW drops container-to-host packets. I also disabled <code class="language-plaintext highlighter-rouge">cups</code>, <code class="language-plaintext highlighter-rouge">cups-browsed</code>, and <code class="language-plaintext highlighter-rouge">ModemManager</code>, added the ops user to the <code class="language-plaintext highlighter-rouge">docker</code> group, removed old unused container tarballs and retired model directories, and scheduled a <code class="language-plaintext highlighter-rouge">03:15</code> cron job that runs <code class="language-plaintext highlighter-rouge">mysqldump --single-transaction</code>, packs the Compose/Nginx/YAML configs, and prunes backups older than 14 days:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">"</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-type</span> f <span class="se">\</span>
+  <span class="se">\(</span> <span class="nt">-name</span> <span class="s2">"db-*.sql.gz"</span> <span class="nt">-o</span> <span class="nt">-name</span> <span class="s2">"configs-*.tar.gz"</span> <span class="se">\)</span> <span class="se">\</span>
+  <span class="nt">-mtime</span> +14 <span class="nt">-delete</span>
+</code></pre></div></div>
+
+<h2 id="before-and-after-on-the-live-box">Before and after on the live box</h2>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Metric or check</th>
+      <th>Before</th>
+      <th>After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Root NVMe usage (233 GB)</td>
+      <td>41 GB used (19%, 181 GB free)</td>
+      <td>34 GB used (15%, 188 GB free)</td>
+    </tr>
+    <tr>
+      <td>Running containers</td>
+      <td>9 (including idle video &amp; tunnel)</td>
+      <td>6 core services only</td>
+    </tr>
+    <tr>
+      <td>Druid idle errors in log</td>
+      <td>8 to 9 MB/day</td>
+      <td>0 after restart</td>
+    </tr>
+    <tr>
+      <td>Public <code class="language-plaintext highlighter-rouge">/api/druid/</code> and Swagger</td>
+      <td>HTTP <code class="language-plaintext highlighter-rouge">200</code> (no auth)</td>
+      <td>HTTP <code class="language-plaintext highlighter-rouge">403</code></td>
+    </tr>
+    <tr>
+      <td>Host firewall (<code class="language-plaintext highlighter-rouge">ufw</code>)</td>
+      <td>Disabled</td>
+      <td>Enabled with bridge allow rule</td>
+    </tr>
+    <tr>
+      <td>Daily backup test run</td>
+      <td>None</td>
+      <td><code class="language-plaintext highlighter-rouge">200 KB</code> SQL + <code class="language-plaintext highlighter-rouge">32 KB</code> config <code class="language-plaintext highlighter-rouge">.tar.gz</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-lan-packet-captures-static-ip-and-power-recovery">1. LAN packet captures, static IP, and power recovery</a></li><li><a href="#2-fixing-https-mixed-content-and-wss-without-rebuilding-the-app">2. Fixing HTTPS mixed content and WSS without rebuilding the app</a></li><li><a href="#3-locking-down-exposed-endpoints-and-docker-compose-traps">3. Locking down exposed endpoints and Docker Compose traps</a></li><li><a href="#4-druid-idle-errors-jwt-rotation-holiday-tables-and-log-caps">4. Druid idle errors, JWT rotation, holiday tables, and log caps</a></li><li><a href="#5-ufw-rules-for-containers-host-cleanup-and-rolling-backups">5. UFW rules for containers, host cleanup, and rolling backups</a></li><li><a href="#before-and-after-on-the-live-box">Before and after on the live box</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/10/closed-alarm-platform-gateway-fixes/">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</a></li><li><a href="/2026/12/10/malay-asr-round-two/">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</a></li><li><a href="/2026/12/09/cpu-offline-malay-asr-tuning/">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/07/study-kit-keepalive-update/">
+      <span class="more-label">Previous · Study Kit</span>
+      <span class="more-title">Study Kit 1.20 and 1.21: background keepalive and update notices</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/09/cpu-offline-malay-asr-tuning/">
+      <span class="more-label">Next · Server Ops</span>
+      <span class="more-title">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

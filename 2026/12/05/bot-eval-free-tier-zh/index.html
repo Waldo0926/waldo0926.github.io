@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>在免费额度上准备 1000 道评测题 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="在免费额度上准备 1000 道评测题" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="问答机器人的评测题从 50 道加到大约 1000 道，记录出题时的检查、评测和线上机器人怎么分 Groq 免费额度，以及每天 token 上限带来的改动" />
+<meta property="og:description" content="问答机器人的评测题从 50 道加到大约 1000 道，记录出题时的检查、评测和线上机器人怎么分 Groq 免费额度，以及每天 token 上限带来的改动" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/bot-eval-free-tier-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-05T15:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/bot-eval-free-tier-zh.png" />
+<meta property="twitter:title" content="在免费额度上准备 1000 道评测题" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-05T15:00:00+08:00","datePublished":"2026-12-05T15:00:00+08:00","description":"问答机器人的评测题从 50 道加到大约 1000 道，记录出题时的检查、评测和线上机器人怎么分 Groq 免费额度，以及每天 token 上限带来的改动","headline":"在免费额度上准备 1000 道评测题","image":"https://blog.secureview.tech/assets/og/bot-eval-free-tier-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/05/bot-eval-free-tier/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/05/bot-eval-free-tier/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">在免费额度上准备 1000 道评测题</h1><p class="lede">问答机器人的评测题从 50 道加到大约 1000 道，<wbr>记录出题时的检查、<wbr>评测和线上机器人怎么分 Groq 免费额度，<wbr>以及每天 token 上限带来的改动</p>
+    <div class="post-meta">
+      <time datetime="2026-12-05T15:00:00+08:00">5 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 6 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-05</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/05/bot-eval-free-tier/">English</a>
+        <a href="/2026/12/05/bot-eval-free-tier-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>问答机器人的 RAG 模式可以换不同的免费模型，想知道哪个更好，就要跑评测。之前的评测题是我手写的 50 道，放在 <code class="language-plaintext highlighter-rouge">eval/questions.jsonl</code>，结果在 <code class="language-plaintext highlighter-rouge">docs/EVAL.md</code>。这篇记录把题目加到大约 1000 道的过程，评测结果还没出来。</p>
+
+<h2 id="50-道题不够用">50 道题不够用</h2>
+
+<p>50 道题算出来的正确率，95% 置信区间大约有 25 个百分点宽。两个模型差个十几分，也说不清是模型真的有差别，还是刚好抽到的题不一样。题目到 1000 道左右，区间可以缩到 6 个百分点上下。</p>
+
+<p>一千道题手写不现实，所以加了 <code class="language-plaintext highlighter-rouge">eval-generate</code>（<code class="language-plaintext highlighter-rouge">wxbot/evalgen.py</code>），让模型从机器人回答时用的资料里出题。</p>
+
+<h2 id="用-eval-generate-出题">用 <code class="language-plaintext highlighter-rouge">eval-generate</code> 出题</h2>
+
+<p>资料来源有四种：带链接的已教问答，马莫百科的公众号文章，Hub 的 FAQ，以及固定抽样的 400 个 Hub 页面（马来西亚 270 个，通用 130 个）。每份资料出两道题，问法要像学生或家长在微信里打字，可以中英混着写。资料的链接就是这道题的期望链接，参考要点也从这份资料里摘。</p>
+
+<p>另外还出了大约 120 道机器人答不了、应该转人工的题，比如问自己的申请进度、问别的大学、问对某个老师的看法。</p>
+
+<p>出题用的模型是 <code class="language-plaintext highlighter-rouge">openai/gpt-oss-120b</code>，不在要比较的模型里面。生成的题目放在 <code class="language-plaintext highlighter-rouge">data/eval/questions-big.jsonl</code>，前面是原来手写的 50 道，后面从 <code class="language-plaintext highlighter-rouge">g0001</code> 开始是生成的，每道都带 <code class="language-plaintext highlighter-rouge">from</code> 字段，写明出自哪份资料，方便以后按来源拆开看分数。</p>
+
+<h2 id="出题时的几项检查">出题时的几项检查</h2>
+
+<p>模型自己出题，很容易出得太简单，或者出错。现在有三项检查：</p>
+
+<ol>
+  <li>参考要点必须从资料原文一字不差地摘，程序会核对原文里确实有这一段，跟 RAG 回答检查摘句的做法一样。第一次试的时候，模型给一个页面写了“国际学生没有马来语课”，但那个页面的表格里其实列了国际学生要上的马来语课。对不上原文的要点直接丢掉，丢完一个要点都不剩的题也一起丢掉</li>
+  <li>问题跟资料标题太像（字符对重合超过 80%），或者照抄了已教问答的问法，就丢掉。这种题机器人靠字面匹配就能答对，测不出什么</li>
+  <li>跟已经留下的题几乎一样的（相似度超过 0.85）也丢掉</li>
+</ol>
+
+<p>出题也会被每天的额度打断，所以每份资料做完就写进进度文件，停了再跑会接着做。</p>
+
+<h2 id="评测和线上机器人共用额度">评测和线上机器人共用额度</h2>
+
+<p>线上机器人和评测用的是同一个 Groq 免费账号。免费额度是每个模型每天 1000 次请求，每分钟 8000 token。评测一直跑的话，同学来问问题时额度可能已经用完，模型返回 429，问题就只能转给我。</p>
+
+<p>所以评测对线上机器人在用的那个模型，会留出每天 300 次请求和每分钟 4000 token，用到这条线就停下来等（<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_RESERVE</code>、<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_TOKEN_RESERVE</code>）。其他模型只留 20 次请求。</p>
+
+<p>另外两处跟长时间运行有关：</p>
+
+<ul>
+  <li>每做完一道题就写进 <code class="language-plaintext highlighter-rouge">data/eval/progress/&lt;名字&gt;.jsonl</code>，同名的评测停了再跑会接着来，加 <code class="language-plaintext highlighter-rouge">--fresh</code> 才从头开始</li>
+  <li>遇到 429 不算答错，按服务商给的等待时间等完再问一次。以前 429 会被记成没回答，免费额度下跑长评测的话，分数会被拉低很多</li>
+</ul>
+
+<p>这种评测要跑好几天，所以不用 <code class="language-plaintext highlighter-rouge">--pipe --wait</code>，而是在 VPS 上用 <code class="language-plaintext highlighter-rouge">systemd-run --unit=wxbot-eval-qwen</code> 起一个后台单元，用 <code class="language-plaintext highlighter-rouge">journalctl</code> 看进度。</p>
+
+<h2 id="每天的-token-上限">每天的 token 上限</h2>
+
+<p>上面这些做完以后，出题第一天就碰到了 Groq 另一条限制：每个模型每天最多 20 万 token。这个数在返回头里看不到，要到用完了才知道。如果在线上机器人用的模型上跑评测，就会把它当天的额度用光。</p>
+
+<p>现在评测每次调用模型都会记到 <code class="language-plaintext highlighter-rouge">data/eval/tokens.jsonl</code>，自己算当天用了多少。线上机器人用的模型，评测每天最多用 12 万（<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_LIVE_DAILY_TOKENS</code>），其他模型最多 19 万（<code class="language-plaintext highlighter-rouge">WXBOT_EVAL_DAILY_TOKENS</code>）。留 8 万给线上，是看了机器人的用量：平时一天大约 1 万，最多的一天是迎新那天，57740。</p>
+
+<p>一次 RAG 回答大约 1500 token，算下来一个模型一天只能测 80 道左右，1000 道全跑完要将近两周。所以加了 <code class="language-plaintext highlighter-rouge">--sample N</code>，只跑固定随机抽出的 N 道题。抽题按题目 id 的哈希排序，每次运行抽到的都一样，N 调大时原来那些题也还在里面，进度文件里已经问过的不会再问。规则模式和基线不调用模型，可以直接跑全部题目。</p>
+
+<h2 id="裁判和人工标注">裁判和人工标注</h2>
+
+<p>回答对不对由裁判模型对照参考要点打 0 或 1。现在裁判可以换成推理模型，<code class="language-plaintext highlighter-rouge">WXBOT_JUDGE_MAX_TOKENS</code> 和 <code class="language-plaintext highlighter-rouge">WXBOT_JUDGE_EXTRA</code> 用来调 token 上限和推理参数。</p>
+
+<p>出题和裁判现在都是 <code class="language-plaintext highlighter-rouge">gpt-oss-120b</code>，这是个问题，同一个模型出的题再由它自己判，可能会偏向它自己的说法。所以加了 <code class="language-plaintext highlighter-rouge">label-export</code> 和 <code class="language-plaintext highlighter-rouge">label-import</code>：把一次评测导出成表格，我手动打分，再导回去，报告里会显示裁判和人工打分的一致率和 Cohen’s kappa。kappa 会扣掉碰巧一致的部分，比单看一致率更能说明问题。</p>
+
+<p>还有几项跟评测本身有关的改动：</p>
+
+<ul>
+  <li>评测默认不走 Tavily 官网搜索和 AI 生活回答，加 <code class="language-plaintext highlighter-rouge">--web</code> 才走。之前开着这两层时，评测题会被存进线上知识库</li>
+  <li><code class="language-plaintext highlighter-rouge">--baseline</code> 只回检索第一名的链接，不用规则也不用模型，作为其他结果的下限。这个做法参考了 Tian 等人 IJCAI 2023 的论文，那篇里一个简单的基线比原本要比较的方法表现还好</li>
+  <li><code class="language-plaintext highlighter-rouge">--variants</code> 把题目换说法再问一遍，看换了说法还能不能给出正确链接，换法跟<a href="/2026/12/05/bot-misses-export-zh/">上一篇</a>的蜕变测试一样</li>
+  <li><code class="language-plaintext highlighter-rouge">eval-diff</code> 逐题对比两次评测，看哪些题一个答对了另一个没答对</li>
+</ul>
+
+<p>这些改动在 wechat-bot 的 #105、#108、#109 和 #110，评测的具体用法写在运维手册第 10、11 节。评测要按每天的额度慢慢跑，等有了几个模型的结果再写一篇对比。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#50-道题不够用">50 道题不够用</a></li><li><a href="#用-eval-generate-出题">用 eval-generate 出题</a></li><li><a href="#出题时的几项检查">出题时的几项检查</a></li><li><a href="#评测和线上机器人共用额度">评测和线上机器人共用额度</a></li><li><a href="#每天的-token-上限">每天的 token 上限</a></li><li><a href="#裁判和人工标注">裁判和人工标注</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/07/bot-quote-rag-73-to-83-zh/">把原文摘录 RAG 从 73% 优化到 83% 的四轮改动</a></li><li><a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">在 4 秒预算内塞进提前检索和远程 GPU 重排</a></li><li><a href="/2026/12/06/bot-eval-six-fixes-zh/">1,208 道评测题跑出来的六个问题和修法</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/05/bot-misses-export-zh/">
+      <span class="more-label">上一篇 · Q&A bot</span>
+      <span class="more-title">看完 225 条未命中记录后修掉的几个问题</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/05/shared-gpu-isolated-stack-zh/">
+      <span class="more-label">下一篇 · Homelab</span>
+      <span class="more-title">在一台共享的 20GB 显存主机上，把个人大模型、隧道和异地备份隔离开</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

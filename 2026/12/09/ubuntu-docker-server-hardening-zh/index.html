@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：抓包定位局域网怪问题、静态 IP 与手动 DNS、Nginx sub_filter 无源码适配 HTTPS/WSS、消除 Druid 报错、Docker 端口边界，以及配 UFW 时放行容器网桥" />
+<meta property="og:description" content="记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：抓包定位局域网怪问题、静态 IP 与手动 DNS、Nginx sub_filter 无源码适配 HTTPS/WSS、消除 Druid 报错、Docker 端口边界，以及配 UFW 时放行容器网桥" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-09T11:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening-zh.png" />
+<meta property="twitter:title" content="本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-09T11:30:00+08:00","datePublished":"2026-12-09T11:30:00+08:00","description":"记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：抓包定位局域网怪问题、静态 IP 与手动 DNS、Nginx sub_filter 无源码适配 HTTPS/WSS、消除 Druid 报错、Docker 端口边界，以及配 UFW 时放行容器网桥","headline":"本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW","image":"https://blog.secureview.tech/assets/og/ubuntu-docker-server-hardening-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/09/ubuntu-docker-server-hardening/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/09/ubuntu-docker-server-hardening/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">本地 Ubuntu Docker 服务器排障和加固：<wbr>静态网段、<wbr>Nginx 改写、<wbr>Druid 和 UFW</h1><p class="lede">记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：<wbr>抓包定位局域网怪问题、<wbr>静态 IP 与手动 DNS、<wbr>Nginx sub_filter 无源码适配 HTTPS/WSS、<wbr>消除 Druid 报错、<wbr>Docker 端口边界，<wbr>以及配 UFW 时放行容器网桥</p>
+    <div class="post-meta">
+      <time datetime="2026-12-09T11:30:00+08:00">9 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 12 分钟</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/09/ubuntu-docker-server-hardening/">English</a>
+        <a href="/2026/12/09/ubuntu-docker-server-hardening-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>这两天整理了一台跑在本地路由器后面的 Ubuntu 服务器，上面用 Docker Compose 起了一套服务（<code class="language-plaintext highlighter-rouge">nginx</code>、<code class="language-plaintext highlighter-rouge">mysql</code>、<code class="language-plaintext highlighter-rouge">redis</code>、MQTT 代理、对象存储和 Spring Boot 后端），外网通过 Cloudflare Tunnel 访问。</p>
+
+<p>在桌面环境测试时一切正常，一遇到路由器重启或者从外网 HTTPS 域名打开页面，问题就全暴露出来了。下面记一下两天里查出的具体根因和重启后依然稳定的改动。</p>
+
+<h2 id="1-局域网抓包排错静态-ip-和来电自启">1. 局域网抓包排错、静态 IP 和来电自启</h2>
+
+<p>第一次整片掉线是路由器重启引起的。<code class="language-plaintext highlighter-rouge">NetworkManager</code> 连续发了三次 DHCP 请求都返回 <code class="language-plaintext highlighter-rouge">state changed no lease</code>，网卡丢了 <code class="language-plaintext highlighter-rouge">10.10.0.10</code> 整整 11 分钟，局域网里的终端全部离线。</p>
+
+<p>把网卡改成静态 IP（<code class="language-plaintext highlighter-rouge">10.10.0.10/24</code>，网关 <code class="language-plaintext highlighter-rouge">10.10.0.1</code>），再把路由器 DHCP 地址池缩到 <code class="language-plaintext highlighter-rouge">.120</code> 到 <code class="language-plaintext highlighter-rouge">.249</code>，避开服务器和固定设备段之后，路由器再重启也不会影响局部闭环。改完紧接着发现 <code class="language-plaintext highlighter-rouge">getent hosts</code> 解析不了域名，因为手动模式默认没配 DNS，用 <code class="language-plaintext highlighter-rouge">nmcli</code> 补上 <code class="language-plaintext highlighter-rouge">8.8.8.8</code> 和 <code class="language-plaintext highlighter-rouge">1.1.1.1</code> 并关掉自动 DNS 覆盖后恢复正常。</p>
+
+<p>接着在网卡上用 <code class="language-plaintext highlighter-rouge">tcpdump</code> 结合中间件日志，排掉了三个很像服务端故障的设备问题：</p>
+
+<ul>
+  <li>有一台设备能正常 <code class="language-plaintext highlighter-rouge">ping</code> 通，但在后台始终显示离线。抓包发现它从来没往 <code class="language-plaintext highlighter-rouge">1005</code> 端口发过包，每 12 秒看门狗重启一次，核对设备配网页面才发现目标 HTTP 地址多打了一位数字。</li>
+  <li>另一台设备一直在广播找旧测试网段网关的 ARP（<code class="language-plaintext highlighter-rouge">who-has</code>），现场重写静态 IP 并清掉主机上的 <code class="language-plaintext highlighter-rouge">FAILED</code> ARP 缓存后彻底消失。</li>
+  <li>MQTT 这边，上下线回调全报 <code class="language-plaintext highlighter-rouge">404</code> 是因为中间件 Webhook URL 少了一级路径前缀；另一台设备无法上线，最后查出是设备端 ClientID 前缀填错了。</li>
+</ul>
+
+<p>硬件是一台 Dell 小主机，为了防断电和系统自己睡死，在 sysfs 打开了来电自动开机，并把四个休眠目标全部 mask 掉：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo </span>On | <span class="nb">sudo tee</span> /sys/class/firmware-attributes/dell-wmi-sysman/attributes/AcPwrRcvry/current_value
+<span class="nb">sudo </span>systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+</code></pre></div></div>
+
+<h2 id="2-不改源码适配-https-混合内容和-wss">2. 不改源码适配 HTTPS 混合内容和 WSS</h2>
+
+<p>内网访问 <code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code> 时，3D 模型和实时 WebSocket 都正常。换成 Cloudflare Tunnel 的 <code class="language-plaintext highlighter-rouge">https://demo.example.com</code> 后页面直接报错，因为后端 JSON 返回了写死的 <code class="language-plaintext highlighter-rouge">http://10.10.0.10:9005</code>，前端代码也写死了 <code class="language-plaintext highlighter-rouge">ws://</code>。</p>
+
+<p>手头没有后端源码可以重新编译，只能在静态前端 JS 里加上按 <code class="language-plaintext highlighter-rouge">location.protocol</code> 自适应 <code class="language-plaintext highlighter-rouge">wss://</code> 的小补丁，再在 Nginx 层用 <code class="language-plaintext highlighter-rouge">map</code> 配合 <code class="language-plaintext highlighter-rouge">sub_filter</code> 做动态改写。识别 <code class="language-plaintext highlighter-rouge">X-Forwarded-Proto</code> 和 <code class="language-plaintext highlighter-rouge">Host</code> 后，内网继续拿 <code class="language-plaintext highlighter-rouge">http://</code> 和 <code class="language-plaintext highlighter-rouge">9005</code>，公网 HTTPS 拿到 <code class="language-plaintext highlighter-rouge">https://</code> 和 <code class="language-plaintext highlighter-rouge">443</code>：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">map</span> <span class="nv">$http_x_forwarded_proto</span> <span class="nv">$client_proto</span> <span class="p">{</span>
+    <span class="kn">default</span> <span class="nv">$scheme</span><span class="p">;</span>
+    <span class="kn">https</span>   <span class="s">https</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">map</span> <span class="s">"</span><span class="nv">$http_x_forwarded_proto</span><span class="p">:</span><span class="nv">$http_host</span><span class="s">"</span> <span class="nv">$client_ws_port</span> <span class="p">{</span>
+    <span class="kn">default</span>           <span class="mi">9005</span><span class="p">;</span>
+    <span class="kn">~^https:</span>          <span class="mi">443</span><span class="p">;</span>
+    <span class="kn">~^http:[^:]+</span>$     <span class="mi">80</span><span class="p">;</span>
+    <span class="kn">~^:[^:]+</span>$         <span class="mi">80</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>在 <code class="language-plaintext highlighter-rouge">/api/</code> 代理里把 <code class="language-plaintext highlighter-rouge">Accept-Encoding</code> 置空，Nginx 才能替换上游压缩前的 JSON；同时给 WebSocket 代理补上 <code class="language-plaintext highlighter-rouge">proxy_http_version 1.1</code> 和 <code class="language-plaintext highlighter-rouge">3600s</code> 超时，避免长连接每分钟被断开：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">proxy_set_header</span> <span class="s">Accept-Encoding</span> <span class="s">""</span><span class="p">;</span>
+<span class="k">sub_filter_types</span> <span class="nc">application/json</span> <span class="nc">text/plain</span><span class="p">;</span>
+<span class="k">sub_filter_once</span> <span class="no">off</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'http://10.10.0.10:9005'</span> <span class="s">'</span><span class="nv">$client_proto</span><span class="p">:</span><span class="n">//</span><span class="nv">$http_host</span><span class="s">'</span><span class="p">;</span>
+<span class="k">sub_filter</span> <span class="s">'"host":"10.10.0.10","port":"9005"'</span> <span class="s">'"host":"</span><span class="nv">$host</span><span class="s">","port":"</span><span class="nv">$client_ws_port</span><span class="s">"'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>顺手还把公开 <code class="language-plaintext highlighter-rouge">/audio/</code> 目录下残留的一份手工备份 WAV 移进了归档目录，并补建了每晚清理任务找不到的缺失录音目录，消掉定时任务报错。</p>
+
+<h2 id="3-收敛公网管理路径和-docker-编排隐蔽坑">3. 收敛公网管理路径和 Docker 编排隐蔽坑</h2>
+
+<p>对照 <code class="language-plaintext highlighter-rouge">ss -tulnp</code>、<code class="language-plaintext highlighter-rouge">docker-compose.yml</code> 和接口路径查了一遍，修掉几处容易遗漏的问题：</p>
+
+<ul>
+  <li><strong>公网暴露 Druid 和 Swagger</strong>：<code class="language-plaintext highlighter-rouge">9005</code> 下的 <code class="language-plaintext highlighter-rouge">/api/druid/index.html</code>、<code class="language-plaintext highlighter-rouge">/api/swagger-ui.html</code> 和 <code class="language-plaintext highlighter-rouge">/api/v2/api-docs</code> 无鉴权直接返回 <code class="language-plaintext highlighter-rouge">200</code>。Nginx 层直接对这些前缀返回 <code class="language-plaintext highlighter-rouge">403</code>，后端配置文件同步关闭，做成双保险。</li>
+  <li><strong>目录浏览和废弃端口</strong>：<code class="language-plaintext highlighter-rouge">9010</code> 文件站开着 <code class="language-plaintext highlighter-rouge">autoindex on</code>，另外 <code class="language-plaintext highlighter-rouge">9006</code> 到 <code class="language-plaintext highlighter-rouge">9012</code> 有 5 个废弃反代端口一直超时或重置连接。关掉目录浏览、删掉废弃 <code class="language-plaintext highlighter-rouge">server</code> 块、加上 <code class="language-plaintext highlighter-rouge">server_tokens off</code>，同时给 <code class="language-plaintext highlighter-rouge">/index.html</code> 加 <code class="language-plaintext highlighter-rouge">no-cache</code>、<code class="language-plaintext highlighter-rouge">/static/</code> 和 <code class="language-plaintext highlighter-rouge">/mapmodel/</code> 加 7 天缓存，删掉和 <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Origin: *</code> 冲突的 <code class="language-plaintext highlighter-rouge">Access-Control-Allow-Credentials: true</code>。</li>
+  <li><strong>时区挂载拼写错误</strong>：Compose 里有四处把 <code class="language-plaintext highlighter-rouge">/etc/localtime</code> 拼成了 <code class="language-plaintext highlighter-rouge">locamtime</code> 或 <code class="language-plaintext highlighter-rouge">/ect/localtime</code>，导致容器日志时间错位，改成 <code class="language-plaintext highlighter-rouge">/etc/localtime:ro</code> 并重建才统一回东八区。</li>
+  <li><strong>端口收口边界</strong>：不能把所有端口一刀切全绑 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>。后端代码通过宿主机 IP 访问对象存储 <code class="language-plaintext highlighter-rouge">9000</code> 端口（且 Nginx <code class="language-plaintext highlighter-rouge">sub_filter</code> 也精确匹配这个地址），如果收口 <code class="language-plaintext highlighter-rouge">9000</code> 会导致上传和模型读取失败。最后只把 <code class="language-plaintext highlighter-rouge">3348</code>、<code class="language-plaintext highlighter-rouge">6389</code>、<code class="language-plaintext highlighter-rouge">8281</code>、<code class="language-plaintext highlighter-rouge">18083</code> 和对象存储控制台 <code class="language-plaintext highlighter-rouge">9001</code> 绑到 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>，保留 <code class="language-plaintext highlighter-rouge">9000</code> 给内网和容器网桥，并去掉 <code class="language-plaintext highlighter-rouge">redis</code> 多余的 <code class="language-plaintext highlighter-rouge">privileged: true</code>。</li>
+  <li><strong>防容器复活和僵尸进程清理</strong>：之前手工停过一个废弃隧道容器，但 <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> 里还写着 <code class="language-plaintext highlighter-rouge">restart: always</code>，只要跑一次 <code class="language-plaintext highlighter-rouge">docker compose up -d</code> 就会自动复活。把无用服务块从 Compose 删掉，并用 <code class="language-plaintext highlighter-rouge">--remove-orphans</code> 重建后，顺带下线两个闲置视频容器，省出约 900 MB 内存。其中旧流媒体容器遇到僵尸子进程卡住 <code class="language-plaintext highlighter-rouge">SIGTERM</code> 超时退出成 <code class="language-plaintext highlighter-rouge">Exited 137</code>，用 <code class="language-plaintext highlighter-rouge">docker rm -f</code> 清掉就顺利完成重建。</li>
+</ul>
+
+<h2 id="4-消掉-druid-报错jwt-轮换现象和多层日志封顶">4. 消掉 Druid 报错、JWT 轮换现象和多层日志封顶</h2>
+
+<p>后台没人登录的时候，Spring Boot 的 <code class="language-plaintext highlighter-rouge">sys-error.log</code> 每天也能涨 8 MB 到 9 MB，全是 Druid 每分钟整点刷的 <code class="language-plaintext highlighter-rouge">discard long time none received connection</code>。在 <code class="language-plaintext highlighter-rouge">application-druid.yml</code> 加 <code class="language-plaintext highlighter-rouge">keepAlive: true</code>，并在 Compose 里加 <code class="language-plaintext highlighter-rouge">JAVA_TOOL_OPTIONS</code> 传堆上限和 ping 参数（不覆盖镜像自带加密 agent 的 <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code>），重启后这类报错直接归零：</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">environment</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">JAVA_TOOL_OPTIONS=-Xms512m -Xmx2048m -Ddruid.mysql.usePingMethod=false</span>
+</code></pre></div></div>
+
+<p>查配置时还遇到两个值得留意的点：一是把默认的弱 <code class="language-plaintext highlighter-rouge">token.secret</code> 换成强随机串后，没刷新的旧浏览器标签每 30 秒会触发一次预期的 <code class="language-plaintext highlighter-rouge">SignatureException</code>，重新登录一下就行；二是这套系统内置节假日表拉取的是中国法定节假日，在海外部署如果启用“仅工作日/节假日”排班会错位，规则策略必须固定选“每天”。</p>
+
+<p>为了防止 256 GB 的 SSD 长期运行被日志写满，一共做了四层封顶：</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">journald</code> 配置 <code class="language-plaintext highlighter-rouge">SystemMaxUse=500M</code>。</li>
+  <li>挂载出来的 Nginx 日志配每日 <code class="language-plaintext highlighter-rouge">logrotate</code>（保留 14 天、压缩、<code class="language-plaintext highlighter-rouge">copytruncate</code>）。</li>
+  <li>写入全局 <code class="language-plaintext highlighter-rouge">/etc/docker/daemon.json</code> 限制 <code class="language-plaintext highlighter-rouge">json-file</code>（<code class="language-plaintext highlighter-rouge">50m</code> × 3 份），和 Compose 保持一致。</li>
+  <li>修改 <code class="language-plaintext highlighter-rouge">logback.xml</code> 开启 <code class="language-plaintext highlighter-rouge">.log.gz</code> 压缩并加 <code class="language-plaintext highlighter-rouge">totalSizeCap</code>（<code class="language-plaintext highlighter-rouge">1GB</code> / <code class="language-plaintext highlighter-rouge">200MB</code>），顺便关掉 <code class="language-plaintext highlighter-rouge">spring.devtools.restart</code>。</li>
+</ol>
+
+<h2 id="5-开-ufw-时放行容器网桥和-14-天滚动备份">5. 开 UFW 时放行容器网桥和 14 天滚动备份</h2>
+
+<p>系统默认没开 <code class="language-plaintext highlighter-rouge">ufw</code>。宿主机上跑着监听在 Docker 自定义网桥 <code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code> 上的本地服务时，开启防火墙前一定要先放行网桥子网：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>ufw default deny incoming
+<span class="nb">sudo </span>ufw default allow outgoing
+<span class="nb">sudo </span>ufw allow 22/tcp
+<span class="nb">sudo </span>ufw allow <span class="k">in </span>on tailscale0
+<span class="nb">sudo </span>ufw allow from 172.20.0.0/24
+<span class="nb">sudo </span>ufw allow 1003:1005/tcp
+<span class="nb">sudo </span>ufw allow 1883/tcp
+<span class="nb">sudo </span>ufw allow 9005/tcp
+<span class="nb">sudo </span>ufw allow 9010/tcp
+<span class="nb">sudo </span>ufw <span class="nt">--force</span> <span class="nb">enable</span>
+</code></pre></div></div>
+
+<p>不加 <code class="language-plaintext highlighter-rouge">allow from 172.20.0.0/24</code> 的话，容器往宿主机网桥 IP 发出的请求会被默认拒绝策略拦掉。最后停掉无用的 <code class="language-plaintext highlighter-rouge">cups</code>、<code class="language-plaintext highlighter-rouge">cups-browsed</code> 和 <code class="language-plaintext highlighter-rouge">ModemManager</code>，把运维账号加进 <code class="language-plaintext highlighter-rouge">docker</code> 组，清掉废弃镜像和模型包，再加一条每天凌晨 <code class="language-plaintext highlighter-rouge">03:15</code> 的定时备份（<code class="language-plaintext highlighter-rouge">mysqldump --single-transaction</code> 加核心配置打包）并用 <code class="language-plaintext highlighter-rouge">find</code> 保留最近 14 天：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="s2">"</span><span class="nv">$BACKUP_DIR</span><span class="s2">"</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-type</span> f <span class="se">\</span>
+  <span class="se">\(</span> <span class="nt">-name</span> <span class="s2">"db-*.sql.gz"</span> <span class="nt">-o</span> <span class="nt">-name</span> <span class="s2">"configs-*.tar.gz"</span> <span class="se">\)</span> <span class="se">\</span>
+  <span class="nt">-mtime</span> +14 <span class="nt">-delete</span>
+</code></pre></div></div>
+
+<h2 id="改动前后实测对比">改动前后实测对比</h2>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>指标或检查项</th>
+      <th>加固前</th>
+      <th>加固后</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>根目录硬盘占用（233 GB）</td>
+      <td>已用 41 GB（19%，余 181 GB）</td>
+      <td>已用 34 GB（15%，余 188 GB）</td>
+    </tr>
+    <tr>
+      <td>运行容器数量</td>
+      <td>9 个（含闲置视频与旧隧道）</td>
+      <td>仅 6 个核心容器</td>
+    </tr>
+    <tr>
+      <td>Druid 每日错误日志</td>
+      <td>每天 8 至 9 MB</td>
+      <td>归零（0 条）</td>
+    </tr>
+    <tr>
+      <td>公网 <code class="language-plaintext highlighter-rouge">/api/druid/</code> 与 Swagger</td>
+      <td>无鉴权返回 <code class="language-plaintext highlighter-rouge">200</code></td>
+      <td>返回 <code class="language-plaintext highlighter-rouge">403</code></td>
+    </tr>
+    <tr>
+      <td>主机防火墙（<code class="language-plaintext highlighter-rouge">ufw</code>）</td>
+      <td>未启用</td>
+      <td>已启用并放行容器网桥</td>
+    </tr>
+    <tr>
+      <td>每日备份试跑体积</td>
+      <td>无自动备份</td>
+      <td>数据库 <code class="language-plaintext highlighter-rouge">200 KB</code> + 配置 <code class="language-plaintext highlighter-rouge">32 KB</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-局域网抓包排错静态-ip-和来电自启">1. 局域网抓包排错、静态 IP 和来电自启</a></li><li><a href="#2-不改源码适配-https-混合内容和-wss">2. 不改源码适配 HTTPS 混合内容和 WSS</a></li><li><a href="#3-收敛公网管理路径和-docker-编排隐蔽坑">3. 收敛公网管理路径和 Docker 编排隐蔽坑</a></li><li><a href="#4-消掉-druid-报错jwt-轮换现象和多层日志封顶">4. 消掉 Druid 报错、JWT 轮换现象和多层日志封顶</a></li><li><a href="#5-开-ufw-时放行容器网桥和-14-天滚动备份">5. 开 UFW 时放行容器网桥和 14 天滚动备份</a></li><li><a href="#改动前后实测对比">改动前后实测对比</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/10/closed-alarm-platform-gateway-fixes-zh/">没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送</a></li><li><a href="/2026/12/10/malay-asr-round-two-zh/">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</a></li><li><a href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/">纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/07/study-kit-keepalive-update-zh/">
+      <span class="more-label">上一篇 · Study Kit</span>
+      <span class="more-title">Study Kit 1.20 和 1.21：后台续期和更新提醒</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/">
+      <span class="more-label">下一篇 · Server Ops</span>
+      <span class="more-title">纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

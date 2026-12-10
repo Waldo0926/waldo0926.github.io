@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="在 20 GB 显存的 RTX 4000 Ada 上测 11 个本地模型，对比延迟、200 题 RAG 评测、官方文档翻译，以及和向量、重排、生图任务共用显存的做法" />
+<meta property="og:description" content="在 20 GB 显存的 RTX 4000 Ada 上测 11 个本地模型，对比延迟、200 题 RAG 评测、官方文档翻译，以及和向量、重排、生图任务共用显存的做法" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/06/rtx4000-11-model-benchmark-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/06/rtx4000-11-model-benchmark-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/rtx4000-11-model-benchmark-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T16:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/rtx4000-11-model-benchmark-zh.png" />
+<meta property="twitter:title" content="在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T16:00:00+08:00","datePublished":"2026-12-06T16:00:00+08:00","description":"在 20 GB 显存的 RTX 4000 Ada 上测 11 个本地模型，对比延迟、200 题 RAG 评测、官方文档翻译，以及和向量、重排、生图任务共用显存的做法","headline":"在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型","image":"https://blog.secureview.tech/assets/og/rtx4000-11-model-benchmark-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/06/rtx4000-11-model-benchmark-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/06/rtx4000-11-model-benchmark-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/06/rtx4000-11-model-benchmark-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/06/rtx4000-11-model-benchmark/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/06/rtx4000-11-model-benchmark/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Homelab</span>
+    </p>
+    <h1 class="display post-title">在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型</h1><p class="lede">在 20 GB 显存的 RTX 4000 Ada 上测 11 个本地模型，<wbr>对比延迟、<wbr>200 题 RAG 评测、<wbr>官方文档翻译，<wbr>以及和向量、<wbr>重排、<wbr>生图任务共用显存的做法</p>
+    <div class="post-meta">
+      <time datetime="2026-12-06T16:00:00+08:00">6 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 9 分钟</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Waldo0926/isolated-local-ai-gateway" rel="noopener external" target="_blank">对应源码</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>资料核对：2026-12-06</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/06/rtx4000-11-model-benchmark/">English</a>
+        <a href="/2026/12/06/rtx4000-11-model-benchmark-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p><a href="/2026/12/05/shared-gpu-isolated-stack-zh/">上一篇工作站记录</a>写完时，后台还在跑 4K 视频，我先放了 <code class="language-plaintext highlighter-rouge">qwen3:14b</code> 和 <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> 在独立的用户级 Ollama（<code class="language-plaintext highlighter-rouge">127.0.0.1:11435</code>）里。显卡空下来之后，我在同一张 20 GB RTX 4000 Ada（约 19.5 GiB 可用，62 GiB 内存）上测了 11 个模型，开启 <code class="language-plaintext highlighter-rouge">OLLAMA_FLASH_ATTENTION=1</code>、<code class="language-plaintext highlighter-rouge">OLLAMA_KV_CACHE_TYPE=q8_0</code> 和 <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE=5m</code>。旧基线跑在 Ollama <code class="language-plaintext highlighter-rouge">0.40.13</code>，2026 年的新模型跑在独立用户态 <code class="language-plaintext highlighter-rouge">0.40.21</code> 上。完整表格在 <code class="language-plaintext highlighter-rouge">docs/benchmarks/rtx-4000-ada-20gb.md</code>。</p>
+
+<h2 id="空闲速度白天主力与夜间主力">空闲速度：白天主力与夜间主力</h2>
+
+<p>短文本延迟统一用两句话的中文高校政策解释（<code class="language-plaintext highlighter-rouge">max_tokens=120</code>，<code class="language-plaintext highlighter-rouge">temperature=0.0</code>，1 次预热加 3 次实测），参数传 <code class="language-plaintext highlighter-rouge">reasoning_effort="none"</code>：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>模型</th>
+      <th>实际内存占用</th>
+      <th>显存 / 内存切分</th>
+      <th style="text-align: right">热启动中位数</th>
+      <th style="text-align: right">吞吐</th>
+      <th>能否和 4K 渲染共存</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MiniCPM5-15B-A2.5B</code>（<code class="language-plaintext highlighter-rouge">Q4_K_M</code>，MoE）</td>
+      <td>9.2 GB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">0.36 s</td>
+      <td style="text-align: right">141.4 tok/s</td>
+      <td>可以（余约 10 GB）</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">glm-4.7-flash</code>（MoE）</td>
+      <td>19 GB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">0.50 s</td>
+      <td style="text-align: right">90.2 tok/s</td>
+      <td>仅独占</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">gemma4:26b</code>（MoE，多模态）</td>
+      <td>约 16.9 GiB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">0.90 s</td>
+      <td style="text-align: right">69.7 tok/s</td>
+      <td>仅独占</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>（多模态）</td>
+      <td>5.5 GB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">1.07 s</td>
+      <td style="text-align: right">52.3 tok/s</td>
+      <td>可以（余约 14 GB）</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">qwen4:35b-a3b</code>（官方 MoE+PLE）</td>
+      <td>共 32 GB</td>
+      <td>56% GPU / 44% 内存</td>
+      <td style="text-align: right">1.68 s</td>
+      <td style="text-align: right">46.5 tok/s</td>
+      <td>仅独占</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">bonsai-2:27b</code>（三值量化）</td>
+      <td>8.0 GB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">1.43 s</td>
+      <td style="text-align: right">35.6 tok/s</td>
+      <td>可以（余约 11 GB）</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">qwen3:14b</code>（旧基线）</td>
+      <td>9.3 GB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">1.57 s</td>
+      <td style="text-align: right">35.1 tok/s</td>
+      <td>可以（余约 10 GB）</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">qwen3.8:27b</code>（稠密）</td>
+      <td>约 15.8 GiB 显存</td>
+      <td>100% GPU</td>
+      <td style="text-align: right">1.80 s</td>
+      <td style="text-align: right">29.4 tok/s</td>
+      <td>仅独占</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>另外还测了三个模型：<code class="language-plaintext highlighter-rouge">qwen2.5:7b</code>（4.6 GB 显存，0.70 s，68.2 tok/s）、<code class="language-plaintext highlighter-rouge">Qwen4-35B-A3B-Uncensored</code>（共 32 GB，2.24 s，53.5 tok/s）和 <code class="language-plaintext highlighter-rouge">inkling-2-mini</code>（16 到 19 GB 显存，2.55 s，62.8 tok/s）。其中 <code class="language-plaintext highlighter-rouge">inkling-2-mini</code> 在 Ollama <code class="language-plaintext highlighter-rouge">0.40.21</code> 上不可用，传入 <code class="language-plaintext highlighter-rouge">reasoning_effort="none"</code> 会返回空的 <code class="language-plaintext highlighter-rouge">content</code>。</p>
+
+<p>跑完之后分工很明确。白天选 <code class="language-plaintext highlighter-rouge">MiniCPM5-15B-A2.5B</code>，占 9.2 GB 显存、141.4 tok/s，留出约 10 GB 给 4K Cycles 渲染；晚上显卡空闲时换 <code class="language-plaintext highlighter-rouge">gemma4:26b</code>，占约 16.9 GiB 显存、69.7 tok/s。</p>
+
+<h2 id="短提示词看不出-gpu-和内存混合层的-prefill-瓶颈">短提示词看不出 GPU 和内存混合层的 prefill 瓶颈</h2>
+
+<p>接着从 1,208 道双语高校问答评测集里抽了 200 题（180 道可答，20 道超纲），开严格原文摘句校验，目标压在 4 秒微信回调窗口内（<code class="language-plaintext highlighter-rouge">WXBOT_LLM_TIMEOUT=8</code>）。每道 RAG 题的上下文约 1,500 token。</p>
+
+<p>第一轮（71% 检索基线）暴露了混合部署的问题。<code class="language-plaintext highlighter-rouge">qwen4:35b-a3b</code> 短提示词能跑 46.5 tok/s（无审查版 53.5 tok/s），但它的 MoE+PLE 层有 44% 落在宿主机内存里，长上下文 prefill 吃内存带宽，两个版本的 P50 都拖到了 3.0 到 3.1 s，超时率 22%，正确链接率只有 38%（69/180）和 43%（78/180）。稠密的 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 超时率更高，达到 34%。完全留在显存里的 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 稳在 P50 1.8 s、超时 2%、正确链接 52%（93/180）。</p>
+
+<p>第二轮在同一份代码上（67% 检索基线）对 180 道可答题做了配对 McNemar 检验：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">gemma4:26b</code>：正确链接 53%（96/180），超纲拒答 75%（15/20），无引用丢弃 0%，不支持摘句 6%，超时 1%，P50/P95 为 1.4 s / 3.0 s（超过 4 秒为 0%）。</li>
+  <li><code class="language-plaintext highlighter-rouge">MiniCPM5-15B-A2.5B</code>：正确链接 52%（93/180），超纲拒答 60%（12/20），不支持摘句 12%，超时 2%，P50/P95 为 1.5 s / 3.3 s（超过 4 秒为 2%）。</li>
+  <li><code class="language-plaintext highlighter-rouge">glm-4.7-flash</code>：正确链接 47%（84/180），超时 9%；<code class="language-plaintext highlighter-rouge">bonsai-2:27b</code> 正确链接 39%（70/180），超时 32%。</li>
+</ul>
+
+<p>配对检验（<code class="language-plaintext highlighter-rouge">N=180</code>）里，<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 对 <code class="language-plaintext highlighter-rouge">glm-4.7-flash</code> 是 16 胜 4 负（<code class="language-plaintext highlighter-rouge">chi2 = 6.05</code>，<code class="language-plaintext highlighter-rouge">p = 0.0139</code>），差异显著。<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 对 <code class="language-plaintext highlighter-rouge">MiniCPM5-15B-A2.5B</code> 链接数是 9 胜 6 负（<code class="language-plaintext highlighter-rouge">p = 0.61</code>），但拒答领先 3 比 0（75% 对 60%），不支持摘句也少了一半（6% 对 12%）。<code class="language-plaintext highlighter-rouge">MiniCPM5-15B-A2.5B</code> 用一半显存（9.2 GB 对 19 GB）对 <code class="language-plaintext highlighter-rouge">glm-4.7-flash</code> 拿到了 14 胜 5 负（<code class="language-plaintext highlighter-rouge">chi2 = 3.37</code>，<code class="language-plaintext highlighter-rouge">p = 0.0665</code>）。</p>
+
+<h2 id="关思考参数和翻译实测">关思考参数和翻译实测</h2>
+
+<p>在 Ollama <code class="language-plaintext highlighter-rouge">0.40+</code> 里，走 <code class="language-plaintext highlighter-rouge">/v1/chat/completions</code> 接口时只在提示词里拼 <code class="language-plaintext highlighter-rouge">/no_think</code> 关不掉思考链。拿 <code class="language-plaintext highlighter-rouge">qwen3:14b</code> 测，加 <code class="language-plaintext highlighter-rouge">/no_think</code> 的热启动中位数是 3.42 s，和默认思考的 3.43 s 一样，改成传 <code class="language-plaintext highlighter-rouge">"reasoning_effort": "none"</code> 才降到 1.57 s（吞吐都是 35.1 tok/s）。</p>
+
+<p>我还用 8 段带术语表保护的官方文档测了翻译。自动化的 <code class="language-plaintext highlighter-rouge">facts_kept</code> 校验拦下了 <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code>（第 8 段凭空编出 13 个课程代码，7/8）和返回空串的 <code class="language-plaintext highlighter-rouge">inkling-2-mini</code>（0/8），但漏掉了语义反转：<code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 用 12.6 s 过了 8/8 自动检查，人工复核才发现它把第 4 段的 <code class="language-plaintext highlighter-rouge">off campus</code> 翻成了 <code class="language-plaintext highlighter-rouge">on campus</code>，第 5 段还漏出英文 <code class="language-plaintext highlighter-rouge">firsthand</code>。只有 <code class="language-plaintext highlighter-rouge">glm-4.7-flash</code>（4.5 s）和 <code class="language-plaintext highlighter-rouge">gemma4:26b</code>（5.0 s）完全没有英文泄漏，<code class="language-plaintext highlighter-rouge">MiniCPM5-15B-A2.5B</code> 最快（2.7 s）且第 4 段最通顺。</p>
+
+<h2 id="多任务共用一张卡的显存回收">多任务共用一张卡的显存回收</h2>
+
+<p>这张 20 GB 显卡还要跑 <code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code>（绑在 <code class="language-plaintext highlighter-rouge">127.0.0.1:11436</code>，提供 <code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code> 向量和 <code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code> 重排），偶尔也会跑 ComfyUI Flux 生图。靠三条规则避免互相挤爆：</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">rag_gpu_server.py</code> 用 fp16 懒加载两个模型，后台线程每 30 秒检查一次空闲时间，超过 <code class="language-plaintext highlighter-rouge">RAG_IDLE_UNLOAD_SECONDS</code>（默认 300 秒）就调 <code class="language-plaintext highlighter-rouge">gc.collect()</code> 和 <code class="language-plaintext highlighter-rouge">torch.cuda.empty_cache()</code> 清空显存，也留了 <code class="language-plaintext highlighter-rouge">POST /unload</code> 方便手动卸载。</li>
+  <li>Ollama 保持 <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE=5m</code> 和 <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_LOADED_MODELS=1</code>，空闲后自动回到 0 GB。</li>
+  <li>ComfyUI 脚本在 <code class="language-plaintext highlighter-rouge">finally</code> 里调 <code class="language-plaintext highlighter-rouge">POST /free</code>（<code class="language-plaintext highlighter-rouge">{"unload_models": true, "free_memory": true}</code>），防止 Flux 任务结束后一直占着约 16 GiB。</li>
+</ol>
+
+<p>不过只要后台在跑 4K 视频扩散任务，整张卡还是会被吃满（走隧道测 <code class="language-plaintext highlighter-rouge">qwen2.5:7b</code> 冷启动 34.2 s，只有 11.4 tok/s）。线上回调链路仍然必须有独立超时和回退，不能只指望这台工作站。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#空闲速度白天主力与夜间主力">空闲速度：白天主力与夜间主力</a></li><li><a href="#短提示词看不出-gpu-和内存混合层的-prefill-瓶颈">短提示词看不出 GPU 和内存混合层的 prefill 瓶颈</a></li><li><a href="#关思考参数和翻译实测">关思考参数和翻译实测</a></li><li><a href="#多任务共用一张卡的显存回收">多任务共用一张卡的显存回收</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/05/shared-gpu-isolated-stack-zh/">在一台共享的 20GB 显存主机上，把个人大模型、隧道和异地备份隔离开</a></li><li><a href="/2026/11/19/ssh-home-servers-zh/">家里 IP 会变时怎么 SSH 回服务器</a></li><li><a href="/2026/11/01/stateful-alerts-zh/">只在状态变化时发的服务器告警</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">
+      <span class="more-label">上一篇 · Q&A bot</span>
+      <span class="more-title">在 4 秒预算内塞进提前检索和远程 GPU 重排</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/06/hub-ssr-dark-mode-design-check-zh/">
+      <span class="more-label">下一篇 · Monash Hub</span>
+      <span class="more-title">Monash Hub 前端整理：SSR 暗色模式、CI 样式检查和热搜词清洗</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

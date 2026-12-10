@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords." />
+<meta property="og:description" content="A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/10/malay-asr-round-two/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/10/malay-asr-round-two/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/malay-asr-round-two.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-10T17:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/malay-asr-round-two.png" />
+<meta property="twitter:title" content="Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-10T17:30:00+08:00","datePublished":"2026-12-10T17:30:00+08:00","description":"A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords.","headline":"Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py","image":"https://blog.secureview.tech/assets/og/malay-asr-round-two.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/10/malay-asr-round-two/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/10/malay-asr-round-two/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/10/malay-asr-round-two/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/10/malay-asr-round-two-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/10/malay-asr-round-two-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</h1><p class="lede">A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-10T17:30:00+08:00">10 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>8 min read</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/10/malay-asr-round-two/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/10/malay-asr-round-two-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>The <a href="/2026/12/09/cpu-offline-malay-asr-tuning/">previous post</a> described the state at noon on 9 Dec: <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> running on CPU with a dual-threshold silence gate and N-best keyword boosting. Over the next day the service went through three more rounds of changes, so the parameter table in that post is out of date. This post covers what happened after.</p>
+
+<p>The server keeps an ops log, <code class="language-plaintext highlighter-rouge">OPS_CHANGELOG.md</code>, with the time, backup path and check result of every change. The times and numbers below come from it.</p>
+
+<h2 id="1-afternoon-false-alarms-wind-and-impacts-became-keywords">1. Afternoon false alarms: wind and impacts became keywords</h2>
+
+<p>Between 14:46 and 14:55 on 9 Dec nobody was talking in the room, but the system raised <code class="language-plaintext highlighter-rouge">tolong</code> and <code class="language-plaintext highlighter-rouge">bodoh</code> a few times, plus a PM10 spike alarm at 14:49.</p>
+
+<p>I pulled the recordings of those alarms (#134 to #139) and ran a spectrum check and an N-best replay. Four problems showed up:</p>
+
+<ul>
+  <li>In #136 and #138 the RMS in the 300 to 3400 Hz speech band was only 0.0097 to 0.0110, while 20 to 250 Hz made up 49% to 54% of the energy. That is wind on the microphone and things hitting the floor. The old gate mostly looked at peak, so one impact was enough to pass <code class="language-plaintext highlighter-rouge">0.025 / 0.09</code>.</li>
+  <li>The keyword boost floor in <code class="language-plaintext highlighter-rouge">select_best_hypothesis()</code> was <code class="language-plaintext highlighter-rouge">0.0015</code>. In a noise segment the blank probability is high, and a 0.15% candidate could still be promoted to a keyword.</li>
+  <li>The streaming path pushed a single-window hit straight to the Java backend, and there was no cooldown after an alarm, so the speaker’s own output could be picked up again.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">funasr_recognition</code> table had an everyday word, <code class="language-plaintext highlighter-rouge">lauk</code> (side dish), switched on. The PM10 growth rule had <code class="language-plaintext highlighter-rouge">trigger_times_threshold=1</code>, so one noisy sample was enough.</li>
+</ul>
+
+<p>I added five checks to <code class="language-plaintext highlighter-rouge">server.py</code>:</p>
+
+<ul>
+  <li>High-pass raised from 100 Hz to 150 Hz.</li>
+  <li>Multi-frame VAD on the 300 to 3400 Hz band: at least 10 consecutive 20 ms frames above 2.6 times a per-device adaptive noise floor.</li>
+  <li>A low-band ratio check: if <code class="language-plaintext highlighter-rouge">sp / (low + sp)</code> is below 0.42, where <code class="language-plaintext highlighter-rouge">low</code> is 20 to 250 Hz, the segment is dropped.</li>
+  <li>Probability floors of <code class="language-plaintext highlighter-rouge">MIN_TRANSCRIPT_PROB=0.08</code>, <code class="language-plaintext highlighter-rouge">MIN_KEYWORD_PROB=0.12</code> and <code class="language-plaintext highlighter-rouge">MAX_EMPTY_FOR_KW=0.25</code>. A streaming hit needs 0.28 in one window, or a hit in two windows in a row.</li>
+  <li>6 seconds of echo cooldown after a keyword alarm.</li>
+</ul>
+
+<p>The forced 0.0015 boost is gone and keyword matching now uses a whole-word regex.</p>
+
+<p>On the database side, <code class="language-plaintext highlighter-rouge">lauk</code> was set to <code class="language-plaintext highlighter-rouge">flag=0</code>, the keyword rule cooldown went from 10 s to 20 s, and the PM10 rule now needs two readings over the limit in a row. Replaying #134 to #139 through <code class="language-plaintext highlighter-rouge">server.transcribe_pcm</code> gave zero false alarms.</p>
+
+<h2 id="2-evening-misses-a-5-s-window-diluted-a-1-s-word">2. Evening misses: a 5 s window diluted a 1 s word</h2>
+
+<p>With the tighter gates, a colleague tested under two monitors between 17:30 and 17:49 and some words were not reported. The rules were fine, since <code class="language-plaintext highlighter-rouge">pukul</code> at 17:32 and 17:38 and <code class="language-plaintext highlighter-rouge">anjing</code> at 17:40 all fired. The misses came from four things stacking up:</p>
+
+<ol>
+  <li>In CPU mode the streaming window <code class="language-plaintext highlighter-rouge">ONLINE_SEGMENT_SEC</code> defaulted to 5.0 s. Shout a 1 second word and the other 4 seconds are room noise, so the probability dropped to 0.12 to 0.15, right under the new floor.</li>
+  <li>At 17:36:39 and 17:36:41 two windows both hit <code class="language-plaintext highlighter-rouge">bodoh</code> (0.145 and 0.124), which should have passed the two-window check. The 0.5 s window between them returned <code class="language-plaintext highlighter-rouge">buluh</code>, and the old logic cleared <code class="language-plaintext highlighter-rouge">pending_online_kw</code> as soon as it saw a non-keyword.</li>
+  <li>The test word <code class="language-plaintext highlighter-rouge">babi</code> was <code class="language-plaintext highlighter-rouge">flag=0</code> in the database, so #215 could never match.</li>
+  <li>The devices hang 3 to 4 metres up on the ceiling. The afternoon values <code class="language-plaintext highlighter-rouge">HPF=150Hz</code> and <code class="language-plaintext highlighter-rouge">VAD_ABS_FRAME_RMS=0.038</code> were too strict for normal speech further away.</li>
+</ol>
+
+<p>The 19:02 calibrated version changed these:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>14:46 anti-false-alarm</th>
+      <th>19:02 calibrated</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_SEGMENT_SEC</code></td>
+      <td>5.0 s</td>
+      <td>2.5 s</td>
+    </tr>
+    <tr>
+      <td>High-pass</td>
+      <td>150 Hz</td>
+      <td>100 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_ABS_FRAME_RMS</code></td>
+      <td>0.038</td>
+      <td>0.028</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_SNR_MULT</code></td>
+      <td>2.6</td>
+      <td>2.2</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VAD_MIN_ACTIVE_FRAMES</code></td>
+      <td>10</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MIN_KEYWORD_PROB</code></td>
+      <td>0.12</td>
+      <td>0.07</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_INSTANT_KW_PROB</code></td>
+      <td>0.28</td>
+      <td>0.16</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MAX_EMPTY_FOR_KW</code></td>
+      <td>0.25</td>
+      <td>0.35</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ONLINE_CONFIRM_WINDOW</code></td>
+      <td>none</td>
+      <td>3.5 s</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p><code class="language-plaintext highlighter-rouge">ONLINE_CONFIRM_WINDOW</code> keeps a candidate keyword for 3.5 seconds even if another word appears in between. <code class="language-plaintext highlighter-rouge">babi</code> was switched back on.</p>
+
+<p>Checking was again an offline replay. The 14:46 false alarm samples stayed at zero, and #215 (<code class="language-plaintext highlighter-rouge">babi</code>), #220 (<code class="language-plaintext highlighter-rouge">anjing</code>), #224 (<code class="language-plaintext highlighter-rouge">anjing</code> and <code class="language-plaintext highlighter-rouge">pukul</code>) and a <code class="language-plaintext highlighter-rouge">tolong</code> clip were all detected.</p>
+
+<p>The gates went tight and then loose in one day because in the afternoon I only had false alarm samples, and the missed-word samples only came in the evening. Tuning against one side alone is an easy way to overshoot.</p>
+
+<h2 id="3-48-false-alarms-the-next-morning-serverpy-was-rolled-back">3. 48 false alarms the next morning: server.py was rolled back</h2>
+
+<p>On the morning of 10 Dec there were 28 false alarms between 05:51 and 06:28 and 20 more between 07:46 and 08:36. The first window lines up with the Subuh (dawn prayer) broadcast, when speakers across the building are playing.</p>
+
+<p>The running <code class="language-plaintext highlighter-rouge">server.py</code> was no longer the 19:02 version:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>2026-12-09 23:10~23:13  server.py replaced by the 15:01 version (27302 bytes, before the anti-false-alarm work)
+                        19:02 calibrated version renamed to server.py.~1~ (35455 bytes)
+2026-12-10 08:30/08:45  another write: keyword-confirm-v2 built on the 15:01 version (29583 bytes)
+</code></pre></div></div>
+
+<p>A <code class="language-plaintext highlighter-rouge">.~1~</code> suffix is what GNU <code class="language-plaintext highlighter-rouge">cp</code> or <code class="language-plaintext highlighter-rouge">mv</code> leave behind with <code class="language-plaintext highlighter-rouge">--backup=numbered</code>, so another person’s script had replaced the file as root. A colleague in China maintains this service on the same box, and both sides were editing the live file without knowing about each other.</p>
+
+<p>I first backed up the 08:45 version in full, since I did not know what had been added to it, then restored the 19:02 version from <code class="language-plaintext highlighter-rouge">server.py.~1~</code> and built on top of that. The versions were told apart by byte size and modification time. Afterwards the colleague and I agreed who looks after <code class="language-plaintext highlighter-rouge">server.py</code>, so the two sides no longer overwrite each other.</p>
+
+<h2 id="4-two-new-filters-steady-water-noise-and-building-wide-broadcasts">4. Two new filters: steady water noise and building-wide broadcasts</h2>
+
+<p>Two kinds of the morning’s 48 false alarms would have got past the 19:02 version as well.</p>
+
+<p>The first was shower water and exhaust fans. The sound is loud enough and sits inside the speech band, but it is very steady.</p>
+
+<p>I added a smoothness check to <code class="language-plaintext highlighter-rouge">has_speech_activity</code> (Layer A+):</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># frame RMS percentiles and coefficient of variation
+</span><span class="k">if</span> <span class="n">p20</span> <span class="o">&gt;=</span> <span class="mf">0.025</span> <span class="ow">and</span> <span class="n">p90</span> <span class="o">/</span> <span class="n">p20</span> <span class="o">&lt;</span> <span class="mf">1.45</span> <span class="ow">and</span> <span class="n">cv</span> <span class="o">&lt;</span> <span class="mf">0.22</span><span class="p">:</span>
+    <span class="k">return</span> <span class="bp">False</span>  <span class="c1"># steady broadband noise, not sent to ASR
+</span></code></pre></div></div>
+
+<p>Speech makes frame energy jump around a lot, so <code class="language-plaintext highlighter-rouge">p90 / p20</code> ends up well above 1.45. Water and fans are close to a flat line.</p>
+
+<p>The second was broadcasts. The dawn prayer and PA announcements reach devices in several rooms at once. <code class="language-plaintext highlighter-rouge">_is_cross_room_pa_broadcast</code> (Layer D) counts how many physical room groups report within a 10 second window. Rooms are grouped by location into toilets, the ironing room, the bag room and the rest room. If 3 or more different groups hit within 10 seconds and every confidence is under 0.30, it is treated as a broadcast and dropped on both the streaming and offline paths. Someone actually shouting in one room usually hits only one group, with a higher confidence, so the rule does not swallow it.</p>
+
+<p>The last one was in the backend. The Java side matches keywords by substring, so an ASR output of <code class="language-plaintext highlighter-rouge">sosial</code> raises an alarm because it contains <code class="language-plaintext highlighter-rouge">sial</code>.</p>
+
+<p>There is no backend source to change, so I added <code class="language-plaintext highlighter-rouge">_scrub_partial_kw_substrings</code> on the ASR side. When <code class="language-plaintext highlighter-rouge">select_best_hypothesis</code> has no whole-word keyword, ordinary words that contain a keyword substring are removed from the text before it goes to the backend.</p>
+
+<h2 id="5-the-alarm-audio-needs-to-go-through-asr-too">5. The alarm audio needs to go through ASR too</h2>
+
+<p>Besides keyword alarms, the system has crowding and smoke alarms, and when one fires a device on site plays a Malay voice clip. Three problems with those clips came up.</p>
+
+<p><strong>Every alarm was silent.</strong> All 6 rules in <code class="language-plaintext highlighter-rouge">complex_alarm_rule</code> had <code class="language-plaintext highlighter-rouge">default_alarm_audio_id</code> set to 16, a file called <code class="language-plaintext highlighter-rouge">Tiada Bunyi Penggera.wav</code> (no alarm sound). I dumped the current table with <code class="language-plaintext highlighter-rouge">mysqldump</code>, set the 6 audio IDs back from the previous day’s 11:52 backup, and restarted the backend so it reloaded the rule cache.</p>
+
+<p><strong>The crowding alarm played a different warning.</strong> The Nginx access log showed devices downloading <code class="language-plaintext highlighter-rouge">Pemanggilan berkumpul.wav</code> (id=15) without errors. But when I transcribed the file with Conformer it said <code class="language-plaintext highlighter-rouge">Amaran unsur buli lisan telah dikesan...</code>, a different warning (564024 bytes) uploaded by mistake early on. The file name was right and the content was wrong, which no log would show.</p>
+
+<p>I made a new one with the offline Amira (<code class="language-plaintext highlighter-rouge">ms_MY</code>) voice:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Amaran. Perhimpunan tidak normal telah dikesan di kawasan ini.
+Sila bersurai dengan segera. Tindakan anda sedang direkodkan.
+</code></pre></div></div>
+
+<p>It was exported in the same format as the original, 24000 Hz mono 16-bit PCM WAV, 8.74 seconds, <code class="language-plaintext highlighter-rouge">rms=0.2195</code>, <code class="language-plaintext highlighter-rouge">peak=0.9400</code>.</p>
+
+<p>Before it went live I checked two things: the Conformer transcript matched the text, and <code class="language-plaintext highlighter-rouge">server.transcribe_pcm</code> found zero keyword hits in it. The second check is there so an alarm clip picked up by a nearby device does not set off a keyword alarm.</p>
+
+<p><strong>The keyword alarm clip contains a keyword, which turned out to be fine.</strong> Using the same method on <code class="language-plaintext highlighter-rouge">Pengenalan kata kunci peringatan.wav</code> (id=18) found the active keyword <code class="language-plaintext highlighter-rouge">buli</code>, hit 5 times in replay with a top score of 0.681. My first worry was that it could trigger itself. The site checked, and when a device plays this clip itself it is not picked up as a keyword again, so the file stays as it is.</p>
+
+<h2 id="where-things-are-now">Where things are now</h2>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>9 Dec noon (previous post)</th>
+      <th>10 Dec morning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Streaming window</td>
+      <td>5.0 s, 0.5 s step</td>
+      <td>2.5 s, 3.5 s confirm window</td>
+    </tr>
+    <tr>
+      <td>High-pass</td>
+      <td>100 Hz</td>
+      <td>100 Hz (150 Hz tried in between)</td>
+    </tr>
+    <tr>
+      <td>Gating</td>
+      <td>peak and RMS thresholds</td>
+      <td>speech-band VAD, low-band ratio, steady noise, cross-room broadcast</td>
+    </tr>
+    <tr>
+      <td>Keyword boost floor</td>
+      <td>0.0015</td>
+      <td>0.07, whole-word matching</td>
+    </tr>
+    <tr>
+      <td>Replay samples</td>
+      <td>none</td>
+      <td>false alarm and missed-word recordings together</td>
+    </tr>
+    <tr>
+      <td>Alarm audio</td>
+      <td>not checked</td>
+      <td>id=15 and id=18 transcribed, crowding clip replaced, 6 rules audible again</td>
+    </tr>
+  </tbody>
+</table></div>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-afternoon-false-alarms-wind-and-impacts-became-keywords">1. Afternoon false alarms: wind and impacts became keywords</a></li><li><a href="#2-evening-misses-a-5-s-window-diluted-a-1-s-word">2. Evening misses: a 5 s window diluted a 1 s word</a></li><li><a href="#3-48-false-alarms-the-next-morning-serverpy-was-rolled-back">3. 48 false alarms the next morning: server.py was rolled back</a></li><li><a href="#4-two-new-filters-steady-water-noise-and-building-wide-broadcasts">4. Two new filters: steady water noise and building-wide broadcasts</a></li><li><a href="#5-the-alarm-audio-needs-to-go-through-asr-too">5. The alarm audio needs to go through ASR too</a></li><li><a href="#where-things-are-now">Where things are now</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/10/closed-alarm-platform-gateway-fixes/">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</a></li><li><a href="/2026/12/09/cpu-offline-malay-asr-tuning/">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</a></li><li><a href="/2026/12/09/ubuntu-docker-server-hardening/">Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/09/cpu-offline-malay-asr-tuning/">
+      <span class="more-label">Previous · Server Ops</span>
+      <span class="more-title">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/10/closed-alarm-platform-gateway-fixes/">
+      <span class="more-label">Next · Server Ops</span>
+      <span class="more-title">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync." />
+<meta property="og:description" content="Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync." />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-09T12:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning.png" />
+<meta property="twitter:title" content="Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-09T12:00:00+08:00","datePublished":"2026-12-09T12:00:00+08:00","description":"Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync.","headline":"Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives","image":"https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#writing">Writing</a>
+        <a href="/#projects">Projects</a>
+        <a href="/projects/">Archive</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/#writing">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</h1><p class="lede">Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync.</p>
+    <div class="post-meta">
+      <time datetime="2026-12-09T12:00:00+08:00">9 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>5 min read</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/09/cpu-offline-malay-asr-tuning/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>An on-site audio pipeline kept missing Malay keywords because the containerised ASR service shipped with a Chinese <code class="language-plaintext highlighter-rouge">paraformer-large</code> model. It transcribed room speech fine, just turned Malay phrases into phonetic Chinese characters.</p>
+
+<p>On a 12-core Ubuntu box with no discrete GPU, I replaced that container with a standalone Python WebSocket server running <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> on CPU, keeping the same streaming JSON and 16 kHz PCM handshake so the Java backend needed zero code changes.</p>
+
+<h2 id="1-model-ab-testing-and-true-offline-startup">1. Model A/B testing and true offline startup</h2>
+
+<p>Before settling on weights, I ran an A/B check on live audio between <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> and <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium-mixed</code>. The pure Malay <code class="language-plaintext highlighter-rouge">conformer-medium</code> model gave cleaner hypotheses on target phrases in this environment, so I kept it and removed the mixed directory from disk.</p>
+
+<p>The original container tried to reach ModelScope at boot, which stalls on an isolated LAN. After freezing <code class="language-plaintext highlighter-rouge">model.pt</code>, <code class="language-plaintext highlighter-rouge">malay-stt.model</code>, and <code class="language-plaintext highlighter-rouge">malay-stats.json</code> into a local directory, I pinned both HuggingFace offline flags in the launch script:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span>1
+<span class="nb">export </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span>1
+<span class="nb">exec </span>python3 server.py
+</code></pre></div></div>
+
+<p>The systemd unit binds to the Docker bridge IP (<code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code>). Because systemd can start this unit a second or two before Docker creates the bridge on a cold boot, the script polls <code class="language-plaintext highlighter-rouge">ip -4 addr show</code> for up to 15 seconds until the bind IP exists. I also changed the CRLF check at the top of the script so it only runs <code class="language-plaintext highlighter-rouge">sed -i</code> when <code class="language-plaintext highlighter-rouge">\r</code> bytes are actually present.</p>
+
+<h2 id="2-thread-budget-frame-alignment-retries-and-legacy-config-flags">2. Thread budget, frame alignment retries, and legacy config flags</h2>
+
+<p>Six audio channels stream 16 kHz mono int16 PCM continuously. Letting PyTorch grab all 12 cores per worker causes thread contention and latency spikes, so I capped PyTorch at 4 intra-op threads with a 6-worker <code class="language-plaintext highlighter-rouge">ThreadPoolExecutor</code> and added a 30 second <code class="language-plaintext highlighter-rouge">MAX_SEGMENT_BYTES</code> ring buffer cap per stream.</p>
+
+<p>For <code class="language-plaintext highlighter-rouge">malaya-speech</code>’s Conformer (<code class="language-plaintext highlighter-rouge">hop=160</code>, <code class="language-plaintext highlighter-rouge">time_reduction=4</code>), input length must be a multiple of 640 samples (40 ms). Even with pre-alignment, boundary frames can occasionally trigger a <code class="language-plaintext highlighter-rouge">key_padded_mask</code> or shape assertion inside the model, so <code class="language-plaintext highlighter-rouge">transcribe_pcm</code> catches those exceptions and trims by <code class="language-plaintext highlighter-rouge">HOP_LENGTH</code> (160 samples) up to four times instead of crashing the worker:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">FRAME_ALIGN_SAMPLES</span> <span class="o">=</span> <span class="mi">160</span> <span class="o">*</span> <span class="mi">4</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">TIME_REDUCTION</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">FRAME_ALIGN_SAMPLES</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span><span class="p">[:</span><span class="o">-</span><span class="n">HOP_LENGTH</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_decode_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">beam_width</span><span class="p">,</span> <span class="n">keywords</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="nb">AssertionError</span><span class="p">,</span> <span class="nb">RuntimeError</span><span class="p">):</span>
+        <span class="k">continue</span>
+</code></pre></div></div>
+
+<p>One integration gotcha on the backend side: even after switching <code class="language-plaintext highlighter-rouge">ASR.engine</code> to the new server, the old ASR <code class="language-plaintext highlighter-rouge">isUse</code> flag in the backend config had to stay <code class="language-plaintext highlighter-rouge">true</code>. Turning it off silently disabled the backend’s 7 second segmenting and recording finalisation code path.</p>
+
+<h2 id="3-preprocessing-and-dual-threshold-silence-gating">3. Preprocessing and dual-threshold silence gating</h2>
+
+<p>Before inference, raw PCM bytes go through DC offset removal (mean subtraction) and a 4th-order 100 Hz zero-phase Butterworth high-pass filter (<code class="language-plaintext highlighter-rouge">scipy.signal.sosfiltfilt</code>) to strip AC hum and low-frequency fan rumble.</p>
+
+<p>Next comes a dual-threshold silence gate (<code class="language-plaintext highlighter-rouge">peak &lt; 0.025</code>, or <code class="language-plaintext highlighter-rouge">rms &lt; 0.026 and peak &lt; 0.09</code>). Using both RMS and peak matters in real rooms: steady fan noise has low RMS and low peak, while a sudden short shout can still have a low whole-window RMS but a high peak. Checking the newest tail slice first lets quiet rooms skip the full 5 second neural network pass completely:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">preprocess_audio</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+    <span class="k">if</span> <span class="n">audio</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span><span class="p">))</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">sosfiltfilt</span><span class="p">(</span><span class="n">_HPF_SOS</span><span class="p">,</span> <span class="n">audio</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span> <span class="o">*</span> <span class="n">audio</span><span class="p">)))</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">abs</span><span class="p">(</span><span class="n">audio</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="n">rms</span><span class="p">,</span> <span class="n">peak</span>
+</code></pre></div></div>
+
+<h2 id="4-sliding-window-n-best-boosting-and-stream-merging">4. Sliding window, N-best boosting, and stream merging</h2>
+
+<p>Fixed 0.8 s chunks sliced words in half on CPU. Switching to a 5.0 s rolling context stepped every 0.5 s (starting inference once 0.8 s is buffered, with 0.8 s carry overlap across segments) gave the Conformer enough context while keeping latency responsive.</p>
+
+<p>Online passes decode with <code class="language-plaintext highlighter-rouge">beam_width=5</code> and final offline passes use <code class="language-plaintext highlighter-rouge">beam_width=8</code>. Inside <code class="language-plaintext highlighter-rouge">select_best_hypothesis</code>, two thresholds keep noisy rooms from hallucinating text while rescuing low-ranked keyword hits:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">empty_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parsed</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">t</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">best_text</span><span class="p">,</span> <span class="n">best_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">nonempty</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">if</span> <span class="n">empty_prob</span> <span class="o">&gt;=</span> <span class="mf">0.55</span> <span class="ow">and</span> <span class="n">best_prob</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s">""</span>
+
+<span class="n">min_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best_prob</span> <span class="o">*</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.0015</span><span class="p">)</span>
+<span class="n">viable_kw</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">nonempty</span> <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;=</span> <span class="n">min_prob</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">t</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="n">keywords</span><span class="p">)]</span>
+<span class="k">if</span> <span class="n">viable_kw</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">viable_kw</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>Consecutive identical 0.5 s steps are suppressed before sending JSON, and at segment end <code class="language-plaintext highlighter-rouge">merge_segment_texts</code> merges unique words from the online stream with the higher-beam offline pass so boundary words are not lost.</p>
+
+<h2 id="5-zero-driver-keyword-refresh-false-positives-and-tuning-summary">5. Zero-driver keyword refresh, false positives, and tuning summary</h2>
+
+<p>Instead of installing a third-party MySQL Python driver or restarting the ASR service on every dictionary edit, a background thread speaks the minimal MySQL handshake over a raw TCP socket every 30 seconds to pull active keywords from <code class="language-plaintext highlighter-rouge">127.0.0.1:3348</code>.</p>
+
+<p>To cut false alarms in occupied rooms, I stripped short everyday conversational words from the active list, kept a 10 second backend deduplication cooldown per channel, and trimmed 3.682 s of dead silence from the alert playback WAV (11.744 s down to 8.062 s).</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Setting or metric</th>
+      <th>Value in production</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Model and device</td>
+      <td><code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> (CPU)</td>
+      <td>Beat <code class="language-plaintext highlighter-rouge">-mixed</code> in A/B test; runs offline</td>
+    </tr>
+    <tr>
+      <td>Threading and workers</td>
+      <td><code class="language-plaintext highlighter-rouge">torch_threads=4</code>, <code class="language-plaintext highlighter-rouge">workers=6</code></td>
+      <td>Avoids contention across 6 streams on 12 cores</td>
+    </tr>
+    <tr>
+      <td>Rolling window</td>
+      <td><code class="language-plaintext highlighter-rouge">5.0 s</code> window, <code class="language-plaintext highlighter-rouge">0.5 s</code> step, <code class="language-plaintext highlighter-rouge">0.8 s</code> start &amp; carry</td>
+      <td>Full-word context without 5 s startup lag</td>
+    </tr>
+    <tr>
+      <td>High-pass and silence gate</td>
+      <td><code class="language-plaintext highlighter-rouge">100 Hz</code> 4th-order HPF; <code class="language-plaintext highlighter-rouge">peak 0.025 / rms 0.026 / gate 0.09</code></td>
+      <td>Cuts fan rumble while keeping short shouts</td>
+    </tr>
+    <tr>
+      <td>Decoding and memory</td>
+      <td>Online beam <code class="language-plaintext highlighter-rouge">5</code>, offline <code class="language-plaintext highlighter-rouge">8</code>, <code class="language-plaintext highlighter-rouge">30 s</code> cap (~1 GB RAM)</td>
+      <td>All 6 streams online with zero GPU required</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Follow-up: the window, thresholds and the table above changed again over the next day. See <a href="/2026/12/10/malay-asr-round-two/">Offline Malay Keyword Alarms, Round Two</a>.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-model-ab-testing-and-true-offline-startup">1. Model A/B testing and true offline startup</a></li><li><a href="#2-thread-budget-frame-alignment-retries-and-legacy-config-flags">2. Thread budget, frame alignment retries, and legacy config flags</a></li><li><a href="#3-preprocessing-and-dual-threshold-silence-gating">3. Preprocessing and dual-threshold silence gating</a></li><li><a href="#4-sliding-window-n-best-boosting-and-stream-merging">4. Sliding window, N-best boosting, and stream merging</a></li><li><a href="#5-zero-driver-keyword-refresh-false-positives-and-tuning-summary">5. Zero-driver keyword refresh, false positives, and tuning summary</a></li></ol>
+      <a class="toc-back" href="/#writing">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/10/closed-alarm-platform-gateway-fixes/">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</a></li><li><a href="/2026/12/10/malay-asr-round-two/">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</a></li><li><a href="/2026/12/09/ubuntu-docker-server-hardening/">Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/09/ubuntu-docker-server-hardening/">
+      <span class="more-label">Previous · Server Ops</span>
+      <span class="more-title">Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/10/malay-asr-round-two/">
+      <span class="more-label">Next · Server Ops</span>
+      <span class="more-title">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

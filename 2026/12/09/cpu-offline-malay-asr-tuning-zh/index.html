@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="在没有独立显卡的 12 核主机上，用离线 mesolitica/conformer-medium 替换错配的中文 ASR 容器，记录模型 A/B 对比、双门限静音门控、5 秒滑动窗口、N-best 关键词提权和零驱动词表同步" />
+<meta property="og:description" content="在没有独立显卡的 12 核主机上，用离线 mesolitica/conformer-medium 替换错配的中文 ASR 容器，记录模型 A/B 对比、双门限静音门控、5 秒滑动窗口、N-best 关键词提权和零驱动词表同步" />
+<link rel="canonical" href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/" />
+<meta property="og:url" content="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-09T12:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning-zh.png" />
+<meta property="twitter:title" content="纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-09T12:00:00+08:00","datePublished":"2026-12-09T12:00:00+08:00","description":"在没有独立显卡的 12 核主机上，用离线 mesolitica/conformer-medium 替换错配的中文 ASR 容器，记录模型 A/B 对比、双门限静音门控、5 秒滑动窗口、N-best 关键词提权和零驱动词表同步","headline":"纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报","image":"https://blog.secureview.tech/assets/og/cpu-offline-malay-asr-tuning-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.secureview.tech/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://blog.secureview.tech/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning-zh/">
+  <link rel="alternate" hreflang="en" href="https://blog.secureview.tech/2026/12/09/cpu-offline-malay-asr-tuning/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1796898895">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "94ca4fdee77a46b785bd73a57a933548"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/#writing">文章</a>
+        <a href="/zh/#projects">项目</a>
+        <a href="/zh/projects/">归档</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/09/cpu-offline-malay-asr-tuning/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/#writing">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Server Ops</span>
+    </p>
+    <h1 class="display post-title">纯 CPU 跑离线马来语实时语音识别：<wbr>滤波、<wbr>滑动窗口和降误报</h1><p class="lede">在没有独立显卡的 12 核主机上，<wbr>用离线 mesolitica/conformer-medium 替换错配的中文 ASR 容器，<wbr>记录模型 A/B 对比、<wbr>双门限静音门控、<wbr>5 秒滑动窗口、<wbr>N-best 关键词提权和零驱动词表同步</p>
+    <div class="post-meta">
+      <time datetime="2026-12-09T12:00:00+08:00">9 Dec 2026</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>约 9 分钟</span>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/09/cpu-offline-malay-asr-tuning/">English</a>
+        <a href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>原来跑在本地主机上的语音识别容器一直识别不出马来语关键词，查日志才发现底层默认拉起来的是中文 <code class="language-plaintext highlighter-rouge">paraformer-large</code> 模型，现场说话全被转成了中文谐音。</p>
+
+<p>主机只有 12 核 CPU、没有独立显卡。最后把原容器下线，换成宿主机上跑的 Python WebSocket 服务，底层用 <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> 离线模型，协议保持和原流式 JSON 加 16 kHz PCM 握手兼容，上游 Java 后端一行代码都不用改。</p>
+
+<h2 id="1-双模型-ab-对比和纯离线拉起">1. 双模型 A/B 对比和纯离线拉起</h2>
+
+<p>选模型前在真机音频上对比了 <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code> 和 <code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium-mixed</code>。实测单语原版 <code class="language-plaintext highlighter-rouge">conformer-medium</code> 在当前场景里目标词转写更干净，于是保留原版，把混合模型目录从磁盘删掉。</p>
+
+<p>原容器启动时会联网查模型仓库，在隔离内网里容易卡住。把 <code class="language-plaintext highlighter-rouge">model.pt</code>、<code class="language-plaintext highlighter-rouge">malay-stt.model</code> 和 <code class="language-plaintext highlighter-rouge">malay-stats.json</code> 固化到本地目录后，在启动脚本里显式加上离线变量：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span>1
+<span class="nb">export </span><span class="nv">TRANSFORMERS_OFFLINE</span><span class="o">=</span>1
+<span class="nb">exec </span>python3 server.py
+</code></pre></div></div>
+
+<p>这个服务通过 systemd 监听在 Docker 网桥地址（<code class="language-plaintext highlighter-rouge">172.20.0.1:10097</code>）上。冷启动时 systemd 偶尔比 Docker 建网桥快一两秒，所以在启动 Python 前加了最多 15 秒的 <code class="language-plaintext highlighter-rouge">ip -4 addr show</code> 轮询，等网桥 IP 出现再 bind 端口，同时把脚本开头的 CRLF 检查改成检测到 <code class="language-plaintext highlighter-rouge">\r</code> 才用 <code class="language-plaintext highlighter-rouge">sed -i</code> 改写自身。</p>
+
+<h2 id="2-线程配额帧对齐重试和老开关联动坑">2. 线程配额、帧对齐重试和老开关联动坑</h2>
+
+<p>现场 6 路 16 kHz 单声道 PCM 同时推流。如果不限线程，PyTorch 默认吃满 12 核会让多路互相抢锁。最后把单路推理锁在 4 线程、线程池设 6 个 worker，并给每路加上 30 秒的 <code class="language-plaintext highlighter-rouge">MAX_SEGMENT_BYTES</code> 环形截断保护。</p>
+
+<p><code class="language-plaintext highlighter-rouge">malaya-speech</code> 的 Conformer 下采样是 <code class="language-plaintext highlighter-rouge">hop=160</code>、<code class="language-plaintext highlighter-rouge">time_reduction=4</code>，样本数必须是 <code class="language-plaintext highlighter-rouge">640</code>（40 ms）的整数倍。但实测即使先做过对齐，边界帧偶尔还是会触发模型内部的 <code class="language-plaintext highlighter-rouge">key_padded_mask</code> 或 shape 断言。因此在 <code class="language-plaintext highlighter-rouge">transcribe_pcm</code> 里捕获这类异常，每次按 <code class="language-plaintext highlighter-rouge">HOP_LENGTH</code>（160 样本）截掉一小段最多重试 4 次，避免单个异常音频把服务打挂：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">FRAME_ALIGN_SAMPLES</span> <span class="o">=</span> <span class="mi">160</span> <span class="o">*</span> <span class="mi">4</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">TIME_REDUCTION</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">audio</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">FRAME_ALIGN_SAMPLES</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span><span class="p">[:</span><span class="o">-</span><span class="n">HOP_LENGTH</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_decode_audio</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">beam_width</span><span class="p">,</span> <span class="n">keywords</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="nb">AssertionError</span><span class="p">,</span> <span class="nb">RuntimeError</span><span class="p">):</span>
+        <span class="k">continue</span>
+</code></pre></div></div>
+
+<p>切引擎时还踩到一个配置坑：即使后端已经切到了新的 ASR 引擎，配置文件里旧 ASR 的 <code class="language-plaintext highlighter-rouge">isUse</code> 开关也必须保持 <code class="language-plaintext highlighter-rouge">true</code>。之前试过把它改成 <code class="language-plaintext highlighter-rouge">false</code>，结果后端的录音收尾和 7 秒分段逻辑跟着一起停掉了。</p>
+
+<h2 id="3-预处理和双门限静音门控">3. 预处理和双门限静音门控</h2>
+
+<p>收到 PCM 字节后，先转成 <code class="language-plaintext highlighter-rouge">float32</code> 并减均值去掉直流偏置，再用 4 阶 100 Hz 零相位巴特沃斯高通滤波（<code class="language-plaintext highlighter-rouge">scipy.signal.sosfiltfilt</code>）滤掉空调低频嗡嗡声和风扇底噪。</p>
+
+<p>接着过一道双门限静音门控（<code class="language-plaintext highlighter-rouge">peak &lt; 0.025</code>，或者 <code class="language-plaintext highlighter-rouge">rms &lt; 0.026 且 peak &lt; 0.09</code>）。用两个指标的原因是现场底噪 RMS 和 peak 都低，但突发的一声短促喊叫往往整段 RMS 依然不高、只有 peak 冲得很高。每次先只检查最新进来的尾部帧，安静时就能直接跳过整段 5 秒神经网络推理：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">preprocess_audio</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm_bytes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+    <span class="k">if</span> <span class="n">audio</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">audio</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span><span class="p">))</span>
+    <span class="n">audio</span> <span class="o">=</span> <span class="n">sosfiltfilt</span><span class="p">(</span><span class="n">_HPF_SOS</span><span class="p">,</span> <span class="n">audio</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="n">rms</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">audio</span> <span class="o">*</span> <span class="n">audio</span><span class="p">)))</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">abs</span><span class="p">(</span><span class="n">audio</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">audio</span><span class="p">,</span> <span class="n">rms</span><span class="p">,</span> <span class="n">peak</span>
+</code></pre></div></div>
+
+<h2 id="4-5-秒滑动窗口n-best-关键词提权和合并">4. 5 秒滑动窗口、N-best 关键词提权和合并</h2>
+
+<p>早期按 0.8 秒固定切片送推理，词经常被切在半截。后来改成 5.0 秒滚动上下文窗口、每 0.5 秒步进一次（满 0.8 秒就开始首轮输出，段间保留 0.8 秒 <code class="language-plaintext highlighter-rouge">carry</code> 重叠），既给了足够上下文，也不用干等 5 秒才出字。</p>
+
+<p>在线步进用 <code class="language-plaintext highlighter-rouge">beam_width=5</code>，段末收尾的离线复核用 <code class="language-plaintext highlighter-rouge">beam_width=8</code>。在 <code class="language-plaintext highlighter-rouge">select_best_hypothesis</code> 里加了静音幻觉拦截和 N-best 关键词提权：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">empty_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parsed</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">t</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">best_text</span><span class="p">,</span> <span class="n">best_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">nonempty</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">if</span> <span class="n">empty_prob</span> <span class="o">&gt;=</span> <span class="mf">0.55</span> <span class="ow">and</span> <span class="n">best_prob</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s">""</span>
+
+<span class="n">min_prob</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best_prob</span> <span class="o">*</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.0015</span><span class="p">)</span>
+<span class="n">viable_kw</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">nonempty</span> <span class="k">if</span> <span class="n">p</span> <span class="o">&gt;=</span> <span class="n">min_prob</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">kw</span> <span class="ow">in</span> <span class="n">t</span> <span class="k">for</span> <span class="n">kw</span> <span class="ow">in</span> <span class="n">keywords</span><span class="p">)]</span>
+<span class="k">if</span> <span class="n">viable_kw</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">viable_kw</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>连续相同的 0.5 秒中间结果会被去重不重复推送；段落结束时 <code class="language-plaintext highlighter-rouge">merge_segment_texts</code> 会把离线 <code class="language-plaintext highlighter-rouge">beam_width=8</code> 的主句和在线流式里出现过的新词按序合并，防止段尾或边界词漏掉。</p>
+
+<h2 id="5-零驱动词表热刷新和降误报汇总">5. 零驱动词表热刷新和降误报汇总</h2>
+
+<p>为了不在 Python 环境里额外引入第三方 MySQL 驱动，也不在改词库时重启 ASR 服务，我在服务端写了一个轻量原生 TCP socket 客户端，每 30 秒从 <code class="language-plaintext highlighter-rouge">127.0.0.1:3348</code> 热刷新一次活跃关键词列表。</p>
+
+<p>最后在真实房间里做了两项降误报收口：一是把日常高发、极易误触的单音节短词从词库里清掉，配合后端 10 秒防重冷却；二是把报警提示音 WAV 开头和结尾共 3.682 秒的死静音裁掉（总长从 11.744 秒缩到 8.062 秒），减少通道占用。</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>参数或指标</th>
+      <th>线上实测配置</th>
+      <th>作用说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>模型与设备</td>
+      <td><code class="language-plaintext highlighter-rouge">mesolitica/conformer-medium</code>（CPU）</td>
+      <td>A/B 对比优于 <code class="language-plaintext highlighter-rouge">-mixed</code>，纯离线拉起</td>
+    </tr>
+    <tr>
+      <td>并发配额</td>
+      <td><code class="language-plaintext highlighter-rouge">torch_threads=4</code>，<code class="language-plaintext highlighter-rouge">workers=6</code></td>
+      <td>12 核主机稳定扛住 6 路 16 kHz 流</td>
+    </tr>
+    <tr>
+      <td>滑动窗口</td>
+      <td><code class="language-plaintext highlighter-rouge">5.0 s</code> 窗口、<code class="language-plaintext highlighter-rouge">0.5 s</code> 步进、<code class="language-plaintext highlighter-rouge">0.8 s</code> 起算与重叠</td>
+      <td>兼顾完整上下文与首字响应延迟</td>
+    </tr>
+    <tr>
+      <td>高通与静音门限</td>
+      <td><code class="language-plaintext highlighter-rouge">100 Hz</code> 4 阶滤波；<code class="language-plaintext highlighter-rouge">peak 0.025 / rms 0.026 / gate 0.09</code></td>
+      <td>压空调底噪同时不漏突发短喊</td>
+    </tr>
+    <tr>
+      <td>解码与内存</td>
+      <td>在线 beam <code class="language-plaintext highlighter-rouge">5</code>、离线 <code class="language-plaintext highlighter-rouge">8</code>、<code class="language-plaintext highlighter-rouge">30 s</code> 封顶（约 1 GB 内存）</td>
+      <td>6 路全天稳定握手，无需独立显卡</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>后来又改了几轮，窗口、门限和上表已经不一样了，后续写在<a href="/2026/12/10/malay-asr-round-two-zh/">《离线马来语关键词报警第二轮》</a></p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-双模型-ab-对比和纯离线拉起">1. 双模型 A/B 对比和纯离线拉起</a></li><li><a href="#2-线程配额帧对齐重试和老开关联动坑">2. 线程配额、帧对齐重试和老开关联动坑</a></li><li><a href="#3-预处理和双门限静音门控">3. 预处理和双门限静音门控</a></li><li><a href="#4-5-秒滑动窗口n-best-关键词提权和合并">4. 5 秒滑动窗口、N-best 关键词提权和合并</a></li><li><a href="#5-零驱动词表热刷新和降误报汇总">5. 零驱动词表热刷新和降误报汇总</a></li></ol>
+      <a class="toc-back" href="/zh/#writing">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/10/closed-alarm-platform-gateway-fixes-zh/">没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送</a></li><li><a href="/2026/12/10/malay-asr-round-two-zh/">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</a></li><li><a href="/2026/12/09/ubuntu-docker-server-hardening-zh/">本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/09/ubuntu-docker-server-hardening-zh/">
+      <span class="more-label">上一篇 · Server Ops</span>
+      <span class="more-title">本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/10/malay-asr-round-two-zh/">
+      <span class="more-label">下一篇 · Server Ops</span>
+      <span class="more-title">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
