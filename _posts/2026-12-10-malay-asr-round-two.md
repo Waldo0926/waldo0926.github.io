@@ -123,7 +123,7 @@ It was exported in the same format as the original, 24000 Hz mono 16-bit PCM WAV
 
 Before it went live I checked two things: the Conformer transcript matched the text, and `server.transcribe_pcm` found zero keyword hits in it. The second check is there so an alarm clip picked up by a nearby device does not set off a keyword alarm.
 
-**The keyword alarm clip contains a keyword.** Using the same method on `Pengenalan kata kunci peringatan.wav` (id=18) found the active keyword `buli`, hit 5 times in replay with a top score of 0.681. With the speaker close to a microphone and no hardware echo cancellation, it could trigger itself. I left this file alone for now and put it on the open items list, to be replaced with a clip that has no sensitive words once the site confirms.
+**The keyword alarm clip contains a keyword, which turned out to be fine.** Using the same method on `Pengenalan kata kunci peringatan.wav` (id=18) found the active keyword `buli`, hit 5 times in replay with a top score of 0.681. My first worry was that it could trigger itself. The site checked, and when a device plays this clip itself it is not picked up as a keyword again, so the file stays as it is.
 
 ## Where things are now
 

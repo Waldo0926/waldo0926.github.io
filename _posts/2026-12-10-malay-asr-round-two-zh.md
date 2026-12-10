@@ -123,7 +123,7 @@ Sila bersurai dengan segera. Tindakan anda sedang direkodkan.
 
 上线前做了两个检查：Conformer 转写结果和原文一致；送进 `server.transcribe_pcm` 关键词命中数是 0。第二个检查是为了防止报警语音被旁边的设备收进去，再触发一次关键词报警
 
-**关键词报警的语音里本身就有关键词。** 顺手用同样的方法查了 `Pengenalan kata kunci peringatan.wav`（id=18），里面有 `buli` 这个活跃关键词，离线回放命中 5 次，最高 0.681。喇叭离麦克风近、又没有硬件回声消除的话，有自己触发自己的风险。这个文件这次没有动，列进了待确认事项，等现场确认后换成不含敏感词的语音
+**关键词报警的语音里也有关键词，但不影响。** 顺手用同样的方法查了 `Pengenalan kata kunci peringatan.wav`（id=18），里面有 `buli` 这个活跃关键词，离线回放命中 5 次，最高 0.681。一开始担心它会自己触发自己，现场确认过，设备自己播这段语音时不会再被检测成关键词，所以这个文件保留不换
 
 ## 现在的状态
 
