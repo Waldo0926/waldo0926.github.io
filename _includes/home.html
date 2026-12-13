@@ -10,7 +10,10 @@
   <h1 class="display masthead-title">{% include zh-wrap.html text=t.headline %}</h1>
   <div class="masthead-aside">
     <p class="lede">{% include zh-wrap.html text=t.lede %}</p>
-    <a class="masthead-link" href="{{ t.about | relative_url }}">{{ t.about_me }} →</a>
+    <div class="masthead-links">
+      <a class="masthead-link" href="{{ t.about | relative_url }}">{{ t.about_me }} →</a>
+      <a class="masthead-link masthead-link--projects" href="#projects">{{ t.projects }} ↓</a>
+    </div>
   </div>
 </section>
 
@@ -82,7 +85,7 @@
         const select = document.getElementById('writing-filter');
         const items = document.querySelectorAll('.posts [data-project]');
         const more = document.querySelector('.posts-more');
-        const shown = 8;
+        const shown = window.matchMedia('(max-width: 640px)').matches ? 5 : 8;
         let folded = Boolean(more);
         const show = (want) => {
           let n = 0;

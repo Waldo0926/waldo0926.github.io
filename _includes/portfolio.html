@@ -26,7 +26,7 @@
         <dt>{% if zh %}附开发记录{% else %}With write-ups{% endif %}</dt>
         <dd>{{ writeup_count }}</dd>
       </div>
-      <div class="portfolio-summary-row">
+      <div class="portfolio-summary-row portfolio-summary-row--ref">
         <dt>{% if zh %}说明{% else %}Reference{% endif %}</dt>
         <dd>{% if zh %}最新说明以仓库 README 为准{% else %}README is the source of truth{% endif %}</dd>
       </div>
@@ -45,10 +45,11 @@
       </label>
       <div class="portfolio-bar-meta">
         <p class="portfolio-count small muted" id="portfolio-count" role="status" aria-live="polite"></p>
+        <button id="portfolio-filter-toggle" type="button" class="portfolio-filter-toggle" aria-expanded="false" aria-controls="portfolio-bar-selects">{% if zh %}筛选{% else %}Filters{% endif %}</button>
         <button id="portfolio-reset" type="button" class="portfolio-reset">{% if zh %}清除筛选{% else %}Clear filters{% endif %}</button>
       </div>
     </div>
-    <div class="portfolio-bar-selects">
+    <div class="portfolio-bar-selects" id="portfolio-bar-selects">
       <label>
         <span>{% if zh %}方向{% else %}Area{% endif %}</span>
         <select id="portfolio-category">

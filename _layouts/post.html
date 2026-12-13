@@ -41,12 +41,27 @@ layout: default
     </div>
   </header>
 
+  {%- assign sections = content | split: '<h2 id="' -%}
+  {%- if sections.size > 2 %}
+  <details class="toc-mobile">
+    <summary>{% if zh %}本文目录{% else %}On this page{% endif %}<span class="toc-mobile-count">{{ sections.size | minus: 1 }}</span></summary>
+    <ol>
+      {%- for part in sections offset: 1 -%}
+      {%- assign before_close = part | split: '</h2>' | first -%}
+      {%- assign id = before_close | split: '"' | first -%}
+      {%- assign tag_end = before_close | split: '>' | first | append: '>' -%}
+      {%- assign heading = before_close | remove_first: tag_end | strip_html -%}
+      <li><a href="#{{ id }}">{{ heading }}</a></li>
+      {%- endfor -%}
+    </ol>
+  </details>
+  {%- endif %}
+
   <div class="post-body">
     <article class="prose">
       {{ content | replace: '<table>', '<div class="table-wrap"><table>' | replace: '</table>', '</table></div>' }}
     </article>
 
-    {%- assign sections = content | split: '<h2 id="' -%}
     {%- if sections.size > 2 %}
     <aside class="toc">
       <p class="toc-title">{% if zh %}本文目录{% else %}On this page{% endif %}</p>
