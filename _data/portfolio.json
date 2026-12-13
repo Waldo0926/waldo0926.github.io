@@ -22,7 +22,7 @@
     "name": "Monash Study Kit",
     "zh": "Monash Study Kit",
     "description": "local-first Moodle, Ed and OnTrack search, budgeted context packs, whole-course exports, library auth and optional mail/attendance",
-    "description_zh": "本地 Moodle、Ed 和 OnTrack 搜索、按Token预算打包上下文、整课资料导出、本地库鉴权与可选邮箱/考勤",
+    "description_zh": "本地 Moodle、Ed 和 OnTrack 搜索、按 Token 预算打包上下文、整课资料导出、本地库鉴权与可选邮箱/考勤",
     "category": "monash",
     "tech": [
       "Python",
