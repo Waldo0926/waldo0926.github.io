@@ -2,12 +2,14 @@
   'use strict'
   const root = document.getElementById('portfolio')
   if (!root) return
+  const form = document.getElementById('portfolio-filters')
   const search = document.getElementById('portfolio-search')
   const category = document.getElementById('portfolio-category')
   const tech = document.getElementById('portfolio-tech')
   const year = document.getElementById('portfolio-year')
   const status = document.getElementById('portfolio-status')
   const ownership = document.getElementById('portfolio-ownership')
+  const filterToggle = document.getElementById('portfolio-filter-toggle')
   const reset = document.getElementById('portfolio-reset')
   const output = document.getElementById('portfolio-count')
   const empty = document.getElementById('portfolio-empty')
@@ -16,11 +18,18 @@
   const match = (card, attribute, value) => !value || card.dataset[attribute] === value
 
   const controls = { q: search, category, tech, year, status, ownership }
+  const selectControls = [category, tech, year, status, ownership]
+  const setFiltersOpen = open => {
+    if (!form || !filterToggle) return
+    form.dataset.filtersOpen = open ? 'true' : 'false'
+    filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
   const params = new URLSearchParams(location.search)
   for (const [key, control] of Object.entries(controls)) {
     const value = params.get(key)
     if (value && (control === search || [...control.options].some(x => x.value === value))) control.value = value
   }
+  setFiltersOpen(selectControls.some(control => Boolean(control.value)))
 
   function saveFilters() {
     const url = new URL(location.href)
@@ -44,12 +53,31 @@
       card.hidden = !visible
       if (visible) count++
     })
+    let anyActive = false
+    for (const control of Object.values(controls)) {
+      const active = Boolean(control.value.trim())
+      control.dataset.filtered = active ? 'true' : 'false'
+      if (active) anyActive = true
+    }
+    reset.dataset.active = anyActive ? 'true' : 'false'
+    if (filterToggle) {
+      const activeSelectCount = selectControls.filter(control => Boolean(control.value)).length
+      filterToggle.dataset.active = activeSelectCount > 0 ? 'true' : 'false'
+      filterToggle.textContent = isZh
+        ? (activeSelectCount > 0 ? `筛选 (${activeSelectCount})` : '筛选')
+        : (activeSelectCount > 0 ? `Filters (${activeSelectCount})` : 'Filters')
+    }
     output.textContent = isZh ? `显示${count}个项目，共${cards.length}个` : `Showing ${count} of ${cards.length} projects`
     empty.hidden = count !== 0
   }
 
   for (const control of Object.values(controls)) {
     control.addEventListener(control === search ? 'input' : 'change', () => { update(); saveFilters() })
+  }
+  if (filterToggle) {
+    filterToggle.addEventListener('click', () => {
+      setFiltersOpen(form?.dataset.filtersOpen !== 'true')
+    })
   }
   reset.addEventListener('click', () => {
     for (const control of Object.values(controls)) control.value = ''
