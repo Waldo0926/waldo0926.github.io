@@ -21,8 +21,8 @@
     "slug": "monash-study-kit",
     "name": "Monash Study Kit",
     "zh": "Monash Study Kit",
-    "description": "local-first Moodle, Ed and OnTrack search, whole-course material exports in PDF/Markdown, isolated profiles, 7 AI clients and optional mail/attendance",
-    "description_zh": "本地 Moodle、Ed 和 OnTrack 搜索与整课资料导出，支持 PDF/Markdown、隔离账号与 7 款 AI 客户端，可选邮箱与考勤",
+    "description": "local-first Moodle, Ed and OnTrack search, budgeted context packs, whole-course exports, library auth and optional mail/attendance",
+    "description_zh": "本地 Moodle、Ed 和 OnTrack 搜索、按Token预算打包上下文、整课资料导出、本地库鉴权与可选邮箱/考勤",
     "category": "monash",
     "tech": [
       "Python",
@@ -43,8 +43,8 @@
     "slug": "ed-web",
     "name": "Ed Web",
     "zh": "Ed Web",
-    "description": "reading and searching Ed discussions in the browser",
-    "description_zh": "在浏览器里整理、搜索 Ed 讨论区",
+    "description": "reading, searching, and zipping Ed discussions, lessons, and attachments in the browser",
+    "description_zh": "在浏览器里整理、搜索 Ed 讨论区，并按周打包课件与正文附件",
     "category": "monash",
     "tech": [
       "JavaScript",
