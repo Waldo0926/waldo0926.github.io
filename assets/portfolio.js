@@ -44,6 +44,13 @@
       card.hidden = !visible
       if (visible) count++
     })
+    let anyActive = false
+    for (const control of Object.values(controls)) {
+      const active = Boolean(control.value.trim())
+      control.dataset.filtered = active ? 'true' : 'false'
+      if (active) anyActive = true
+    }
+    reset.dataset.active = anyActive ? 'true' : 'false'
     output.textContent = isZh ? `显示${count}个项目，共${cards.length}个` : `Showing ${count} of ${cards.length} projects`
     empty.hidden = count !== 0
   }

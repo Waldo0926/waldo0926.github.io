@@ -40,9 +40,9 @@
       <nav class="nav" aria-label="Main">
         <a href="{{ t.home | append: '#writing' | relative_url }}">{{ t.nav_writing }}</a>
         <a href="{{ t.home | append: '#projects' | relative_url }}">{{ t.nav_projects }}</a>
-        <a href="{% if lang == 'zh-Hans' %}{{ '/zh/projects/' | relative_url }}{% else %}{{ '/projects/' | relative_url }}{% endif %}">{{ t.nav_archive }}</a>
-        <a href="{% if lang == 'zh-Hans' %}{{ '/zh/search/' | relative_url }}{% else %}{{ '/search/' | relative_url }}{% endif %}">{{ t.nav_search }}</a>
-        <a href="{{ t.about | relative_url }}">{{ t.nav_about }}</a>
+        <a href="{% if lang == 'zh-Hans' %}{{ '/zh/projects/' | relative_url }}{% else %}{{ '/projects/' | relative_url }}{% endif %}"{% if page.url == '/projects/' or page.url == '/zh/projects/' %} aria-current="page"{% endif %}>{{ t.nav_archive }}</a>
+        <a href="{% if lang == 'zh-Hans' %}{{ '/zh/search/' | relative_url }}{% else %}{{ '/search/' | relative_url }}{% endif %}"{% if page.url == '/search/' or page.url == '/zh/search/' %} aria-current="page"{% endif %}>{{ t.nav_search }}</a>
+        <a href="{{ t.about | relative_url }}"{% if page.url == '/about/' or page.url == '/zh/about/' %} aria-current="page"{% endif %}>{{ t.nav_about }}</a>
       </nav>
       {%- if alt_url %}
       <a class="lang-switch" href="{{ alt_url | relative_url }}" lang="{{ t.switch_lang }}" hreflang="{{ t.switch_lang }}">{{ t.switch_label }}</a>

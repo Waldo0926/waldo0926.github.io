@@ -71,7 +71,7 @@
       {%- endfor -%}
     </div>
 
-    {%- assign shown = 13 -%}
+    {%- assign shown = 8 -%}
     {%- if posts.size > shown %}
     <p class="posts-more" hidden><button type="button" class="btn btn--ghost">{{ t.show_all | replace: "N", posts.size }}</button></p>
     {%- endif %}
@@ -82,7 +82,7 @@
         const select = document.getElementById('writing-filter');
         const items = document.querySelectorAll('.posts [data-project]');
         const more = document.querySelector('.posts-more');
-        const shown = 13;
+        const shown = 8;
         let folded = Boolean(more);
         const show = (want) => {
           let n = 0;
@@ -103,43 +103,71 @@
   </section>
 
   <aside id="projects" class="front-rail">
-    <div class="rail-head">
-      <h2 class="rail-title">{{ t.projects }}</h2>
-      <a class="small" href="{% if zh %}{{ '/zh/projects/' | relative_url }}{% else %}{{ '/projects/' | relative_url }}{% endif %}">{{ t.all_repos }}</a>
-    </div>
-    <ul class="projects">
-      {%- for p in site.data.projects %}{% if p.main %}
-      <li>
-        <a class="project" href="{{ p.url }}">
-          <span class="project-text">
-            <span class="project-row">
-              <span class="project-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span>
-              {%- if p.pill == "live" %}<span class="status-text status-text--live">{{ t.pill_live }}</span>{% elsif p.pill == "open" %}<span class="status-text">{{ t.pill_open }}</span>{% endif %}
+    <div class="front-rail-inner">
+      <div class="rail-head">
+        <h2 class="rail-title">{{ t.projects }}</h2>
+        <a class="small" href="{% if zh %}{{ '/zh/projects/' | relative_url }}{% else %}{{ '/projects/' | relative_url }}{% endif %}">{{ t.all_repos }}</a>
+      </div>
+      <ul class="projects">
+        {%- for p in site.data.projects %}{% if p.main %}
+        <li>
+          <a class="project" href="{{ p.url }}">
+            <span class="project-text">
+              <span class="project-row">
+                <span class="project-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span>
+                {%- if p.pill == "live" %}<span class="status-text status-text--live">{{ t.pill_live }}</span>{% elsif p.pill == "open" %}<span class="status-text">{{ t.pill_open }}</span>{% endif %}
+              </span>
+              <span class="project-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span>
             </span>
-            <span class="project-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span>
-          </span>
-        </a>
-        {% if p.source %}<a class="project-source small" href="{{ p.source }}">{% if zh %}源代码{% else %}Source code{% endif %} ↗</a>{% endif %}
-      </li>
-      {%- endif %}{% endfor %}
-    </ul>
+          </a>
+          {% if p.source %}<a class="project-source small" href="{{ p.source }}">{% if zh %}源代码{% else %}Source code{% endif %} ↗</a>{% endif %}
+        </li>
+        {%- endif %}{% endfor %}
+      </ul>
 
-    <p class="also-title">{{ t.also }}</p>
-    <ul class="also">
-      {%- for p in site.data.projects %}{% unless p.main %}
-      <li>
-        <a href="{{ p.url }}">
-          <span class="also-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span>
-          <span class="also-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span>
-        </a>
-      </li>
-      {%- endunless %}{% endfor %}
-    </ul>
+      <p class="also-title">{{ t.also }}</p>
+      <ul class="also">
+        {%- for p in site.data.projects %}{% unless p.main %}
+        <li>
+          <a href="{{ p.url }}">
+            <span class="also-name">{% if zh %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</span>
+            <span class="also-desc">{% if zh %}{{ p.desc_zh }}{% else %}{{ p.desc }}{% endif %}</span>
+          </a>
+        </li>
+        {%- endunless %}{% endfor %}
+      </ul>
+
+      <div class="rail-stack">
+        <p class="also-title">{{ t.stack }}</p>
+        <p class="rail-stack-list">{{ site.data.stack | join: " · " }}</p>
+      </div>
+    </div>
   </aside>
 </div>
+<script>
+  (() => {
+    const rail = document.querySelector('.front-rail-inner');
+    if (!rail) return;
+    const sync = () => {
+      if (window.innerWidth <= 980) {
+        rail.style.removeProperty('--rail-sticky-top');
+        return;
+      }
+      const topOffset = 88;
+      const bottomGap = 24;
+      const minTop = window.innerHeight - rail.offsetHeight - bottomGap;
+      rail.style.setProperty('--rail-sticky-top', `${Math.min(topOffset, minTop)}px`);
+    };
+    sync();
+    window.addEventListener('resize', sync, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(sync).observe(rail);
+    }
+  })();
+</script>
 
 <section class="container topic-section" id="topics">
-  <div class="section-head">
+  <div class="topic-head-bar">
     <h2>{% if zh %}我平时在做什么{% else %}What I work on{% endif %}</h2>
     <p class="muted">{% if zh %}按方向看看项目和文章，不必从头翻 GitHub{% else %}Find the projects and notes behind each subject{% endif %}</p>
   </div>
@@ -153,17 +181,14 @@
     {%- capture area_url %}/projects/?category={{ area.slug }}{% endcapture -%}
     {%- endif %}
     <a class="topic-card" href="{{ area_url | relative_url }}">
-      <span class="topic-head">
-        <strong>{% if zh %}{{ area.zh }}{% else %}{{ area.title }}{% endif %}</strong>
-        <span class="topic-arrow" aria-hidden="true">→</span>
-      </span>
+      <strong class="topic-title">{% if zh %}{{ area.zh }}{% else %}{{ area.title }}{% endif %}</strong>
       <span class="topic-desc">{% if zh %}{{ area.description_zh }}{% else %}{{ area.description }}{% endif %}</span>
       {%- if area.slug == "writing" -%}
       {%- assign area_count = site.posts | where: "lang", lang | size -%}
-      <span class="small muted">{{ area_count }} {% if zh %}篇文章{% else %}articles{% endif %}</span>
+      <span class="topic-foot"><span class="topic-count">{{ area_count }} {% if zh %}篇文章{% else %}articles{% endif %}</span><span class="topic-arrow" aria-hidden="true">→</span></span>
       {%- else -%}
       {%- assign area_count = site.data.portfolio | where: "category", area.slug | size -%}
-      <span class="small muted">{{ area_count }} {% if zh %}个项目{% else %}projects{% endif %}</span>
+      <span class="topic-foot"><span class="topic-count">{{ area_count }} {% if zh %}个项目{% else %}projects{% endif %}</span><span class="topic-arrow" aria-hidden="true">→</span></span>
       {%- endif -%}
     </a>
     {%- endfor %}
