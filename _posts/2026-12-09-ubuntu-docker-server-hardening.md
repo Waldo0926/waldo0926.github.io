@@ -10,6 +10,8 @@ tags: [Linux, Docker, Nginx, UFW, MySQL]
 image: /assets/og/ubuntu-docker-server-hardening.png
 ---
 
+> **Anonymization note**: Host addresses, service ports, table names, and endpoint paths in this write-up are anonymized; no vendor, site, or proprietary source code is disclosed.
+
 I spent two days cleaning up a local Ubuntu server running a Docker Compose stack (`nginx`, `mysql`, `redis`, an MQTT broker, object storage, and a Spring Boot backend) on a site router behind a Cloudflare Tunnel.
 
 Everything worked on the bench, then broke as soon as the router rebooted or someone opened the web UI through the public HTTPS domain. Here are the faults I traced and the fixes that held across full reboots.

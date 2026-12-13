@@ -10,9 +10,11 @@ tags: [Nginx, Docker, Python, MySQL, JavaScript]
 image: /assets/og/closed-alarm-platform-gateway-fixes.png
 ---
 
+> **Anonymization note**: Host addresses, service ports, table names, and endpoint paths in this write-up are anonymized; no vendor, site, or proprietary source code is disclosed.
+
 This is the same server as the [hardening post](/2026/12/09/ubuntu-docker-server-hardening/).
 
-The alarm platform's backend is a vendor `app.jar` encrypted with `class-winter`, so it cannot be decompiled, and the frontend only exists as a built `dist` folder. The only things I can change are the Nginx config, the data in the database and the frontend's static files.
+The alarm platform's backend is a vendor `app.jar` protected by a bytecode-encryption loader, so it cannot be decompiled, and the frontend only exists as a built `dist` folder. The only things I can change are the Nginx config, the data in the database and the frontend's static files.
 
 Between the afternoon of 9 Dec and the morning of 10 Dec several issues came in from the site. The four below were all worked around within that limit.
 
@@ -20,7 +22,7 @@ Between the afternoon of 9 Dec and the morning of 10 Dec several issues came in 
 
 Opening a recording on the alarm page showed `0:00 / 0:00` and nothing played. Four problems were stacked together:
 
-1. The frontend first calls `/api/sys/audio/audio-file-addr` for the recording address, which returns `{"host":"10.10.0.10","port":"9010","path":""}`. The hardening post used `sub_filter` to rewrite the internal address for `9005` but missed `9010`, so over public HTTPS both the page and the app built recording URLs that pointed into the LAN.
+1. The frontend first calls `/api/v1/audio/file-url` for the recording address, which returns `{"host":"10.10.0.10","port":"9010","path":""}`. The hardening post used `sub_filter` to rewrite the internal address for `9005` but missed `9010`, so over public HTTPS both the page and the app built recording URLs that pointed into the LAN.
 2. The `/audio/` location had `add_header Content-Type audio/x-wav;`. `add_header` does not replace an existing header, so responses carried two `Content-Type` headers, `application/octet-stream` and `audio/x-wav`. With `X-Content-Type-Options: nosniff` on top, the browser refused to play. There were also no CORS headers exposing `Range`.
 3. The frontend did not strip the default `:443` when building the URL, and closing the popup did not pause the `<audio>` element.
 4. Separately, 6 old alarms have `alarm_audio_url` set to `NULL` because the backend failed to save the recording. Those cannot be recovered. The other 127 are complete 16 kHz mono WAV files.
@@ -42,7 +44,7 @@ The site wanted a view-only account, `user1`, for teachers. In the database its 
 
 The trouble is that permissions in this system only cover page routes. The write APIs for editing rules, changing devices, toggling keywords and handling alarms have no permission keys of their own, and the backend does not block `POST`, `PUT` or `DELETE` by role. So `user1` could see every edit button, and clicking them really wrote to the database.
 
-The backend could not be changed, so the check went into the gateway. I added a small Python guard container, `readonly_guard`, on the Docker network `app_net`, listening on `8099`. It takes the Bearer token from the request, calls the backend's own `GET /sys/user/login/info` to get the current user, then looks up `sys_user_role_relation` and `sys_role` to decide whether that user is read-only. Admin accounts and the warden accounts used by the app are not affected.
+The backend could not be changed, so the check went into the gateway. I added a small Python guard container, `readonly_guard`, on the Docker network `app_net`, listening on `8099`. It takes the Bearer token from the request, calls the backend's own `GET /api/v1/auth/session-info` to get the current user, then looks up `sys_user_role_relation` and `sys_role` to decide whether that user is read-only. Admin accounts and the warden accounts used by the app are not affected.
 
 Then `auth_request` goes on `/api/` and `/open/api/` in Nginx. Simplified, it looks like this:
 
@@ -79,7 +81,7 @@ The site reported that the mobile app showed alarms while it was open, but nothi
 In the foreground the app pulls the alarm list over WebSocket (`app-alarm-msg-42`). Background alerts depend on the backend calling UniPush. What I found:
 
 - The `uni_push` table held CIDs for 6 devices, `application-const.yml` had UniPush credentials, and the server could reach `https://restapi.getui.com/` with a `200`.
-- But across 9 days of `sys-info.log` and `sys-error.log`, from 1 Dec to 9 Dec, there were only records of `/api/sys/uni-app/saveCid` saving CIDs. `uniAppPush` never ran once, and there was not even a log of a failed token request. The backend's alarm callback simply never calls push.
+- But across 9 days of `sys-info.log` and `sys-error.log`, from 1 Dec to 9 Dec, there were only records of `/api/v1/push/register-device` saving CIDs. `uniAppPush` never ran once, and there was not even a log of a failed token request. The backend's alarm callback simply never calls push.
 - Even if it did, Android phones in Malaysia do not have the Chinese vendors' push channels. Without FCM in the app, nothing arrives once the process is killed.
 
 The jar could not be changed and the app could not be rebuilt, so this went around both.
@@ -90,12 +92,12 @@ There were three candidates: CallMeBot, free but only to one person; Meta Cloud 
 whatsapp_bridge    go-whatsapp-web-multidevice, bound to 127.0.0.1:3005 only
                    Basic Auth, --base-path=/wa-admin, proxied by Nginx for QR login
 whatsapp_notifier  python:3.11-alpine + pymysql
-                   rereads config.json every 3 s, polls alarm_msg incrementally
+                   rereads config.json every 3 s, polls alarm_event incrementally
 ```
 
 The notifier is simple:
 
-- It polls with `alarm_msg_id > last_alarm_id` and keeps the cursor in `state.json`.
+- It polls with `alarm_event_id > last_alarm_id` and keeps the cursor in `state.json`.
 - On first start it sets the cursor to the current max ID, otherwise every old alarm would be sent again.
 - For a new alarm it waits up to 8 seconds for the backend to write the recording path, then sends the details in Chinese and English with a public link to the recording.
 - If `config.json` has no `targets`, it skips sending and does not move the cursor, so alarms from before the group is set up are not lost.

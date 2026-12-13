@@ -10,6 +10,8 @@ tags: [Python, ASR, Signal Processing, MySQL, Linux]
 image: /assets/og/malay-asr-round-two.png
 ---
 
+> **Anonymization note**: Host addresses, service ports, table names, and endpoint paths in this write-up are anonymized; no vendor, site, or proprietary source code is disclosed.
+
 The [previous post](/2026/12/09/cpu-offline-malay-asr-tuning/) described the state at noon on 9 Dec: `mesolitica/conformer-medium` running on CPU with a dual-threshold silence gate and N-best keyword boosting. Over the next day the service went through three more rounds of changes, so the parameter table in that post is out of date. This post covers what happened after.
 
 The server keeps an ops log, `OPS_CHANGELOG.md`, with the time, backup path and check result of every change. The times and numbers below come from it.
@@ -108,7 +110,7 @@ There is no backend source to change, so I added `_scrub_partial_kw_substrings` 
 
 Besides keyword alarms, the system has crowding and smoke alarms, and when one fires a device on site plays a Malay voice clip. Three problems with those clips came up.
 
-**Every alarm was silent.** All 6 rules in `complex_alarm_rule` had `default_alarm_audio_id` set to 16, a file called `Tiada Bunyi Penggera.wav` (no alarm sound). I dumped the current table with `mysqldump`, set the 6 audio IDs back from the previous day's 11:52 backup, and restarted the backend so it reloaded the rule cache.
+**Every alarm was silent.** All 6 rules in `alarm_rule` had `default_alarm_audio_id` set to 16, a file called `Tiada Bunyi Penggera.wav` (no alarm sound). I dumped the current table with `mysqldump`, set the 6 audio IDs back from the previous day's 11:52 backup, and restarted the backend so it reloaded the rule cache.
 
 **The crowding alarm played a different warning.** The Nginx access log showed devices downloading `Pemanggilan berkumpul.wav` (id=15) without errors. But when I transcribed the file with Conformer it said `Amaran unsur buli lisan telah dikesan...`, a different warning (564024 bytes) uploaded by mistake early on. The file name was right and the content was wrong, which no log would show.
 
