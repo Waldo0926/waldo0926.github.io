@@ -10,6 +10,8 @@ tags: [Python, ASR, Signal Processing, MySQL, Linux]
 image: /assets/og/malay-asr-round-two-zh.png
 ---
 
+> **脱敏说明**：本文中的主机地址、服务端口、数据表名与接口路径均已做泛化脱敏处理，不涉及真实厂商、站点或专有源码。
+
 [上一篇](/2026/12/09/cpu-offline-malay-asr-tuning-zh/)写的是 12-09 中午的状态：`mesolitica/conformer-medium` 在 CPU 上跑起来，加了双门限静音门控和 N-best 关键词提权。上线之后一天多又改了三轮，参数和上一篇的表已经对不上了，这篇把后面的过程记下来
 
 服务器上有一份运维日志 `OPS_CHANGELOG.md`，每次改动都写了时间、备份路径和验证结果，下面的时间点和数字都来自这份日志
@@ -108,7 +110,7 @@ if p20 >= 0.025 and p90 / p20 < 1.45 and cv < 0.22:
 
 关键词报警之外，系统还有人员聚集、烟雾等报警，触发后由现场设备播放一段马来语语音，这次顺带查出三个跟语音文件有关的问题
 
-**全部报警都是静音。** `complex_alarm_rule` 里 6 条规则的 `default_alarm_audio_id` 都被改成了 16，对应的文件叫 `Tiada Bunyi Penggera.wav`（无报警音）。先 `mysqldump` 备份当前表，再按前一天 11:52 的备份把 6 条规则的音频 ID 改回去，重启后端加载规则缓存
+**全部报警都是静音。** `alarm_rule` 里 6 条规则的 `default_alarm_audio_id` 都被改成了 16，对应的文件叫 `Tiada Bunyi Penggera.wav`（无报警音）。先 `mysqldump` 备份当前表，再按前一天 11:52 的备份把 6 条规则的音频 ID 改回去，重启后端加载规则缓存
 
 **人员聚集播的是另一条警告。** Nginx 访问日志能看到设备正常下载了 `Pemanggilan berkumpul.wav`（id=15），播放也没问题。但我用 Conformer 把这个文件转写了一遍，内容是 `Amaran unsur buli lisan telah dikesan...`，是早期误传上去的另一条警告（564024 字节）。文件名对，内容错，只听日志是查不出来的
 

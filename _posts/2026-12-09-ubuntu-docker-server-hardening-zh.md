@@ -10,6 +10,8 @@ tags: [Linux, Docker, Nginx, UFW, MySQL]
 image: /assets/og/ubuntu-docker-server-hardening-zh.png
 ---
 
+> **脱敏说明**：本文中的主机地址、服务端口、数据表名与接口路径均已做泛化脱敏处理，不涉及真实厂商、站点或专有源码。
+
 这两天整理了一台跑在本地路由器后面的 Ubuntu 服务器，上面用 Docker Compose 起了一套服务（`nginx`、`mysql`、`redis`、MQTT 代理、对象存储和 Spring Boot 后端），外网通过 Cloudflare Tunnel 访问。
 
 在桌面环境测试时一切正常，一遇到路由器重启或者从外网 HTTPS 域名打开页面，问题就全暴露出来了。下面记一下两天里查出的具体根因和重启后依然稳定的改动。

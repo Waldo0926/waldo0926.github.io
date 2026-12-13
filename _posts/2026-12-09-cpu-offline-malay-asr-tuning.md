@@ -10,6 +10,8 @@ tags: [Python, ASR, PyTorch, WebSocket, Linux]
 image: /assets/og/cpu-offline-malay-asr-tuning.png
 ---
 
+> **Anonymization note**: Host addresses, service ports, table names, and endpoint paths in this write-up are anonymized; no vendor, site, or proprietary source code is disclosed.
+
 An on-site audio pipeline kept missing Malay keywords because the containerised ASR service shipped with a Chinese `paraformer-large` model. It transcribed room speech fine, just turned Malay phrases into phonetic Chinese characters.
 
 On a 12-core Ubuntu box with no discrete GPU, I replaced that container with a standalone Python WebSocket server running `mesolitica/conformer-medium` on CPU, keeping the same streaming JSON and 16 kHz PCM handshake so the Java backend needed zero code changes.

@@ -10,6 +10,8 @@ tags: [Python, ASR, PyTorch, WebSocket, Linux]
 image: /assets/og/cpu-offline-malay-asr-tuning-zh.png
 ---
 
+> **脱敏说明**：本文中的主机地址、服务端口、数据表名与接口路径均已做泛化脱敏处理，不涉及真实厂商、站点或专有源码。
+
 原来跑在本地主机上的语音识别容器一直识别不出马来语关键词，查日志才发现底层默认拉起来的是中文 `paraformer-large` 模型，现场说话全被转成了中文谐音。
 
 主机只有 12 核 CPU、没有独立显卡。最后把原容器下线，换成宿主机上跑的 Python WebSocket 服务，底层用 `mesolitica/conformer-medium` 离线模型，协议保持和原流式 JSON 加 16 kHz PCM 握手兼容，上游 Java 后端一行代码都不用改。
