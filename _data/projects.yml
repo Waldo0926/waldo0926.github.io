@@ -56,8 +56,8 @@
 - name: Ed Web
   zh: Ed Web
   url: https://github.com/Waldo0926/ed-web
-  desc: Ed forums, read and searched in the browser
-  desc_zh: 在浏览器里抓取和搜索 Ed 论坛，没有后端
+  desc: Ed forums, lessons and attachments read and zipped in the browser, with no backend
+  desc_zh: 在浏览器里抓取、搜索 Ed 论坛并按周打包课件与附件，没有后端
 - name: quotegate
   zh: quotegate
   url: https://github.com/Waldo0926/quotegate
