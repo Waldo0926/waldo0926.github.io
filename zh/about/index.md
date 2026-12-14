@@ -8,21 +8,26 @@ alt: /about/
 
 <div class="about-intro">
   <div class="about-bio">
-    <p>我是温硕勋（Shuoxun Wen），在 Monash University 读计算机科学（Algorithms and Software 方向）。</p>
-    <p>除了给 Monash 同学做工具，我还写过算法、机器学习和网络程序，也经常折腾 Linux 服务器。公开的网站跑在自己的 VPS 上，配了 Docker、自动部署和<a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">运行状态监控</a>。这里写开发过程，也写遇到问题以后怎么解决。</p>
+    <p>我是温硕勋（Shuoxun Wen），在 Monash University Malaysia 读计算机科学（Algorithms and Software 方向）。我做的项目大多来自同学和日常工程里的实际需求，上线后会自己长期维护。</p>
+    <p>近期的工程重心在三条线：全栈 Web 与跨区域数据同步（FastAPI、Nuxt / Next.js、PostgreSQL / SQLite）；只摘原文核验的 RAG 与本地 GPU 推理评测（Ollama、bge-m3 重排、1,208 题离线基准）；以及 Linux / Docker 自托管运维、反向 SSH 隧道、自动化巡检与 3-2-1 异地灾备。</p>
+    <p>公开的网站跑在自己的 VPS 上，配了自动部署和<a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">运行状态监控</a>。这个博客只记录真实项目里的架构取舍、线上排障和实测数据，中英双语同步更新。</p>
   </div>
   <dl class="about-meta">
     <div class="about-meta-row">
       <dt>就读</dt>
-      <dd>Monash University 计算机科学（Algorithms and Software）</dd>
+      <dd>Monash University Malaysia · 计算机科学（Algorithms and Software）</dd>
     </div>
     <div class="about-meta-row">
-      <dt>方向</dt>
-      <dd>学生工具、原文摘录 RAG、Linux 与自托管运维</dd>
+      <dt>近期</dt>
+      <dd>马来西亚软件工程实习中 · 2027 S1 赴国立台湾大学交换</dd>
+    </div>
+    <div class="about-meta-row">
+      <dt>常用技术</dt>
+      <dd>Python、TypeScript、FastAPI、Nuxt / Next.js、PostgreSQL / SQLite、Docker、Linux</dd>
     </div>
     <div class="about-meta-row">
       <dt>文档与归档</dt>
-      <dd><a href="/zh/projects/">完整项目归档</a> · <a href="https://docs.secureview.tech/zh-cn/" target="_blank" rel="noopener external">工具使用文档</a></dd>
+      <dd><a href="/zh/projects/">完整项目归档</a> · <a href="https://docs.secureview.tech/zh-cn/" target="_blank" rel="noopener external">工具使用文档</a> · <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">运行状态监控</a></dd>
     </div>
     <div class="about-meta-row">
       <dt>其他链接</dt>
@@ -55,7 +60,7 @@ alt: /about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://github.com/Waldo0926/monash-study-kit" target="_blank" rel="noopener external">Monash Study Kit</a>
-        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.21</a><a href="https://docs.secureview.tech/zh-cn/study-kit/" target="_blank" rel="noopener external">指南</a></span>
+        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.23</a><a href="https://docs.secureview.tech/zh-cn/study-kit/" target="_blank" rel="noopener external">指南</a></span>
       </div>
       <p>把 Moodle、Ed 和 OnTrack/Doubtfire 接入 7 款 AI 客户端（含 <code>monash connect hermes</code>），支持整课资料导出 PDF / Markdown、后台登录续期，以及可选的邮箱与考勤功能。</p>
     </li>
