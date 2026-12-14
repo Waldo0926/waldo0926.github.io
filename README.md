@@ -28,4 +28,4 @@ jekyll serve
 
 ## Site regression checks
 
-PR CI compiles the normal Jekyll site, checks internal links/fragments, then runs `node scripts/check_browser.cjs http://127.0.0.1:8877` with Playwright against that static build. It checks both languages, all six direction links, combined project filters, Unicode search, URL reload/reset, empty results and mobile overflow. The built site is kept as the `blog-preview` artifact for review; none of these checks deploys.
+PR CI compiles the normal Jekyll site, checks internal links/fragments, then runs `node scripts/check_browser.cjs http://127.0.0.1:8877` with Playwright against that static build. It checks both languages, all six direction links, combined project filters, Unicode search, URL reload/reset, empty results, desktop prose/TOC alignment and mobile overflow at 360px/390px. The built site is kept as the `blog-preview` artifact for review; none of these checks deploys.
