@@ -1,6 +1,7 @@
 #!/bin/sh
 # Pull the built blog from the public `site` branch. No GitHub credentials needed.
-# Cron (every 10 minutes): */10 * * * * /opt/blog/sync.sh
+# Triggered immediately after pushing `site` via a restricted SSH deploy key,
+# with cron (*/10 * * * * /opt/blog/sync.sh) kept as a fallback.
 set -eu
 DIR=/opt/blog/site
 REPO=https://github.com/Waldo0926/waldo0926.github.io.git

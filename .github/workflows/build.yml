@@ -48,3 +48,33 @@ jobs:
           enable_jekyll: true
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
+
+      - name: Trigger immediate VPS sync
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VPS_HOST:-}" ] || [ -z "${VPS_USER:-}" ] || [ -z "${VPS_SSH_KEY:-}" ] || [ -z "${VPS_KNOWN_HOSTS:-}" ]; then
+            echo "VPS sync secrets not configured; relying on VPS cron fallback."
+            exit 0
+          fi
+          SSH_DIR="$RUNNER_TEMP/blog-vps-ssh"
+          trap 'rm -rf "$SSH_DIR"' EXIT
+          install -d -m 700 "$SSH_DIR"
+          printf '%s\n' "$VPS_SSH_KEY" > "$SSH_DIR/id_ed25519"
+          chmod 600 "$SSH_DIR/id_ed25519"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$SSH_DIR/known_hosts"
+          chmod 644 "$SSH_DIR/known_hosts"
+          ssh \
+            -i "$SSH_DIR/id_ed25519" \
+            -p "${VPS_PORT:-22}" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$SSH_DIR/known_hosts" \
+            "${VPS_USER}@${VPS_HOST}"
