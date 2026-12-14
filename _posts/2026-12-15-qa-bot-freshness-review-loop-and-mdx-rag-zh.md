@@ -39,15 +39,15 @@ image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag-zh.png
 
 ## 3. 发布 `quotegate 0.2.0` 并回流生产消除双份维护
 
-更早之前，我们把问答机器人里「大模型只许逐字摘原句，程序再做整句扩展和上下文拦截」的核心逻辑拆成了零依赖开源包 [quotegate](https://github.com/Waldo0926/quotegate)。不过这段时间 `wechat-bot` 陆续修了一批边界问题（比如放行 `其他`/`其余`/`其中`、允许中文分号正常收尾、忽略网址查询串里的 `?`、把 `FIT2004` 这类课号和 `RM2000` 金额排除出过时年份检查），虽然代码同步进了 `quotegate` 主分支并把版本号升到了 `0.2.0`，但始终没打 tag 推上 PyPI，`wechat-bot` 自己也还在用内部拷贝。
+更早之前，我把问答机器人里「大模型只许逐字摘原句，程序再做整句扩展和上下文拦截」的核心逻辑拆成了零依赖开源包 [quotegate](https://github.com/Waldo0926/quotegate)。不过这段时间 `wechat-bot` 陆续修了一批边界问题（比如放行 `其他`/`其余`/`其中`、允许中文分号正常收尾、忽略网址查询串里的 `?`、把 `FIT2004` 这类课号和 `RM2000` 金额排除出过时年份检查），虽然代码同步进了 `quotegate` 主分支并把版本号升到了 `0.2.0`，但始终没打 tag 推上 PyPI，`wechat-bot` 自己也还在用内部拷贝。
 
 这次先打上 `v0.2.0` 标签走 GitHub Actions Trusted Publishing 发布到 PyPI（中途遇到一次 Sigstore Rekor 透明日志 502 瞬时失败，重跑后发布成功），随后在 `wechat-bot` 的 `requirements.txt` 正式引入 `quotegate>=0.2.0`，把 `wxbot/rag.py` 里的引用行解析（`_parse()`）和整句定位（`sentence()`）直接委托给 `quotegate.parse()` 与 `quotegate.sentence()`。表格表头配对、冒号列表与停用系统拦截等业务规则继续留在 `_why_not()` 里，全库 1,026 项单测全部一次通过。
 
 ## 4. 一套 Starlight MDX 文档直接喂给微信 RAG
 
-最后一个痛点是生态工具的售后答疑。平时维护着 `monash-study-kit`、签到助手 Chrome 扩展、`ed-web` 和 Monash Hub，我们已经在文档站 `monash-tools-docs` 上写了二十多篇图文并茂的中英双语文档（包含一键安装脚本、ChatGPT 与 Codex 接法和 `monash doctor` 排错指南），但在微信里问机器人这些工具怎么装、报错怎么办时，知识库里此前一条相关内容都没有。
+最后一个痛点是免费开源工具的使用和排错答疑。平时自己维护着 `monash-study-kit`、签到助手 Chrome 扩展、`ed-web` 和 Monash Hub，在文档站 `monash-tools-docs` 上也已经写了二十多篇图文并茂的中英双语文档（包含一键安装脚本、ChatGPT 与 Codex 接法和 `monash doctor` 排错指南），但在微信里问机器人这些工具怎么装、报错怎么办时，知识库里此前一条相关内容都没有。
 
-为了不维护第二套文档，我们在 `wxbot/chunks.py` 新增了第 5 类分块来源 `tools_docs`，让 `wechat-bot-mamo.service` 每 6 小时从同机同步的中文 `.md`/`.mdx` 目录拉取一次并增量建库，同时内置了一层 `clean_mdx()` 清洗器来适配微信纯文本摘录：
+为了不再维护第二套文档，我在 `wxbot/chunks.py` 新增了第 5 类分块来源 `tools_docs`，让 `wechat-bot-mamo.service` 每 6 小时从同机同步的中文 `.md`/`.mdx` 目录拉取一次并增量建库，同时内置了一层 `clean_mdx()` 清洗器来适配微信纯文本摘录：
 
 - 解析 frontmatter 里的 `title` 与 `description`，保留工具的一句话核心概括；
 - 把 `<TabItem label="macOS">` 转成 `macOS：` 分段标题，保留 `<LinkCard>` 外链网址，脱掉其余 JSX 组件与代码块围栏而不破坏单行安装命令；
