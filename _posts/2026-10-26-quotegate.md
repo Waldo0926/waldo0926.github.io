@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-10-26 11:00:00 +0800
-project: quotegate
+project: Q&A bot
 description: "The quote check from the WeChat bot is now a separate Python package with no dependencies, published to PyPI from a tag."
 ref: quotegate
 lang: en

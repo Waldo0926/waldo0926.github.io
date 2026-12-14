@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:05:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "Shrinking two legacy Three.js GLB scenes from 40.43 MiB to 14.13 MiB and 12.24 MiB to 5.50 MiB via gltf-transform without introducing Draco or Meshopt decoders, plus a binary GLB header guard."
 ref: compressing-glb-without-changing-gltfloader
 lang: en

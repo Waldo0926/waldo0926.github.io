@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 08:00:00 +0800
-project: Attendance Helper
+project: Monash Tools
 description: "Monash Attendance Helper 上线前遇到的两个真实 bug：Lato 字体大写 Z 被 Tesseract 误读成 z 或 7，以及 ASP.NET 整页表单导致“已处理 2/2”却没签上"
 ref: attendance-ocr-lato-and-postback
 lang: zh-Hans

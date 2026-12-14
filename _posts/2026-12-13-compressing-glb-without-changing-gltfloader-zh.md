@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:05:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "在不改动前端 Three.js GLTFLoader 的前提下，用 Docker 跑 gltf-transform 将两套老场景 GLB 分别从 40.43 MiB 压到 14.13 MiB、12.24 MiB 压到 5.50 MiB，并用 Python 解析 GLB 二进制头防踩坑。"
 ref: compressing-glb-without-changing-gltfloader
 lang: zh-Hans

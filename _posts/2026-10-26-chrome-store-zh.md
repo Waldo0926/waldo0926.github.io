@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-10-26 09:00:00 +0800
-project: Attendance Helper
+project: Monash Tools
 description: "签到助手上架前，我去掉了一个权限，删掉了库里用不到的网址，打包脚本遇到远程代码会直接报错"
 ref: chrome-store
 lang: zh-Hans

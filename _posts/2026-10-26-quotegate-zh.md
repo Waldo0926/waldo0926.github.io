@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-10-26 11:00:00 +0800
-project: quotegate
+project: Q&A bot
 description: "微信机器人里的原文核对代码单独做成了没有依赖的 Python 包，打 tag 后发布到 PyPI"
 ref: quotegate
 lang: zh-Hans

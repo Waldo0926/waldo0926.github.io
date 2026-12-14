@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 08:30:00 +0800
-project: Data & ML
+project: AI & Data
 description: "Refactoring a FIT1043 student grade prediction notebook into a leakage-safe sklearn Pipeline, auditing 100 GPA/GradeClass mismatches, and why Macro-F1 beat Accuracy."
 ref: student-performance-leakage-macro-f1
 lang: en

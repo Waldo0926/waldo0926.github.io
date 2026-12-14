@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 04:10:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "Two J1900 boxes, a Debian N1 and a VPS, and how I decide what stays online and what can be wiped."
 ref: spare-machines
 lang: en

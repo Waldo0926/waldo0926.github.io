@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 09:30:00 +0800
-project: Data & ML
+project: AI & Data
 description: "Streaming 1,471,793 gzipped tweets through a 63-line Python csv.reader boundary, Unix pipes and base R, plus the edge cases that broke naive shell commands."
 ref: million-row-tweets-streaming-pipeline
 lang: en

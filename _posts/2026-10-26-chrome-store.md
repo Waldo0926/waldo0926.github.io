@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-10-26 09:00:00 +0800
-project: Attendance Helper
+project: Monash Tools
 description: "Before listing the attendance extension I removed a permission, removed unused URLs from a library and made the build reject remote code."
 ref: chrome-store
 lang: en

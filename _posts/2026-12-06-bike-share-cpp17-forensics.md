@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 09:00:00 +0800
-project: C++
+project: Algorithms & C++
 description: "Rewriting a 2021 graded MFC bike-share visualizer in C++17 with ASan/UBSan turned up eight bugs behind a UI that looked fine."
 ref: bike-share-cpp17-forensics
 lang: en

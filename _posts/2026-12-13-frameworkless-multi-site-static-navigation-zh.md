@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:20:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "不用前端构建框架整合多个独立静态展示站：用几十行原生 JS 加上统一三语顶栏、跨页面同步 localStorage 语言状态，以及通过 ?solo=1 在单客链接下自动隐藏其余入口。"
 ref: frameworkless-multi-site-static-navigation
 lang: zh-Hans

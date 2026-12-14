@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-19 12:15:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "Moving from a forwarded port and DDNS to Tailscale and ProxyJump, with two names per host and HostKeyAlias."
 ref: ssh-home-servers
 lang: en

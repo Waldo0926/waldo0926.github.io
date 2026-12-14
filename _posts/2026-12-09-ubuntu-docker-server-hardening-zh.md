@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-09 11:30:00 +0800
-project: Server Ops
+project: Infra & GPU Ops
 description: "记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：抓包定位局域网怪问题、静态 IP 与手动 DNS、Nginx sub_filter 无源码适配 HTTPS/WSS、消除 Druid 报错、Docker 端口边界，以及配 UFW 时放行容器网桥"
 ref: ubuntu-docker-server-hardening
 lang: zh-Hans

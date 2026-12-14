@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 16:00:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "在 20 GB 显存的 RTX 4000 Ada 上测 11 个本地模型，对比延迟、200 题 RAG 评测、官方文档翻译，以及和向量、重排、生图任务共用显存的做法"
 ref: rtx4000-11-model-benchmark
 lang: zh-Hans

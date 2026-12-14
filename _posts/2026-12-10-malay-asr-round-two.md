@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-10 17:30:00 +0800
-project: Server Ops
+project: AI & Data
 description: "A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords."
 ref: malay-asr-round-two
 lang: en

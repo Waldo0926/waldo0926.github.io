@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 07:10:00 +0800
-project: Blog
+project: Web & Showcase
 description: "文章用 Jekyll 构建，主站放在我的 VPS 上，GitHub Pages 作为镜像"
 ref: blog-build-rollback
 lang: zh-Hans

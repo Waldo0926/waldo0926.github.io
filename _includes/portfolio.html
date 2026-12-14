@@ -54,12 +54,11 @@
         <span>{% if zh %}方向{% else %}Area{% endif %}</span>
         <select id="portfolio-category">
           <option value="">{% if zh %}全部方向{% else %}All areas{% endif %}</option>
-          <option value="monash">{% if zh %}Monash 学生工具{% else %}Monash & student tools{% endif %}</option>
-          <option value="engineering">{% if zh %}开发与安全{% else %}Development & security{% endif %}</option>
-          <option value="homelab">{% if zh %}Homelab 与 Linux{% else %}Homelab & Linux{% endif %}</option>
-          <option value="algorithms">{% if zh %}算法与编程{% else %}Algorithms & programming{% endif %}</option>
-          <option value="data">{% if zh %}AI 与数据{% else %}AI & data{% endif %}</option>
-          <option value="experiments">{% if zh %}工程实验{% else %}Engineering experiments{% endif %}</option>
+          <option value="monash">{% if zh %}Monash 与学生工具{% else %}Monash & student tools{% endif %}</option>
+          <option value="data">{% if zh %}AI、RAG 与数据{% else %}AI, RAG & data{% endif %}</option>
+          <option value="engineering">{% if zh %}Web 与安全工程{% else %}Web & security engineering{% endif %}</option>
+          <option value="infra">{% if zh %}服务器、GPU 与运维{% else %}Servers, GPU & ops{% endif %}</option>
+          <option value="algorithms">{% if zh %}算法与底层基础{% else %}Algorithms & foundations{% endif %}</option>
         </select>
       </label>
       <label>
@@ -113,12 +112,11 @@
       </ul>
       <p class="portfolio-meta small muted">
         <span class="portfolio-type">{% case p.category %}
-        {% when "monash" %}{% if zh %}Monash 学生工具{% else %}Monash{% endif %}
-        {% when "engineering" %}{% if zh %}开发与安全{% else %}Development{% endif %}
-        {% when "homelab" %}Homelab
-        {% when "algorithms" %}{% if zh %}算法与编程{% else %}Algorithms{% endif %}
-        {% when "data" %}{% if zh %}AI 与数据{% else %}AI & Data{% endif %}
-        {% when "experiments" %}{% if zh %}工程实验{% else %}Experiments{% endif %}
+        {% when "monash" %}{% if zh %}Monash 与学生工具{% else %}Monash{% endif %}
+        {% when "data" %}{% if zh %}AI、RAG 与数据{% else %}AI, RAG & Data{% endif %}
+        {% when "engineering" %}{% if zh %}Web 与安全工程{% else %}Web & Security{% endif %}
+        {% when "infra" %}{% if zh %}服务器、GPU 与运维{% else %}Servers & Ops{% endif %}
+        {% when "algorithms" %}{% if zh %}算法与底层基础{% else %}Algorithms{% endif %}
         {% endcase %}</span>
         <span class="meta-dot" aria-hidden="true">·</span>
         <span>{{ p.year }}</span>

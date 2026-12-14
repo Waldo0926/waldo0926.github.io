@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-14 21:35:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "Moving 41 product covers from slow cross-tunnel JPEGs to 1.1 MB local WebP assets and turning four real desktop and mobile UI bugs into automated Playwright CI gates."
 ref: playwright-visual-regression-and-local-webp-covers
 lang: en

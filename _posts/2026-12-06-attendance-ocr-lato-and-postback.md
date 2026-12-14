@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 08:00:00 +0800
-project: Attendance Helper
+project: Monash Tools
 description: "Two real bugs from Monash Attendance Helper: Tesseract misreading Lato's capital Z as z or 7, and ASP.NET full-page forms reporting 2/2 submitted without signing in."
 ref: attendance-ocr-lato-and-postback
 lang: en

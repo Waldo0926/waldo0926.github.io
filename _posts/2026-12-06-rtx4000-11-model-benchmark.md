@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 16:00:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "Benchmarking 11 local models on a 20 GB RTX 4000 Ada for latency, 200-question RAG evaluation and Chinese documentation translation, plus how VRAM is shared with embedding, reranker and image jobs."
 ref: rtx4000-11-model-benchmark
 lang: en

@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-14 21:35:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "把 41 张跨隧道加载的 9.7 MB 产品图压缩成 1.1 MB 本地 WebP，并将桌面端与移动端巡检发现的四类 UI、数据与 SEO 问题沉淀成 Playwright CI 硬门禁。"
 ref: playwright-visual-regression-and-local-webp-covers
 lang: zh-Hans

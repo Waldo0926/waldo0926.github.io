@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 04:20:00 +0800
-project: Algorithms
+project: Algorithms & C++
 description: "Z matching, BWT search, Ukkonen suffix trees and Rabin Karp rebuilt as a standalone repo, with their limitations written down."
 ref: string-algorithms
 lang: en

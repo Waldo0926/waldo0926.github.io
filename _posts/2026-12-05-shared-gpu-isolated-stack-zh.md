@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-05 17:30:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "一台 20GB 显存的共享 Linux 主机上，用用户级 systemd 隔离第二套 Ollama、为 4K 渲染留显存、无 Shell 反向 SSH 隧道，以及拉取式异地备份和完整性校验"
 ref: shared-gpu-isolated-stack
 lang: zh-Hans

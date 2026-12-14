@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-19 12:15:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "从端口转发加 DDNS 换成 Tailscale 加 ProxyJump，每台机器两个名字，以及 HostKeyAlias 的用法"
 ref: ssh-home-servers
 lang: zh-Hans

@@ -24,9 +24,11 @@
     form.dataset.filtersOpen = open ? 'true' : 'false'
     filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
   }
+  const categoryAliases = { homelab: 'infra', experiments: 'algorithms' }
   const params = new URLSearchParams(location.search)
   for (const [key, control] of Object.entries(controls)) {
-    const value = params.get(key)
+    let value = params.get(key)
+    if (value && key === 'category') value = categoryAliases[value] || value
     if (value && (control === search || [...control.options].some(x => x.value === value))) control.value = value
   }
   setFiltersOpen(selectControls.some(control => Boolean(control.value)))

@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:20:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "Unifying independently built static showcase sites under one domain with a responsive trilingual nav bar, cross-site language persistence, and a ?solo=1 mode that hides cross-links for single-client shares."
 ref: frameworkless-multi-site-static-navigation
 lang: en

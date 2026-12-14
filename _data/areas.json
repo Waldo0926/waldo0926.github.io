@@ -1,44 +1,44 @@
 [
   {
-    "slug": "engineering",
-    "title": "Development & deployment",
-    "zh": "开发与部署",
-    "description": "SecureView, backend services and deployments",
-    "description_zh": "SecureView、后端服务与部署"
-  },
-  {
-    "slug": "algorithms",
-    "title": "Algorithms & computer science",
-    "zh": "算法与计算机科学",
-    "description": "String matching, C++ and data structures",
-    "description_zh": "字符串匹配、C++ 与数据结构"
+    "slug": "monash",
+    "title": "Monash & student tools",
+    "zh": "Monash 与学生工具",
+    "description": "Course planning, MCP study tools, exchange and docs",
+    "description_zh": "课程规划、MCP 学习工具、交换与文档"
   },
   {
     "slug": "data",
-    "title": "AI & data",
-    "zh": "AI 与数据",
-    "description": "Machine learning, experiments and information retrieval",
-    "description_zh": "机器学习、实验与资料检索"
+    "title": "AI, RAG & data",
+    "zh": "AI、RAG 与数据",
+    "description": "Quote-only RAG, local LLM gateway, ML and data pipelines",
+    "description_zh": "严格摘句 RAG、本地大模型网关、机器学习与数据处理"
   },
   {
-    "slug": "monash",
-    "title": "Monash & study",
-    "zh": "Monash 与学习",
-    "description": "Course planning, exchange and student tools",
-    "description_zh": "课程规划、交换与学生工具"
+    "slug": "engineering",
+    "title": "Web & security engineering",
+    "zh": "Web 与安全工程",
+    "description": "SecureView, self-hosted sites, reactive TypeScript and this blog",
+    "description_zh": "SecureView、自托管站点、响应式前端与博客工程"
   },
   {
-    "slug": "homelab",
-    "title": "Homelab",
-    "zh": "Homelab",
-    "description": "J1900, Debian, Linux and networking",
-    "description_zh": "J1900、Debian、Linux 与网络"
+    "slug": "infra",
+    "title": "Servers, GPU & ops",
+    "zh": "服务器、GPU 与运维",
+    "description": "GPU workstation ops, Linux/Docker, DR backups and networking",
+    "description_zh": "GPU 工作站治理、Linux、异地灾备与网络运维"
+  },
+  {
+    "slug": "algorithms",
+    "title": "Algorithms & foundations",
+    "zh": "算法与底层基础",
+    "description": "String matching, C++, data structures, assembly and modeling",
+    "description_zh": "字符串匹配、C++、数据结构、汇编与工程建模"
   },
   {
     "slug": "writing",
     "title": "Development notes",
     "zh": "开发笔记",
-    "description": "Problems, fixes and experiments worth keeping",
-    "description_zh": "踩过的坑、修复过程和实验记录"
+    "description": "Architecture trade-offs, bug hunts and benchmarks",
+    "description_zh": "架构取舍、踩坑排错与实测记录"
   }
 ]

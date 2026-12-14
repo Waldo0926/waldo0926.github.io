@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-09 12:00:00 +0800
-project: Server Ops
+project: AI & Data
 description: "在没有独立显卡的 12 核主机上，用离线 mesolitica/conformer-medium 替换错配的中文 ASR 容器，记录模型 A/B 对比、双门限静音门控、5 秒滑动窗口、N-best 关键词提权和零驱动词表同步"
 ref: cpu-offline-malay-asr-tuning
 lang: zh-Hans

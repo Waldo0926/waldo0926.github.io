@@ -53,7 +53,7 @@
     "year": 2026,
     "status": "current",
     "ownership": "individual",
-    "post_project": "Ed Web",
+    "post_project": "Monash Tools",
     "repo": "https://github.com/Waldo0926/ed-web"
   },
   {
@@ -70,7 +70,7 @@
     "year": 2026,
     "status": "current",
     "ownership": "individual",
-    "post_project": "Attendance Helper",
+    "post_project": "Monash Tools",
     "repo": "https://github.com/Waldo0926/monash-attendance-reminder"
   },
   {
@@ -79,7 +79,7 @@
     "zh": "马莫百科问答机器人",
     "description": "source-linked student Q&A for 马莫百科 on WeChat, the official account and Monash Hub",
     "description_zh": "在微信、公众号和 Monash Hub 上给同学答疑，附原始来源",
-    "category": "monash",
+    "category": "data",
     "tech": [
       "Python",
       "WeChat",
@@ -105,7 +105,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "",
+    "post_project": "Monash Tools",
     "repo": "https://github.com/Waldo0926/monash-abroad-tracker-demo"
   },
   {
@@ -151,7 +151,7 @@
     "zh": "quotegate",
     "description": "verifies whether a model's quotations actually appear in their cited source",
     "description_zh": "检查 AI 摘录的文字是否真的出自来源",
-    "category": "engineering",
+    "category": "data",
     "tech": [
       "Python",
       "RAG"
@@ -159,7 +159,7 @@
     "year": 2026,
     "status": "current",
     "ownership": "individual",
-    "post_project": "quotegate",
+    "post_project": "Q&A bot",
     "repo": "https://github.com/Waldo0926/quotegate"
   },
   {
@@ -185,7 +185,7 @@
     "zh": "Edge Fleet Ops Automation",
     "description": "sanitized Linux fleet monitoring, storage health and alerts; original deployment is not published",
     "description_zh": "Linux 节点巡检、磁盘健康和告警；公开版已脱敏",
-    "category": "homelab",
+    "category": "infra",
     "tech": [
       "Python",
       "Linux",
@@ -194,7 +194,7 @@
     "year": 2026,
     "status": "historical",
     "ownership": "individual",
-    "post_project": "Homelab",
+    "post_project": "Infra & GPU Ops",
     "repo": "https://github.com/Waldo0926/edge-fleet-ops-automation"
   },
   {
@@ -203,7 +203,7 @@
     "zh": "Homelab Network Automation",
     "description": "reconstructed iKuai monitoring and guarded network operations; original deployment retired",
     "description_zh": "iKuai 网络监控、连接管理和告警；原部署已停用",
-    "category": "homelab",
+    "category": "infra",
     "tech": [
       "Python",
       "Linux",
@@ -212,7 +212,7 @@
     "year": 2026,
     "status": "historical",
     "ownership": "individual",
-    "post_project": "Homelab",
+    "post_project": "Infra & GPU Ops",
     "repo": "https://github.com/Waldo0926/homelab-network-automation"
   },
   {
@@ -221,7 +221,7 @@
     "zh": "Uptime",
     "description": "checks for services I operate",
     "description_zh": "自己维护的网站状态监控（状态页）",
-    "category": "homelab",
+    "category": "infra",
     "tech": [
       "Monitoring",
       "GitHub Actions"
@@ -238,7 +238,7 @@
     "zh": "这个博客",
     "description": "Jekyll, GitHub Pages and VPS deployment",
     "description_zh": "Jekyll、GitHub Pages 和 VPS 部署",
-    "category": "homelab",
+    "category": "engineering",
     "tech": [
       "Jekyll",
       "VPS",
@@ -247,7 +247,7 @@
     "year": 2026,
     "status": "current",
     "ownership": "individual",
-    "post_project": "Blog",
+    "post_project": "Web & Showcase",
     "repo": "https://github.com/Waldo0926/waldo0926.github.io"
   },
   {
@@ -264,7 +264,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "Algorithms",
+    "post_project": "Algorithms & C++",
     "repo": "https://github.com/Waldo0926/advanced-string-algorithms"
   },
   {
@@ -402,7 +402,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "Data & ML",
+    "post_project": "AI & Data",
     "repo": "https://github.com/Waldo0926/pattern-recognition-from-scratch"
   },
   {
@@ -436,7 +436,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "Data & ML",
+    "post_project": "AI & Data",
     "repo": "https://github.com/Waldo0926/student-performance-ml-pipeline"
   },
   {
@@ -454,7 +454,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "Data & ML",
+    "post_project": "AI & Data",
     "repo": "https://github.com/Waldo0926/million-row-tweet-analysis-bash-r"
   },
   {
@@ -480,7 +480,7 @@
     "zh": "共享单车可视化",
     "description": "C++ station data and map rendering",
     "description_zh": "C++ 站点数据处理和地图绘制",
-    "category": "experiments",
+    "category": "algorithms",
     "tech": [
       "C++",
       "Visualization"
@@ -488,7 +488,7 @@
     "year": 2026,
     "status": "portfolio",
     "ownership": "individual",
-    "post_project": "C++",
+    "post_project": "Algorithms & C++",
     "repo": "https://github.com/Waldo0926/bike-share-visualizer-cpp"
   },
   {
@@ -497,7 +497,7 @@
     "zh": "PUMA 560 机器人轨迹规划",
     "description": "MATLAB robotics and kinematics",
     "description_zh": "MATLAB 机器人运动学",
-    "category": "experiments",
+    "category": "algorithms",
     "tech": [
       "MATLAB",
       "Robotics"
@@ -514,7 +514,7 @@
     "zh": "MATLAB 数字信号处理",
     "description": "sampling, FFT, windows and filtering",
     "description_zh": "FFT、采样与滤波",
-    "category": "experiments",
+    "category": "algorithms",
     "tech": [
       "MATLAB",
       "DSP"
@@ -531,7 +531,7 @@
     "zh": "Wi-Fi 现场勘测分析",
     "description": "indoor WLAN measurements and analysis",
     "description_zh": "室内无线网络测量",
-    "category": "experiments",
+    "category": "infra",
     "tech": [
       "Wi-Fi",
       "Networking"
@@ -548,7 +548,7 @@
     "zh": "企业网络安全架构",
     "description": "a fictional network architecture and validation",
     "description_zh": "虚构企业场景中的网络设计",
-    "category": "experiments",
+    "category": "engineering",
     "tech": [
       "Networking",
       "Security"
@@ -565,7 +565,7 @@
     "zh": "独立本地大模型网关",
     "description": "user-level isolated Ollama, 11-model 20 GB VRAM benchmarks, lazy bge-m3/reranker GPU server, nologin reverse SSH tunnel and SQLite KB sharding",
     "description_zh": "用户级隔离 Ollama、20 GB 显存 11 模型实测、空闲自动释放的 bge-m3/重排 GPU 服务、无 Shell 反向 SSH 隧道和知识库分片",
-    "category": "homelab",
+    "category": "data",
     "tech": [
       "Linux",
       "SSH",
@@ -575,7 +575,7 @@
     "year": 2026,
     "status": "current",
     "ownership": "individual",
-    "post_project": "Homelab",
+    "post_project": "Infra & GPU Ops",
     "repo": "https://github.com/Waldo0926/isolated-local-ai-gateway"
   },
   {
@@ -602,7 +602,7 @@
     "zh": "个人跨机房灾备套件",
     "description": "pull-based PostgreSQL and online SQLite off-site backups, gzip and integrity checks, Uptime Kuma and GitHub mirroring",
     "description_zh": "拉取式 PostgreSQL 和 SQLite 在线快照异地备份、完整性校验、Uptime Kuma 与 GitHub 镜像冷备",
-    "category": "homelab",
+    "category": "infra",
     "tech": [
       "Linux",
       "Python",
@@ -612,7 +612,7 @@
     "year": 2026,
     "status": "current",
     "ownership": "individual",
-    "post_project": "Homelab",
+    "post_project": "Infra & GPU Ops",
     "repo": "https://github.com/Waldo0926/personal-infra-dr-suite"
   }
 ]

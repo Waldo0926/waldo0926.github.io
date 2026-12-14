@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 21:35:00 +0800
-project: Study Kit
+project: Monash Tools
 description: "How corner-case fixes from downstream apps flow back to upstream libraries along single-direction evolution chains in ed-web, ed-digest, wechat-bot and quotegate without silent fork drift."
 ref: evolution-chain-anti-divergence
 lang: en

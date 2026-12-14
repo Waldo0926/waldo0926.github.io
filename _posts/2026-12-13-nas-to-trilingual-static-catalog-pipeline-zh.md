@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:10:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "以只读挂载的方式把公司 NAS 产品目录自动构建成 55 个三语静态资料页、Gotenberg 一页规格书 PDF 与二维码卡片，记录数值防幻觉校验以及上线后遇到的四个真实数据踩坑。"
 ref: nas-to-trilingual-static-catalog-pipeline
 lang: zh-Hans

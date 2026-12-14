@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 09:00:00 +0800
-project: C++
+project: Algorithms & C++
 description: "用 C++17、2021 年存档截图和 ASan/UBSan 重写大一 MFC 共享单车可视化课程项目时，查出的八个 bug"
 ref: bike-share-cpp17-forensics
 lang: zh-Hans

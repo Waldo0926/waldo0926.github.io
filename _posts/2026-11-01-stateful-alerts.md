@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 07:40:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "The Linux checks track state, so they alert on a new problem and on recovery instead of every run, and automatic fixes have limits."
 ref: stateful-alerts
 lang: en
