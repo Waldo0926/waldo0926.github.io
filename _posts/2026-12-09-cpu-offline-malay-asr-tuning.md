@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-09 12:00:00 +0800
-project: Server Ops
+project: AI & Data
 description: "Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync."
 ref: cpu-offline-malay-asr-tuning
 lang: en

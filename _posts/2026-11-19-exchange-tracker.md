@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-19 12:00:00 +0800
-project: Exchange Tracker
+project: Monash Tools
 description: "A small box at home reads the Monash exchange programs each evening and records new partners, places, cut-offs and status changes."
 ref: exchange-tracker
 lang: en

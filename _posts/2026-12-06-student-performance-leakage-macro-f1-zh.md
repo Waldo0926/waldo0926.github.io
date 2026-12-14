@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 08:30:00 +0800
-project: Data & ML
+project: AI & Data
 description: "把 FIT1043 的学生成绩预测 Notebook 重构为无泄漏 sklearn Pipeline：审计 100 条 GPA/GradeClass 冲突、推迟 21 处缺失值填充，以及为什么 Macro-F1 比 Accuracy 更靠谱"
 ref: student-performance-leakage-macro-f1
 lang: zh-Hans

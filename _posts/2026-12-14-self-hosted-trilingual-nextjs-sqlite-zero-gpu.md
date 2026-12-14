@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-14 21:25:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "Rebuilding a trilingual corporate website on Next.js 15 with built-in node:sqlite, zero-GPU grounded product search, and Cloudflare Tunnel cutover lessons."
 ref: self-hosted-trilingual-nextjs-sqlite-zero-gpu
 lang: en

@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 21:40:00 +0800
-project: Blog
+project: Web & Showcase
 description: "Notes from auditing 44 GitHub repositories and local workspaces: synthetic public demos vs private client data, choosing between MIT, All Rights Reserved and NOTICE.md, lightweight static CI checks, and compiler portability."
 ref: 44-repo-audit-licenses-and-boundaries
 lang: en

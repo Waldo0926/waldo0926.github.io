@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-10 17:40:00 +0800
-project: Server Ops
+project: Infra & GPU Ops
 description: "后端是加密过的 jar，没有源码，只能在 Nginx 和前端静态文件上动手：修好一直 0:00 的报警录音，用 auth_request 给只读账号拦住写操作，App 后台推送不工作就自己搭 WhatsApp 推送，再在前端加一层三语显示"
 ref: closed-alarm-platform-gateway-fixes
 lang: zh-Hans

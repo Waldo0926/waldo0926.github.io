@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:15:00 +0800
-project: Server Ops
+project: Infra & GPU Ops
 description: "单卡 20 GB 显存工作站跑起十余个团队服务后的治理笔记：不打断在线推理安全调优显存释放、三层公网/内网/VPN 安全边界划分，以及 Nginx 子路径迁移时的 ^~ 优先级坑。"
 ref: single-gpu-workstation-governance-and-tunnel-boundaries
 lang: zh-Hans

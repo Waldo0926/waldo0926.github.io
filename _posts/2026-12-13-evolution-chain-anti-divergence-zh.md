@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 21:35:00 +0800
-project: Study Kit
+project: Monash Tools
 description: "记录 ed-web 与 ed-digest、wechat-bot 与 quotegate 沿单向演进链回流线上边角 Bug 的实践，以及如何用测试契约和不可变依赖锁定防止静默分叉。"
 ref: evolution-chain-anti-divergence
 lang: zh-Hans

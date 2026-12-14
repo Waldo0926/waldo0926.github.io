@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-10 17:30:00 +0800
-project: Server Ops
+project: AI & Data
 description: "接着上一篇的离线马来语 ASR，记录之后一天里遇到的风声误报、短词漏报、server.py 被别的脚本覆盖回旧版、稳态水声和全楼广播两层过滤，以及报警语音文件本身放错和含关键词的问题"
 ref: malay-asr-round-two
 lang: zh-Hans

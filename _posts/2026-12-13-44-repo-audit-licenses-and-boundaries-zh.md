@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 21:40:00 +0800
-project: Blog
+project: Web & Showcase
 description: "一次覆盖 44 个 GitHub 仓库与本地工作区的全量体检复盘：公开 Demo 与私有数据的脱敏隔离、MIT / All Rights Reserved / NOTICE 许可边界、轻量静态检查 CI 与跨编译器兼容。"
 ref: 44-repo-audit-licenses-and-boundaries
 lang: zh-Hans

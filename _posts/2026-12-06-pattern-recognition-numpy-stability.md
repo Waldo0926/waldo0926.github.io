@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 10:00:00 +0800
-project: Data & ML
+project: AI & Data
 description: "Numerical stability details from rewriting six pattern recognition algorithms in NumPy and checking each one against scikit-learn."
 ref: pattern-recognition-numpy-stability
 lang: en

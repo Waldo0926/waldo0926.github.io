@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 07:10:00 +0800
-project: Blog
+project: Web & Showcase
 description: "Posts are built with Jekyll, served from my VPS, and GitHub Pages stays up as a mirror."
 ref: blog-build-rollback
 lang: en

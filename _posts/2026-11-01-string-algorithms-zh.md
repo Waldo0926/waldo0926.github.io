@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 04:20:00 +0800
-project: Algorithms
+project: Algorithms & C++
 description: "把 Z 匹配、BWT、Ukkonen 后缀树和 Rabin Karp 整理成单独的仓库，并写明各自的限制"
 ref: string-algorithms
 lang: zh-Hans

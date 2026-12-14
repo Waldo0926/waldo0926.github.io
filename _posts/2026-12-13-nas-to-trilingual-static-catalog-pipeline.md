@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:10:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "Building an automated pipeline that turns a read-only Samba NAS folder into 55 trilingual static product pages, source-checked Gotenberg PDF spec sheets, and QR cards, plus four real production bugs we caught."
 ref: nas-to-trilingual-static-catalog-pipeline
 lang: en

@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 04:10:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "两台 J1900、一台 Debian N1 和一台 VPS，哪些服务一直开着，哪些可以随时重装"
 ref: spare-machines
 lang: zh-Hans

@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-11-01 07:40:00 +0800
-project: Homelab
+project: Infra & GPU Ops
 description: "Linux 巡检会记录状态，只在出新问题和恢复时提醒，自动修复也有次数限制"
 ref: stateful-alerts
 lang: zh-Hans

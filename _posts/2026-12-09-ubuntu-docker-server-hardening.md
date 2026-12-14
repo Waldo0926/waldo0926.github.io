@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-09 11:30:00 +0800
-project: Server Ops
+project: Infra & GPU Ops
 description: "Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic."
 ref: ubuntu-docker-server-hardening
 lang: en

@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-06 10:00:00 +0800
-project: Data & ML
+project: AI & Data
 description: "用 NumPy 从零重写六种模式识别算法并与 scikit-learn 对照时，记录下来的数值稳定性细节"
 ref: pattern-recognition-numpy-stability
 lang: zh-Hans

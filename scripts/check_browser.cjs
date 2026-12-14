@@ -25,12 +25,19 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
     }
     await page.setViewportSize({width:1440,height:1000});
     await page.goto(`${baseURL}${prefix}/`);
-    const links=await page.locator('.topic-card').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));
-    assert.equal(links.length,6);
-    for(const href of links) {
-      const res=await page.request.get(new URL(href,baseURL).href);
-      assert.equal(res.status(),200,href);
+    const topicCards = await page.locator('.topic-card').evaluateAll(xs => xs.map(x => ({
+      href: x.getAttribute('href'),
+      countText: x.querySelector('.topic-count')?.textContent || '',
+    })));
+    assert.equal(topicCards.length, 6);
+    for (const card of topicCards) {
+      const res = await page.request.get(new URL(card.href, baseURL).href);
+      assert.equal(res.status(), 200, card.href);
     }
+    const areaCounts = topicCards
+      .filter(c => c.href.includes('?category='))
+      .map(c => ({ href: c.href, count: Number.parseInt(c.countText, 10) }));
+    assert.equal(areaCounts.length, 5);
     await page.goto(`${baseURL}${prefix}/projects/?keep=1#portfolio`);
     assert.equal(await page.locator('.portfolio-name a').filter({hasText:'SecureView'}).getAttribute('href'),'https://secureview.tech');
     const values={q:'ｓｔｕｄｙ',category:'monash',tech:'Python',year:'2026',status:'current',ownership:'individual'};
@@ -52,6 +59,15 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
     assert.equal(new URL(page.url()).searchParams.get('q'),null);
     assert.equal(await page.locator('.portfolio-card:visible').count(), await page.locator('.portfolio-card').count());
     assert(await page.locator('.portfolio-card:visible').count() > filteredCount);
+    const totalProjects = await page.locator('.portfolio-card').count();
+    assert.equal(areaCounts.reduce((s, x) => s + x.count, 0), totalProjects, 'area card counts must sum to total portfolio projects');
+    for (const { href, count } of areaCounts) {
+      assert(count > 0, `empty area card ${href}`);
+      const cat = new URL(href, baseURL).searchParams.get('category');
+      await page.locator('#portfolio-category').selectOption(cat);
+      assert.equal(await page.locator('.portfolio-card:visible').count(), count, `category count mismatch for ${cat}`);
+    }
+    await page.locator('#portfolio-reset').click();
     await page.locator('#portfolio-search').fill('no-such-project-987654');
     assert(await page.locator('#portfolio-empty').isVisible());
     await page.goto(`${baseURL}${prefix}/notes/`);

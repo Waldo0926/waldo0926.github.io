@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-10-26 08:30:00 +0800
-project: Ed Web
+project: Monash Tools
 description: "Ed Web reads a course's Ed forum in the browser with no backend. The redesign adds incremental refresh, a clearer \"new\" marker, safe rendering and Ed API tokens."
 ref: ed-web-redesign
 lang: en

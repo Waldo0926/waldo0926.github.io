@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-14 21:25:00 +0800
-project: Server Ops
+project: Web & Showcase
 description: "用 Next.js 15、Node 内置 node:sqlite、零 GPU 三语产品检索与 Cloudflare Tunnel 重建自托管三语官网的架构取舍与切域排障。"
 ref: self-hosted-trilingual-nextjs-sqlite-zero-gpu
 lang: zh-Hans

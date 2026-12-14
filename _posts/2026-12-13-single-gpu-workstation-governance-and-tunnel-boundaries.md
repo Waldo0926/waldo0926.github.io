@@ -1,7 +1,7 @@
 ---
 layout: post
 date: 2026-12-13 23:15:00 +0800
-project: Server Ops
+project: Infra & GPU Ops
 description: "Lessons from sharing a single 20 GB VRAM workstation across 15+ team services: handling GPU contention without killing active inference, separating Tunnel vs VPN boundaries, and Nginx sub-path routing precedence."
 ref: single-gpu-workstation-governance-and-tunnel-boundaries
 lang: en
