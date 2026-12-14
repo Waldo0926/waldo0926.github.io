@@ -11,7 +11,8 @@ layout: default
 {%- else -%}
   {%- assign minutes = text | number_of_words | divided_by: 220 | plus: 1 -%}
 {%- endif -%}
-<div class="container post-wrap">
+{%- assign sections = content | split: '<h2 id="' -%}
+<div class="container post-wrap{% unless sections.size > 2 %} post-wrap--no-toc{% endunless %}">
   <header class="post-hero">
     <p class="crumbs">
       <a href="{% if zh %}{{ '/zh/#writing' | relative_url }}{% else %}{{ '/#writing' | relative_url }}{% endif %}">{% if zh %}文章{% else %}Writing{% endif %}</a>
@@ -21,17 +22,19 @@ layout: default
     <h1 class="display post-title">{% include zh-wrap.html text=page.title %}</h1>
     {%- if page.description %}<p class="lede">{% include zh-wrap.html text=page.description %}</p>{% endif %}
     <div class="post-meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %b %Y" }}</time>
-      <span class="sep" aria-hidden="true">·</span>
-      <span>{% if zh %}约 {{ minutes }} 分钟{% else %}{{ minutes }} min read{% endif %}</span>
-      {%- if page.source_repo %}
-      <span class="sep" aria-hidden="true">·</span>
-      <a href="https://github.com/{% if page.source_repo contains '/' %}{{ page.source_repo }}{% else %}Waldo0926/{{ page.source_repo }}{% endif %}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
-      {%- endif %}
-      {%- if page.source_checked %}
-      <span class="sep" aria-hidden="true">·</span>
-      <span>{% if zh %}资料核对：{% else %}Source reviewed: {% endif %}{{ page.source_checked }}</span>
-      {%- endif %}
+      <div class="post-meta-items">
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %b %Y" }}</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>{% if zh %}约 {{ minutes }} 分钟{% else %}{{ minutes }} min read{% endif %}</span>
+        {%- if page.source_repo %}
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/{% if page.source_repo contains '/' %}{{ page.source_repo }}{% else %}Waldo0926/{{ page.source_repo }}{% endif %}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
+        {%- endif %}
+        {%- if page.source_checked %}
+        <span class="sep" aria-hidden="true">·</span>
+        <span>{% if zh %}资料核对：{% else %}Source reviewed: {% endif %}{{ page.source_checked }}</span>
+        {%- endif %}
+      </div>
       {%- if en_post and zh_post %}
       <span class="toggle" role="group" aria-label="Language">
         <a href="{{ en_post.url | relative_url }}"{% unless zh %} class="on" aria-current="page"{% endunless %}>English</a>
@@ -41,7 +44,6 @@ layout: default
     </div>
   </header>
 
-  {%- assign sections = content | split: '<h2 id="' -%}
   {%- if sections.size > 2 %}
   <details class="toc-mobile">
     <summary>{% if zh %}本文目录{% else %}On this page{% endif %}<span class="toc-mobile-count">{{ sections.size | minus: 1 }}</span></summary>
@@ -57,7 +59,7 @@ layout: default
   </details>
   {%- endif %}
 
-  <div class="post-body">
+  <div class="post-body{% unless sections.size > 2 %} post-body--no-toc{% endunless %}">
     <article class="prose">
       {{ content | replace: '<table>', '<div class="table-wrap"><table>' | replace: '</table>', '</table></div>' }}
     </article>
@@ -108,7 +110,7 @@ layout: default
       <span class="more-label">{% if zh %}上一篇{% else %}Previous{% endif %} · {{ older.project }}</span>
       <span class="more-title">{{ older.title }}</span>
     </a>
-    {%- else %}<span></span>{% endif %}
+    {%- else %}<span class="more-spacer" aria-hidden="true"></span>{% endif %}
     {%- if newer %}
     <a class="more-link more-link--next" href="{{ newer.url | relative_url }}">
       <span class="more-label">{% if zh %}下一篇{% else %}Next{% endif %} · {{ newer.project }}</span>

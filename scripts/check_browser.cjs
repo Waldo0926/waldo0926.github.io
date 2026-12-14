@@ -56,28 +56,68 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
     assert(await page.locator('#portfolio-empty').isVisible());
     await page.goto(`${baseURL}${prefix}/notes/`);
     assert(await page.locator('a[href*="study-kit-course-materials"]').count()>0);
-    const widePost=`/2026/12/07/bot-quote-rag-73-to-83${prefix?'-zh':''}/`;
-    const wideRes=await page.goto(`${baseURL}${widePost}`);
-    assert.equal(wideRes.status(),200,widePost);
-    const tocCheck=await page.evaluate(()=>({
-      headings:[...document.querySelectorAll('article.prose h2[id]')].map(h=>h.textContent.trim()),
-      toc:[...document.querySelectorAll('aside.toc ol li a')].map(a=>a.textContent.trim()),
-      overflowingTables:[...document.querySelectorAll('.table-wrap')]
-        .map((w,i)=>({i,scrollWidth:w.scrollWidth,clientWidth:w.clientWidth}))
-        .filter(x=>x.scrollWidth>x.clientWidth+1),
-    }));
-    assert.deepEqual(tocCheck.toc,tocCheck.headings,`toc mismatch ${widePost}`);
-    assert.equal(tocCheck.overflowingTables.length,0,`desktop table overflow ${widePost}: ${JSON.stringify(tocCheck.overflowingTables)}`);
-    await page.setViewportSize({width:390,height:844});
-    for(const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials'+(prefix?'-zh':'')+'/', widePost]) {
-      const response=await page.goto(`${baseURL}${prefix && !path.startsWith('/2026')?prefix:''}${path}`);
-      assert.equal(response.status(),200);
-      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`overflow ${prefix}${path}`);
+    for (const postPath of [
+      `/2026/12/07/bot-quote-rag-73-to-83${prefix ? '-zh' : ''}/`,
+      `/2026/12/13/frameworkless-multi-site-static-navigation${prefix ? '-zh' : ''}/`,
+    ]) {
+      const postRes = await page.goto(`${baseURL}${postPath}`);
+      assert.equal(postRes.status(), 200, postPath);
+      const layoutCheck = await page.evaluate(() => {
+        const prose = document.querySelector('article.prose');
+        const toc = document.querySelector('aside.toc');
+        const related = document.querySelector('.post-related');
+        const more = document.querySelector('.more');
+        const pr = prose.getBoundingClientRect();
+        const tr = toc ? toc.getBoundingClientRect() : null;
+        return {
+          headings: [...document.querySelectorAll('article.prose h2[id]')].map(h => h.textContent.trim()),
+          toc: [...document.querySelectorAll('aside.toc ol li a')].map(a => a.textContent.trim()),
+          overflowingTables: [...document.querySelectorAll('.table-wrap')]
+            .map((w, i) => ({ i, scrollWidth: w.scrollWidth, clientWidth: w.clientWidth }))
+            .filter(x => x.scrollWidth > x.clientWidth + 1),
+          proseWidth: pr.width,
+          tocGap: tr ? tr.left - pr.right : null,
+          badParagraphs: [...document.querySelectorAll('article.prose > p')]
+            .map((p, i) => ({ i, w: p.getBoundingClientRect().width }))
+            .filter(x => Math.abs(x.w - pr.width) > 2),
+          badHeadings: [...document.querySelectorAll('article.prose > h2')]
+            .map((h, i) => ({ i, w: h.getBoundingClientRect().width }))
+            .filter(x => Math.abs(x.w - pr.width) > 2),
+          relatedWidth: related ? related.getBoundingClientRect().width : null,
+          moreWidth: more ? more.getBoundingClientRect().width : null,
+        };
+      });
+      assert.deepEqual(layoutCheck.toc, layoutCheck.headings, `toc mismatch ${postPath}`);
+      assert.equal(layoutCheck.overflowingTables.length, 0, `desktop table overflow ${postPath}: ${JSON.stringify(layoutCheck.overflowingTables)}`);
+      assert.deepEqual(layoutCheck.badParagraphs, [], `paragraph width mismatch ${postPath}: ${JSON.stringify(layoutCheck.badParagraphs)}`);
+      assert.deepEqual(layoutCheck.badHeadings, [], `heading width mismatch ${postPath}: ${JSON.stringify(layoutCheck.badHeadings)}`);
+      if (layoutCheck.relatedWidth !== null) {
+        assert(Math.abs(layoutCheck.relatedWidth - layoutCheck.proseWidth) <= 2, `related width mismatch ${postPath}: ${layoutCheck.relatedWidth} vs ${layoutCheck.proseWidth}`);
+      }
+      if (layoutCheck.moreWidth !== null) {
+        assert(Math.abs(layoutCheck.moreWidth - layoutCheck.proseWidth) <= 2, `more width mismatch ${postPath}: ${layoutCheck.moreWidth} vs ${layoutCheck.proseWidth}`);
+      }
+      if (layoutCheck.tocGap !== null) {
+        assert(layoutCheck.tocGap >= 24 && layoutCheck.tocGap <= 56, `unexpected TOC gap ${postPath}: ${layoutCheck.tocGap}`);
+      }
+    }
+    const widePost = `/2026/12/07/bot-quote-rag-73-to-83${prefix ? '-zh' : ''}/`;
+    for (const vw of [390, 360]) {
+      await page.setViewportSize({ width: vw, height: 844 });
+      for (const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials' + (prefix ? '-zh' : '') + '/', widePost]) {
+        const response = await page.goto(`${baseURL}${prefix && !path.startsWith('/2026') ? prefix : ''}${path}`);
+        assert.equal(response.status(), 200);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow ${vw} ${prefix}${path}`);
+        assert(await page.evaluate(() => {
+          const hdr = document.querySelector('.header-row');
+          return !hdr || hdr.scrollWidth <= hdr.clientWidth + 1;
+        }), `header overflow ${vw} ${prefix}${path}`);
+      }
     }
     await page.setViewportSize({width:1440,height:1000});
   }
   assert.deepEqual(errors,[]);
-  console.log('Passed: bilingual six-direction links, technology/combined filters, NFKC search, URL persistence/reload/reset, article archive, consistent bilingual page widths at 390/1440/1920, live SecureView links, mobile overflow and browser errors');
+  console.log('Passed: bilingual six-direction links, technology/combined filters, NFKC search, URL persistence/reload/reset, article archive, desktop prose/TOC alignment, consistent bilingual page widths at 360/390/1440/1920, live SecureView links, mobile overflow and browser errors');
   } finally {
     await browser.close();
   }

@@ -42,10 +42,27 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Cache Playwright and browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/blog-browser
+            ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.64.1
+
       - name: Install browser test dependency
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         run: |
           npm install --prefix "$RUNNER_TEMP/blog-browser" --no-audit --no-fund playwright@1.64.1
           "$RUNNER_TEMP/blog-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Ensure Playwright system dependencies on cache hit
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: |
+          if ! NODE_PATH="$RUNNER_TEMP/blog-browser/node_modules" node -e "const { chromium } = require('playwright'); chromium.launch({ headless: true }).then(b => b.close()).catch(() => process.exit(1));"; then
+            "$RUNNER_TEMP/blog-browser/node_modules/.bin/playwright" install-deps chromium
+          fi
 
       - name: Check bilingual navigation and project filters
         env:
