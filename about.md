@@ -7,21 +7,26 @@ alt: /zh/about/
 
 <div class="about-intro">
   <div class="about-bio">
-    <p>I'm Shuoxun Wen (温硕勋), studying Computer Science (Algorithms and Software) at Monash University.</p>
-    <p>A lot of what I build is for Monash students, alongside work on algorithms, data and Linux/network infrastructure. I run my public sites myself on a VPS with Docker, nginx, automated deploys and a public <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">status page</a>. This blog is where I write down how those projects work and what went wrong along the way.</p>
+    <p>I'm Shuoxun Wen (温硕勋), a Computer Science undergraduate (Algorithms and Software) at Monash University Malaysia. Most of what I build starts from real problems around student life and day-to-day engineering work, and stays online as tools I maintain myself.</p>
+    <p>My recent work focuses on three areas: full-stack web services and cross-region data sync (FastAPI, Nuxt, Next.js, PostgreSQL, SQLite), quote-only RAG and local GPU inference with offline benchmarks (Ollama, bge-m3 reranking, 1,208-question evals), and self-hosted Linux operations (Docker, nginx, reverse SSH tunnels, automated CI checks, and 3-2-1 off-site backups).</p>
+    <p>My public sites run on my own VPS with automated deploys and a public <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">status page</a>. This blog records architecture trade-offs, production debugging, and measured benchmarks in both English and Chinese.</p>
   </div>
   <dl class="about-meta">
     <div class="about-meta-row">
       <dt>Study</dt>
-      <dd>BCompSci (Algorithms and Software), Monash University</dd>
+      <dd>BCompSci (Algorithms and Software), Monash University Malaysia</dd>
     </div>
     <div class="about-meta-row">
-      <dt>Focus</dt>
-      <dd>Student tools, quote-only RAG, Linux and self-hosted infra</dd>
+      <dt>Current</dt>
+      <dd>Software engineering intern in Malaysia · S1 2027 exchange at National Taiwan University</dd>
+    </div>
+    <div class="about-meta-row">
+      <dt>Stack</dt>
+      <dd>Python, TypeScript, FastAPI, Nuxt / Next.js, PostgreSQL / SQLite, Docker, Linux</dd>
     </div>
     <div class="about-meta-row">
       <dt>Docs and archive</dt>
-      <dd><a href="/projects/">Complete project archive</a> · <a href="https://docs.secureview.tech" target="_blank" rel="noopener external">Tool guides</a></dd>
+      <dd><a href="/projects/">Complete project archive</a> · <a href="https://docs.secureview.tech" target="_blank" rel="noopener external">Tool guides</a> · <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">Status</a></dd>
     </div>
     <div class="about-meta-row">
       <dt>Elsewhere</dt>
@@ -54,7 +59,7 @@ alt: /zh/about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://github.com/Waldo0926/monash-study-kit" target="_blank" rel="noopener external">Monash Study Kit</a>
-        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.21</a><a href="https://docs.secureview.tech/study-kit/" target="_blank" rel="noopener external">Guide</a></span>
+        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.23</a><a href="https://docs.secureview.tech/study-kit/" target="_blank" rel="noopener external">Guide</a></span>
       </div>
       <p>Connects Moodle, Ed and OnTrack/Doubtfire to 7 AI clients (including <code>monash connect hermes</code>), exports complete course packages in PDF or Markdown, keeps Moodle sessions alive in the background, and supports optional mail and attendance integrations.</p>
     </li>
