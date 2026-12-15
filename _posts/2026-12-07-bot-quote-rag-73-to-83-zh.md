@@ -35,6 +35,16 @@ image: /assets/og/bot-quote-rag-73-to-83-zh.png
 
 ## 2. 从 73.08% 到 82.98% 的四轮迭代（`wechat-bot` PR #128）
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/bot-quote-rag-73-to-83/eval-rounds-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/bot-quote-rag-73-to-83/eval-rounds-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="1,081 道可回答问题四轮评测折线图：gemma4:26b 裁判从 73.08% 升至 82.98%，deepseek-flash 独立复判从 69.20% 升至 79.56%，Hit@5 检索命中从 79.19% 升至 83.72%">
+    </picture>
+  </div>
+  <figcaption>1,081 道可回答题在 r2 至 r6 轮次的双裁判准确率走势（r3 与 r4 仅本地裁判打分）。</figcaption>
+</figure>
+
 四轮都在同一套 1,208 题（1,081 道可回答：43 道手写 `q*` 加 1,038 道生成 `g*`，另加 127 道不可回答）上跑全量，固定 `gemma4:26b` 答题和打分。同时核对过上下文长度，把 `WXBOT_RAG_LIMIT` 从 5 提到 6 后最大 prompt 为 3,892 token（`r2` 为 3,146 token），没有触发 4,096 截断。
 
 | 轮次 | Hit@5 | 带链接 | 可回答（`gemma4`） | 复判（`deepseek`） | 拒答 (127) | McNemar 对比 `r2` | P50 / P95 |

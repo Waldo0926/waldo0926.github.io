@@ -60,6 +60,16 @@ The note now says exactly that, and that the server does not keep them ([#231](h
 
 ## The home page's "popular searches" were made up
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/plan-code-and-searches/home-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/plan-code-and-searches/home-en.png' | relative_url }}" width="1440" height="780" loading="lazy" alt="Monash Hub English home page showing the search bar with the Popular searches strip directly underneath">
+    </picture>
+  </div>
+  <figcaption>The Monash Hub home page with the Popular searches strip directly under the main search box.</figcaption>
+</figure>
+
 Under the home search box there was a row of six searches labelled "Often searched" (热门搜索 in Chinese). They were a fixed list in the code. The site did not log searches at all. In [#227](https://github.com/Waldo0926/monash-hub/pull/227) I relabelled them as examples: Try, 试试搜, 検索例, 검색 예시.
 
 Then I made the real version ([#237](https://github.com/Waldo0926/monash-hub/pull/237)). The question was how to count searches without keeping anything about the people who make them.

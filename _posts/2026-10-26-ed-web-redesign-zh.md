@@ -85,6 +85,16 @@ XML 解析失败的话，退回纯文本，而不是显示一张空卡片
 
 ## 一句话结论取对的人
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/ed-web-redesign/threads.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/ed-web-redesign/threads.png' | relative_url }}" width="1280" height="820" loading="lazy" alt="Ed Web 论坛列表界面截图，使用合成课程数据，展示筛选标签、新帖徽标以及卡片内的一句话老师答复摘要">
+    </picture>
+  </div>
+  <figcaption>Ed Web 论坛视图（对着合成课程数据截取），展示筛选标签与标题下的一句话老师答复。</figcaption>
+</figure>
+
 每张帖子卡片在标题下显示一句话，以前是帖子的开头
 
 对提问帖来说，有用的通常是回答，所以现在取最后一条老师的回复，因为后面的老师回复经常会更正前面的

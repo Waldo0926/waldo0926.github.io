@@ -16,6 +16,16 @@ The server's CPU averaged 3% and memory was flat. So the server was not busy. It
 
 ## The error
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/secureview-pool/steps-before-fix.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/secureview-pool/steps-before-fix.png' | relative_url }}" width="1320" height="480" loading="lazy" alt="Load test plot from 3 October 2026 before the pool fix: p95 upload latency climbs close to 100,000 ms and error rate spikes to around 50% at 100 concurrent users while successful operations per second collapse">
+    </picture>
+  </div>
+  <figcaption>Step load test recorded on 3 October 2026 before the pool fix: at 100 concurrent users, p95 upload latency climbs near 100 seconds and errors spike while successful operations per second collapse.</figcaption>
+</figure>
+
 Every failure had the same message in the log:
 
 ```

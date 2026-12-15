@@ -76,6 +76,16 @@ The listing says no server, no analytics and no remote code. I wanted to check i
 
 ## Success has to mean success
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/chrome-store/confirm-page.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/chrome-store/confirm-page.png' | relative_url }}" width="2070" height="1652" loading="lazy" alt="Attendance Helper confirmation page listing matched classes with attendance codes and an explicit manual confirmation checkbox before submitting">
+    </picture>
+  </div>
+  <figcaption>The confirmation page in Attendance Helper: every matched code stays listed with an explicit manual confirmation box before anything is submitted.</figcaption>
+</figure>
+
 One more fix went in before submitting, because strangers would now rely on it. In v1.3.50 and earlier, the page could say "已处理 2/2" while Attendance still showed a question mark for one class. "Success" only meant something had been clicked. Attendance is an ASP.NET page where the whole page is one form. The button search ran over every link in it, header and footer included, and took the first one with a word like "enter" in it.
 
 Since v1.3.51 the search only takes real buttons and postback links, never home, back, cancel or logout. After the click, the extension reopens that day in Attendance in a fresh tab and only counts a class as done when its row shows completed. The confirm page lists each class with its own result and the reason when it failed.

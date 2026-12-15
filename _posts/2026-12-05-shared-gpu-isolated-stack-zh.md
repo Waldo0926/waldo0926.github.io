@@ -25,6 +25,16 @@ image: /assets/og/shared-gpu-isolated-stack-zh.png
 
 ## 单独隔一套出来，顺便给 4K 渲染留显存
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/shared-gpu-isolated-stack/architecture-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/shared-gpu-isolated-stack/architecture-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="共享 20 GB GPU 工作站隔离架构图：左侧公网 Cloud VPS 与 nologin 隧道账号，右侧工作站内仅监听 127.0.0.1 的个人栈与互不干扰的系统模型及 4K 渲染任务">
+    </picture>
+  </div>
+  <figcaption>公网 VPS、工作站个人隔离栈（仅绑 <code>127.0.0.1</code>）以及同机原有任务之间的网络与显存边界。</figcaption>
+</figure>
+
 机器上原来就有一套系统级 Ollama 和 Open WebUI。如果直接把我的模型和知识库放进去，模型列表和聊天记录全会混在一起。
 
 我把个人用的东西全放进单独的目录，端口都只绑在 `127.0.0.1`，局域网里扫不到：

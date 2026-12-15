@@ -25,6 +25,16 @@ I skipped the reboot anyway. A 4K video batch was already running on the GPU, an
 
 ## Keeping a separate stack and leaving VRAM headroom
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/shared-gpu-isolated-stack/architecture-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/shared-gpu-isolated-stack/architecture-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Architecture diagram separating the Cloud VPS (hardened SSH with nologin tunnel user) from the shared 20 GB GPU workstation's loopback-only personal stack and untouched co-located 4K render jobs">
+    </picture>
+  </div>
+  <figcaption>Network, loopback, and VRAM boundaries between the public VPS, the isolated personal stack (<code>127.0.0.1</code> only), and co-located host jobs.</figcaption>
+</figure>
+
 The host already had a system Ollama and Open WebUI. Putting my own models and knowledge base in the same instance would mix model lists and chat history together.
 
 I put everything personal under one directory and bound every port to `127.0.0.1` so nothing is reachable from the LAN:

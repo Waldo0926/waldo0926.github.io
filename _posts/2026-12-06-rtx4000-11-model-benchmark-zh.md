@@ -16,6 +16,16 @@ image: /assets/og/rtx4000-11-model-benchmark-zh.png
 
 ## 空闲速度：白天主力与夜间主力
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/rtx4000-11-model-benchmark/vram-throughput-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/rtx4000-11-model-benchmark/vram-throughput-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="共享 20 GB RTX 4000 Ada 上 8 个全显存模型的显存与吞吐散点图，标出白天主力 MiniCPM5-15B-A2.5B（9.2 GB / 141.4 tok/s）与夜间主力 gemma4:26b（16.9 GiB / 69.7 tok/s）">
+    </picture>
+  </div>
+  <figcaption>8 个全显存模型在空闲 RTX 4000 Ada 上的实测显存与吞吐（<code>reasoning_effort="none"</code>），按是否能与 4K Cycles 渲染共存分区。</figcaption>
+</figure>
+
 短文本延迟统一用两句话的中文高校政策解释（`max_tokens=120`，`temperature=0.0`，1 次预热加 3 次实测），参数传 `reasoning_effort="none"`：
 
 | 模型 | 实际内存占用 | 显存 / 内存切分 | 热启动中位数 | 吞吐 | 能否和 4K 渲染共存 |

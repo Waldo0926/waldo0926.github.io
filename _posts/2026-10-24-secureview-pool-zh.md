@@ -23,6 +23,16 @@ image: /assets/og/secureview-pool-zh.png
 
 ## 报错
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/secureview-pool/steps-before-fix.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/secureview-pool/steps-before-fix.png' | relative_url }}" width="1320" height="480" loading="lazy" alt="2026 年 10 月 3 日修复连接池前的阶梯压测图：100 并发用户时上传 p95 延迟飙升到近 10 万毫秒，每秒成功操作数骤降且报错率升至约 50%">
+    </picture>
+  </div>
+  <figcaption>2026 年 10 月 3 日修复连接池前的阶梯压测实测图：100 并发时上传 p95 延迟飙升，每秒成功数跌落谷底。</figcaption>
+</figure>
+
 每次失败，日志里都是同一句：
 
 ```

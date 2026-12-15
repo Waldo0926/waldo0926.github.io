@@ -17,6 +17,16 @@ A spreadsheet can hold a plan but it doesn't check any of that. That is one of t
 
 ## The plan stays in the browser
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/monash-planner-reason/course-map.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/monash-planner-reason/course-map.png' | relative_url }}" width="1800" height="1513" loading="lazy" alt="Monash Hub Course map interface showing semester columns, credit point progress ring, degree structure breakdown, and the browser-only storage notice using synthetic degree C9001">
+    </picture>
+  </div>
+  <figcaption>Course map interface on Monash Hub using synthetic degree data (C9001), with the browser-only plan notice on the right.</figcaption>
+</figure>
+
 Students drag units between semesters, undo changes and export the plan. When they ask for a check, the units in the plan are sent to an API that uses Handbook data. The server doesn't keep a copy of the plan.
 
 "Not found" and "not allowed" are treated differently. If the local data has no record of a unit for a year, that doesn't mean the unit was cancelled. A prerequisite warning comes with the reason and a link to the Handbook entry.
