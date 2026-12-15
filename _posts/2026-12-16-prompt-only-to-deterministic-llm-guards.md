@@ -15,7 +15,7 @@ image: /assets/og/prompt-only-to-deterministic-llm-guards.png
 
 Two days ago I wrote about [rebuilding a trilingual Next.js 15 corporate website](/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/) where `POST /api/assistant` defaults to zero-GPU product retrieval and strips internal pricing spreadsheets (`price_flag === true` or `tier > 0`) at build time. That retrieval path was deterministic, yet reviewing the optional `llm-enhanced` branch exposed a classic LLM security gap: the prompt politely told the model never to invent prices, while code returned the model output unchecked.
 
-That turned into both a concrete security fix (`src/lib/assistant-guard.ts`) and a useful real-world comparison. I now operate two live user-facing assistants built on the same deterministic verification idea (`quotegate` in my campus WeChat Q&A bot and `assistant-guard.ts` on the corporate product website), tuned to two very different threat models.
+In production, `ASSISTANT_LLM_API_URL` and `ASSISTANT_LLM_API_KEY` remain unset in the container's `.env`, so that unguarded LLM branch had never been triggered by public visitors. Before turning on the optional LLM mode, I wrote and deployed `src/lib/assistant-guard.ts` to the live container, creating a direct comparison with `wechat-bot` (`quotegate`), which already enforces its quote gate on live student traffic under a very different threat model.
 
 ## 1. The unguarded path behind a polite prompt
 
@@ -76,7 +76,7 @@ Writing regex and quote-widening rules on two sample products misses bugs that o
 
 ## 5. Comparing two live systems at different guard strengths
 
-Having both `wechat-bot` (`quotegate`) and the corporate product assistant (`assistant-guard.ts`) in production makes the architectural trade-offs concrete. Both reject second-model faithfulness judges and rely on deterministic string verification, yet each adds domain checks tailored to its failure cost.
+Running `wechat-bot` (`quotegate`) on live student traffic while shipping `assistant-guard.ts` into the live corporate site ahead of turning on its optional LLM mode makes the architectural trade-offs concrete. Both reject second-model faithfulness judges and rely on deterministic string verification, yet each adds domain checks tailored to its failure cost.
 
 <figure class="shot">
   <div class="shot-frame">
@@ -94,7 +94,7 @@ On the corporate product assistant, the catalog has no past-year policies or cro
 
 ## 6. What deterministic checks still do not solve
 
-Even after 18 Vitest security and regression checks pass (`npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` all green), deterministic output verification has clear boundaries:
+The fix is now deployed to the production container (with `ASSISTANT_LLM_API_URL` and `ASSISTANT_LLM_API_KEY` still unset by default) after passing all 18 Vitest security and regression checks (`npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` all green), yet deterministic output verification still has clear boundaries:
 
 - **True-but-irrelevant quotes**: Just as documented in `quotegate`, if retrieval pulls the wrong product or the model copies a real sentence that answers a different question, string verification cannot judge relevance. Retrieval quality and `max_quotes` limits still carry that load.
 - **Non-numeric fabricated adjectives**: Checking verbatim passage containment stops paraphrased claims, yet only if the model follows `[n]` formatting; any free-form text without `[n]` falls back to `grounded-retrieval`, which guarantees safety at the cost of falling back more often under adversarial inputs.

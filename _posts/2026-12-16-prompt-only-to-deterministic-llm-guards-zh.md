@@ -14,7 +14,7 @@ image: /assets/og/prompt-only-to-deterministic-llm-guards-zh.png
 
 前两天在[重建自托管三语官网的笔记](/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/)里，我记录了 `POST /api/assistant` 默认采用零 GPU 三语检索，并在构建期通过 `price_flag === true` 与 `tier > 0` 剔除所有内部报价表。默认检索链路本身完全确定可控，但复查可选的 `llm-enhanced` 分支时，却发现一个典型的 NLP 安全漏洞：系统提示词里写了「不许编价格」，模型返回后代码里却没有任何校验。
 
-顺着修补这个漏洞（`src/lib/assistant-guard.ts`），刚好也把我自己维护的两套线上助手放在一起做了一次真实对照：一套是接入 `quotegate` 的校园微信问答机器人，另一套是这次加固的企业官网产品助手。两者内核相同，但针对的风险模型与防护强度完全不同。
+在生产容器的 `.env` 里，`ASSISTANT_LLM_API_URL` 与 `ASSISTANT_LLM_API_KEY` 默认均留空，线上一直只跑零 GPU 检索，因此这条未设防的 LLM 分支此前从未对公网访客触发过。在开启可选 LLM 模式之前，我先把 `src/lib/assistant-guard.ts` 补齐并部署到了线上容器，同时也正好与已在微信线上持续拦截真实对话的校园问答机器人（`quotegate`）放在一起，对比两套不同强度的防护思路。
 
 ## 1. 礼貌提示词背后那条不设防的通路
 
@@ -75,7 +75,7 @@ return verified.ok && verified.answer ? verified.answer : null;
 
 ## 5. 两套线上系统的防护强度对比
 
-把校园问答机器人（`wechat-bot` + `quotegate`）和这次加固的企业官网助手（`assistant-guard.ts`）放到一起看，就能看出「同一套确定性门禁内核，如何按业务风险裁剪外围守卫」。
+把已在微信线上持续拦截学生对话的校园问答机器人（`wechat-bot` + `quotegate`），与这次在开启外部 LLM 开关前先随官网生产容器上线的产品助手门禁（`assistant-guard.ts`）放在一起看，就能看出「同一套确定性门禁内核，如何按业务风险裁剪外围守卫」。
 
 <figure class="shot">
   <div class="shot-frame">
@@ -93,7 +93,7 @@ return verified.ok && verified.answer ? verified.answer : null;
 
 ## 6. 确定性门禁依然解决不了的三件事
 
-目前这套改动已经在企业官网仓库通过了 18 项 Vitest 安全与全库回归测试（以及 `lint`、`typecheck` 与 Next.js 生产构建），但它依然有明确的边界：
+目前这套改动已经随生产容器部署上线（线上 `.env` 默认仍保持关闭外部 LLM 开关），并在企业官网仓库通过了 18 项 Vitest 安全与全库回归测试（以及 `lint`、`typecheck` 与 Next.js 生产构建），但它依然有明确的边界：
 
 - **答非所问但出自原文的句子**：只要检索召回的候选产品跑偏，模型又老老实实从错的段落里逐字摘了一句真实参数，字符串门禁会放行，因为它只保证「没编造」，不判断「切不切题」。这层依然要靠检索排序和 `max_quotes` 限额兜底。
 - **非数字类的夸大修饰词**：如果攻击者诱导模型输出不带格式 `[n]` 的自由发挥文本，代码会直接整段拦截并回退；但在高对抗输入下，这意味着 `llm-enhanced` 模式会更频繁地退回模板答案，用确定性换取安全。
