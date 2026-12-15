@@ -67,6 +67,16 @@ When the kernel's IPv6 neighbor discovery code (`ndisc_send_na`) builds a Neighb
 
 The same bug had also broken SLAAC/NDP back when `sing-box` was first installed, which is why IPv6 appeared dead shortly after deployment.
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/nftables-skuid-breaking-ipv6-ndp/skuid-ndp-flow-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/nftables-skuid-breaking-ipv6-ndp/skuid-ndp-flow-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Three-lane packet flow comparison showing how meta skuid != sing-box dropped UID-less kernel ndisc_sk Neighbor Advertisements on fe80::/10 before the fix, and how meta skuid sing-box jump sing_box_out lets kernel NDP pass while keeping dynamic /56 proxy isolation intact">
+    </picture>
+  </div>
+  <figcaption>Before and after packet paths: reversing the negative <code>meta skuid !=</code> rule into a positive jump stops dropping kernel Neighbor Advertisements while keeping proxy isolation.</figcaption>
+</figure>
+
 ## 3. Fixing the rule, dynamic `/56` isolation, and inbound filtering
 
 Reversing the match logic into a positive jump solves the kernel-socket leak completely:

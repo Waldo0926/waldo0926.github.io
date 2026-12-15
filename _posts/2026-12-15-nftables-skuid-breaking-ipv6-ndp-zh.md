@@ -66,6 +66,16 @@ table inet proxy_guard {
 
 回头翻历史记录才对上号：11 月中旬最初之所以在装完代理服务不久就被迫关闭 IPv6，根因也是同一条规则。
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/nftables-skuid-breaking-ipv6-ndp/skuid-ndp-flow-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/nftables-skuid-breaking-ipv6-ndp/skuid-ndp-flow-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="三泳道报文流向对比图：修复前无用户态 UID 的内核 ndisc_sk 邻居通告在 meta skuid != 判断返回 NFT_BREAK 后穿透命中 fe80::/10 reject 导致断流；修复后改为正向 meta skuid sing-box jump sing_box_out，内核 NDP 正常发出且代理进程继续受动态 /56 与 ipv6_in_guard 隔离">
+    </picture>
+  </div>
+  <figcaption>修复前后报文路径对比：把反向 <code>meta skuid !=</code> 改为正向跳转子链后，内核邻居通告正常放行，代理进程继续受动态 <code>/56</code> 规则隔离。</figcaption>
+</figure>
+
 ## 3. 改成正向跳转，顺手补齐动态 `/56` 与入站防护
 
 修法很直接，不要在 `output` 链里用 `!=` 排除其他用户，而是改成只把命中 `sing-box` UID 的包跳进子链拦截：
