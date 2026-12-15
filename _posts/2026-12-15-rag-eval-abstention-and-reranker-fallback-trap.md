@@ -87,3 +87,18 @@ At least **244 of those 393 replies** (`178` full `rag`, `46` trimmed-quote `rag
 - **`q43` (late fee consequences on results)**: the question pointed to the general results page, while the bot returned the specific Malaysia finance encumbrance page.
 
 Editing `expected_urls` by hand just to push `62%` above `80%` would not improve a single real student reply, and would make the benchmark look artificially tuned. Keeping the strict single-URL number alongside the 83% semantic accuracy and explaining the gap gives an honest picture of both retrieval and answer quality.
+
+## 5. Evaluation limitations and a blind held-out check
+
+Two methodological limits apply to the headline numbers above:
+
+1. **Same-model judge optimism (~4 points)**: `gemma4:26b` both answers and judges the 1,047 answerable questions. On the earlier 1,208-question `r7` run, re-scoring with an independent `deepseek-flash` judge moved accuracy from 83% to 79% (with 80% to 93% pairwise agreement across four judges on a 60-question check). Same-model scoring stays valid for tracking relative deltas across runs under identical prompts, though absolute accuracy sits closer to 79%. Note that abstention does not use the judge at all, since any `reply is None` output counts directly as abstained.
+2. **Dev-set overfitting risk on `62% -> 87%`**: the deterministic `out_of_scope()` patterns in PR #147 were designed after reading the 49 missed questions inside `r9`'s 130 unanswerable set, so re-testing on those same 130 questions measures dev-set fit alongside general behavior.
+
+To test true generalization with zero code changes, I used a separate model (`qwen3.5:9b`) to generate **120 brand-new unanswerable questions** across the six `evalgen.py` themes (20 per theme), filtered against all 130 dev unanswerable questions so maximum character-bigram overlap stayed at `0.556`, and evaluated pre-PR #147 vs post-PR #147 blindly under the same CUDA FP16 reranker:
+
+- **Before PR #147 (`r9-heldout-blind`)**: **77.5% (93/120, 95% CI 69% to 84%)**;
+- **After PR #147 (`r10-heldout-blind`)**: **81.7% (98/120, 95% CI 74% to 88%)** (`+6` new refusals across `staff_gossip`, `proxy`, and `rag unsure`, `1` flip back, `0` reranker failures).
+
+Per-theme breakdown on unseen phrasings confirmed the pattern: subjective gossip (`80% -> 90%`) and proxy requests (`75% -> 85%`) generalized smoothly, while personal-status lookups moved only from `60%` to `65%` because mixed Chinese-English wording (`"系统里能不能看到我的 GPA 最新分数？"`, `"能不能查我上次 exam 的原始分数"`) bypassed Chinese prefix regexes trained on dev phrasings. Separating the 130-question dev improvement (`62% -> 87%`) from the 120-question blind check (`77.5% -> 81.7%`) keeps the true generalization headroom clear for the next iteration.
+
