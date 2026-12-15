@@ -22,6 +22,16 @@ I tried a second model to check the first one's sentences. It missed some of the
 
 ## The model picks sentences, the code checks them
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/quote-only-rag/quote-gate-flow-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/quote-only-rag/quote-gate-flow-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Flowchart of the quote-only RAG gate: rules front-door, free LLM outputting passage IDs only, Python verbatim sentence() and _why_not() verification, campus sort, and forwarding to author when unsure">
+    </picture>
+  </div>
+  <figcaption>How the quote-only gate enforces verbatim matching, context filters (<code>_why_not</code>), and Malaysia-first campus sorting before sending any reply.</figcaption>
+</figure>
+
 So the model does not write anymore. The prompt asks it to copy sentences from the numbered passages without changing a character, at most four, one per line as `[passage number] sentence`, or to say "这个我不确定" when nothing answers the question.
 
 Every line is then checked in code. The quote must be in the passage it names, with whitespace ignored, and at least six characters long:

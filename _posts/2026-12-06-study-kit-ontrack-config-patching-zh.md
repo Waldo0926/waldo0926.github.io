@@ -27,6 +27,16 @@ Monash 不少 FIT 课程用 OnTrack（Doubtfire）发任务单、交作业和看
 
 启用后，同步下来的待交任务和未读助教评论也会一并出现在 `monash todo`、`monash semester`、`monash status` 和 `monash doctor` 里。
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/study-kit-ontrack-config-patching/ask-ontrack-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/study-kit-ontrack-config-patching/ask-ontrack-zh.png' | relative_url }}" width="1520" height="862" loading="lazy" alt="Study Kit 通过 MCP 查询 OnTrack 任务状态与未读助教评语的示例截图，使用虚构课程数据">
+    </picture>
+  </div>
+  <figcaption>通过 Study Kit MCP 查询 OnTrack 任务与未读助教评语的回答示例（虚构课程数据）。</figcaption>
+</figure>
+
 ## 不引 YAML 库逐行修改 Hermes 配置（`v1.19.0`）
 
 有同学问 Study Kit 能不能接 Gemini 桌面端。接不了，因为 Gemini 桌面端和网页端目前没法启动本地 MCP 工具，但 Gemini CLI 和 Hermes Agent 可以。

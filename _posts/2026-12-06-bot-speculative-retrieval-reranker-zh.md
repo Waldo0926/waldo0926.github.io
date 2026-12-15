@@ -18,6 +18,16 @@ image: /assets/og/bot-speculative-retrieval-reranker-zh.png
 
 ## 把检索提前到规则之前
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/bot-speculative-retrieval-reranker/speculative-timeline-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/bot-speculative-retrieval-reranker/speculative-timeline-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="微信 4 秒预算内串行检索超时与规则前并发提前检索加远程 GPU 重排（1.5s 超时与 60s 熔断）时序对比图">
+    </picture>
+  </div>
+  <figcaption>把 <code>bge-m3</code> 检索提前到规则层并发执行，配合远程 GPU 重排的 1.5 秒超时与 60 秒熔断保护。</figcaption>
+</figure>
+
 #118 先把向量模型换成了 `BAAI/bge-m3`（`WXBOT_EMBED_MODEL=BAAI/bge-m3`），1,081 道有答案的题前 5 段命中率从 71% 提到 77%，单次查询 0.13 秒。再加上可选的交叉编码器重排（`wxbot/rerank.py`，`WXBOT_RERANK_MODEL`）重排前 10 段，命中率到了 79%，但在 VPS CPU 上要多花约 0.7 秒。
 
 如果按原来的顺序等规则层跑完再检索，这 0.7 秒会直接挤占 4 秒预算。在 300 题抽样里，模型调用有 40% 超时，答对率反而从 52% 掉到 42%。

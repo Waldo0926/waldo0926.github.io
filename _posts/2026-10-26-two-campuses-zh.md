@@ -82,6 +82,16 @@ def test_a_rule_of_one_country_says_which_country(seed):
 
 ## 课程停开，两个校区日期不同
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/two-campuses/unit-dual-campus.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/two-campuses/unit-dual-campus.png' | relative_url }}" width="1800" height="1375" loading="lazy" alt="Monash Hub 课程页面截图，顶部并排显示马来西亚校区与澳洲校区各自不同的停开与替换通知，使用合成课程测试数据">
+    </picture>
+  </div>
+  <figcaption>Monash Hub 课程页并排展示马来西亚校区与澳洲校区各自不同的停开通知（测试用合成课程数据）。</figcaption>
+</figure>
+
 IT 学院在改学位结构，两个校区各自发布一张 teach-out 表：哪些课停开，用什么课替换
 
 这两张表对不上

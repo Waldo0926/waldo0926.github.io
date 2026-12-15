@@ -29,6 +29,16 @@ Monash Hub 目前部署在单机 Docker Compose 上（Nuxt SSR + FastAPI + 2 GB 
 
 ## 二、先上 PgBouncer 与读写分离，而非盲目拆微服务
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/monash-hub-100x-scale-design-note/scale-100x-arch-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/monash-hub-100x-scale-design-note/scale-100x-arch-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Monash Hub 单机基线与 100 倍高峰目标架构对比图：涵盖 PgBouncer 连接池、90% 以上只读副本、缓存防击穿降级与恒速礼貌限流爬虫">
+    </picture>
+  </div>
+  <figcaption>单机基线与 100 倍扩展推演拓扑对比：读写分离与连接池扩容面向用户流量，爬虫对官网依然保持固定礼貌速率。</figcaption>
+</figure>
+
 水平扩展到几十个无状态 FastAPI 容器前，第一件事是在应用与 PostgreSQL 之间加 **Transaction Pooling 模式的 PgBouncer**。否则每个 Worker 自持连接池会直接打开上百个空闲后端进程，很快吃光内存并加剧上下文切换。
 
 引入只读副本后，按数据新鲜度要求拆开读写路由：

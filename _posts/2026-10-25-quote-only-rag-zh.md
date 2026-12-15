@@ -37,6 +37,16 @@ image: /assets/og/quote-only-rag-zh.png
 
 ## 模型只挑句子，程序来核对
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/quote-only-rag/quote-gate-flow-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/quote-only-rag/quote-gate-flow-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="只发送原文句子的问答门控流程图：规则前置、模型仅选编号、Python 逐字核对与语境过滤、马澳校区排序隔离以及不确定时转交作者">
+    </picture>
+  </div>
+  <figcaption>模型只输出段落编号与原句，<code>sentence()</code>、<code>_why_not()</code> 与马澳校区隔离全部通过才发送。</figcaption>
+</figure>
+
 所以模型不再写回答
 
 提示词要求它从编号的资料里原样摘句子，一个字都不能改，最多 4 句，每行写成 `[资料编号] 原句`；资料里没有能回答的，就只回“这个我不确定”

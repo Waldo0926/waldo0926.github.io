@@ -52,6 +52,16 @@ One integration gotcha on the backend side: even after switching `ASR.engine` to
 
 ## 3. Preprocessing and dual-threshold silence gating
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/cpu-offline-malay-asr-tuning/asr-pipeline-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/cpu-offline-malay-asr-tuning/asr-pipeline-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Five-stage offline CPU streaming Malay ASR pipeline: 6x 16 kHz PCM streams, 100 Hz HPF and dual-threshold silence gate, 5.0s sliding window, offline Conformer decoding, and segment merge with 30s raw-TCP keyword sync">
+    </picture>
+  </div>
+  <figcaption>End-to-end CPU audio signal pipeline for 6 concurrent 16 kHz PCM channels using <code>mesolitica/conformer-medium</code>.</figcaption>
+</figure>
+
 Before inference, raw PCM bytes go through DC offset removal (mean subtraction) and a 4th-order 100 Hz zero-phase Butterworth high-pass filter (`scipy.signal.sosfiltfilt`) to strip AC hum and low-frequency fan rumble.
 
 Next comes a dual-threshold silence gate (`peak < 0.025`, or `rms < 0.026 and peak < 0.09`). Using both RMS and peak matters in real rooms: steady fan noise has low RMS and low peak, while a sudden short shout can still have a low whole-window RMS but a high peak. Checking the newest tail slice first lets quiet rooms skip the full 5 second neural network pass completely:

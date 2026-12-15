@@ -33,6 +33,16 @@ Keeping them apart is what makes point 2 work. It is also why a forgotten login 
 
 ## The key chain
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/secureview-keys/key-chain-rewrap-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/secureview-keys/key-chain-rewrap-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Diagram of SecureView client-side key derivation chain (passphrase to KEK to AMK to RSA-3072 private key to DEK), file-share DEK rewrap without re-encryption, and RSA-PSS reset protection">
+    </picture>
+  </div>
+  <figcaption>Client-side key chain, DEK rewrap sharing, and RSA-PSS envelope reset protection across the zero-knowledge server boundary.</figcaption>
+</figure>
+
 At registration the browser makes everything and sends the server only sealed copies:
 
 ```
