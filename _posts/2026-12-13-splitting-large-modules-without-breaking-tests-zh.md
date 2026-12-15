@@ -54,4 +54,4 @@ TOOLS = {name: (globals()[fn_name], *rest) for name, (fn_name, *rest) in TOOL_DE
 几层自动检查也在最后关头拦下了容易疏忽的问题：
 
 - **PyPI 打包检查**：精简完英文 `README.md` 后，`scripts/check_dist.py` 直接报错退出，因为它要求发行包元数据里必须包含 `## Installation` 小节标题；调整小节标题后重新通过校验。
-- **格式与安全门禁隔离**：SecureView CI 的 `ruff format --check .` 抓出了新文件 docstring 后缺空行的小问题；另外当时仓库主分支刚出现一条上游 `vue-i18n` 安全告警，导致非后端的 `CI/frontend` 检查失败，我们选择保持后端重构 PR 边界干净，另外单独提交小 PR 处理前端锁文件，避免不同关注点混在一起。
+- **格式与安全门禁隔离**：SecureView CI 的 `ruff format --check .` 抓出了新文件 docstring 后缺空行的小问题；另外当时仓库主分支刚出现一条上游 `vue-i18n` 安全告警，导致非后端的 `CI/frontend` 检查失败，我选择保持后端重构 PR 边界干净，另外单独提交小 PR 处理前端锁文件，避免不同关注点混在一起。

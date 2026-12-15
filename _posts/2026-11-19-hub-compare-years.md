@@ -26,7 +26,7 @@ If Hub has no record of a unit for a year, that can mean the unit stopped runnin
 
 ## An empty list needs proof
 
-This was the subtle bug. The API always sent a missing collection, like prerequisites, as `[]`. So "this unit has no prerequisites" and "we never read the prerequisites" looked the same, and a comparison could say a prerequisite was removed when it had simply not been loaded.
+This was the subtle bug. The API always sent a missing collection, like prerequisites, as `[]`. So "this unit has no prerequisites" and "the crawler never read the prerequisites" looked the same, and a comparison could say a prerequisite was removed when it had simply not been loaded.
 
 The parser now stores a small flag for each collection saying whether the source page actually had that section. A comparison only calls an empty list unchanged, added or removed when it has that proof. Old records without the flag stay unknown until the normal Handbook refresh fills it in. The flag doesn't change a unit's content hash, so adding it doesn't look like a policy change or invalidate translations.
 

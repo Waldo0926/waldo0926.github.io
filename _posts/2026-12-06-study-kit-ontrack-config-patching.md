@@ -31,7 +31,7 @@ When enabled, synced OnTrack tasks and unread tutor comments also appear in `mon
 
 A classmate asked whether Study Kit works with the Gemini desktop app. It does not, because the Gemini desktop and web apps cannot launch local MCP tools, whereas Gemini CLI and Hermes Agent can.
 
-PR #67 added `monash connect hermes` to write the `monash` entry under `mcp_servers` in `~/.hermes/config.yaml` (or `$HERMES_HOME/config.yaml`). Study Kit has no YAML parser in its runtime dependencies, and adding one just to insert six lines felt heavy. Following the same approach as our Codex TOML writer, `clients.py` edits the YAML file line by line:
+PR #67 added `monash connect hermes` to write the `monash` entry under `mcp_servers` in `~/.hermes/config.yaml` (or `$HERMES_HOME/config.yaml`). Study Kit has no YAML parser in its runtime dependencies, and adding one just to insert six lines felt heavy. Following the same approach as the existing Codex TOML writer, `clients.py` edits the YAML file line by line:
 
 - Saves a backup before writing and modifies only the `monash` block, leaving other servers and comments untouched.
 - Refuses to rewrite inline `mcp_servers` maps or tab-indented files, printing the YAML snippet for manual paste instead.
