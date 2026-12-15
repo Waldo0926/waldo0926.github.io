@@ -902,13 +902,13 @@ html:lang(zh-Hans) .masthead-title {
 
 .portfolio-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
-  gap: 48px;
-  align-items: start;
-  margin-bottom: 28px;
+  grid-template-columns: minmax(0, 1.55fr) auto;
+  gap: 32px;
+  align-items: center;
+  margin-bottom: 18px;
 }
 .portfolio-intro-copy { min-width: 0; }
-.portfolio-intro-copy p { margin: 0 0 1.1em; }
+.portfolio-intro-copy p { margin: 0 0 0.75em; }
 .portfolio-intro-copy p:last-child { margin-bottom: 0; }
 
 .portfolio-summary {
@@ -916,22 +916,23 @@ html:lang(zh-Hans) .masthead-title {
   padding-left: 28px;
   border-left: 1px solid var(--border);
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(3, auto);
+  gap: 24px;
 }
 .portfolio-summary-row {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 2px;
 }
-.portfolio-summary dt { color: var(--muted-2); font-size: var(--text-sm); font-weight: 500; }
-.portfolio-summary dd { margin: 0; color: var(--text); font-size: var(--text-sm); font-weight: 600; text-align: right; }
+.portfolio-summary dt { color: var(--muted-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
+.portfolio-summary dd { margin: 0; color: var(--text); font-size: var(--text-lg); line-height: 1.2; font-weight: 600; text-align: left; }
 
 .portfolio-filters {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px 0 20px;
+  gap: 10px;
+  padding: 14px 0 16px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
@@ -974,6 +975,7 @@ html:lang(zh-Hans) .masthead-title {
   flex: none;
 }
 .portfolio-count { margin: 0; white-space: nowrap; }
+.portfolio-more-toggle,
 .portfolio-filter-toggle {
   display: none;
   min-height: 36px;
@@ -989,12 +991,16 @@ html:lang(zh-Hans) .masthead-title {
   cursor: pointer;
   transition: color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), transform 0.16s var(--ease-out);
 }
+.portfolio-more-toggle { display: inline-flex; align-items: center; justify-content: center; }
+.portfolio-more-toggle:hover { border-color: var(--brand); color: var(--text); }
+.portfolio-more-toggle[data-active="true"],
 .portfolio-filter-toggle[data-active="true"] {
   border-color: var(--brand);
   color: var(--brand-700);
   background: var(--brand-50);
   font-weight: 600;
 }
+.portfolio-more-toggle:active,
 .portfolio-filter-toggle:active { transform: scale(0.97); }
 .portfolio-reset {
   min-height: 36px;
@@ -1015,10 +1021,21 @@ html:lang(zh-Hans) .masthead-title {
 .portfolio-reset:active { transform: scale(0.97); }
 
 .portfolio-bar-selects {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.portfolio-bar-primary {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+.portfolio-bar-more {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.portfolio-filters[data-more-open="true"] .portfolio-bar-more { display: grid; }
 .portfolio-bar-selects label {
   display: flex;
   flex-direction: column;
@@ -1064,7 +1081,7 @@ html:lang(zh-Hans) .masthead-title {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 24px 0 26px;
+  padding: 20px 0 22px;
   border-bottom: 1px solid var(--border);
 }
 .prose .portfolio-card h2, .prose .portfolio-card p, .prose .portfolio-card ul, .prose .portfolio-card li { margin: 0; }
@@ -1280,13 +1297,12 @@ html:lang(zh-Hans) .masthead-title {
   .more,
   .post-wrap--no-toc .post-related,
   .post-wrap--no-toc .more { max-width: none; }
-  .portfolio-bar-selects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 840px) {
   .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .portfolio-intro { grid-template-columns: 1fr; gap: 22px; }
-  .portfolio-summary { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .portfolio-intro { grid-template-columns: 1fr; gap: 16px; }
+  .portfolio-summary { padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--border); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .portfolio-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -1301,7 +1317,6 @@ html:lang(zh-Hans) .masthead-title {
     min-height: 44px;
     font-size: var(--text-sm);
   }
-  .nav a:nth-child(2) { display: none; }
   .header-cta { display: none; }
   .brand span:last-child { display: none; }
   .masthead { padding-top: 24px; padding-bottom: 20px; }
@@ -1315,12 +1330,10 @@ html:lang(zh-Hans) .masthead-title {
   .portfolio-intro { gap: 16px; margin-bottom: 18px; }
   .portfolio-intro-copy p { margin: 0 0 0.75em; }
   .portfolio-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 0 0; }
-  .portfolio-summary-row { flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
-  .portfolio-summary dd { font-size: var(--text-lg); line-height: 1.2; text-align: left; }
-  .portfolio-summary-row--ref { display: none; }
   .portfolio-query input,
   .portfolio-bar-selects select,
   .blog-search > input { font-size: var(--text-base); min-height: 44px; }
+  .portfolio-more-toggle { display: none; }
   .portfolio-filter-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
   .portfolio-reset { min-height: 44px; }
   .portfolio-bar-top { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -1328,7 +1341,9 @@ html:lang(zh-Hans) .masthead-title {
   .portfolio-count { margin-right: auto; }
   .portfolio-bar-selects { display: none; padding-top: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .portfolio-filters[data-filters-open="true"] .portfolio-bar-selects { display: grid; }
-  .portfolio-bar-selects label:last-child { grid-column: 1 / -1; }
+  .portfolio-bar-primary,
+  .portfolio-bar-more { display: contents; }
+  .portfolio-bar-more label:last-child { grid-column: 1 / -1; }
   .prose pre { margin-inline: -16px; padding: 14px 16px; border-radius: 0; font-size: 0.8125rem; }
   .prose .table-wrap { width: calc(100% + 32px); margin-inline: -16px; padding-inline: 16px; }
   .prose th, .prose td { padding: 8px 10px 8px 0; }

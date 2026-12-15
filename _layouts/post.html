@@ -15,7 +15,7 @@ layout: default
 <div class="container post-wrap{% unless sections.size > 2 %} post-wrap--no-toc{% endunless %}">
   <header class="post-hero">
     <p class="crumbs">
-      <a href="{% if zh %}{{ '/zh/#writing' | relative_url }}{% else %}{{ '/#writing' | relative_url }}{% endif %}">{% if zh %}文章{% else %}Writing{% endif %}</a>
+      <a href="{% if zh %}{{ '/zh/notes/' | relative_url }}{% else %}{{ '/notes/' | relative_url }}{% endif %}">{% if zh %}文章{% else %}Writing{% endif %}</a>
       <span aria-hidden="true">/</span>
       <span>{{ page.project }}</span>
     </p>
@@ -76,7 +76,7 @@ layout: default
         <li><a href="#{{ id }}">{{ heading }}</a></li>
         {%- endfor -%}
       </ol>
-      <a class="toc-back" href="{% if zh %}{{ '/zh/#writing' | relative_url }}{% else %}{{ '/#writing' | relative_url }}{% endif %}">{% if zh %}全部文章{% else %}All writing{% endif %}</a>
+      <a class="toc-back" href="{% if zh %}{{ '/zh/notes/' | relative_url }}{% else %}{{ '/notes/' | relative_url }}{% endif %}">{% if zh %}全部文章{% else %}All writing{% endif %}</a>
     </aside>
     {%- endif %}
   </div>

@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Development notes
+title: Writing
 description: Technical articles grouped by project, with technology tags and Chinese translations.
 alt: /zh/notes/
 ---
