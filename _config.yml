@@ -17,7 +17,6 @@ cf_analytics_token: 94ca4fdee77a46b785bd73a57a933548
 
 exclude:
   - README.md
-  - deploy
   - scripts
 logo: /assets/avatar.jpg
 
