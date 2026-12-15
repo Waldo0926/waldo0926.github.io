@@ -10,12 +10,16 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
   for(const prefix of ['', '/zh']) {
     await page.goto(`${baseURL}${prefix}/`);
     assert.equal(await page.locator('a.project').filter({hasText:'SecureView'}).getAttribute('href'),'https://secureview.tech');
+    const navLinks = await page.locator('header .nav a').evaluateAll(xs => xs.map(x => x.getAttribute('href')));
+    assert.deepEqual(navLinks, [`${prefix}/notes/`, `${prefix}/projects/`, `${prefix}/search/`, `${prefix}/about/`], `unexpected nav links ${prefix}`);
     for (const width of [1440, 1920, 390]) {
       await page.setViewportSize({width,height:1000});
       let expected;
       for (const route of ['about','projects','search','notes']) {
         const res=await page.goto(`${baseURL}${prefix}/${route}/`);
         assert.equal(res.status(),200,route);
+        const activeNav = await page.locator('header .nav a[aria-current="page"]').getAttribute('href');
+        assert.equal(activeNav, `${prefix}/${route}/`, `active nav mismatch ${prefix}/${route}/`);
         const box=await page.locator('.page-card').boundingBox();
         assert(box,route);
         if(expected) { assert(Math.abs(box.width-expected.width)<1,`width ${route}`); assert(Math.abs(box.x-expected.x)<1,`alignment ${route}`); }
@@ -40,6 +44,20 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
     assert.equal(areaCounts.length, 5);
     await page.goto(`${baseURL}${prefix}/projects/?keep=1#portfolio`);
     assert.equal(await page.locator('.portfolio-name a').filter({hasText:'SecureView'}).getAttribute('href'),'https://secureview.tech');
+    assert(await page.locator('#portfolio-category').isVisible());
+    assert(await page.locator('#portfolio-tech').isVisible());
+    assert(await page.locator('#portfolio-status').isVisible());
+    assert(await page.locator('#portfolio-more-toggle').isVisible());
+    assert(!(await page.locator('#portfolio-year').isVisible()), 'year filter should start collapsed on desktop');
+    assert(!(await page.locator('#portfolio-ownership').isVisible()), 'ownership filter should start collapsed on desktop');
+    const firstCardTop = await page.evaluate(() => {
+      const card = document.querySelector('.portfolio-card');
+      return card ? card.getBoundingClientRect().top + window.scrollY : null;
+    });
+    assert(firstCardTop !== null && firstCardTop < 560, `first project card should appear above the fold, got top=${firstCardTop}`);
+    await page.locator('#portfolio-more-toggle').click();
+    assert(await page.locator('#portfolio-year').isVisible());
+    assert(await page.locator('#portfolio-ownership').isVisible());
     const values={q:'ｓｔｕｄｙ',category:'monash',tech:'Python',year:'2026',status:'current',ownership:'individual'};
     const ids={q:'search',category:'category',tech:'tech',year:'year',status:'status',ownership:'ownership'};
     for(const [key,value] of Object.entries(values)) {
@@ -47,6 +65,9 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
       if(key==='q')await input.fill(value);else await input.selectOption(value);
     }
     await page.reload();
+    assert(await page.locator('#portfolio-year').isVisible(), 'year filter should auto-expand when active in URL');
+    assert(await page.locator('#portfolio-ownership').isVisible(), 'ownership filter should auto-expand when active in URL');
+    assert((await page.locator('#portfolio-more-toggle').textContent()).includes('(2)'));
     for(const [key,value] of Object.entries(values))assert.equal(await page.locator(`#portfolio-${ids[key]}`).inputValue(),value);
     const visible=page.locator('.portfolio-card:visible');
     assert(await visible.count()>0);
@@ -123,6 +144,9 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
       for (const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials' + (prefix ? '-zh' : '') + '/', widePost]) {
         const response = await page.goto(`${baseURL}${prefix && !path.startsWith('/2026') ? prefix : ''}${path}`);
         assert.equal(response.status(), 200);
+        if (path === '/') {
+          assert.equal(await page.locator('header .nav a:visible').count(), 4, `all 4 nav links must stay visible on mobile ${vw} ${prefix}`);
+        }
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow ${vw} ${prefix}${path}`);
         assert(await page.evaluate(() => {
           const hdr = document.querySelector('.header-row');

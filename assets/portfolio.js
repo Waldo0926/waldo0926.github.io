@@ -10,6 +10,7 @@
   const status = document.getElementById('portfolio-status')
   const ownership = document.getElementById('portfolio-ownership')
   const filterToggle = document.getElementById('portfolio-filter-toggle')
+  const moreToggle = document.getElementById('portfolio-more-toggle')
   const reset = document.getElementById('portfolio-reset')
   const output = document.getElementById('portfolio-count')
   const empty = document.getElementById('portfolio-empty')
@@ -19,10 +20,16 @@
 
   const controls = { q: search, category, tech, year, status, ownership }
   const selectControls = [category, tech, year, status, ownership]
+  const secondaryControls = [year, ownership]
   const setFiltersOpen = open => {
     if (!form || !filterToggle) return
     form.dataset.filtersOpen = open ? 'true' : 'false'
     filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
+  const setMoreOpen = open => {
+    if (!form || !moreToggle) return
+    form.dataset.moreOpen = open ? 'true' : 'false'
+    moreToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
   }
   const categoryAliases = { homelab: 'infra', experiments: 'algorithms' }
   const params = new URLSearchParams(location.search)
@@ -32,6 +39,7 @@
     if (value && (control === search || [...control.options].some(x => x.value === value))) control.value = value
   }
   setFiltersOpen(selectControls.some(control => Boolean(control.value)))
+  setMoreOpen(secondaryControls.some(control => Boolean(control.value)))
 
   function saveFilters() {
     const url = new URL(location.href)
@@ -62,6 +70,13 @@
       if (active) anyActive = true
     }
     reset.dataset.active = anyActive ? 'true' : 'false'
+    if (moreToggle) {
+      const activeMoreCount = secondaryControls.filter(control => Boolean(control.value)).length
+      moreToggle.dataset.active = activeMoreCount > 0 ? 'true' : 'false'
+      moreToggle.textContent = isZh
+        ? (activeMoreCount > 0 ? `更多筛选 (${activeMoreCount})` : '更多筛选')
+        : (activeMoreCount > 0 ? `More filters (${activeMoreCount})` : 'More filters')
+    }
     if (filterToggle) {
       const activeSelectCount = selectControls.filter(control => Boolean(control.value)).length
       filterToggle.dataset.active = activeSelectCount > 0 ? 'true' : 'false'
@@ -75,6 +90,11 @@
 
   for (const control of Object.values(controls)) {
     control.addEventListener(control === search ? 'input' : 'change', () => { update(); saveFilters() })
+  }
+  if (moreToggle) {
+    moreToggle.addEventListener('click', () => {
+      setMoreOpen(form?.dataset.moreOpen !== 'true')
+    })
   }
   if (filterToggle) {
     filterToggle.addEventListener('click', () => {

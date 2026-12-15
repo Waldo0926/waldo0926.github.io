@@ -1,7 +1,7 @@
 ---
 layout: page
 wide: true
-title: 项目归档
+title: 项目
 lang: zh-Hans
 permalink: /zh/projects/
 alt: /projects/
