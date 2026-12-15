@@ -27,6 +27,14 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`overflow ${route}`);
       }
     }
+    await page.setViewportSize({width:980,height:1000});
+    await page.goto(`${baseURL}${prefix}/`);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow 980 ${prefix}`);
+    assert(!(await page.locator('.masthead-link--projects').isVisible()), `projects anchor should stay hidden at 980px ${prefix}`);
+    const mainBox980 = await page.locator('.front-main').boundingBox();
+    const railBox980 = await page.locator('.front-rail').boundingBox();
+    assert(mainBox980 && railBox980 && railBox980.x > mainBox980.x && Math.abs(railBox980.y - mainBox980.y) < 40, `front-rail should sit beside front-main at 980px ${prefix}`);
+
     await page.setViewportSize({width:1440,height:1000});
     await page.goto(`${baseURL}${prefix}/`);
     const topicCards = await page.locator('.topic-card').evaluateAll(xs => xs.map(x => ({
