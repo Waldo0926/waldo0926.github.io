@@ -18,6 +18,16 @@ The alarm platform's backend is a vendor `app.jar` protected by a bytecode-encry
 
 Between the afternoon of 9 Dec and the morning of 10 Dec several issues came in from the site. The four below were all worked around within that limit.
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/closed-alarm-platform-gateway-fixes/gateway-bypass-arch-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/closed-alarm-platform-gateway-fixes/gateway-bypass-arch-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Architecture diagram showing how Nginx sub_filter, auth_request readonly_guard, frontend ui-v2.js trilingual layer, and MySQL WhatsApp sidecar containers work around an encrypted vendor app.jar">
+    </picture>
+  </div>
+  <figcaption>All four fixes implemented in Nginx, static frontend assets, and sidecar containers while leaving the encrypted vendor <code>app.jar</code> untouched.</figcaption>
+</figure>
+
 ## 1. Alarm recordings stuck at 0:00
 
 Opening a recording on the alarm page showed `0:00 / 0:00` and nothing played. Four problems were stacked together:

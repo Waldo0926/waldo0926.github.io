@@ -55,6 +55,16 @@ One permission detail caught me right away: files written by `node:22-slim` come
 
 ## 3. Binary GLB header validation before replacing assets
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/compressing-glb-without-changing-gltfloader/glb-compression-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/compressing-glb-without-changing-gltfloader/glb-compression-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Bar chart and pipeline showing Scene A shrinking from 40.43 MiB to 14.13 MiB (-65.0%) and Scene B from 12.24 MiB to 5.50 MiB (-55.1%) using WebP textures, quantized geometry, and a Python GLB header check">
+    </picture>
+  </div>
+  <figcaption>Before-and-after GLB sizes for Scene A and Scene B alongside the <code>node:22-slim</code> pipeline and 20-byte header guard.</figcaption>
+</figure>
+
 Before overwriting production assets, a short Python script reads the 20-byte GLB header and JSON chunk directly to confirm valid glTF 2.0 structure, non-empty meshes/nodes, and zero disallowed extensions:
 
 ```python

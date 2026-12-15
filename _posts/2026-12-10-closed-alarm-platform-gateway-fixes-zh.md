@@ -18,6 +18,16 @@ image: /assets/og/closed-alarm-platform-gateway-fixes-zh.png
 
 12-09 下午到 12-10 上午这段时间，现场陆续报上来几个问题，下面四个都是在这个限制下绕过去的
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/closed-alarm-platform-gateway-fixes/gateway-bypass-arch-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/closed-alarm-platform-gateway-fixes/gateway-bypass-arch-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="闭源告警平台旁路修补架构图：不动加密后端 app.jar，仅靠 Nginx 改写、auth_request 只读鉴权网关、前端 ui-v2.js 三语层与 MySQL 旁路 WhatsApp 推送修复四项问题">
+    </picture>
+  </div>
+  <figcaption>不动加密厂商后端 <code>app.jar</code>，在 Nginx 网关、静态前端与数据库旁路容器完成全部四项修补。</figcaption>
+</figure>
+
 ## 1. 报警录音一直显示 0:00
 
 报警管理页点开录音，播放器显示 `0:00 / 0:00`，点了没反应。查下来是四个问题叠在一起：
