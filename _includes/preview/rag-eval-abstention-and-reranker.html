@@ -1,0 +1,7 @@
+<div class="term" aria-hidden="true">
+  <div class="term-bar"><i></i><i></i><i></i><span>1177-query eval + CUDA FP16 reranker fix</span></div>
+<pre><span class="t-step">[ablation] S0 split_guide 885/1081 > S1 882 > S2 875; _list_block fix -> 26 drops</span>
+    <span class="t-warn">[trap] HF 429 + Ollama 18.22 GiB -> CPU onnx-int8 lost 56 hits</span>
+<span class="t-step">[fix] HF_HUB_OFFLINE=1 -> CUDA FP16 (~1s) + out_of_scope()</span>
+    <span class="t-ok">abstain 62% -> 87% (113/130) | correct 83% (874/1047, +10) | hit@5 80%</span></pre>
+</div>
