@@ -7,14 +7,18 @@ alt: /zh/about/
 
 <div class="about-intro">
   <div class="about-bio">
-    <p>I'm Shuoxun Wen (温硕勋), a Computer Science undergraduate (Algorithms and Software) at Monash University Malaysia. Most of what I build starts from real problems around student life and day-to-day engineering work, and stays online as tools I maintain myself.</p>
-    <p>My recent work focuses on three areas: full-stack web services and cross-region data sync (FastAPI, Nuxt, Next.js, PostgreSQL, SQLite), quote-only RAG and local GPU inference with offline benchmarks (Ollama, bge-m3 reranking, 1,208-question evals), and self-hosted Linux operations (Docker, nginx, reverse SSH tunnels, automated CI checks, and 3-2-1 off-site backups).</p>
-    <p>My public sites run on my own VPS with automated deploys and a public <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">status page</a>. This blog records architecture trade-offs, production debugging, and measured benchmarks in both English and Chinese.</p>
+    <p>I'm Shuoxun Wen (温硕勋), a Computer Science undergraduate (Algorithms and Software) at Monash University Malaysia. Most of what I build starts from real problems around student life and stays online as tools I maintain myself.</p>
+    <p>Most of my recent work is about whether AI answers can be trusted. My WeChat Q&amp;A bot may only quote official pages, and code checks every quote before it is sent. While testing it on 1,177 questions I found that the test itself needs checking: different judge models disagree, some generated questions are wrong, and a gain on one set of questions does not always carry over to new ones. I want to work on grounded question answering, knowing when to refuse, and how reliable LLM judges and benchmark labels are. I plan to start Honours in Semester 2, 2027 and am open to research collaboration and RA work.</p>
+    <p>Alongside that I build full stack web services (FastAPI, Nuxt, Next.js, PostgreSQL, SQLite) and run my own Linux servers with automated deploys, a public <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">status page</a> and off site backups. This blog records the decisions, production bugs and measured results behind them, in English and Chinese.</p>
   </div>
   <dl class="about-meta">
     <div class="about-meta-row">
       <dt>Study</dt>
       <dd>BCompSci (Algorithms and Software), Monash University Malaysia</dd>
+    </div>
+    <div class="about-meta-row">
+      <dt>Research interests</dt>
+      <dd>Grounded QA · LLM evaluation · Abstention</dd>
     </div>
     <div class="about-meta-row">
       <dt>Current</dt>

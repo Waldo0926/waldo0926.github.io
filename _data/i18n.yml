@@ -13,8 +13,8 @@ en:
   footer_note: Computer Science at Monash University. Backend and AI application development.
   footer_status: Status
   eyebrow: Computer Science · Monash University
-  headline: I build useful software, write code, and keep servers running.
-  lede: Computer Science at Monash University Malaysia. Notes on student tools, backend algorithms, servers, and debugging.
+  headline: I build software that people actually use, and test whether it can be trusted
+  lede: Computer Science at Monash University Malaysia. Notes on LLM question answering and how to evaluate it, tools for students, systems from my internship, and the servers behind them.
   latest: Read the latest post
   about_me: About me
   stack: What I work with
@@ -46,8 +46,8 @@ zh-Hans:
   footer_note: Monash University Malaysia 计算机科学，记录开发与学习
   footer_status: 运行状态
   eyebrow: Monash University 计算机科学
-  headline: 写代码、做学生工具，也折腾服务器
-  lede: 在 Monash University Malaysia 读计算机科学，记录给同学做的工具、算法后端、服务器运维与排错过程。
+  headline: 做真有人在用的软件，也认真测它靠不靠谱
+  lede: 在 Monash University Malaysia 读计算机科学。记录大模型问答和评测、给同学做的工具、实习里做的系统，以及背后的服务器。
   latest: 读最新一篇
   about_me: 关于我
   stack: 平时在用
