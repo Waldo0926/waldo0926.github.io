@@ -40,7 +40,7 @@ image: /assets/og/44-repo-audit-licenses-and-boundaries-zh.png
 
 像 SQL 实验这样的仓库，如果只是为了校验脚本规范就在 GitHub Actions 里拉一个完整的 SQL Server 容器未免太重，但完全没有检查又很容易留下脚本漏引或方言混用。
 
-在 [`database-systems-sql-labs`](https://github.com/Waldo0926/database-systems-sql-labs)（[PR #2](https://github.com/Waldo0926/database-systems-sql-labs/pull/2)）中，仓库使用 T-SQL 并通过 `run_all.sql` 中的 `:r` 语句串联 `sql/` 和 `tests/`。我们用 51 行 Python 脚本 `scripts/check_sql.py` 配合 `.github/workflows/check.yml` 守住两条最容易出错的不变量：
+在 [`database-systems-sql-labs`](https://github.com/Waldo0926/database-systems-sql-labs)（[PR #2](https://github.com/Waldo0926/database-systems-sql-labs/pull/2)）中，仓库使用 T-SQL 并通过 `run_all.sql` 中的 `:r` 语句串联 `sql/` 和 `tests/`。我用 51 行 Python 脚本 `scripts/check_sql.py` 配合 `.github/workflows/check.yml` 守住两条最容易出错的不变量：
 
 1. `sql/*.sql` 与 `tests/*.sql` 中的每个脚本都存在于磁盘且被 `run_all.sql` 引用，不允许出现孤立脚本。
 2. 剔除注释后的 SQL 正文里不出现 `SHOW CREATE DATABASE`、`FOR EACH ROW` 等非 T-SQL 写法。
@@ -54,7 +54,7 @@ image: /assets/og/44-repo-audit-licenses-and-boundaries-zh.png
 - `ccf-csp/2021/202104-2.cpp` 与 `202109-2.cpp` 引入了非标准头文件 `<bits/stdc++.h>`，在 Apple Clang 下直接报错。
 - `ccf-csp/2019/201912-2.cpp` 使用了 `int bin[n + 1][2] = {0};` 变长数组初始化扩展，在 Clang C++17 下无法编译；另有 4 道旧题触发了 `-Wvla-cxx-extension` 警告。
 
-在 [PR #3](https://github.com/Waldo0926/c-cpp-programming-foundations/pull/3) 中，我们按标准头文件 `<algorithm>`、`<cstdio>`、`<cstring>` 替换了 `<bits/stdc++.h>`，并将变长数组统一替换为 `std::vector` 与 `std::array`，在完全保留原算法逻辑的前提下，同时通过了本地 Apple Clang `-Wall -Wextra` 编译与 Linux CMake CI。
+在 [PR #3](https://github.com/Waldo0926/c-cpp-programming-foundations/pull/3) 中，我按标准头文件 `<algorithm>`、`<cstdio>`、`<cstring>` 替换了 `<bits/stdc++.h>`，并将变长数组统一替换为 `std::vector` 与 `std::array`，在完全保留原算法逻辑的前提下，同时通过了本地 Apple Clang `-Wall -Wextra` 编译与 Linux CMake CI。
 
 ## 本地重复目录与过期 worktree 清理
 

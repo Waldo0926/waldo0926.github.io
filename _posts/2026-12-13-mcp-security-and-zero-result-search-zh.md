@@ -16,7 +16,7 @@ image: /assets/og/mcp-security-and-zero-result-search-zh.png
 
 ## 1. 把远程 MCP 安全清单落成并发防重放负向测试（`monash-study-kit` `v1.23.1`）
 
-当 OAuth scope、反代路径和两步确认流程持续演进时，只写在文档里的安全核验清单很容易过期。关闭 Issue `#69` 与 `#70` 时，我们把 `v1.5` 安全核验清单逐条写进了 `tests/test_security_v15.py` 和 `tests/test_ontrack.py` 的自动负向测试。
+当 OAuth scope、反代路径和两步确认流程持续演进时，只写在文档里的安全核验清单很容易过期。关闭 Issue `#69` 与 `#70` 时，我把 `v1.5` 安全核验清单逐条写进了 `tests/test_security_v15.py` 和 `tests/test_ontrack.py` 的自动负向测试。
 
 ### 两步确认防重放与隔离测试覆盖项
 
@@ -34,7 +34,7 @@ image: /assets/og/mcp-security-and-zero-result-search-zh.png
 
 ## 2. 不存用户隐私的匿名零结果搜索统计（`monash-hub`）
 
-`monash-hub` 此前已经上线过分类式的“缺漏反馈”（`#315`），但线上真实提交数为 `0`，而 `crawler/official/seeds.py` 的官网内容扩充又需要依据学生真实搜不到的词。我们需要知道大家搜不到什么，同时绝不能把搜索框变成记录个人查询的日志表。
+`monash-hub` 此前已经上线过分类式的“缺漏反馈”（`#315`），但线上真实提交数为 `0`，而 `crawler/official/seeds.py` 的官网内容扩充又需要依据学生真实搜不到的词。我需要知道大家搜不到什么，同时绝不能把搜索框变成记录个人查询的日志表。
 
 ### `backend/app/search/popular.py` 的准入与隔离设计
 

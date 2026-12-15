@@ -11,6 +11,8 @@ source_repo: waldo0926.github.io
 source_checked: 2026-11-01
 ---
 
+> **更新（2026-12-15）**：`blog.secureview.tech` 现已改由 Cloudflare Pages 直接托管编译后的 `site` 分支，不再通过 VPS 定时拉取。最新部署见[这篇静态托管迁移记录]({% post_url 2026-12-15-cloudflare-pages-static-offload-and-linux-hygiene-zh %})。
+
 博客用 Jekyll 生成，文章、布局、RSS 和 sitemap 它都能处理，中英文两篇用同一个 `ref` 互相链接，读者可以切换语言
 
 我考虑过改成带数据库的网站，但这个站主要就是把 Markdown 变成网页，所以还是用 Jekyll，只重做了首页

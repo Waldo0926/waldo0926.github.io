@@ -14,7 +14,7 @@ image: /assets/og/playwright-visual-regression-and-local-webp-covers.png
 
 Passing unit tests and `next build` proves that TypeScript types align and static pages compile, yet it says nothing about whether product photos load smoothly, whether a translated navigation bar wraps vertically on a laptop, or whether floating mobile widgets collide on a `390px` viewport.
 
-After deploying the first build of our trilingual catalog site, an automated headless browser walkthrough across desktop (`1440x900`) and mobile (`390x844`) caught four concrete defects that manual spot checks had missed.
+After deploying the first build of the trilingual catalog site, an automated headless browser walkthrough across desktop (`1440x900`) and mobile (`390x844`) caught four concrete defects that manual spot checks had missed.
 
 ## 1. Replacing 9.7 MB cross-tunnel JPEGs with 1.1 MB local WebP
 

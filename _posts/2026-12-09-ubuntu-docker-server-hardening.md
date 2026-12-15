@@ -25,7 +25,7 @@ Switching the interface to a static address (`10.10.0.10/24`, gateway `10.10.0.1
 Three device faults also looked like server bugs until I checked `tcpdump` and broker logs on the LAN interface:
 
 - One device answered `ping` normally but stayed offline in the UI. Capturing packets on the NIC showed it never sent a single packet to port `1005` and rebooted its watchdog every 12 seconds. Its web config had an extra digit in the target URL.
-- Another device kept broadcasting ARP requests for an old test subnet gateway (`who-has`), so we updated its static IP on site and flushed the stale `FAILED` ARP cache on Ubuntu.
+- Another device kept broadcasting ARP requests for an old test subnet gateway (`who-has`), so I updated its static IP on site and flushed the stale `FAILED` ARP cache on Ubuntu.
 - On the MQTT side, an online/offline webhook failed with HTTP `404` because the broker rule missed one path segment in the URL, and another terminal stayed offline because its MQTT ClientID had the wrong prefix.
 
 On the Dell mini desktop itself, I turned on AC power recovery in sysfs so it boots automatically after a power cut, and masked the sleep targets so it never suspends while idle:

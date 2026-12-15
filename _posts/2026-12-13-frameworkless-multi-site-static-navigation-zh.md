@@ -12,7 +12,7 @@ image: /assets/og/frameworkless-multi-site-static-navigation-zh.png
 
 > **脱敏说明**：本文中的主机地址、域名、目录名、产品型号与场景名称均已做泛化脱敏处理，不涉及具体企业、客户或内部业务数据。
 
-团队对外展示的页面往往不是一次性用同一个前端工程写出来的，而是随着需求陆续长出来的几套独立静态站点，最后挂在同一个域名（例如 `showcase.example.com`）的不同路径下：
+团队对外展示的页面往往会随着需求陆续长出几套独立静态站点，最后挂在同一个域名（例如 `showcase.example.com`）的不同路径下：
 
 - `/hub/`：3D 空间案例大厅（`index.html` + `projects.json` + 注入式 `switcher.js`）
 - `/p/products/`：Python 脚本每晚从 NAS 自动生成的三语产品资料中心

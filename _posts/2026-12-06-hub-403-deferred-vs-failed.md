@@ -7,7 +7,7 @@ ref: hub-403-deferred-vs-failed
 lang: en
 source_repo: monash-hub
 source_checked: 2026-12-06
-title: "Separating deferred pages from fetch failures after a 403 cleared our fee badges"
+title: "Separating deferred pages from fetch failures after a 403 cleared the fee badges"
 tags: [Python, Crawling, PostgreSQL, Operations]
 image: /assets/og/hub-403-deferred-vs-failed.png
 ---

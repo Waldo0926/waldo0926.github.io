@@ -12,7 +12,7 @@ tags: [Python, JavaScript, Testing, Architecture, Refactoring]
 image: /assets/og/evolution-chain-anti-divergence-zh.png
 ---
 
-很多个人项目都不是一开始就设计成标准分层架构的，而是先写了一个能跑的原型，后来为了支持更多功能，再从中拆出新仓库或公共库。跑上几个月后，问题就会浮出来：线上哪个服务先遇到边界情况，修复往往就先落到那个仓库里；如果忘了向上游或同源兄弟仓库回流，两条分支很快就会悄悄分叉。
+很多个人项目最初都是先写一个能跑的原型，后来为了支持更多功能，才从中拆出新仓库或公共库。跑上几个月后，问题就会浮出来：线上哪个服务先遇到边界情况，修复往往就先落到那个仓库里；如果忘了向上游或同源兄弟仓库回流，两条分支很快就会悄悄分叉。
 
 这次年底全量体检里，最典型的两条回流环是 Ed 资料导出链（`ed-web`、`ed-digest` 到 [Study Kit](https://github.com/Waldo0926/monash-study-kit)）以及引用核验链（`wechat-bot` 与独立抽离包 `quotegate`）。
 
@@ -29,7 +29,7 @@ image: /assets/og/evolution-chain-anti-divergence-zh.png
 
 ## 把 `ed-digest#36` 的三个修复回流到 `ed-web`
 
-对照两边的导出逻辑后，我们在 [`ed-web` PR #8](https://github.com/Waldo0926/ed-web/pull/8) 补齐了三处核心差异：
+对照两边的导出逻辑后，我在 [`ed-web` PR #8](https://github.com/Waldo0926/ed-web/pull/8) 补齐了三处核心差异：
 
 1. **按首课位置排周**：只看模块自身元数据的编号很容易和教师后期调整后的侧边栏顺序不一致。改为根据每个模块下第一节课的位置或时间戳排序，打包结果才能和网页看到的一致。
 2. **编号周文件夹（`01 Week ...`）**：按顺序为导出目录加上两位数字前缀，下载解压后在 Finder 和文件管理器里默认就是按周排列的，不用手动改名。
@@ -39,7 +39,7 @@ image: /assets/og/evolution-chain-anti-divergence-zh.png
 
 ## 把 `wechat-bot` 的线上核验规则还给 `quotegate`
 
-在 [`quotegate` PR #2](https://github.com/Waldo0926/quotegate/pull/2)（升至 `0.2.0`）里，我们系统梳理了 `wechat-bot` 的规则补丁并抽回核心包：
+在 [`quotegate` PR #2](https://github.com/Waldo0926/quotegate/pull/2)（升至 `0.2.0`）里，我系统梳理了 `wechat-bot` 的规则补丁并抽回核心包：
 
 - **中文虚词消歧（`其(?!他|余|中)`）**：遇到“其他”“其余”“其中”时，不再把“其”误判成指代或否定限定信号。
 - **分号切句与 URL 问号保护（`_is_url_qmark`）**：校验逐句摘录时把中文分号 `；` 也纳入断句边界，同时跳过带参数链接内部的 `?`（例如 `?id=123`），避免把一条完整 URL 从问号处截成两句导致核验失败。
