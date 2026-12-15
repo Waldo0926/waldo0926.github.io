@@ -22,6 +22,16 @@ A model given all of that can blend it. A confident student reply, such as "I th
 
 ## The order of sources
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/assignment-sources/ask-assignment-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/assignment-sources/ask-assignment-en.png' | relative_url }}" width="1520" height="998" loading="lazy" alt="Example Study Kit assignment summary tagging each rule with its exact source badge (brief, rubric, staff on Ed, tutor on Ed) using made-up course data">
+    </picture>
+  </div>
+  <figcaption>Each rule in an assignment answer is tagged with its exact source (<code>brief</code>, <code>rubric</code>, <code>staff on Ed</code>, <code>tutor on Ed</code>); made-up example data.</figcaption>
+</figure>
+
 The rule is short:
 
 1. **The brief and the marking rubric come first.** Find them and read the original text.

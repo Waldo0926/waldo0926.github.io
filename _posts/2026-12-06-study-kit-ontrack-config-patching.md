@@ -27,6 +27,16 @@ Auth reuses Study Kit's isolated `browser-profile` for interactive sign-in and s
 
 When enabled, synced OnTrack tasks and unread tutor comments also appear in `monash todo`, `monash semester`, `monash status` and `monash doctor`.
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/study-kit-ontrack-config-patching/ask-ontrack-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/study-kit-ontrack-config-patching/ask-ontrack-en.png' | relative_url }}" width="1520" height="862" loading="lazy" alt="Example Study Kit MCP reply summarizing OnTrack task statuses (Complete, Resubmit with unread tutor comment, and Not Started) using made-up course data">
+    </picture>
+  </div>
+  <figcaption>Example OnTrack task summary returned through Study Kit MCP (made-up course data).</figcaption>
+</figure>
+
 ## Patching Hermes YAML without a YAML library (`v1.19.0`)
 
 A classmate asked whether Study Kit works with the Gemini desktop app. It does not, because the Gemini desktop and web apps cannot launch local MCP tools, whereas Gemini CLI and Hermes Agent can.

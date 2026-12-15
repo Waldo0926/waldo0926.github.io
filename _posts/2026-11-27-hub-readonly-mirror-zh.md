@@ -26,6 +26,16 @@ image: /assets/og/hub-readonly-mirror-zh.png
 
 ## 四层纵深隔离
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/hub-readonly-mirror/readonly-isolation-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/hub-readonly-mirror/readonly-isolation-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Monash Hub 单一 main 分支部署海外完整站与国内四层只读节点的隔离架构图，含 18 张公开表白名单同步与独立小程序仓">
+    </picture>
+  </div>
+  <figcaption><code>CN_READONLY_MODE</code> 驱动的海外完整站、18 张公开表同步以及国内四层只读与小程序隔离边界。</figcaption>
+</figure>
+
 只把顶栏里的“社区”和“登录”隐藏掉是不够的，任何人手动输 `/community` 或者直接调 `/api/v1/auth/...` 还是能打到接口。我把只读边界拆成了四层：
 
 1. **后端路由与中间件**：在 `backend/app/main.py` 里，路由按 `_READONLY_MODULES`（`units`、`courses`、`plan`、`search`、`guides`、`exchange`、`marks`、`dates`、`fees`）和 `_INTERACTIVE_MODULES`（`ask`、`community`、`auth`、`notifications`、`profile`、`reviews`）分开。开启 `cn_readonly_mode` 后，交互路由根本不挂载，同时挂一层 HTTP 中间件，对 `/api/v1/community`、`/api/v1/reviews`、`/api/v1/ask`、`/api/v1/auth`、`/api/v1/profile`、`/api/v1/notifications`、`/api/v1/search/missing`、`/api/v1/upload` 统一返回 `403`。保留下来的接口也会跳过评分和社区子查询，并把校区筛选项里的 `Malaysia` 排到第一位

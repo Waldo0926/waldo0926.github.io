@@ -40,6 +40,16 @@ Monash 在 [program search](https://www.monash.edu/study-abroad/outbound/program
 
 ## 和上一轮比，而不是和昨天比
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/exchange-tracker/demo-desktop.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/exchange-tracker/demo-desktop.png' | relative_url }}" width="1440" height="900" loading="lazy" alt="Monash Exchange Tracker 公开示例页面截图，使用虚构合作院校数据，展示与上一轮对比的变化汇总卡片和地区学期筛选列表">
+    </picture>
+  </div>
+  <figcaption>公开示例页面（使用虚构院校与分数线数据），展示相对上一申请轮次的变化汇总与筛选。</figcaption>
+</figure>
+
 一开始是和昨天比，结果发现没什么用，大部分日子什么都没变，“变化”那一列总是空的，同学们真正想知道的是：这一轮和上一轮申请季比有什么不同
 
 所以上一轮被冻结成基准放在仓库里，对比表每次都只用两样东西重新算：基准和今天的数据，从来不在原表上改，所以错的一行不会留到第二天

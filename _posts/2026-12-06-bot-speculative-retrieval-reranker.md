@@ -18,6 +18,16 @@ Fixing retrieval meant larger models, which immediately collided with WeChat's 5
 
 ## Starting retrieval before the rules run
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/bot-speculative-retrieval-reranker/speculative-timeline-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/bot-speculative-retrieval-reranker/speculative-timeline-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Timeline comparing sequential retrieval exceeding the 4s budget (40% timeouts) against speculative background retrieval with remote GPU reranking and a 60s circuit breaker">
+    </picture>
+  </div>
+  <figcaption>Overlapping <code>bge-m3</code> retrieval with the rule checks inside WeChat's 5-second limit, plus the 1.5 s timeout and 60 s circuit breaker on the remote GPU reranker.</figcaption>
+</figure>
+
 In PR #118, switching the embedding model to `BAAI/bge-m3` (`WXBOT_EMBED_MODEL=BAAI/bge-m3`) pushed recall@5 on all 1,081 answerable questions from 71% to 77% at 0.13 s per query. Adding an optional cross-encoder reranker (`wxbot/rerank.py`, `WXBOT_RERANK_MODEL`) over the top 10 passages reached 79%, at about 0.7 s extra CPU time on the VPS.
 
 Running that reranker in sequence after the rule layers broke the latency budget. On a 300-question sample, 40% of model calls timed out and correct answers fell from 52% to 42%.

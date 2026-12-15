@@ -56,6 +56,16 @@ image: /assets/og/secureview-keys-zh.png
 
 ## 密钥链
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/secureview-keys/key-chain-rewrap-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/secureview-keys/key-chain-rewrap-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="SecureView 浏览器端密钥派生链（passphrase 到 KEK、AMK、RSA-3072 私钥、文件 DEK）、无重加密分享重封装以及 RSA-PSS 防篡改签名流程">
+    </picture>
+  </div>
+  <figcaption>浏览器端密钥派生链、只重封装 DEK 的分享流程与防止被盗会话改密的双重校验。</figcaption>
+</figure>
+
 注册时所有密钥都在浏览器里生成，服务器只收到封装好的副本：
 
 ```

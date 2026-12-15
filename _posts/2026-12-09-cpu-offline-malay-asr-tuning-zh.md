@@ -52,6 +52,16 @@ for _ in range(TIME_REDUCTION):
 
 ## 3. 预处理和双门限静音门控
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/cpu-offline-malay-asr-tuning/asr-pipeline-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/cpu-offline-malay-asr-tuning/asr-pipeline-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="12 核 CPU 上 6 路马来语离线流式 ASR 信号流水线：100 Hz 高通滤波、双门限静音拦截、5 秒滚动窗口、Conformer 离线解码以及原始 TCP 关键词热更新">
+    </picture>
+  </div>
+  <figcaption>无独显 CPU 上 6 路 16 kHz 音频流走 <code>mesolitica/conformer-medium</code> 的完整信号处理链路。</figcaption>
+</figure>
+
 收到 PCM 字节后，先转成 `float32` 并减均值去掉直流偏置，再用 4 阶 100 Hz 零相位巴特沃斯高通滤波（`scipy.signal.sosfiltfilt`）滤掉空调低频嗡嗡声和风扇底噪。
 
 接着过一道双门限静音门控（`peak < 0.025`，或者 `rms < 0.026 且 peak < 0.09`）。用两个指标的原因是现场底噪 RMS 和 peak 都低，但突发的一声短促喊叫往往整段 RMS 依然不高、只有 peak 冲得很高。每次先只检查最新进来的尾部帧，安静时就能直接跳过整段 5 秒神经网络推理：

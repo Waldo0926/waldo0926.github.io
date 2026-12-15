@@ -67,6 +67,16 @@ A second test checks that every Malaysia page an answer cites exists and is mark
 
 ## Closing units close on different dates
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/two-campuses/unit-dual-campus.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/two-campuses/unit-dual-campus.png' | relative_url }}" width="1800" height="1375" loading="lazy" alt="Monash Hub unit page showing side-by-side teach-out notices for Monash Malaysia (final offering S2 2026) and Australian campuses (no longer offered), using synthetic unit data">
+    </picture>
+  </div>
+  <figcaption>Side-by-side teach-out notice on a Monash Hub unit page (synthetic test unit), keeping Malaysia and Australian campus dates separate.</figcaption>
+</figure>
+
 The Faculty of IT is revising its degrees, and each campus publishes its own teach-out table: which units close and what replaces them. The two tables do not agree. FIT3161 is gone in Australia and runs to S2 2027 in Malaysia. FIT1043 runs once more in Malaysia, with its final offering in S1 2027.
 
 Searching a closed unit used to say only that the Handbook has no such unit. Now it says which Handbook last had it and shows the teach-out notice for both campuses, the reader's campus first, each with a link to its faculty page ([#225](https://github.com/Waldo0926/monash-hub/pull/225)).

@@ -29,6 +29,16 @@ Starting from actual runtime components rather than drawing Kubernetes boxes on 
 
 ## 2. Read/write separation, PgBouncer, and write consistency
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/monash-hub-100x-scale-design-note/scale-100x-arch-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/monash-hub-100x-scale-design-note/scale-100x-arch-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Architecture comparison between Monash Hub single-node Compose baseline and the 100x target topology with PgBouncer, read replicas, singleflight cache, and host-throttled crawler">
+    </picture>
+  </div>
+  <figcaption>Baseline single-node stack vs. 100x design topology: PgBouncer transaction pooling, read replicas, cache stampede control, and fixed per-host crawler politeness.</figcaption>
+</figure>
+
 Before adding replicas, putting **PgBouncer in Transaction Pooling mode** in front of PostgreSQL prevents horizontally scaled FastAPI workers (say 20 containers) from opening hundreds of idle backend processes that exhaust memory.
 
 Once read replicas are introduced, routing splits by freshness requirements:

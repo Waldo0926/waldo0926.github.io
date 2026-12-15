@@ -26,6 +26,16 @@ About 98% of the code is identical between the two deployments. The China web st
 
 ## Four layers of isolation
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/hub-readonly-mirror/readonly-isolation-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/hub-readonly-mirror/readonly-isolation-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Diagram showing one monash-hub main branch deploying overseas full mode and the China read-only node with 18 whitelisted public tables, four isolation layers, and the separate WeChat mini program">
+    </picture>
+  </div>
+  <figcaption>How <code>CN_READONLY_MODE</code> separates the overseas full deployment from the 4-layer read-only China node and the separate WeChat mini program.</figcaption>
+</figure>
+
 Hiding links in the header is not enough on its own, because anyone can still type `/community` or call `/api/v1/auth/...` directly. I split the read-only boundary across four layers:
 
 1. **Backend routers and middleware.** In `backend/app/main.py`, routers are grouped into `_READONLY_MODULES` (`units`, `courses`, `plan`, `search`, `guides`, `exchange`, `marks`, `dates`, `fees`) and `_INTERACTIVE_MODULES` (`ask`, `community`, `auth`, `notifications`, `profile`, `reviews`). When `cn_readonly_mode` is true, interactive routers are never mounted, and an HTTP middleware explicitly returns `403` for disabled prefixes (`/api/v1/community`, `/api/v1/reviews`, `/api/v1/ask`, `/api/v1/auth`, `/api/v1/profile`, `/api/v1/notifications`, `/api/v1/search/missing`, `/api/v1/upload`). Endpoints that stay on also skip rating and community subqueries, and put `Malaysia` first in campus filter dropdowns.

@@ -36,6 +36,16 @@ A new snapshot file is written only when something really changed. Running it ag
 
 ## Comparing against the last round
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/exchange-tracker/demo-desktop.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/exchange-tracker/demo-desktop.png' | relative_url }}" width="1440" height="900" loading="lazy" alt="Monash Exchange Tracker public demo page using fictional partner data, showing the change summary tiles against the previous round and filterable partner table">
+    </picture>
+  </div>
+  <figcaption>Public demo interface (built with fictional university names and numbers) showing round-over-round change tiles and filters.</figcaption>
+</figure>
+
 Comparing with yesterday turned out to be useless. On most days nothing changes, so the "changes" column was empty. What students actually want to know is how this round differs from the last application round.
 
 The last round is frozen as a baseline in the repo. The comparison table is rebuilt every time as a function of two inputs, the baseline and today's data. It's never edited in place, so a wrong row can't survive into the next day. Fewer places or a higher cut-off show as harder, and more places or reopening show as better.

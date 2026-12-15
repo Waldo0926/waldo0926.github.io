@@ -33,6 +33,16 @@ image: /assets/og/assignment-sources-zh.png
 
 ## 资料的顺序
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/assignment-sources/ask-assignment-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/assignment-sources/ask-assignment-zh.png' | relative_url }}" width="1520" height="956" loading="lazy" alt="Study Kit 回答作业要求时的来源标注示例截图，每条规则右侧均注明来自作业说明、评分细则、教师答复或助教答复，使用虚构课程数据">
+    </picture>
+  </div>
+  <figcaption>回答作业问题时每条规定都标出具体出处（作业说明、评分细则、Ed 教师或助教回复），图为虚构示例数据。</figcaption>
+</figure>
+
 规则很短：
 
 1. **作业说明和评分细则优先，** 先找到它们，读原文
