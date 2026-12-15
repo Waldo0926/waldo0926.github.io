@@ -113,6 +113,16 @@ v1.3.52 不再申请 `tabs`，安装提示也没了
 
 ## “成功”必须是真的成功
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/chrome-store/confirm-page.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/chrome-store/confirm-page.png' | relative_url }}" width="2070" height="1652" loading="lazy" alt="签到助手确认页截图：逐门课列出匹配到的签到码与代码来源，底部需手动勾选确认后才会提交">
+    </picture>
+  </div>
+  <figcaption>签到助手的确认页面：逐门课显示签到码与状态，必须手动勾选确认后才会提交。</figcaption>
+</figure>
+
 提交之前还修了一个问题，因为以后会有不认识的人依赖它
 
 v1.3.50 及以前，页面可能显示“已处理 2/2”，Attendance 里却还有一门课是问号

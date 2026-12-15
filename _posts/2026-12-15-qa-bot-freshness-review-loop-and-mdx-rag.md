@@ -5,6 +5,7 @@ project: Q&A bot
 description: "How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG."
 ref: qa-bot-freshness-review-loop-and-mdx-rag
 lang: en
+preview: qa-bot-freshness-review-loop
 title: "Keeping a Student Q&A Bot Fresh Without Letting Automation Overwrite Curated Answers"
 tags: [RAG, WeChat Bot, SQLite, PyPI, Starlight]
 image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png
@@ -13,6 +14,16 @@ image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png
 Curated answers in a student Q&A bot rot silently. Tuition estimates change, student visa links move, and handbook rules shift between semesters. The obvious fix is to let an automated check compare saved answers against freshly crawled university pages and propose edits.
 
 This week showed two ways that automation breaks in practice: naive number checks flag valid totals against itemized fee rows, and naive page hashing treats translated phrasing tweaks as urgent policy updates. Fixing both required tightening the checks, pushing upstream diffs into one owner review queue, closing my standalone `quotegate` dependency loop on PyPI, and reusing one Starlight MDX documentation repository across both the docs website and WeChat RAG.
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Two-track architecture diagram showing Track A (upstream English SHA-256 diff, page-level fact merge, local gemma4:26b draft, and WeChat owner approval queue) and Track B (single-source Starlight MDX docs synced via clean_mdx into 160 RAG chunks), converging in kb.sqlite and quotegate 0.2.0">
+    </picture>
+  </div>
+  <figcaption>How upstream page diffs, owner approval drafts, Starlight MDX docs, and <code>quotegate 0.2.0</code> connect without overwriting curated answers automatically.</figcaption>
+</figure>
 
 ## 1. Why breakdown tables broke automated fact checking
 

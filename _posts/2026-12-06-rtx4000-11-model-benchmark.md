@@ -16,6 +16,16 @@ In [the previous workstation post]({% post_url 2026-12-05-shared-gpu-isolated-st
 
 ## Idle speed: daytime and nighttime choices
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/rtx4000-11-model-benchmark/vram-throughput-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/rtx4000-11-model-benchmark/vram-throughput-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Scatter plot of VRAM footprint versus throughput for eight full-GPU models on a 20 GB RTX 4000 Ada, highlighting MiniCPM5-15B-A2.5B at 9.2 GB and 141.4 tok/s as the daytime pick and gemma4:26b at 16.9 GiB and 69.7 tok/s as the nighttime pick">
+    </picture>
+  </div>
+  <figcaption>Full-GPU idle measurements on the shared 20 GB RTX 4000 Ada (<code>reasoning_effort="none"</code>), split by whether 4K Cycles rendering headroom remains.</figcaption>
+</figure>
+
 Each model ran a short two-sentence Chinese university policy prompt (`max_tokens=120`, `temperature=0.0`, 1 warmup and 3 measured runs) with `reasoning_effort="none"`:
 
 | Model | Memory footprint | GPU / RAM split | Warm median | Throughput | Safe with 4K render |

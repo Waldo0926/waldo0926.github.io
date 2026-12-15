@@ -35,6 +35,16 @@ Running all 1,081 answerable questions through the three retrieval options on th
 
 ## 2. Four rounds from 73.08% to 82.98% (`wechat-bot` PR #128)
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/bot-quote-rag-73-to-83/eval-rounds-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/bot-quote-rag-73-to-83/eval-rounds-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Line chart of quote-only RAG accuracy across rounds r2 to r6 on 1,081 answerable questions: gemma4:26b judge rises from 73.08% to 82.98%, deepseek-flash rises from 69.20% to 79.56%, and Hit@5 rises from 79.19% to 83.72%">
+    </picture>
+  </div>
+  <figcaption>Measured rounds r2 through r6 on the 1,081 answerable questions under both judges (<code>gemma4:26b</code> and <code>deepseek-flash</code>). Rounds r3 and r4 were only judged locally.</figcaption>
+</figure>
+
 Every round ran on the same 1,208 questions (1,081 answerable: 43 hand-written `q*` plus 1,038 generated `g*`, and 127 unanswerable), with `gemma4:26b` as both answering model and fixed local judge. Checking prompt lengths also confirmed `gemma4:26b` never hit its 4,096-token context ceiling (max 3,146 tokens in `r2`, max 3,892 tokens once `WXBOT_RAG_LIMIT` moved from 5 to 6).
 
 | Run | Hit@5 | Link | Answerable (`gemma4`) | Answerable (`deepseek`) | Refused (127) | McNemar vs `r2` | P50 / P95 |

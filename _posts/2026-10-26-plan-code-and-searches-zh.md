@@ -87,6 +87,16 @@ function readHash() {
 
 ## 首页的“热门搜索”是编的
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/plan-code-and-searches/home-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/plan-code-and-searches/home-zh.png' | relative_url }}" width="1440" height="780" loading="lazy" alt="Monash Hub 中文首页截图，展示主搜索框以及下方一行热门搜索词条">
+    </picture>
+  </div>
+  <figcaption>Monash Hub 中文首页与主搜索框下方的热门搜索栏。</figcaption>
+</figure>
+
 首页搜索框下面原来有一排六个词，标着“热门搜索”（英文是 Often searched）
 
 其实是代码里写死的，网站根本不记录搜索

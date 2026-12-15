@@ -62,6 +62,16 @@ If the XML does not parse, the post falls back to plain text instead of a blank 
 
 ## A one-line takeaway from the right person
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/ed-web-redesign/threads.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/ed-web-redesign/threads.png' | relative_url }}" width="1280" height="820" loading="lazy" alt="Ed Web Chinese UI screenshot rendered against synthetic course threads, showing filters, unread badges, and one-line staff answer takeaways">
+    </picture>
+  </div>
+  <figcaption>Ed Web thread view rendered in Chinese UI against synthetic course posts, showing filters and one-line staff takeaways.</figcaption>
+</figure>
+
 Each thread card shows one line under the title. It used to be the start of the post. For a question, the useful line is usually the answer, so the card now takes the last staff reply, because a later staff reply often corrects an earlier one. With no staff reply, a question shows a student's answer, labelled as such. Otherwise it shows the post itself.
 
 ## API tokens

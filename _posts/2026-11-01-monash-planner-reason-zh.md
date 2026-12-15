@@ -17,6 +17,16 @@ source_checked: 2026-11-01
 
 ## 规划留在浏览器里
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/monash-planner-reason/course-map.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/monash-planner-reason/course-map.png' | relative_url }}" width="1800" height="1513" loading="lazy" alt="Monash Hub 选课规划页面截图，展示按学期排课网格、学分进度环、学位结构校验以及右侧仅存浏览器说明，使用合成专业数据 C9001">
+    </picture>
+  </div>
+  <figcaption>Monash Hub 选课规划界面（使用合成专业数据 <code>C9001</code>），右侧写明规划仅保存在本地浏览器。</figcaption>
+</figure>
+
 可以把课拖到不同学期、撤销修改、导出规划，需要检查时，规划里的课会发给一个用 Handbook 数据的接口，服务器不保存规划
 
 “没找到”和“不允许”分开处理，本地数据里某一年没有这门课，不代表这门课停开了，先修课的提醒会写明原因，并附上 Handbook 的链接

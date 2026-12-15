@@ -14,6 +14,16 @@ image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag-zh.png
 
 但实际跑起来之后，这周连续踩了两个典型的工程坑：一个是明细表里的单项费用把总费用判成「已过期」，甚至拿一段带竖线的残缺表格行直接去替换完整回答；另一个是中文译文润色被当成官网政策大改，一次刷出 6 页重点和 56 篇一般更新，提示还在加粗星号处截断。这篇文章记录怎么把校验、改稿、审核闭环和公共工具文档检索一次性理顺。
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="问答库保鲜审核闭环与文档单源入库流程图：主线 A 为英文原文 SHA-256 去噪、同页数值合并、gemma4:26b 起草进 P 编号队列人工审核；主线 B 为 monash-tools-docs 27 篇公开中文 MDX 经 clean_mdx 同步成 160 个片段，最后共同经 quotegate 0.2.0 原句核验输出">
+    </picture>
+  </div>
+  <figcaption>官网英文变更审核队列、Starlight MDX 单源文档同步与 <code>quotegate 0.2.0</code> 原句核验的整体数据流。</figcaption>
+</figure>
+
 ## 1. 为什么明细表会把官网核对和自动改写带偏
 
 机器人内置的 `wxbot/crosscheck.py` 会把手工问答里的金额、时长、百分比和年份，拿去和同一官网链接抓下来的片段对照。大多数纯文字政策都能正常工作，但遇到《新生学生签证费用》这类页面就翻车了。
