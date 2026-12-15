@@ -36,6 +36,16 @@ image: /assets/og/translation-pipeline-zh.png
 
 ## 翻译流程
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/translation-pipeline/translation-glossary-flow-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/translation-pipeline/translation-glossary-flow-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Monash Hub 零成本翻译流水线图：source_hash 与分句缓存、glossary.py 固定词直出、glm-4-flash 配合 faithful 校验、掩码重译兜底与失败保留英文">
+    </picture>
+  </div>
+  <figcaption>术语前置与忠诚度校验流程：固定译法不进模型，未通过 <code>faithful()</code> 或语种校验时宁可保留英文。</figcaption>
+</figure>
+
 每个句子都走同样的几步：
 
 ```

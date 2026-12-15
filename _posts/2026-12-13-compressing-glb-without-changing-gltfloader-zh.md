@@ -55,6 +55,16 @@ docker run --rm \
 
 ## 3. 替换前用 Python 解析 GLB 二进制头做门禁
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/compressing-glb-without-changing-gltfloader/glb-compression-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/compressing-glb-without-changing-gltfloader/glb-compression-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="场景 A 从 40.43 MiB 压缩至 14.13 MiB（减少 65.0%）、场景 B 从 12.24 MiB 压缩至 5.50 MiB（减少 55.1%）对比图与五步零解码器压缩流水线">
+    </picture>
+  </div>
+  <figcaption>场景 A 与场景 B 压缩前后体积对比，以及保持普通 <code>GLTFLoader</code> 兼容的五步流水线和 20 字节头文件门禁。</figcaption>
+</figure>
+
 直接替换生产资产前，用二十几行 Python 读取 GLB 文件前 20 字节二进制头和紧随其后的 JSON chunk，确保结构完整且绝对没有混入前端不支持的扩展：
 
 ```python

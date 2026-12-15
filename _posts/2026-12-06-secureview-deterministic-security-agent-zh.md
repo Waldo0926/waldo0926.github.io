@@ -28,6 +28,16 @@ image: /assets/og/secureview-deterministic-security-agent-zh.png
 
 ## 用单元测试限制查询范围
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/secureview-deterministic-security-agent/agent-audit-boundaries-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/secureview-deterministic-security-agent/agent-audit-boundaries-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="SecureView 13 条确定性安全规则、MySQL 审计日志只增不删权限与隔离 _test 密文篡改演练防线图">
+    </picture>
+  </div>
+  <figcaption>确定性巡检、<code>audit_logs</code> 的 MySQL 物理权限边界以及完全隔离的 <code>_test</code> 密文篡改演练。</figcaption>
+</figure>
+
 写在文档里的约束很容易在迭代时松动。`tests/unit/test_security_agent_service.py` 直接检查 Agent 的 SQL 是否只选了命名元数据列（不含限流哈希、密钥、口令或密文），只要相关模块或定时脚本出现任何写库或追加审计日志的路径测试就失败，同时校验没有任何 HTTP 路由能调到定时任务内部入口（`verify_chain_for_trusted_job`、`report_for_scheduled_check`）。
 
 每日巡检由 `mcs21-security-agent.timer` 在吉隆坡时间 06:00 触发 `backend/scripts/security_agent_check.py`（紧跟 05:30 的完整性扫描），服务开 `ProtectSystem=strict` 且屏蔽密文存储目录。`tests/unit/test_security_agent_check.py` 断言标准输出只含各级别计数、触发的规则 ID 和截断类型，绝不出现用户名、地址或文件名。当 `critical + high > 0` 时进程以退出码 3 结束，触发 `mcs21-alert@%n.service` 发固定文案邮件，不夹带日志正文，细节留在管理员后台。

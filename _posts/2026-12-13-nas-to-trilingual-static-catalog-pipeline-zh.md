@@ -18,6 +18,16 @@ image: /assets/og/nas-to-trilingual-static-catalog-pipeline-zh.png
 
 ## 1. 三段式流水线与数值防幻觉门禁
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/nas-to-trilingual-static-catalog-pipeline/nas-catalog-pipeline-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/nas-to-trilingual-static-catalog-pipeline/nas-catalog-pipeline-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="只读 Samba NAS 目录经价格拦截、本地 gemma4:12b 抽取加数字回源校验、输出 55 个三语静态页与 Gotenberg PDF 和二维码卡片的四阶段流程图">
+    </picture>
+  </div>
+  <figcaption>从只读 Samba NAS 挂载到报价单隔离、<code>verified()</code> 数字回源核验以及 Gotenberg 单页 PDF 产出的完整流水线。</figcaption>
+</figure>
+
 整套脚本每天凌晨定时跑一遍，分成三步：
 
 1. **`catalog.py`（扫描与敏感文件过滤）**：调用 `PyMuPDF`、`python-docx`、`python-pptx`、`openpyxl` 抽取文档文本，按目录层级划分优先级（根目录优先于补充资料，历史版本归档不对外公开），并用正则扫描 `RM`、`MYR`、`USD`、单价、报价、成本价等关键词。命中价格规则的文件写入 `review.txt`，绝不复制到网页输出目录。

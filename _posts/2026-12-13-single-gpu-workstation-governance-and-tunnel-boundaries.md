@@ -34,6 +34,16 @@ GPU compute utilization sat between 89% and 98% continuously with a moving `expi
 
 ## 2. Three-tier network boundaries instead of exposing everything
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Diagram of three-tier network boundaries (public showcase, authenticated team apps over Cloudflare Tunnel, and LAN/WireGuard-only internal tools), plus VRAM keep-alive tuning and Nginx ^~ precedence">
+    </picture>
+  </div>
+  <figcaption>Three-tier network boundary across 15+ team services on one 20 GB GPU host, alongside VRAM keep-alive draining and Nginx <code>^~</code> routing.</figcaption>
+</figure>
+
 Team members disliked memorizing a dozen port numbers (`:8088`, `:8090`, `:8094`, `:8097`, `:8444`) and installing a self-signed Root CA just to open the password vault on mobile devices. At the same time, exposing internal tools blindly onto the internet is unsafe when half of them have no built-in login.
 
 Splitting services into three tiers keeps the boundary simple:

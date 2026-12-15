@@ -28,6 +28,16 @@ Two subtle details came straight from running the platform. First, `SIGN_IN_AFTE
 
 ## Enforcing read-only and metadata-only boundaries in tests
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/secureview-deterministic-security-agent/agent-audit-boundaries-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/secureview-deterministic-security-agent/agent-audit-boundaries-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Three-column diagram of SecureView's deterministic 13-rule security agent, MySQL SELECT/INSERT-only audit grants for reconcile.py, and the isolated Docker _test tamper lab">
+    </picture>
+  </div>
+  <figcaption>Defense-in-depth across the 13-rule deterministic agent, MySQL grant boundaries on <code>audit_logs</code>, and the isolated <code>_test</code> tamper drill.</figcaption>
+</figure>
+
 Promises in docs drift unless tests fail when someone crosses them. `tests/unit/test_security_agent_service.py` checks that the agent's SQL queries select only named metadata columns (never throttle hashes, keys, passphrases or ciphertext), fails if any agent module or daily script gains a database write path or audit append, and verifies no HTTP route can reach the trusted-job entry points (`verify_chain_for_trusted_job`, `report_for_scheduled_check`).
 
 For proactive alerts, `mcs21-security-agent.timer` runs `backend/scripts/security_agent_check.py` daily at 06:00 Asia/Kuala_Lumpur (right after the 05:30 integrity sweep) with `ProtectSystem=strict` and the object store inaccessible. `tests/unit/test_security_agent_check.py` asserts that its stdout contains only priority counts, fired rule IDs and capped event types, never usernames, addresses or filenames. Exiting 3 on `critical + high > 0` triggers `mcs21-alert@%n.service`, which sends a fixed alert mail carrying no journal content so details stay behind the admin login.

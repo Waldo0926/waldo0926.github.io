@@ -18,6 +18,16 @@ I built a nightly Dockerized Python pipeline that mounts the approved NAS produc
 
 ## 1. Pipeline architecture and source-grounding
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/nas-to-trilingual-static-catalog-pipeline/nas-catalog-pipeline-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/nas-to-trilingual-static-catalog-pipeline/nas-catalog-pipeline-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Four-stage pipeline from read-only Samba NAS mount through pricing regex isolation, local gemma4:12b JSON extraction with numeric verification, to 55 trilingual static pages, Gotenberg PDFs, and QR cards">
+    </picture>
+  </div>
+  <figcaption>Four-stage nightly pipeline turning a read-only Samba NAS directory into 55 trilingual product pages, Gotenberg PDFs, and QR cards.</figcaption>
+</figure>
+
 The pipeline runs in three stages on a cron schedule:
 
 1. **`catalog.py` (parse and filter)**: Recursively walks each approved product folder using `PyMuPDF`, `python-docx`, `python-pptx`, and `openpyxl`. Every document is tagged with a priority tier (top-level published files vs. supplementary subfolders vs. archived history) and checked against a pricing regex (`RM`, `MYR`, `USD`, unit price, cost, quotation keywords). Any price-flagged document is recorded in `review.txt` and never copied to the public site.

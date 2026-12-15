@@ -34,6 +34,16 @@ GPU 算力利用率持续保持在 89% 到 98%，`/api/ps` 里的 `expires_at` �
 
 ## 2. 三层访问边界：谁走公网隧道，谁死锁内网
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-zh.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="单台 20 GB 显卡主机 15+ 服务的三层网络边界图：公网展示、强鉴权团队应用、纯内网与 VPN 隔离，以及显存释放与 Nginx ^~ 优先级修复">
+    </picture>
+  </div>
+  <figcaption>15+ 服务按鉴权能力划分的三层访问边界，以及后台推理显存自动释放与 Nginx <code>^~</code> 路由修复。</figcaption>
+</figure>
+
 同事日常最头疼两件事：要记十几个端口号，以及在手机上用密码库之前还得先手工安装内网自签根证书。但如果为了省事把服务全挂到 Cloudflare Tunnel 上，那些本身不带登录鉴权的工具就相当于在公网裸奔。
 
 按鉴权能力拆成三层最省心：

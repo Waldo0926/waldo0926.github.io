@@ -25,6 +25,16 @@ These are exactly the words a student acts on. Miss the census date and you pay 
 
 ## The pipeline
 
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="{{ '/assets/posts/translation-pipeline/translation-glossary-flow-en.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/posts/translation-pipeline/translation-glossary-flow-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Flow diagram of Monash Hub's zero-cost translation pipeline: source_hash cache, glossary lookup, free glm-4-flash with faithful() check, five-mask fallback, and English fallback on failure">
+    </picture>
+  </div>
+  <figcaption>Glossary-protected translation pipeline: closed lists bypass the model, <code>faithful()</code> checks numbers and codes, and failed outputs stay in English.</figcaption>
+</figure>
+
 Every string goes through the same steps:
 
 ```
