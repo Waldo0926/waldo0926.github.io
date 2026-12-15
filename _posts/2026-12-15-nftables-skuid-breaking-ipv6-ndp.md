@@ -16,7 +16,12 @@ Earlier I disabled IPv6 on a Linux workstation (`eth0`) because outbound IPv6 ke
 
 IPv4 on the exact same cable had zero packet loss, and a laptop on the same router's Wi-Fi held a steady 9 ms IPv6 ping. The culprit turned out not to be the ISP, the router, or the Intel NIC, but one line in my own `nftables` egress guard for `sing-box`.
 
-## 1. Ruling out hardware and catching the missing NA packets
+## 1. Ruling out hardware and catching two early diagnostic traps
+
+Before blaming the kernel firewall, two misleading signals nearly sent me down the wrong path:
+
+1. **A 12-second passive capture false negative**: While IPv6 was still disabled on `eth0`, a 12-second passive `tcpdump icmp6` capture saw zero packets. That almost convinced me the 2.5G switch between the server and the router was dropping IPv6 multicasts, and I nearly moved the server back to a 1G router port. Checking the router's admin UI showed its IPv6 Router Advertisement (`RA`) interval was `60` to `180` seconds, so a short passive capture without sending a Router Solicitation (`RS`) cannot prove the switch blocks IPv6. Once I re-enabled `accept_ra` and waited for an RA, `eth0` obtained a global address right through the existing switch.
+2. **A single `curl -6` false positive**: Moments after SLAAC configured the address, an external HTTPS test timed out after 5 seconds and the first gateway `ping6` took over `1000 ms`, yet a quick single `curl -6` check against another endpoint returned `HTTP 200`. It looked fixed for a few seconds, until re-testing half a minute later hit 100% packet loss again.
 
 `ethtool -S eth0` showed zero `rx_errors`, `tx_errors`, `rx_crc_errors`, or `rx_missed_errors`, and Energy Efficient Ethernet (`EEE`) was inactive. That ruled out a bad cable or power-saving link flap.
 
