@@ -65,7 +65,7 @@
   desc_zh: Python 包，只留下确实出自原文的摘句
 - name: Tool docs
   zh: 工具文档
-  url: https://docs.secureview.tech
+  url: https://docs.sxwen.com
   desc: Guides and one-line installs
   desc_zh: 上面这些工具的使用指南和一键安装
 - name: Status

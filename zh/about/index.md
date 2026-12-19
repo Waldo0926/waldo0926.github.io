@@ -31,7 +31,7 @@ alt: /about/
     </div>
     <div class="about-meta-row">
       <dt>文档与归档</dt>
-      <dd><a href="/zh/projects/">完整项目归档</a> · <a href="https://docs.secureview.tech/zh-cn/" target="_blank" rel="noopener external">工具使用文档</a> · <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">运行状态监控</a></dd>
+      <dd><a href="/zh/projects/">完整项目归档</a> · <a href="https://docs.sxwen.com/zh-cn/" target="_blank" rel="noopener external">工具使用文档</a> · <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">运行状态监控</a></dd>
     </div>
     <div class="about-meta-row">
       <dt>其他链接</dt>
@@ -64,7 +64,7 @@ alt: /about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://github.com/Waldo0926/monash-study-kit" target="_blank" rel="noopener external">Monash Study Kit</a>
-        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.23</a><a href="https://docs.secureview.tech/zh-cn/study-kit/" target="_blank" rel="noopener external">指南</a></span>
+        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.23</a><a href="https://docs.sxwen.com/zh-cn/study-kit/" target="_blank" rel="noopener external">指南</a></span>
       </div>
       <p>把 Moodle、Ed 和 OnTrack/Doubtfire 接入 7 款 AI 客户端（含 <code>monash connect hermes</code>），支持整课资料导出 PDF / Markdown、后台登录续期，以及可选的邮箱与考勤功能。</p>
     </li>
@@ -98,13 +98,13 @@ alt: /about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://github.com/Waldo0926/ed-web" target="_blank" rel="noopener external">Ed Web</a>
-        <span class="about-project-links"><a href="https://docs.secureview.tech/zh-cn/ed-web/" target="_blank" rel="noopener external">指南</a></span>
+        <span class="about-project-links"><a href="https://docs.sxwen.com/zh-cn/ed-web/" target="_blank" rel="noopener external">指南</a></span>
       </div>
       <p>在浏览器里抓取、概括和搜索 Ed 论坛，没有后端，并支持一键打包下载整门课资料。</p>
     </li>
   </ul>
 
-  <p class="about-footnote">学生工具的安装和使用说明在 <a href="https://docs.secureview.tech/zh-cn/" target="_blank" rel="noopener external">docs.secureview.tech</a>；更多算法、数据、网络和旧课程项目见 <a href="/zh/projects/">完整项目归档</a>。</p>
+  <p class="about-footnote">学生工具的安装和使用说明在 <a href="https://docs.sxwen.com/zh-cn/" target="_blank" rel="noopener external">docs.sxwen.com</a>；更多算法、数据、网络和旧课程项目见 <a href="/zh/projects/">完整项目归档</a>。</p>
 </section>
 
 <section class="about-section">
