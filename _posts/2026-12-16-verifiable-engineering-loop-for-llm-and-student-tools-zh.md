@@ -87,4 +87,4 @@ image: /assets/og/verifiable-engineering-loop-for-llm-and-student-tools-zh.png
 
 在分发侧，`quotegate` 和 `monash-study-kit` 的 CI 与发布工作流都已统一锁定 `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)`，`scripts/check_dist.py --verify-reproducible` 在同一提交下连打三次包比对 `wheel` 与 `sdist` 的 SHA-256 哈希必须完全一致，并在 PyPI 发布启用数字溯源 Attestation、在 GitHub Release 附上 `SHA256SUMS.txt`。
 
-最后，也是下一步真正能产生 Honours 科研价值的环节：`wechat-bot` 这次同步合入了真盲评与偏倚审计工具链（`blind-export` / `blind-import`、`eval-judge` 跨家族复评与 `judge-audit` 计算 Cohen's/Fleiss' kappa 及 Rogan-Gladen 校正，还有支持 McNemar 精确检验的 `--ablate` 八组可控消融）。跑完这一轮工程闭环之后，下一篇笔记我就会贴出真人盲评、跨模型家族裁判偏差校正和单因子消融的完整实验数据。
+最后，也是下一步真正能产生科研价值的环节：`wechat-bot` 这次同步合入了真盲评与偏倚审计工具链（`blind-export` / `blind-import`、`eval-judge` 跨家族复评与 `judge-audit` 计算 Cohen's/Fleiss' kappa 及 Rogan-Gladen 校正，还有支持 McNemar 精确检验的 `--ablate` 八组可控消融）。跑完这一轮工程闭环之后，下一篇笔记我就会贴出真人盲评、跨模型家族裁判偏差校正和单因子消融的完整实验数据。

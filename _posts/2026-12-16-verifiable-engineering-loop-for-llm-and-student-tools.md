@@ -82,8 +82,8 @@ Breaking the mutation runs into concrete numbers shows where future test effort 
 
 Treating low kill rates honestly is more useful than chasing a 95% headline metric. Seeing 62.5% on `crosscheck.py` points directly to decimal-precision combinations worth adding next, while 38.5% on offline `plan.py` simply reflects SQL-coupled paths exercised inside Postgres CI.
 
-## 5. Reproducible packaging and next Honours steps
+## 5. Reproducible packaging and next research steps
 
 For PyPI distribution (`quotegate` and `monash-study-kit`), CI and release workflows pin `SOURCE_DATE_EPOCH` from the commit timestamp, run `scripts/check_dist.py --verify-reproducible` to confirm identical SHA-256 digests across independent `wheel` and `sdist` builds, enable PyPI Trusted Publishing attestations, and publish `SHA256SUMS.txt` on GitHub releases.
 
-With this deterministic engineering baseline in place, the next step shifts back to `wechat-bot` evaluation rigor for Honours work: running paired single-factor ablations (`eval-ablate` with exact McNemar p-values), blind human grading (`blind-export` and `blind-import`), and cross-family `eval-judge` bias calibration (`judge-audit`). Those empirical numbers will form Part 2.
+With this deterministic engineering baseline in place, the next step shifts back to `wechat-bot` evaluation rigor for research work: running paired single-factor ablations (`eval-ablate` with exact McNemar p-values), blind human grading (`blind-export` and `blind-import`), and cross-family `eval-judge` bias calibration (`judge-audit`). Those empirical numbers will form Part 2.
