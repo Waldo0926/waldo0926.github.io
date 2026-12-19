@@ -9,7 +9,7 @@ en:
   nav_about: About
   switch_label: 中文
   switch_lang: zh-Hans
-  footer_note: Computer Science at Monash University Malaysia. Trustworthy LLM Q&A, evaluation, and backend systems.
+  footer_note: Computer Science at Monash University. Trustworthy LLM Q&A, evaluation, and backend systems.
   footer_status: Status
   eyebrow: Computer Science · Monash University
   headline: I build software that people actually use, and test whether it can be trusted
@@ -41,7 +41,7 @@ zh-Hans:
   nav_about: 关于
   switch_label: English
   switch_lang: en
-  footer_note: Monash University Malaysia 计算机科学，记录可信大模型问答、评测与后端工程
+  footer_note: Monash University 计算机科学，记录可信大模型问答、评测与后端工程
   footer_status: 运行状态
   eyebrow: Monash University 计算机科学
   headline: 做真有人在用的软件，也认真测它靠不靠谱
