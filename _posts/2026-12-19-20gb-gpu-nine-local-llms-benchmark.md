@@ -8,6 +8,7 @@ lang: en
 title: "Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU"
 tags: [Linux, GPU, Ollama, LLM, Benchmark]
 image: /assets/og/20gb-gpu-nine-local-llms-benchmark.png
+preview: 20gb-gpu-nine-local-llms-benchmark
 ---
 
 > **Redaction note**: Host addresses, port layouts, business contexts, and sample quote numbers in this post are generalized for public reading and contain no proprietary, client, or production record data.
