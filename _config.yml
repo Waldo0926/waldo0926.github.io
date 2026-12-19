@@ -13,7 +13,7 @@ plugins:
   - jekyll-sitemap
 
 github_username: Waldo0926
-cf_analytics_token: 94ca4fdee77a46b785bd73a57a933548
+cf_analytics_token: 175d28429b6b4a32b86a2646065eb0b7
 
 exclude:
   - README.md
