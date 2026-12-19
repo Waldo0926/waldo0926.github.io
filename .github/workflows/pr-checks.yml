@@ -36,7 +36,7 @@ jobs:
           destination: ./_site
 
       - name: Check internal links and fragments
-        run: python3 scripts/check_links.py _site https://blog.secureview.tech
+        run: python3 scripts/check_links.py _site https://sxwen.com
 
       - uses: actions/setup-node@v4
         with:
