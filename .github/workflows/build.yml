@@ -1,7 +1,7 @@
 name: Build site branch
 
 # GitHub Pages still serves waldo0926.github.io. This builds the same site
-# into the `site` branch, which Cloudflare Pages serves for blog.secureview.tech.
+# into the `site` branch, which Cloudflare Pages serves for sxwen.com.
 on:
   push:
     branches: [main]

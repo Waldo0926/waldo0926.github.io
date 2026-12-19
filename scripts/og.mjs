@@ -59,7 +59,7 @@ function card({ title, kicker, footer, zh }) {
        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .footer { margin-top: auto; font-size: 24px; color: #56667a; }
 </style></head><body><div class="card">
-  <div class="who"><img src="${avatar}" alt=""><span>Shuoxun Wen</span><span class="site">blog.secureview.tech</span></div>
+  <div class="who"><img src="${avatar}" alt=""><span>Shuoxun Wen</span><span class="site">sxwen.com</span></div>
   <div class="kicker">${escape(kicker)}</div>
   <h1${zh ? ' lang="zh-Hans"' : ''}>${escape(title)}</h1>
   <div class="footer">${escape(footer)}</div>
@@ -100,7 +100,7 @@ const jobs = [
   ...postCards(),
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const job of jobs) {
   const out = join(outDir, `${job.name}.png`);
