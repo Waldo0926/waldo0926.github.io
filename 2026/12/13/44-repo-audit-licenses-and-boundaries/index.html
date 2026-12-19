@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Auditing 44 repositories: license boundaries, public demos and static CI | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Auditing 44 repositories: license boundaries, public demos and static CI" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Notes from auditing 44 GitHub repositories and local workspaces: synthetic public demos vs private client data, choosing between MIT, All Rights Reserved and NOTICE.md, lightweight static CI checks, and compiler portability." />
+<meta property="og:description" content="Notes from auditing 44 GitHub repositories and local workspaces: synthetic public demos vs private client data, choosing between MIT, All Rights Reserved and NOTICE.md, lightweight static CI checks, and compiler portability." />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/44-repo-audit-licenses-and-boundaries.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T21:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/44-repo-audit-licenses-and-boundaries.png" />
+<meta property="twitter:title" content="Auditing 44 repositories: license boundaries, public demos and static CI" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T21:40:00+08:00","datePublished":"2026-12-13T21:40:00+08:00","description":"Notes from auditing 44 GitHub repositories and local workspaces: synthetic public demos vs private client data, choosing between MIT, All Rights Reserved and NOTICE.md, lightweight static CI checks, and compiler portability.","headline":"Auditing 44 repositories: license boundaries, public demos and static CI","image":"https://sxwen.com/assets/og/44-repo-audit-licenses-and-boundaries.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Web & Showcase</span>
+    </p>
+    <h1 class="display post-title">Auditing 44 repositories: license boundaries, public demos and static CI</h1><p class="lede">Notes from auditing 44 GitHub repositories and local workspaces: synthetic public demos vs private client data, choosing between MIT, All Rights Reserved and NOTICE.md, lightweight static CI checks, and compiler portability.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T21:40:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>4 min read</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/waldo0926.github.io" rel="noopener external" target="_blank">Source repository</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Source reviewed: 2026-12-13</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/44-repo-audit-licenses-and-boundaries/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">5</span></summary>
+    <ol><li><a href="#separating-public-showcases-from-private-operations">Separating public showcases from private operations</a></li><li><a href="#not-every-repo-gets-an-mit-license">Not every repo gets an MIT license</a></li><li><a href="#cheap-static-ci-for-repos-without-a-runtime-engine">Cheap static CI for repos without a runtime engine</a></li><li><a href="#catching-compiler-assumptions-gcc-vs-apple-clang">Catching compiler assumptions (GCC vs Apple Clang)</a></li><li><a href="#cleaning-duplicate-local-clones-and-worktrees">Cleaning duplicate local clones and worktrees</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>When projects accumulate over several semesters of coursework, consulting tools and side infrastructure, checking whether individual repos work in isolation is no longer enough. Half-forgotten coursework repos miss license files, public demos lag behind private builds, and local checkouts collect duplicate folders and stale worktrees.</p>
+
+<p>This post documents what I checked and standardized across all 44 GitHub repositories and my local workspace in one pass.</p>
+
+<h2 id="separating-public-showcases-from-private-operations">Separating public showcases from private operations</h2>
+
+<p>A few tools solve sensitive or client-adjacent workflows, so the first pass checked public/private boundaries before syncing any code:</p>
+
+<ul>
+  <li><strong>Synthetic demo vs private tracker</strong>: <a href="https://github.com/Waldo0926/monash-abroad-tracker-demo"><code class="language-plaintext highlighter-rouge">monash-abroad-tracker-demo</code></a> (<a href="https://github.com/Waldo0926/monash-abroad-tracker-demo/pull/5">PR #5</a>) received December UI improvements from the private <code class="language-plaintext highlighter-rouge">monash-abroad-tracker</code> repo, such as two-line change cards, expandable long conditions, inline change details under stat tiles, mobile previous-to-next comparisons, and hash persistence across <code class="language-plaintext highlighter-rouge">signin.html</code>. Before committing, I verified that all 162 demo entries remain purely synthetic with zero leaked institution records.</li>
+  <li><strong>Internal operational clarity</strong>: private repo <code class="language-plaintext highlighter-rouge">Lama-Company-System</code> had no root <code class="language-plaintext highlighter-rouge">README.md</code>, even though backend tests (<code class="language-plaintext highlighter-rouge">48 passed</code>) and the frontend Vite build already lived in CI. Adding a concise root guide (<a href="https://github.com/Waldo0926/Lama-Company-System/pull/10">PR #10</a>) gave future contributors one entry point without exposing internal files publicly.</li>
+  <li><strong>Retiring superseded mirrors</strong>: after confirming <code class="language-plaintext highlighter-rouge">jsonrar/fyp-secure-file-platform</code> and <code class="language-plaintext highlighter-rouge">Waldo0926/SecureView</code> were aligned publicly, the legacy private <code class="language-plaintext highlighter-rouge">secureview-team-mirror</code> (which had red CI and historical secret cleanup context) was queued for deletion rather than patched indefinitely.</li>
+</ul>
+
+<h2 id="not-every-repo-gets-an-mit-license">Not every repo gets an MIT license</h2>
+
+<p>A common mistake in batch repository cleanups is running a script that drops <code class="language-plaintext highlighter-rouge">MIT</code> into every folder without a <code class="language-plaintext highlighter-rouge">LICENSE</code> file. Reading each repository’s existing docs and <code class="language-plaintext highlighter-rouge">NOTICE.md</code> showed why three distinct stances were needed:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Repository</th>
+      <th style="text-align: left">Stance kept</th>
+      <th style="text-align: left">Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Coursework refactors (<code class="language-plaintext highlighter-rouge">n-queens</code>, <code class="language-plaintext highlighter-rouge">c-cpp</code>, <code class="language-plaintext highlighter-rouge">wifi-survey</code>, <code class="language-plaintext highlighter-rouge">ed-web</code>, <code class="language-plaintext highlighter-rouge">abroad-demo</code>)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">MIT</code></td>
+      <td style="text-align: left">Intended as open-source portfolio examples; added missing <code class="language-plaintext highlighter-rouge">LICENSE</code> and README links</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><a href="https://github.com/Waldo0926/monash-attendance-reminder"><code class="language-plaintext highlighter-rouge">monash-attendance-reminder</code></a></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">All Rights Reserved</code></td>
+      <td style="text-align: left">Source is visible for verification (<code class="language-plaintext highlighter-rouge">178</code> extension tests pass), while the README restricts redistribution/forks to keep manual attendance confirmation intact</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">edge-fleet-ops-automation</code> &amp; <code class="language-plaintext highlighter-rouge">homelab-network-automation</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">NOTICE.md</code> (no open-source license)</td>
+      <td style="text-align: left">Existing <code class="language-plaintext highlighter-rouge">NOTICE.md</code> files explicitly state no open-source license is granted; kept unmodified and verified <code class="language-plaintext highlighter-rouge">9</code> and <code class="language-plaintext highlighter-rouge">5</code> pytest checks pass</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Treating licensing per repository avoided overwriting deliberate restrictions on the attendance extension and private-infra templates.</p>
+
+<h2 id="cheap-static-ci-for-repos-without-a-runtime-engine">Cheap static CI for repos without a runtime engine</h2>
+
+<p>Coursework and reference repos do not always justify spinning up heavy database servers in GitHub Actions, yet broken links, stray formatting or dialect mistakes still creep in.</p>
+
+<p>In <a href="https://github.com/Waldo0926/database-systems-sql-labs"><code class="language-plaintext highlighter-rouge">database-systems-sql-labs</code></a> (<a href="https://github.com/Waldo0926/database-systems-sql-labs/pull/2">PR #2</a>), the repo targets T-SQL (<code class="language-plaintext highlighter-rouge">sql/</code> and <code class="language-plaintext highlighter-rouge">tests/verification.sql</code>) orchestrated via <code class="language-plaintext highlighter-rouge">:r</code> includes in <code class="language-plaintext highlighter-rouge">run_all.sql</code>. Rather than provisioning a full SQL Server container in CI, a 51-line Python script (<code class="language-plaintext highlighter-rouge">scripts/check_sql.py</code>) wired into <code class="language-plaintext highlighter-rouge">.github/workflows/check.yml</code> enforces two invariants on every push and PR:</p>
+
+<ol>
+  <li>Every <code class="language-plaintext highlighter-rouge">.sql</code> file under <code class="language-plaintext highlighter-rouge">sql/</code> and <code class="language-plaintext highlighter-rouge">tests/</code> exists and is referenced by <code class="language-plaintext highlighter-rouge">run_all.sql</code> (zero orphaned scripts).</li>
+  <li>Comment-stripped SQL contains no disallowed MySQL syntax such as <code class="language-plaintext highlighter-rouge">SHOW CREATE DATABASE</code> or <code class="language-plaintext highlighter-rouge">FOR EACH ROW</code>.</li>
+</ol>
+
+<p>Similarly, on <code class="language-plaintext highlighter-rouge">n-queens-algorithm-visualizer</code> (<a href="https://github.com/Waldo0926/n-queens-algorithm-visualizer/pull/2">PR #2</a>) and <code class="language-plaintext highlighter-rouge">wifi-site-survey-analysis</code> (<a href="https://github.com/Waldo0926/wifi-site-survey-analysis/pull/1">PR #1</a>), small checks caught broken README clone URL placeholders (<code class="language-plaintext highlighter-rouge">&lt;your-repository-url&gt;</code>), missing Chinese language switchers, and inconsistent dash punctuation.</p>
+
+<h2 id="catching-compiler-assumptions-gcc-vs-apple-clang">Catching compiler assumptions (<code class="language-plaintext highlighter-rouge">GCC</code> vs Apple <code class="language-plaintext highlighter-rouge">Clang</code>)</h2>
+
+<p>Compiling <code class="language-plaintext highlighter-rouge">c-cpp-programming-foundations</code> locally on macOS revealed code that passed Linux GCC CI (<code class="language-plaintext highlighter-rouge">cmake</code> matrix) only because of GNU extensions:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">ccf-csp/2021/202104-2.cpp</code> and <code class="language-plaintext highlighter-rouge">202109-2.cpp</code> included non-standard <code class="language-plaintext highlighter-rouge">&lt;bits/stdc++.h&gt;</code>, which fails out of the box with Apple Clang.</li>
+  <li><code class="language-plaintext highlighter-rouge">ccf-csp/2019/201912-2.cpp</code> initialized a variable-length array (<code class="language-plaintext highlighter-rouge">int bin[n + 1][2] = {0};</code>), a GCC extension rejected under Clang C++17, while four older CCF CSP solutions triggered <code class="language-plaintext highlighter-rouge">-Wvla-cxx-extension</code>.</li>
+</ul>
+
+<p>Replacing <code class="language-plaintext highlighter-rouge">&lt;bits/stdc++.h&gt;</code> with explicit standard headers (<code class="language-plaintext highlighter-rouge">&lt;algorithm&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;cstdio&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;cstring&gt;</code>) and switching variable-length arrays to <code class="language-plaintext highlighter-rouge">std::vector</code> / <code class="language-plaintext highlighter-rouge">std::array</code> in <a href="https://github.com/Waldo0926/c-cpp-programming-foundations/pull/3">PR #3</a> kept the exact algorithmic logic intact while making every C11 and C++17 target compile cleanly under both Apple <code class="language-plaintext highlighter-rouge">clang++ -Wall -Wextra</code> and GitHub Actions Linux GCC CI.</p>
+
+<h2 id="cleaning-duplicate-local-clones-and-worktrees">Cleaning duplicate local clones and worktrees</h2>
+
+<p>After syncing all remote PRs, auditing local folders surfaced typical disk clutter from months of feature branches: a double-nested <code class="language-plaintext highlighter-rouge">monash-study-kit/monash-study-kit</code> folder, an outdated <code class="language-plaintext highlighter-rouge">monash-abroad-tracker</code> duplicate inside a legacy directory, three already-merged October worktrees of <code class="language-plaintext highlighter-rouge">monash-hub</code>, an extra oct-dated extension copy alongside the active <code class="language-plaintext highlighter-rouge">store/</code> assets, and stale published snapshots. Checking <code class="language-plaintext highlighter-rouge">git status</code> and verifying that every local commit already existed on <code class="language-plaintext highlighter-rouge">origin/main</code> before pruning consolidated everything cleanly under one workspace root without losing untracked release assets.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#separating-public-showcases-from-private-operations">Separating public showcases from private operations</a></li><li><a href="#not-every-repo-gets-an-mit-license">Not every repo gets an MIT license</a></li><li><a href="#cheap-static-ci-for-repos-without-a-runtime-engine">Cheap static CI for repos without a runtime engine</a></li><li><a href="#catching-compiler-assumptions-gcc-vs-apple-clang">Catching compiler assumptions (GCC vs Apple Clang)</a></li><li><a href="#cleaning-duplicate-local-clones-and-worktrees">Cleaning duplicate local clones and worktrees</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/16/prompt-only-to-deterministic-llm-guards/">From Prompt-Only Rules to Deterministic LLM Output Guards Across Two Live Systems</a></li><li><a href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/">From 9.7 MB Remote Covers to 1.1 MB Local WebP and Playwright Visual CI Gates</a></li><li><a href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/">Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/13/evolution-chain-anti-divergence/">
+      <span class="more-label">Previous · Monash Tools</span>
+      <span class="more-title">Preventing fork drift along single-direction evolution chains</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/splitting-large-modules-without-breaking-tests/">
+      <span class="more-label">Next · Study Kit</span>
+      <span class="more-title">Splitting 1,900-line modules without breaking monkeypatches or CI</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

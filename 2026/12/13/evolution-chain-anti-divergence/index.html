@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Preventing fork drift along single-direction evolution chains | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Preventing fork drift along single-direction evolution chains" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How corner-case fixes from downstream apps flow back to upstream libraries along single-direction evolution chains in ed-web, ed-digest, wechat-bot and quotegate without silent fork drift." />
+<meta property="og:description" content="How corner-case fixes from downstream apps flow back to upstream libraries along single-direction evolution chains in ed-web, ed-digest, wechat-bot and quotegate without silent fork drift." />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/evolution-chain-anti-divergence/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/evolution-chain-anti-divergence/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/evolution-chain-anti-divergence.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T21:35:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/evolution-chain-anti-divergence.png" />
+<meta property="twitter:title" content="Preventing fork drift along single-direction evolution chains" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T21:35:00+08:00","datePublished":"2026-12-13T21:35:00+08:00","description":"How corner-case fixes from downstream apps flow back to upstream libraries along single-direction evolution chains in ed-web, ed-digest, wechat-bot and quotegate without silent fork drift.","headline":"Preventing fork drift along single-direction evolution chains","image":"https://sxwen.com/assets/og/evolution-chain-anti-divergence.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/evolution-chain-anti-divergence/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/evolution-chain-anti-divergence/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/evolution-chain-anti-divergence/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/evolution-chain-anti-divergence-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/evolution-chain-anti-divergence-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Monash Tools</span>
+    </p>
+    <h1 class="display post-title">Preventing fork drift along single-direction evolution chains</h1><p class="lede">How corner-case fixes from downstream apps flow back to upstream libraries along single-direction evolution chains in ed-web, ed-digest, wechat-bot and quotegate without silent fork drift.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T21:35:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>4 min read</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/ed-web" rel="noopener external" target="_blank">Source repository</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Source reviewed: 2026-12-13</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/evolution-chain-anti-divergence/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/13/evolution-chain-anti-divergence-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">4</span></summary>
+    <ol><li><a href="#two-chains-two-directions-of-drift">Two chains, two directions of drift</a></li><li><a href="#backporting-ed-digest36-into-ed-web">Backporting ed-digest#36 into ed-web</a></li><li><a href="#closing-the-loop-between-wechat-bot-and-quotegate">Closing the loop between wechat-bot and quotegate</a></li><li><a href="#immutable-pins-vs-floating-branches-downstream">Immutable pins vs floating branches downstream</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>Across several of my projects, newer tools grew by extracting code out of an older prototype or splitting a shared rule engine out of an application repo. Over a few months, that leaves a dependency chain on paper, while bugs get fixed where they first hurt in production. Without an explicit sync pass, the upstream library and its earlier sibling quietly diverge.</p>
+
+<p>During an end-of-year audit across my repositories, two clear backport loops stood out: the Ed downloader family (<code class="language-plaintext highlighter-rouge">ed-web</code> to <code class="language-plaintext highlighter-rouge">ed-digest</code> and <a href="https://github.com/Waldo0926/monash-study-kit">Study Kit</a>) and the grounded Q&amp;A validator (<code class="language-plaintext highlighter-rouge">quotegate</code> extracted from <code class="language-plaintext highlighter-rouge">wechat-bot</code>).</p>
+
+<h2 id="two-chains-two-directions-of-drift">Two chains, two directions of drift</h2>
+
+<p>Both chains started small and accumulated fixes under different pressures:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Chain</th>
+      <th style="text-align: left">Upstream / Core</th>
+      <th style="text-align: left">Downstream / Runtime</th>
+      <th style="text-align: left">Where drift appeared</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Ed exporter</td>
+      <td style="text-align: left"><a href="https://github.com/Waldo0926/ed-web"><code class="language-plaintext highlighter-rouge">ed-web</code></a> (<code class="language-plaintext highlighter-rouge">app.js</code>)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ed-digest</code> and <code class="language-plaintext highlighter-rouge">monash-study-mcp</code></td>
+      <td style="text-align: left">Lesson module order and body attachments</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Quote checker</td>
+      <td style="text-align: left"><a href="https://github.com/Waldo0926/quotegate"><code class="language-plaintext highlighter-rouge">quotegate</code></a></td>
+      <td style="text-align: left"><a href="https://github.com/Waldo0926/wechat-bot"><code class="language-plaintext highlighter-rouge">wechat-bot</code></a> (<code class="language-plaintext highlighter-rouge">reply_check.py</code>)</td>
+      <td style="text-align: left">Chinese negation, URL question marks, year filters</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>In the first chain, <code class="language-plaintext highlighter-rouge">ed-web</code> is a zero-backend browser tool. Its parsing and zip packaging ideas later moved into Python inside <code class="language-plaintext highlighter-rouge">ed-digest</code> and <code class="language-plaintext highlighter-rouge">monash-study-kit</code>. When real unit forums hit edge cases, the Python pipeline received fixes first (<code class="language-plaintext highlighter-rouge">ed-digest</code> PR #36), leaving <code class="language-plaintext highlighter-rouge">ed-web</code> behind.</p>
+
+<p>In the second chain, <code class="language-plaintext highlighter-rouge">wechat-bot</code> ran live Q&amp;A first, so grounding edge cases were discovered and patched inside the bot’s reply checker, even though those same regex rules had already been extracted into <code class="language-plaintext highlighter-rouge">quotegate</code> for reuse.</p>
+
+<h2 id="backporting-ed-digest36-into-ed-web">Backporting <code class="language-plaintext highlighter-rouge">ed-digest#36</code> into <code class="language-plaintext highlighter-rouge">ed-web</code></h2>
+
+<p>Inspecting <code class="language-plaintext highlighter-rouge">ed-web</code> (<a href="https://github.com/Waldo0926/ed-web/pull/8">PR #8</a>) showed three real differences in how lessons were exported to ZIP archives:</p>
+
+<ol>
+  <li><strong>Module ordering by first lesson position</strong>: sorting modules only by their own metadata id or index could diverge from the order shown in Ed’s sidebar when teachers added or rearranged weeks later. Tracking each module’s earliest lesson timestamp or sequence key aligns folder ordering with the course schedule.</li>
+  <li><strong>Numbered week folders (<code class="language-plaintext highlighter-rouge">01 Week ...</code>)</strong>: prefixing zip directories deterministically keeps downloaded folders ordered inside Finder and Explorer without renaming files by hand.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">edusercontent.com</code> lesson-body <code class="language-plaintext highlighter-rouge">&lt;file&gt;</code> attachments</strong>: teachers often embed PDFs or slides directly inside rich lesson document XML (<code class="language-plaintext highlighter-rouge">&lt;file url="..." filename="..."&gt;</code>) rather than creating dedicated downloadable slide blocks. Fetching and bundling those embedded <code class="language-plaintext highlighter-rouge">&lt;file&gt;</code> nodes in <code class="language-plaintext highlighter-rouge">app.js</code> prevents missing readings when exporting a whole week.</li>
+</ol>
+
+<p>Because <code class="language-plaintext highlighter-rouge">ed-web</code> runs client-side in JavaScript while <code class="language-plaintext highlighter-rouge">ed-digest</code> runs in Python, sharing a single code package across both was not practical. Instead, syncing behavior relies on matching unit tests: <code class="language-plaintext highlighter-rouge">ed-web</code> PR #8 expanded <code class="language-plaintext highlighter-rouge">tests/sync.test.mjs</code> and <code class="language-plaintext highlighter-rouge">tests/zip.test.mjs</code> to 15 Node test cases covering module ordering, numbered folders and XML <code class="language-plaintext highlighter-rouge">&lt;file&gt;</code> attachment extraction, keeping the JS and Python outputs aligned.</p>
+
+<h2 id="closing-the-loop-between-wechat-bot-and-quotegate">Closing the loop between <code class="language-plaintext highlighter-rouge">wechat-bot</code> and <code class="language-plaintext highlighter-rouge">quotegate</code></h2>
+
+<p>In <code class="language-plaintext highlighter-rouge">quotegate</code>, production bug fixes from <code class="language-plaintext highlighter-rouge">wechat-bot</code> were missing in the standalone package. Porting them in <a href="https://github.com/Waldo0926/quotegate/pull/2">quotegate PR #2</a> (<code class="language-plaintext highlighter-rouge">v0.2.0</code>) required bringing back five specific rules tested on real student messages:</p>
+
+<ul>
+  <li><strong>Chinese pronoun disambiguation (<code class="language-plaintext highlighter-rouge">其(?!他|余|中)</code>)</strong>: treating <code class="language-plaintext highlighter-rouge">其</code> followed by <code class="language-plaintext highlighter-rouge">他</code>, <code class="language-plaintext highlighter-rouge">余</code> or <code class="language-plaintext highlighter-rouge">中</code> as an ordinary pronoun (<code class="language-plaintext highlighter-rouge">其他</code>, <code class="language-plaintext highlighter-rouge">其余</code>, <code class="language-plaintext highlighter-rouge">其中</code>) avoids falsely triggering negation or hedging heuristics.</li>
+  <li><strong>Semicolon sentence boundaries and <code class="language-plaintext highlighter-rouge">_is_url_qmark</code></strong>: splitting Chinese clauses at semicolons (<code class="language-plaintext highlighter-rouge">；</code>) when verifying sentence-level quotes, and ignoring <code class="language-plaintext highlighter-rouge">?</code> characters inside query strings (<code class="language-plaintext highlighter-rouge">_is_url_qmark</code>) so a link containing <code class="language-plaintext highlighter-rouge">?id=123</code> never splits a URL in half during grounding checks.</li>
+  <li><strong>Entity and year filters</strong>: separating course codes, currency amounts, file sizes and regulation identifiers from arbitrary numbers, and distinguishing statutory years (<code class="language-plaintext highlighter-rouge">_ACT_YEAR</code>) and active range years (<code class="language-plaintext highlighter-rouge">_ONGOING_YEAR</code>) so valid citations of past rules are not rejected as outdated.</li>
+</ul>
+
+<p>Running cross-platform CI on the backport immediately caught a small Python lint discrepancy as well: <code class="language-plaintext highlighter-rouge">ruff</code> rule <code class="language-plaintext highlighter-rouge">FURB167</code> flagged <code class="language-plaintext highlighter-rouge">re.I</code>, which was updated to <code class="language-plaintext highlighter-rouge">re.IGNORECASE</code>, bringing all 7 CI matrix checks green alongside 17 pytest contract tests in <code class="language-plaintext highlighter-rouge">quotegate</code> (<code class="language-plaintext highlighter-rouge">wechat-bot</code> remains green at 1018 pytest cases in <a href="https://github.com/Waldo0926/wechat-bot/pull/137">PR #137</a>).</p>
+
+<h2 id="immutable-pins-vs-floating-branches-downstream">Immutable pins vs floating branches downstream</h2>
+
+<p>Downstream services in the Ed chain (<code class="language-plaintext highlighter-rouge">ed-digest</code> and <code class="language-plaintext highlighter-rouge">monash-study-mcp</code>) consume <code class="language-plaintext highlighter-rouge">monash-study-kit</code> rather than vendoring its source. Whenever a core change lands on GitHub before a PyPI release is tagged, temporarily pinning <code class="language-plaintext highlighter-rouge">[tool.uv.sources]</code> in <code class="language-plaintext highlighter-rouge">pyproject.toml</code> to a verified 40-character Git commit SHA avoids depending on a moving <code class="language-plaintext highlighter-rouge">main</code> branch.</p>
+
+<p>Even then, that pin is only an interim step. Once the matching core release passes Trusted Publishing CI and lands on PyPI, switching downstream <code class="language-plaintext highlighter-rouge">pyproject.toml</code> dependencies back to the exact <code class="language-plaintext highlighter-rouge">==&lt;version&gt;</code> PyPI release removes Git fetch overhead and aligns version diagnostics (<code class="language-plaintext highlighter-rouge">monash-study-mcp://version</code>) with what users install via <code class="language-plaintext highlighter-rouge">uv tool</code>.</p>
+
+<p>Single-direction chains do not stay synced by accident. Keeping behavioral fixtures in both repos, documenting parity explicitly in changelogs, and treating commit pins as temporary bridges keeps upstream prototypes and downstream services predictable over time.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#two-chains-two-directions-of-drift">Two chains, two directions of drift</a></li><li><a href="#backporting-ed-digest36-into-ed-web">Backporting ed-digest#36 into ed-web</a></li><li><a href="#closing-the-loop-between-wechat-bot-and-quotegate">Closing the loop between wechat-bot and quotegate</a></li><li><a href="#immutable-pins-vs-floating-branches-downstream">Immutable pins vs floating branches downstream</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/06/attendance-ocr-lato-and-postback/">Lato's capital Z and ASP.NET postbacks: two real bugs from Attendance Helper</a></li><li><a href="/2026/11/19/exchange-tracker/">Tracking changes to Monash exchange programs</a></li><li><a href="/2026/10/26/chrome-store/">Preparing a Chrome extension for the Web Store</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/13/mcp-security-and-zero-result-search/">
+      <span class="more-label">Previous · Study Kit</span>
+      <span class="more-title">MCP anti-replay tests and privacy-safe zero-result search tracking</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/44-repo-audit-licenses-and-boundaries/">
+      <span class="more-label">Next · Web & Showcase</span>
+      <span class="more-title">Auditing 44 repositories: license boundaries, public demos and static CI</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

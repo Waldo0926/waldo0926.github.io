@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Splitting 1,900-line modules without breaking monkeypatches or CI | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Splitting 1,900-line modules without breaking monkeypatches or CI" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How I split four 1,100 to 1,974 line Python modules across monash-study-kit and SecureView into transport, parser, action, and mixin files without breaking monkeypatches, MCP schemas, or tests." />
+<meta property="og:description" content="How I split four 1,100 to 1,974 line Python modules across monash-study-kit and SecureView into transport, parser, action, and mixin files without breaking monkeypatches, MCP schemas, or tests." />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/splitting-large-modules-without-breaking-tests/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/splitting-large-modules-without-breaking-tests/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/splitting-large-modules-without-breaking-tests.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T22:55:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/splitting-large-modules-without-breaking-tests.png" />
+<meta property="twitter:title" content="Splitting 1,900-line modules without breaking monkeypatches or CI" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T22:55:00+08:00","datePublished":"2026-12-13T22:55:00+08:00","description":"How I split four 1,100 to 1,974 line Python modules across monash-study-kit and SecureView into transport, parser, action, and mixin files without breaking monkeypatches, MCP schemas, or tests.","headline":"Splitting 1,900-line modules without breaking monkeypatches or CI","image":"https://sxwen.com/assets/og/splitting-large-modules-without-breaking-tests.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/splitting-large-modules-without-breaking-tests/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/splitting-large-modules-without-breaking-tests/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/splitting-large-modules-without-breaking-tests/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/splitting-large-modules-without-breaking-tests-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/splitting-large-modules-without-breaking-tests-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Study Kit</span>
+    </p>
+    <h1 class="display post-title">Splitting 1,900-line modules without breaking monkeypatches or CI</h1><p class="lede">How I split four 1,100 to 1,974 line Python modules across monash-study-kit and SecureView into transport, parser, action, and mixin files without breaking monkeypatches, MCP schemas, or tests.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T22:55:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>3 min read</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/monash-study-kit" rel="noopener external" target="_blank">Source repository</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Source reviewed: 2026-12-13</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/splitting-large-modules-without-breaking-tests/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/13/splitting-large-modules-without-breaking-tests-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">4</span></summary>
+    <ol><li><a href="#1-separating-transport-parsing-actions-and-mixins">1. Separating transport, parsing, actions, and mixins</a></li><li><a href="#2-the-monkeypatch-trap-with-from-module-import-x">2. The monkeypatch trap with from module import X</a></li><li><a href="#3-preserving-mcp-schemas-byte-for-byte">3. Preserving MCP schemas byte for byte</a></li><li><a href="#4-guardrails-that-paid-for-themselves">4. Guardrails that paid for themselves</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>When shipping features quickly, files accumulate every concern in one place: HTTP requests, JSON validation, high-level commands, static schemas, and retry policies. During a recent portfolio review, four Python files stood out as overdue for splitting: <code class="language-plaintext highlighter-rouge">ontrack.py</code> (1,974 lines), <code class="language-plaintext highlighter-rouge">cli.py</code> (1,463 lines), and <code class="language-plaintext highlighter-rouge">mcp_server.py</code> (1,196 lines) in <a href="https://github.com/Waldo0926/monash-study-kit">monash-study-kit</a>, plus <code class="language-plaintext highlighter-rouge">auth_service.py</code> (1,344 lines) in <a href="https://github.com/Waldo0926/SecureView">SecureView</a>.</p>
+
+<p>The constraint was simple: make module boundaries clear by responsibility while keeping every existing public import, monkeypatch hook, MCP tool schema, and test intact.</p>
+
+<h2 id="1-separating-transport-parsing-actions-and-mixins">1. Separating transport, parsing, actions, and mixins</h2>
+
+<p>Instead of changing callers or rewriting test suites, each large file kept its role as the public facade while cohesive internal slices moved out:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Repository</th>
+      <th style="text-align: left">Original file</th>
+      <th style="text-align: left">Split modules and line counts</th>
+      <th style="text-align: left">Role preserved on facade</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">monash-study-kit</code> (<a href="https://github.com/Waldo0926/monash-study-kit/pull/83">PR #83</a>)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ontrack.py</code> (1,974 lines)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ontrack_parser.py</code> (554), <code class="language-plaintext highlighter-rouge">ontrack_http.py</code> (368), <code class="language-plaintext highlighter-rouge">ontrack_actions.py</code> (370)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">ontrack.py</code> (796): <code class="language-plaintext highlighter-rouge">OnTrackClient</code>, auth/session renewal, re-exports</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">monash-study-kit</code> (<a href="https://github.com/Waldo0926/monash-study-kit/pull/83">PR #83</a>)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">cli.py</code> (1,463 lines)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">cli_manage.py</code> (165), <code class="language-plaintext highlighter-rouge">cli_moodle.py</code> (218)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">cli.py</code> (1,139): parser wiring, top-level entrypoints, re-exports</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">monash-study-kit</code> (<a href="https://github.com/Waldo0926/monash-study-kit/pull/83">PR #83</a>)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">mcp_server.py</code> (1,196 lines)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">mcp_catalog.py</code> (179)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">mcp_server.py</code> (1,035): handlers and JSON-RPC loop</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">SecureView</code> (<a href="https://github.com/jsonrar/fyp-secure-file-platform/pull/258">PR #258</a>)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">auth_service.py</code> (1,344 lines)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">auth_throttle.py</code> (317), <code class="language-plaintext highlighter-rouge">auth_sessions.py</code> (188)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">auth_service.py</code> (870): <code class="language-plaintext highlighter-rouge">AuthService</code> combining both mixins</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>In parallel, I trimmed <code class="language-plaintext highlighter-rouge">README.md</code> and <code class="language-plaintext highlighter-rouge">README.zh-CN.md</code> in <code class="language-plaintext highlighter-rouge">monash-study-kit</code> from over 60 KB each down to 102-line landing pages that point full command manuals to <code class="language-plaintext highlighter-rouge">docs.secureview.tech/study-kit/</code>.</p>
+
+<h2 id="2-the-monkeypatch-trap-with-from-module-import-x">2. The monkeypatch trap with <code class="language-plaintext highlighter-rouge">from module import X</code></h2>
+
+<p>Running the full suite after extracting <code class="language-plaintext highlighter-rouge">cli_moodle.py</code> surfaced one failure out of 852 tests: <code class="language-plaintext highlighter-rouge">test_cli_submission_detail_and_materials_policy</code>. The test patched <code class="language-plaintext highlighter-rouge">cli.MoodleClient</code>, expecting <code class="language-plaintext highlighter-rouge">monash moodle submission</code> to pick up the fake client.</p>
+
+<p>Because <code class="language-plaintext highlighter-rouge">cli_moodle.py</code> had written <code class="language-plaintext highlighter-rouge">from .moodlelib import MoodleClient</code> at module import time, patching <code class="language-plaintext highlighter-rouge">cli.MoodleClient</code> no longer affected <code class="language-plaintext highlighter-rouge">cli_moodle.cmd_m_submission()</code>. Replacing those early bindings with explicit runtime lookups through the facade module (<code class="language-plaintext highlighter-rouge">from . import cli</code> and <code class="language-plaintext highlighter-rouge">cli.MoodleClient()</code>) fixed the test immediately, and the same pattern in <code class="language-plaintext highlighter-rouge">ontrack_actions.py</code> kept <code class="language-plaintext highlighter-rouge">CACHE_FILE</code>, <code class="language-plaintext highlighter-rouge">SHEETS_DIR</code>, and <code class="language-plaintext highlighter-rouge">load_settings</code> monkeypatches working.</p>
+
+<p>Rule of thumb for refactoring tested Python packages: tests often patch the namespace they import from, not where a helper is defined. Look up patchable dependencies through the public facade at call time unless you intentionally migrate every test.</p>
+
+<h2 id="3-preserving-mcp-schemas-byte-for-byte">3. Preserving MCP schemas byte for byte</h2>
+
+<p><code class="language-plaintext highlighter-rouge">mcp_server.py</code> holds nearly 200 lines of static instructions, <code class="language-plaintext highlighter-rouge">TOOLS</code> metadata, legacy aliases, and <code class="language-plaintext highlighter-rouge">PARAM_HELP</code> descriptions. Moving those dictionaries into <code class="language-plaintext highlighter-rouge">mcp_catalog.py</code> created a dependency order problem because <code class="language-plaintext highlighter-rouge">TOOLS</code> maps tool names directly to handler functions like <code class="language-plaintext highlighter-rouge">t_todo</code>, which are defined inside <code class="language-plaintext highlighter-rouge">mcp_server.py</code>.</p>
+
+<p>Rather than forcing a circular import or moving every tool handler at once, <code class="language-plaintext highlighter-rouge">mcp_catalog.py</code> stores <code class="language-plaintext highlighter-rouge">TOOL_DEFS</code> with handler function names as strings, and <code class="language-plaintext highlighter-rouge">mcp_server.py</code> binds the callables on load:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="nb">globals</span><span class="p">()[</span><span class="n">fn_name</span><span class="p">],</span> <span class="o">*</span><span class="n">rest</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">fn_name</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span><span class="p">)</span> <span class="ow">in</span> <span class="n">TOOL_DEFS</span><span class="p">.</span><span class="n">items</span><span class="p">()}</span>
+</code></pre></div></div>
+
+<p>Both <code class="language-plaintext highlighter-rouge">tool_list()</code> schemas and token-budget tests remained completely unchanged.</p>
+
+<h2 id="4-guardrails-that-paid-for-themselves">4. Guardrails that paid for themselves</h2>
+
+<p>Automation caught three real regressions right before merge:</p>
+
+<ul>
+  <li><strong>PyPI README check</strong>: after trimming <code class="language-plaintext highlighter-rouge">README.md</code>, <code class="language-plaintext highlighter-rouge">scripts/check_dist.py</code> rejected the wheel because its metadata guard still requires an <code class="language-plaintext highlighter-rouge">## Installation</code> heading for the PyPI landing page. Renaming the section satisfied the check while keeping the concise layout.</li>
+  <li><strong>Formatting and hygiene</strong>: <code class="language-plaintext highlighter-rouge">ruff format --check .</code> in SecureView CI flagged two missing blank lines in the newly split mixin files, and running <code class="language-plaintext highlighter-rouge">ruff</code> + <code class="language-plaintext highlighter-rouge">pytest</code> after formatting passed all 718 local backend unit/API tests (7 GNU <code class="language-plaintext highlighter-rouge">find</code> tests skipped on macOS; <code class="language-plaintext highlighter-rouge">tests/integration</code> covered by CI <code class="language-plaintext highlighter-rouge">mysql-gate</code>) plus CI’s backend, tamper-drill, MySQL, and live end-to-end checks.</li>
+  <li><strong>Separate concerns across PRs</strong>: when SecureView’s <code class="language-plaintext highlighter-rouge">CI/frontend</code> failed due to a newly reported <code class="language-plaintext highlighter-rouge">vue-i18n</code> advisory on <code class="language-plaintext highlighter-rouge">main</code> (<code class="language-plaintext highlighter-rouge">GHSA-786j-gfwp-vhm5</code>), keeping that dependency refresh in its own frontend PR avoided mixing unrelated lockfile churn into a pure backend refactor PR.</li>
+</ul>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-separating-transport-parsing-actions-and-mixins">1. Separating transport, parsing, actions, and mixins</a></li><li><a href="#2-the-monkeypatch-trap-with-from-module-import-x">2. The monkeypatch trap with from module import X</a></li><li><a href="#3-preserving-mcp-schemas-byte-for-byte">3. Preserving MCP schemas byte for byte</a></li><li><a href="#4-guardrails-that-paid-for-themselves">4. Guardrails that paid for themselves</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/13/mcp-security-and-zero-result-search/">MCP anti-replay tests and privacy-safe zero-result search tracking</a></li><li><a href="/2026/12/13/loopback-auth-conflict-guards-snapshots/">Loopback auth, pre-write conflict guards and pre-apply snapshots across five repos</a></li><li><a href="/2026/12/13/study-kit-context-pack-boundaries-eval/">Study Kit 1.22: layered context packs, XML boundaries and offline search eval</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/13/44-repo-audit-licenses-and-boundaries/">
+      <span class="more-label">Previous · Web & Showcase</span>
+      <span class="more-title">Auditing 44 repositories: license boundaries, public demos and static CI</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/compressing-glb-without-changing-gltfloader/">
+      <span class="more-label">Next · Web & Showcase</span>
+      <span class="more-title">Compressing 40 MB Three.js GLB Scenes to 14 MB Without Touching the Loader</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

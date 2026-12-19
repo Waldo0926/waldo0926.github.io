@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Moving static docs and blog sites to Cloudflare Pages without rebuilding twice, dodging a password-protected Nginx subpath trap before cutting DNS, and fixing two quiet cron and fstab bugs." />
+<meta property="og:description" content="Moving static docs and blog sites to Cloudflare Pages without rebuilding twice, dodging a password-protected Nginx subpath trap before cutting DNS, and fixing two quiet cron and fstab bugs." />
+<link rel="canonical" href="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/cloudflare-pages-static-offload-and-linux-hygiene.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T01:05:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/cloudflare-pages-static-offload-and-linux-hygiene.png" />
+<meta property="twitter:title" content="Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-15T01:05:00+08:00","datePublished":"2026-12-15T01:05:00+08:00","description":"Moving static docs and blog sites to Cloudflare Pages without rebuilding twice, dodging a password-protected Nginx subpath trap before cutting DNS, and fixing two quiet cron and fstab bugs.","headline":"Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover","image":"https://sxwen.com/assets/og/cloudflare-pages-static-offload-and-linux-hygiene.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Infra & GPU Ops</span>
+    </p>
+    <h1 class="display post-title">Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover</h1><p class="lede">Moving static docs and blog sites to Cloudflare Pages without rebuilding twice, dodging a password-protected Nginx subpath trap before cutting DNS, and fixing two quiet cron and fstab bugs.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-15T01:05:00+08:00">15 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>4 min read</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">3</span></summary>
+    <ol><li><a href="#1-connecting-pre-built-branches-gh-pages-and-site-to-cloudflare-pages">1. Connecting pre-built branches (gh-pages and site) to Cloudflare Pages</a></li><li><a href="#2-checking-nginx-before-flipping-dns-saved-a-private-subpath">2. Checking Nginx before flipping DNS saved a private subpath</a></li><li><a href="#3-two-quiet-linux-bugs-caught-in-the-same-sweep">3. Two quiet Linux bugs caught in the same sweep</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <blockquote>
+  <p><strong>Anonymization note</strong>: Server hostnames, public IPs, and user identifiers in this post are generalized; public project repositories and domain structure match production behavior.</p>
+</blockquote>
+
+<p>Keeping pure static HTML sites on an application VPS means paying for bandwidth, cron sync jobs, and Certbot renewals on files that never talk to a database. Ahead of reviewing how my four Linux nodes split workloads, offloading static sites to Cloudflare Pages and GitHub Pages was the cleanest way to cut unnecessary Nginx vhosts.</p>
+
+<p>What looked like a ten-minute DNS swap nearly broke a private subpath until a pre-cutover Nginx check caught it, and the surrounding host sweep surfaced two quiet Linux bugs running in the background.</p>
+
+<h2 id="1-connecting-pre-built-branches-gh-pages-and-site-to-cloudflare-pages">1. Connecting pre-built branches (<code class="language-plaintext highlighter-rouge">gh-pages</code> and <code class="language-plaintext highlighter-rouge">site</code>) to Cloudflare Pages</h2>
+
+<p>Both my tools documentation site (<code class="language-plaintext highlighter-rouge">docs.secureview.tech</code>) and this blog (<code class="language-plaintext highlighter-rouge">blog.secureview.tech</code>) already had GitHub Actions pipelines compiling their output into dedicated branches:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">monash-tools-docs</code> compiles Astro Starlight onto <code class="language-plaintext highlighter-rouge">gh-pages</code>, and that workflow also clones the Chrome extension repo to package a ready-to-download <code class="language-plaintext highlighter-rouge">.zip</code> inside <code class="language-plaintext highlighter-rouge">downloads/</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">waldo0926.github.io</code> builds Jekyll into a standalone <code class="language-plaintext highlighter-rouge">site</code> branch specifically so the primary <code class="language-plaintext highlighter-rouge">waldo0926.github.io</code> domain continues working on <code class="language-plaintext highlighter-rouge">main</code> without collision.</li>
+</ul>
+
+<p>If I connected Cloudflare Pages to <code class="language-plaintext highlighter-rouge">main</code> and asked Cloudflare to run build commands, it would miss the packaged Chrome extension zip or risk stepping on existing <code class="language-plaintext highlighter-rouge">*.github.io</code> settings. Instead, pointing Cloudflare Pages directly at the <strong>compiled branches</strong> (<code class="language-plaintext highlighter-rouge">gh-pages</code> for docs, <code class="language-plaintext highlighter-rouge">site</code> for the blog) with empty build command and <code class="language-plaintext highlighter-rouge">/</code> output directory meant Cloudflare simply serves the exact artifact CI already tested.</p>
+
+<p>Before touching Nginx or cron on the VPS, I checked DNS propagation across multiple resolvers using <code class="language-plaintext highlighter-rouge">dig @1.1.1.1</code> and tested edge responses directly with <code class="language-plaintext highlighter-rouge">curl --resolve</code>. Even when local workstation DNS still cached the old VPS IP for a few minutes, confirming <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> and <code class="language-plaintext highlighter-rouge">server: cloudflare</code> on <code class="language-plaintext highlighter-rouge">install.sh</code>, the <code class="language-plaintext highlighter-rouge">.zip</code> archive, and the blog root verified zero downtime. Only then did I remove the VPS <code class="language-plaintext highlighter-rouge">/opt/blog/sync.sh</code> cron entry and disable the Nginx vhosts for those two domains. One subtle dependency stayed on the VPS on purpose: <code class="language-plaintext highlighter-rouge">monash-tools-docs</code>’s cron script was slimmed down to just <code class="language-plaintext highlighter-rouge">git pull</code> the source <code class="language-plaintext highlighter-rouge">repo/</code> directory so <code class="language-plaintext highlighter-rouge">wechat-bot</code> continues indexing the latest public Chinese <code class="language-plaintext highlighter-rouge">.mdx</code> files every six hours.</p>
+
+<h2 id="2-checking-nginx-before-flipping-dns-saved-a-private-subpath">2. Checking Nginx before flipping DNS saved a private subpath</h2>
+
+<p>The third candidate for static offload was <code class="language-plaintext highlighter-rouge">ed-web</code>, a zero-backend client-side forum reader published on <code class="language-plaintext highlighter-rouge">monashed.secureview.tech/app/</code>. Moving <code class="language-plaintext highlighter-rouge">monashed.secureview.tech</code> straight to Cloudflare Pages seemed obvious until I read <code class="language-plaintext highlighter-rouge">/etc/nginx/sites-available/monashed</code> line by line before changing DNS.</p>
+
+<p>The server block revealed a mixed setup:</p>
+
+<ul>
+  <li>The root of <code class="language-plaintext highlighter-rouge">monashed.secureview.tech</code> serves an hourly private static digest protected behind <code class="language-plaintext highlighter-rouge">auth_basic</code>, <code class="language-plaintext highlighter-rouge">noindex</code> headers, and rate limits.</li>
+  <li>Only <code class="language-plaintext highlighter-rouge">location ^~ /app/</code> turns <code class="language-plaintext highlighter-rouge">auth_basic off;</code> to serve the open-source static files for <code class="language-plaintext highlighter-rouge">ed-web</code>.</li>
+</ul>
+
+<p>Flipping the apex <code class="language-plaintext highlighter-rouge">A</code> record of <code class="language-plaintext highlighter-rouge">monashed.secureview.tech</code> to Cloudflare Pages would have cut off the private digest completely and broken <code class="language-plaintext highlighter-rouge">/app/</code> routing. Keeping <code class="language-plaintext highlighter-rouge">monashed.secureview.tech</code> on the VPS while enabling a dedicated GitHub Actions Pages workflow on <code class="language-plaintext highlighter-rouge">ed-web</code> (publishing to <code class="language-plaintext highlighter-rouge">waldo0926.github.io/ed-web/</code>) immediately provided a VPS-free public mirror without disturbing the private root.</p>
+
+<h2 id="3-two-quiet-linux-bugs-caught-in-the-same-sweep">3. Two quiet Linux bugs caught in the same sweep</h2>
+
+<p>Checking the rest of the fleet alongside the static cutover turned up two classic Linux issues that had been sitting silently in logs:</p>
+
+<ol>
+  <li><strong>Cron failing <code class="language-plaintext highlighter-rouge">systemctl --user</code> every 15 minutes</strong>: My multi-node audit script ran cleanly in interactive SSH sessions, yet every cron run reported two <code class="language-plaintext highlighter-rouge">[FAIL]</code> alerts (<code class="language-plaintext highlighter-rouge">Failed to connect to bus: No medium found</code>) on user-level systemd units. Cron starts with a stripped environment missing <code class="language-plaintext highlighter-rouge">XDG_RUNTIME_DIR</code> and <code class="language-plaintext highlighter-rouge">DBUS_SESSION_BUS_ADDRESS</code>. Injecting <code class="language-plaintext highlighter-rouge">XDG_RUNTIME_DIR=/run/user/&lt;uid&gt;</code> and <code class="language-plaintext highlighter-rouge">DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/&lt;uid&gt;/bus</code> inside <code class="language-plaintext highlighter-rouge">check_user_service()</code> fixed cron checks immediately without touching systemd linger configuration.</li>
+  <li><strong>A 128 GB SSD sitting unmounted while <code class="language-plaintext highlighter-rouge">/</code> hit 85%</strong>: One standby home box (<code class="language-plaintext highlighter-rouge">3.7 GB</code> RAM) kept triggering disk warnings (<code class="language-plaintext highlighter-rouge">23 GB / 28 GB</code> used, <code class="language-plaintext highlighter-rouge">4.1 GB</code> free) while <code class="language-plaintext highlighter-rouge">lsblk</code> showed a healthy <code class="language-plaintext highlighter-rouge">119.2 GB</code> ext4 partition (<code class="language-plaintext highlighter-rouge">/dev/sdb1</code>) completely unused. Checking <code class="language-plaintext highlighter-rouge">/etc/fstab</code> explained why: an older <code class="language-plaintext highlighter-rouge">/data</code> line referenced an obsolete disk UUID, so <code class="language-plaintext highlighter-rouge">/dev/sdb1</code> had never mounted since an earlier disk swap.</li>
+</ol>
+
+<p>After backing up <code class="language-plaintext highlighter-rouge">/etc/fstab</code> and replacing the stale UUID with <code class="language-plaintext highlighter-rouge">/dev/sdb1</code>’s real UUID, <code class="language-plaintext highlighter-rouge">mount /data</code> immediately restored <code class="language-plaintext highlighter-rouge">117 GB</code> of usable capacity (<code class="language-plaintext highlighter-rouge">55 GB</code> free). Vacuuming <code class="language-plaintext highlighter-rouge">1 GB</code> of old systemd journals (<code class="language-plaintext highlighter-rouge">journalctl --vacuum-size=150M</code>), clearing <code class="language-plaintext highlighter-rouge">apt</code>, <code class="language-plaintext highlighter-rouge">pip</code>, and <code class="language-plaintext highlighter-rouge">uv</code> caches, and archiving an inactive <code class="language-plaintext highlighter-rouge">4.9 GB</code> directory from <code class="language-plaintext highlighter-rouge">/root</code> onto <code class="language-plaintext highlighter-rouge">/data</code> dropped root disk usage from <strong>85% (4.1 GB free) down to 60% (11 GB free)</strong> without deleting a single file.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-connecting-pre-built-branches-gh-pages-and-site-to-cloudflare-pages">1. Connecting pre-built branches (gh-pages and site) to Cloudflare Pages</a></li><li><a href="#2-checking-nginx-before-flipping-dns-saved-a-private-subpath">2. Checking Nginx before flipping DNS saved a private subpath</a></li><li><a href="#3-two-quiet-linux-bugs-caught-in-the-same-sweep">3. Two quiet Linux bugs caught in the same sweep</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/">Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU</a></li><li><a href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp/">How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server</a></li><li><a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/">Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/">
+      <span class="more-label">Previous · Q&A bot</span>
+      <span class="more-title">Keeping a Student Q&A Bot Fresh Without Letting Automation Overwrite Curated Answers</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp/">
+      <span class="more-label">Next · Infra & GPU Ops</span>
+      <span class="more-title">How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Scaling Monash Hub 100x: a capacity and architecture design note | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Scaling Monash Hub 100x: a capacity and architecture design note" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="A capacity design note on scaling Monash Hub 100x from a single-node Nuxt, FastAPI, and PostgreSQL 17 stack: read replicas with PgBouncer, polite distributed crawling, GIN index trade-offs, and stampede protection." />
+<meta property="og:description" content="A capacity design note on scaling Monash Hub 100x from a single-node Nuxt, FastAPI, and PostgreSQL 17 stack: read replicas with PgBouncer, polite distributed crawling, GIN index trade-offs, and stampede protection." />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/monash-hub-100x-scale-design-note/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/monash-hub-100x-scale-design-note/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/monash-hub-100x-scale-design-note.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T23:15:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/monash-hub-100x-scale-design-note.png" />
+<meta property="twitter:title" content="Scaling Monash Hub 100x: a capacity and architecture design note" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T23:15:00+08:00","datePublished":"2026-12-13T23:15:00+08:00","description":"A capacity design note on scaling Monash Hub 100x from a single-node Nuxt, FastAPI, and PostgreSQL 17 stack: read replicas with PgBouncer, polite distributed crawling, GIN index trade-offs, and stampede protection.","headline":"Scaling Monash Hub 100x: a capacity and architecture design note","image":"https://sxwen.com/assets/og/monash-hub-100x-scale-design-note.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/monash-hub-100x-scale-design-note/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/monash-hub-100x-scale-design-note/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/monash-hub-100x-scale-design-note/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/monash-hub-100x-scale-design-note-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/monash-hub-100x-scale-design-note-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Monash Hub</span>
+    </p>
+    <h1 class="display post-title">Scaling Monash Hub 100x: a capacity and architecture design note</h1><p class="lede">A capacity design note on scaling Monash Hub 100x from a single-node Nuxt, FastAPI, and PostgreSQL 17 stack: read replicas with PgBouncer, polite distributed crawling, GIN index trade-offs, and stampede protection.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T23:15:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>5 min read</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/monash-hub" rel="noopener external" target="_blank">Source repository</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Source reviewed: 2026-12-13</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/monash-hub-100x-scale-design-note/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/13/monash-hub-100x-scale-design-note-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">4</span></summary>
+    <ol><li><a href="#1-current-baseline-vs-100x-bottlenecks">1. Current baseline vs. 100x bottlenecks</a></li><li><a href="#2-readwrite-separation-pgbouncer-and-write-consistency">2. Read/write separation, PgBouncer, and write consistency</a></li><li><a href="#3-distributed-crawling-with-fixed-upstream-politeness">3. Distributed crawling with fixed upstream politeness</a></li><li><a href="#4-search-index-trade-offs-stampede-control-and-degradation">4. Search index trade-offs, stampede control, and degradation</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <blockquote>
+  <p><strong>Boundary note</strong>: This post is an architecture and capacity design note derived from <a href="https://github.com/Waldo0926/monash-hub">Monash Hub</a>’s current single-node codebase (<code class="language-plaintext highlighter-rouge">backend/app/models/handbook.py</code>, <code class="language-plaintext highlighter-rouge">backend/app/search/service.py</code>, <code class="language-plaintext highlighter-rouge">crawler/throttling/limiter.py</code>). It is not a report from a live 100x production load test.</p>
+</blockquote>
+
+<p>Monash Hub currently runs as a single-node Docker Compose stack: Nuxt SSR, FastAPI, PostgreSQL 17 (2 GB memory limit), and a sequential crawler. That setup easily serves day-to-day student traffic. The interesting system design question is what breaks first if enrolment-week traffic and campus coverage grow 100x, and what changes give the highest headroom without prematurely splitting everything into microservices.</p>
+
+<h2 id="1-current-baseline-vs-100x-bottlenecks">1. Current baseline vs. 100x bottlenecks</h2>
+
+<p>Starting from actual runtime components rather than drawing Kubernetes boxes on a blank whiteboard makes the bottlenecks specific:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Layer</th>
+      <th style="text-align: left">Current production baseline</th>
+      <th style="text-align: left">100x enrolment-week target</th>
+      <th style="text-align: left">First bottleneck hit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Compute &amp; DB</td>
+      <td style="text-align: left">Single host: Nuxt SSR + FastAPI + PostgreSQL 17 (<code class="language-plaintext highlighter-rouge">2g</code> limit)</td>
+      <td style="text-align: left">5,000 to 10,000 peak QPS (search, <code class="language-plaintext highlighter-rouge">/units/compare</code>, landing feeds)</td>
+      <td style="text-align: left">Nuxt SSR CPU, PostgreSQL 2 GB RAM, and connection count exhaustion</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Search path</td>
+      <td style="text-align: left">Exact B-tree unit lookup + weighted <code class="language-plaintext highlighter-rouge">tsvector</code> GIN + <code class="language-plaintext highlighter-rouge">pg_trgm</code> (<code class="language-plaintext highlighter-rouge">title</code>, <code class="language-plaintext highlighter-rouge">search_zh</code>)</td>
+      <td style="text-align: left">Heavy Chinese/typo queries plus long-tail zero-result misses</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">GIN fastupdate</code> pending-list flushes and repeated DB hits on cache misses</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Crawling</td>
+      <td style="text-align: left">Sequential <code class="language-plaintext highlighter-rouge">Throttle</code> (<code class="language-plaintext highlighter-rouge">min_interval</code> 3.0s, jitter 1.5s, 600s backoff)</td>
+      <td style="text-align: left">All campuses, multiple years, ~100k official pages</td>
+      <td style="text-align: left">Crawling at 100x concurrency gets blocked by <code class="language-plaintext highlighter-rouge">monash.edu</code> (HTTP 403)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Writes</td>
+      <td style="text-align: left">Community posts, atomic counters, search metrics, auth rate limits</td>
+      <td style="text-align: left">Concurrent posting, votes, and search logging bursts</td>
+      <td style="text-align: left">Row lock contention and WAL pressure slowing co-located search reads</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="2-readwrite-separation-pgbouncer-and-write-consistency">2. Read/write separation, PgBouncer, and write consistency</h2>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/monash-hub-100x-scale-design-note/scale-100x-arch-en.webp" type="image/webp" />
+      <img src="/assets/posts/monash-hub-100x-scale-design-note/scale-100x-arch-en.png" width="1200" height="680" loading="lazy" alt="Architecture comparison between Monash Hub single-node Compose baseline and the 100x target topology with PgBouncer, read replicas, singleflight cache, and host-throttled crawler" />
+    </picture>
+  </div>
+  <figcaption>Baseline single-node stack vs. 100x design topology: PgBouncer transaction pooling, read replicas, cache stampede control, and fixed per-host crawler politeness.</figcaption>
+</figure>
+
+<p>Before adding replicas, putting <strong>PgBouncer in Transaction Pooling mode</strong> in front of PostgreSQL prevents horizontally scaled FastAPI workers (say 20 containers) from opening hundreds of idle backend processes that exhaust memory.</p>
+
+<p>Once read replicas are introduced, routing splits by freshness requirements:</p>
+
+<ul>
+  <li><strong>Read replicas handle 90%+ of traffic</strong>: unit lookups, Handbook comparisons (<code class="language-plaintext highlighter-rouge">/units/compare</code>), degree guides, and translated FAQs tolerating seconds or minutes of replication lag.</li>
+  <li><strong>Primary handles writes and a short Read-Your-Own-Writes window</strong>: authentication, token consumption, community posts, and immediate post-write reloads. After a user creates or edits a post, setting a 3 to 5 second <code class="language-plaintext highlighter-rouge">ryow_until</code> marker in the session cookie (or comparing replica replay progress against <code class="language-plaintext highlighter-rouge">pg_current_wal_lsn()</code>) routes that user’s own reads back to the primary briefly so new comments do not appear missing.</li>
+  <li><strong>Hot counter batching</strong>: Monash Hub already avoids read-modify-write races with atomic SQL increments. Under 100x concurrent voting on a single popular post, buffering <code class="language-plaintext highlighter-rouge">INCR</code> deltas in Redis and flushing <code class="language-plaintext highlighter-rouge">vote_count = vote_count + delta</code> every 5 seconds removes hot-row lock contention on the primary.</li>
+</ul>
+
+<h2 id="3-distributed-crawling-with-fixed-upstream-politeness">3. Distributed crawling with fixed upstream politeness</h2>
+
+<p>The most common mistake in a 100x scaling discussion is assuming 100x user traffic means 100x crawler concurrency. Upstream university websites (<code class="language-plaintext highlighter-rouge">monash.edu</code>) do not gain capacity when Monash Hub gains users, so politeness ceilings stay fixed.</p>
+
+<p>To keep data fresh across more pages within fixed per-host rate limits:</p>
+
+<ol>
+  <li><strong>Decouple scheduling from the API</strong>: move crawl jobs into a queue partitioned by <code class="language-plaintext highlighter-rouge">host</code> and ordered by <code class="language-plaintext highlighter-rouge">next_fetch_at</code> and priority (starting with PostgreSQL <code class="language-plaintext highlighter-rouge">SELECT ... FOR UPDATE SKIP LOCKED</code>, moving to Redis Streams if queue churn grows).</li>
+  <li><strong>Enforce global per-host token buckets</strong>: replace process-local <code class="language-plaintext highlighter-rouge">Throttle</code> locks with a Redis Lua leaky bucket or single-worker host sharding so no more than one polite stream (3.0s base interval plus jitter) hits any upstream domain at once.</li>
+  <li><strong>Spend crawl budget on pages that actually change</strong>: prioritize HTTP conditional requests (<code class="language-plaintext highlighter-rouge">ETag</code> / <code class="language-plaintext highlighter-rouge">Last-Modified</code> returning 304) and keep existing <code class="language-plaintext highlighter-rouge">content_hash</code> comparisons so unchanged HTML updates only <code class="language-plaintext highlighter-rouge">last_crawled</code>. Focus high-frequency refreshes on popular search queries and pre-semester units, while cold historical years are re-checked weekly.</li>
+  <li><strong>Fail closed on upstream redesigns</strong>: keep the last valid snapshot whenever a page fails, and add a batch circuit breaker that aborts publishing if more than 5% of pages in a crawl batch fail parsing.</li>
+</ol>
+
+<h2 id="4-search-index-trade-offs-stampede-control-and-degradation">4. Search index trade-offs, stampede control, and degradation</h2>
+
+<p>In <code class="language-plaintext highlighter-rouge">backend/app/models/handbook.py</code> and <code class="language-plaintext highlighter-rouge">backend/app/search/service.py</code>, search already follows a three-step path: exact B-tree unit code shortcut (<code class="language-plaintext highlighter-rouge">FIT2102</code>), weighted English <code class="language-plaintext highlighter-rouge">tsvector</code> GIN (<code class="language-plaintext highlighter-rouge">A</code> for code/title, <code class="language-plaintext highlighter-rouge">B</code> for areas of study, <code class="language-plaintext highlighter-rouge">D</code> for overview), and <code class="language-plaintext highlighter-rouge">pg_trgm</code> GIN indexes for substring and Chinese <code class="language-plaintext highlighter-rouge">search_zh</code> queries without installing third-party C tokenizers.</p>
+
+<p>At 100x scale, two PostgreSQL details matter most:</p>
+
+<ul>
+  <li><strong>Short terms and trigram selectivity</strong>: 1 to 2 character terms (<code class="language-plaintext highlighter-rouge">AI</code>, <code class="language-plaintext highlighter-rouge">CS</code>) or single Chinese characters cannot generate 3-grams and scan huge candidate sets unless filtered by exact lookup, synonym tables (<code class="language-plaintext highlighter-rouge">synonyms.py</code>), and minimum length guards.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">GIN fastupdate</code> latency spikes</strong>: deferred pending-list flushes during bulk handbook imports cause sudden P99 read spikes. Either set <code class="language-plaintext highlighter-rouge">fastupdate = off</code> on read-heavy handbook tables or explicitly run <code class="language-plaintext highlighter-rouge">SELECT gin_clean_pending_list(...)</code> right after each batch import.</li>
+  <li><strong>When to add Meilisearch or OpenSearch</strong>: only when Chinese/community entities pass hundreds of thousands of documents or multi-facet CPU pushes replica load past 70% and search P95 above 150 ms. Even then, keep PostgreSQL as the source of truth and read fallback.</li>
+</ul>
+
+<p>In front of PostgreSQL, three caching layers absorb enrolment peaks:</p>
+
+<ol>
+  <li><strong>Query normalization + negative caching</strong>: normalize whitespace, case, and Traditional/Simplified variants before building cache keys, and cache normalized zero-result queries for 30 to 60 seconds so bots or repeated typos cannot bypass the cache to hammer <code class="language-plaintext highlighter-rouge">pg_trgm</code>.</li>
+  <li><strong>Stampede protection (<code class="language-plaintext highlighter-rouge">singleflight</code> + SWR)</strong>: combine TTL jitter (for example <code class="language-plaintext highlighter-rouge">300s + random(0, 60s)</code>), in-process or Redis <code class="language-plaintext highlighter-rouge">singleflight</code> coalescing so only one cache miss hits the database per key, and Stale-While-Revalidate background refreshes.</li>
+  <li><strong>Two-tier graceful degradation</strong>: reuse Monash Hub’s existing static read-only snapshot pattern (<code class="language-plaintext highlighter-rouge">CN_READONLY_MODE</code>). Under severe load, Tier 1 disables community writes and long-tail fuzzy search while keeping exact B-tree/<code class="language-plaintext highlighter-rouge">tsvector</code> lookups and hot caches online; Tier 2 routes read-only unit pages, WAM calculators, and key dates directly to CDN-cached static JSON snapshots.</li>
+</ol>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-current-baseline-vs-100x-bottlenecks">1. Current baseline vs. 100x bottlenecks</a></li><li><a href="#2-readwrite-separation-pgbouncer-and-write-consistency">2. Read/write separation, PgBouncer, and write consistency</a></li><li><a href="#3-distributed-crawling-with-fixed-upstream-politeness">3. Distributed crawling with fixed upstream politeness</a></li><li><a href="#4-search-index-trade-offs-stampede-control-and-degradation">4. Search index trade-offs, stampede control, and degradation</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/14/hub-dual-flag-isolation-and-sync/">Decoupling security flags, whitelist sync, and full-width UI on Monash Hub's mainland node</a></li><li><a href="/2026/12/06/hub-ssr-dark-mode-design-check/">SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub</a></li><li><a href="/2026/12/06/hub-403-deferred-vs-failed/">Separating deferred pages from fetch failures after a 403 cleared the fee badges</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/13/nas-to-trilingual-static-catalog-pipeline/">
+      <span class="more-label">Previous · Web & Showcase</span>
+      <span class="more-title">Turning a Shared NAS Folder into a Trilingual Static Catalog with Source-Checked Specs</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/">
+      <span class="more-label">Next · Infra & GPU Ops</span>
+      <span class="more-title">Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>单卡 20 GB 显存工作站跑 15+ 团队服务：显存争抢、隧道边界与 Nginx 路由排坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="单卡 20 GB 显存工作站跑 15+ 团队服务：显存争抢、隧道边界与 Nginx 路由排坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="单卡 20 GB 显存工作站跑起十余个团队服务后的治理笔记：不打断在线推理安全调优显存释放、三层公网/内网/VPN 安全边界划分，以及 Nginx 子路径迁移时的 ^~ 优先级坑。" />
+<meta property="og:description" content="单卡 20 GB 显存工作站跑起十余个团队服务后的治理笔记：不打断在线推理安全调优显存释放、三层公网/内网/VPN 安全边界划分，以及 Nginx 子路径迁移时的 ^~ 优先级坑。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/single-gpu-workstation-governance-and-tunnel-boundaries-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T23:15:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/single-gpu-workstation-governance-and-tunnel-boundaries-zh.png" />
+<meta property="twitter:title" content="单卡 20 GB 显存工作站跑 15+ 团队服务：显存争抢、隧道边界与 Nginx 路由排坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T23:15:00+08:00","datePublished":"2026-12-13T23:15:00+08:00","description":"单卡 20 GB 显存工作站跑起十余个团队服务后的治理笔记：不打断在线推理安全调优显存释放、三层公网/内网/VPN 安全边界划分，以及 Nginx 子路径迁移时的 ^~ 优先级坑。","headline":"单卡 20 GB 显存工作站跑 15+ 团队服务：显存争抢、隧道边界与 Nginx 路由排坑","image":"https://sxwen.com/assets/og/single-gpu-workstation-governance-and-tunnel-boundaries-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Infra & GPU Ops</span>
+    </p>
+    <h1 class="display post-title">单卡 20 GB 显存工作站跑 15+ 团队服务：<wbr>显存争抢、<wbr>隧道边界与 Nginx 路由排坑</h1><p class="lede">单卡 20 GB 显存工作站跑起十余个团队服务后的治理笔记：<wbr>不打断在线推理安全调优显存释放、<wbr>三层公网/内网/VPN 安全边界划分，<wbr>以及 Nginx 子路径迁移时的 ^~ 优先级坑。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T23:15:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 7 分钟</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/">English</a>
+        <a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">3</span></summary>
+    <ol><li><a href="#1-释放显存前先看-gpu-利用率别强杀在跑的任务">1. 释放显存前先看 GPU 利用率，别强杀在跑的任务</a></li><li><a href="#2-三层访问边界谁走公网隧道谁死锁内网">2. 三层访问边界：谁走公网隧道，谁死锁内网</a></li><li><a href="#3-根路径迁往-p-时的-nginx--优先级坑">3. 根路径迁往 /p/.../ 时的 Nginx ^~ 优先级坑</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的主机地址、域名、目录名、产品型号与场景名称均已做泛化脱敏处理，不涉及具体企业、客户或内部业务数据。</p>
+</blockquote>
+
+<p>上一篇 <a href="/2026/12/05/shared-gpu-isolated-stack-zh/">共享 20 GB 显存主机隔离记</a> 写过如何在同一台工作站上把个人大模型跑进独立端口。后来这台机器（内网 <code class="language-plaintext highlighter-rouge">192.168.x.x</code>，WireGuard VPN <code class="language-plaintext highlighter-rouge">10.x.0.1</code>）陆续叠了超过 15 个团队服务：报价 ERP、CRM、密码库、PDF 工具箱、NAS 全文搜索、宣传图工坊、媒体库、工作流引擎、3D 展示网关和 CAD 算量工具。</p>
+
+<p>跑顺以后做了一次全机盘点，集中遇到三个很实际的运维问题：显存被占满、团队抱怨记不住端口和自签证书、以及 Nginx 迁路径时的路由优先级冲突。</p>
+
+<h2 id="1-释放显存前先看-gpu-利用率别强杀在跑的任务">1. 释放显存前先看 GPU 利用率，别强杀在跑的任务</h2>
+
+<p>宣传图工坊在调度 ComfyUI 出图前会检查 <code class="language-plaintext highlighter-rouge">nvidia-smi</code>，空闲显存低于 <code class="language-plaintext highlighter-rouge">8000 MiB</code> 就一直排队。盘点时发现显存占到了 <code class="language-plaintext highlighter-rouge">19,700 MiB / 20,475 MiB</code>，大头是个人隔离实例 <code class="language-plaintext highlighter-rouge">ollama-personal</code>（<code class="language-plaintext highlighter-rouge">127.0.0.1:11435</code>）里常驻的 26B 模型。</p>
+
+<p>动手前先确认一眼实时负载，幸好没直接重启服务：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>utilization.gpu,memory.used,memory.total <span class="nt">--format</span><span class="o">=</span>csv,noheader
+<span class="c"># 92 %, 19700 MiB, 20475 MiB</span>
+</code></pre></div></div>
+
+<p>GPU 算力利用率持续保持在 89% 到 98%，<code class="language-plaintext highlighter-rouge">/api/ps</code> 里的 <code class="language-plaintext highlighter-rouge">expires_at</code> 也在不断后推，说明个人后台正在跑离线批量推理。稳妥的做法是：</p>
+
+<ol>
+  <li>先把用户级 systemd 单元里的 <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE</code> 从 <code class="language-plaintext highlighter-rouge">5m</code> 改成 <code class="language-plaintext highlighter-rouge">2m</code>，只跑 <code class="language-plaintext highlighter-rouge">systemctl --user daemon-reload</code> 不重启进程，让当前推理跑完闲置两分钟后自动释放显存。</li>
+  <li>夜间批处理脚本继续套 <code class="language-plaintext highlighter-rouge">flock /tmp/gpu_job.lock</code> 防止和渲染抢卡，同时清理掉历史遗留处于 <code class="language-plaintext highlighter-rouge">failed</code> 状态的瞬态单元（<code class="language-plaintext highlighter-rouge">systemctl --user reset-failed</code>），保持状态监控干净。</li>
+</ol>
+
+<h2 id="2-三层访问边界谁走公网隧道谁死锁内网">2. 三层访问边界：谁走公网隧道，谁死锁内网</h2>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-zh.webp" type="image/webp" />
+      <img src="/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-zh.png" width="1200" height="680" loading="lazy" alt="单台 20 GB 显卡主机 15+ 服务的三层网络边界图：公网展示、强鉴权团队应用、纯内网与 VPN 隔离，以及显存释放与 Nginx ^~ 优先级修复" />
+    </picture>
+  </div>
+  <figcaption>15+ 服务按鉴权能力划分的三层访问边界，以及后台推理显存自动释放与 Nginx <code>^~</code> 路由修复。</figcaption>
+</figure>
+
+<p>同事日常最头疼两件事：要记十几个端口号，以及在手机上用密码库之前还得先手工安装内网自签根证书。但如果为了省事把服务全挂到 Cloudflare Tunnel 上，那些本身不带登录鉴权的工具就相当于在公网裸奔。</p>
+
+<p>按鉴权能力拆成三层最省心：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">层级</th>
+      <th style="text-align: left">访问通道</th>
+      <th style="text-align: left">代表服务</th>
+      <th style="text-align: left">原因</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">对外展示层</td>
+      <td style="text-align: left">Cloudflare Tunnel 公网直开</td>
+      <td style="text-align: left">3D 展示大厅、产品资料中心、在线体验页</td>
+      <td style="text-align: left">给客户看和印刷二维码，天然公开</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">团队强鉴权层</td>
+      <td style="text-align: left">Cloudflare Tunnel + 应用登录</td>
+      <td style="text-align: left">ERP、CRM、密码库等</td>
+      <td style="text-align: left">自带账号密码验证，顺便直接用边缘正规 HTTPS 证书，彻底省掉自签根证书安装步骤</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">纯内网 / VPN 层</td>
+      <td style="text-align: left">仅限 <code class="language-plaintext highlighter-rouge">192.168.x.x</code> 或 <code class="language-plaintext highlighter-rouge">10.x.0.1</code></td>
+      <td style="text-align: left">Samba NAS、NAS 改密门户、全文搜索、draw.io、生图工坊、CAD 算量、监控看板</td>
+      <td style="text-align: left">无登录鉴权或偏大文件本地 IO，绝不暴露到公网</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>重构门户页面时还发现一个隐藏坑：原来的门户 HTML 直接拿 <code class="language-plaintext highlighter-rouge">location.hostname + ":" + port</code> 拼接所有卡片链接。这在内网 IP 访问时没问题，一旦门户本身换成 HTTPS 域名打开，内网卡片就会拼出错误的 <code class="language-plaintext highlighter-rouge">https://work.example.com:8097</code>。正确的写法是公网卡片写死子域名，纯内网卡片显式支持在内网 IP 和 VPN IP 之间一键切换。</p>
+
+<h2 id="3-根路径迁往-p-时的-nginx--优先级坑">3. 根路径迁往 <code class="language-plaintext highlighter-rouge">/p/.../</code> 时的 Nginx <code class="language-plaintext highlighter-rouge">^~</code> 优先级坑</h2>
+
+<p>展示网关最初把一套老 3D 场景（<strong>场景 A</strong>）直接挂在根路径 <code class="language-plaintext highlighter-rouge">/</code>，其余新场景用通用正则动态挂载：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)$</span> <span class="p">{</span> <span class="kn">return</span> <span class="mi">301</span> <span class="n">/p/</span><span class="nv">$1</span><span class="n">/</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)/$</span> <span class="p">{</span> <span class="kn">rewrite</span> <span class="s">^/p/([a-z0-9_-]+)/</span>$ <span class="n">/p/</span><span class="nv">$1</span><span class="n">/index.html</span> <span class="s">last</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)/assets/(.+)$</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/projects/</span><span class="nv">$1</span><span class="n">/site/assets/</span><span class="nv">$2</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)/(.+)$</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/projects/</span><span class="nv">$1</span><span class="n">/site/</span><span class="nv">$2</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>这次把 <code class="language-plaintext highlighter-rouge">/</code> 让出来做统一展示总门户，要把 <strong>场景 A</strong> 迁到 <code class="language-plaintext highlighter-rouge">/p/scene-a/</code>。因为场景 A 的静态目录独立在项目根目录之外，如果只写普通的 <code class="language-plaintext highlighter-rouge">location /p/scene-a/</code>，Nginx 在匹配阶段会被后面的正则 <code class="language-plaintext highlighter-rouge">location ~ ^/p/([a-z0-9_-]+)/(.+)$</code> 截胡，去 <code class="language-plaintext highlighter-rouge">projects/scene-a/site/</code> 找文件结果返回 <code class="language-plaintext highlighter-rouge">404</code>。</p>
+
+<p>在迁入路径前面加上 <code class="language-plaintext highlighter-rouge">^~</code> 阻止正则抢占就解决了：</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="p">=</span> <span class="n">/p/scene-a</span> <span class="p">{</span> <span class="kn">return</span> <span class="mi">301</span> <span class="n">/p/scene-a/</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="s">^~</span> <span class="n">/p/scene-a/assets/</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/scene_a/assets/</span><span class="p">;</span> <span class="kn">expires</span> <span class="s">7d</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="s">^~</span> <span class="n">/p/scene-a/</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/scene_a/</span><span class="p">;</span> <span class="kn">index</span> <span class="s">index.html</span><span class="p">;</span> <span class="kn">try_files</span> <span class="nv">$uri</span> <span class="nv">$uri</span><span class="n">/</span> <span class="p">=</span><span class="mi">404</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>重启容器并重生成对应的单场景二维码后，<code class="language-plaintext highlighter-rouge">/</code> 总门户、<code class="language-plaintext highlighter-rouge">/p/scene-a/</code> 以及原有的通用 <code class="language-plaintext highlighter-rouge">/p/&lt;slug&gt;/</code> 动态目录全部互不干扰。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-释放显存前先看-gpu-利用率别强杀在跑的任务">1. 释放显存前先看 GPU 利用率，别强杀在跑的任务</a></li><li><a href="#2-三层访问边界谁走公网隧道谁死锁内网">2. 三层访问边界：谁走公网隧道，谁死锁内网</a></li><li><a href="#3-根路径迁往-p-时的-nginx--优先级坑">3. 根路径迁往 /p/.../ 时的 Nginx ^~ 优先级坑</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/">20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工</a></li><li><a href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/">一条 nftables meta skuid 规则，如何悄悄弄断了 Linux 服务器的 IPv6</a></li><li><a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/">把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/13/monash-hub-100x-scale-design-note-zh/">
+      <span class="more-label">上一篇 · Monash Hub</span>
+      <span class="more-title">Monash Hub 100 倍规模扩展推演：读写分离、礼貌爬虫与检索降级</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/frameworkless-multi-site-static-navigation-zh/">
+      <span class="more-label">下一篇 · Web & Showcase</span>
+      <span class="more-title">无框架整合多个静态展示站：统一顶栏、跨站三语同步与 ?solo=1 单客模式</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="把 41 张跨隧道加载的 9.7 MB 产品图压缩成 1.1 MB 本地 WebP，并将桌面端与移动端巡检发现的四类 UI、数据与 SEO 问题沉淀成 Playwright CI 硬门禁。" />
+<meta property="og:description" content="把 41 张跨隧道加载的 9.7 MB 产品图压缩成 1.1 MB 本地 WebP，并将桌面端与移动端巡检发现的四类 UI、数据与 SEO 问题沉淀成 Playwright CI 硬门禁。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/playwright-visual-regression-and-local-webp-covers-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-14T21:35:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/playwright-visual-regression-and-local-webp-covers-zh.png" />
+<meta property="twitter:title" content="从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-14T21:35:00+08:00","datePublished":"2026-12-14T21:35:00+08:00","description":"把 41 张跨隧道加载的 9.7 MB 产品图压缩成 1.1 MB 本地 WebP，并将桌面端与移动端巡检发现的四类 UI、数据与 SEO 问题沉淀成 Playwright CI 硬门禁。","headline":"从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI","image":"https://sxwen.com/assets/og/playwright-visual-regression-and-local-webp-covers-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/14/playwright-visual-regression-and-local-webp-covers/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Web & Showcase</span>
+    </p>
+    <h1 class="display post-title">从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：<wbr>用 Playwright 把视觉巡检写进 CI</h1><p class="lede">把 41 张跨隧道加载的 9.7 MB 产品图压缩成 1.1 MB 本地 WebP，<wbr>并将桌面端与移动端巡检发现的四类 UI、<wbr>数据与 SEO 问题沉淀成 Playwright CI 硬门禁。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-14T21:35:00+08:00">14 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/">English</a>
+        <a href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">3</span></summary>
+    <ol><li><a href="#1-从-97-mb-跨隧道-jpeg-到-11-mb-本地-webp">1. 从 9.7 MB 跨隧道 JPEG 到 1.1 MB 本地 WebP</a></li><li><a href="#2-桌面与移动端实测揪出的三类问题">2. 桌面与移动端实测揪出的三类问题</a></li><li><a href="#3-把肉眼巡检变成-github-actions-的-playwright-硬门禁">3. 把肉眼巡检变成 GitHub Actions 的 Playwright 硬门禁</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的主机地址、域名、目录名、产品型号与场景名称均已做泛化脱敏处理，不涉及具体企业、客户或内部业务数据。</p>
+</blockquote>
+
+<p>单元测试和 <code class="language-plaintext highlighter-rouge">next build</code> 全绿只能证明 TypeScript 类型和静态页面编译没有语法错误，却看不出产品封面图是不是跨网超时、中文导航栏在笔记本宽度下有没有折成两行、或者手机端底部的浮动按钮是不是撞在了一起。</p>
+
+<p>三语官网第一版上线预览容器后，用无头浏览器分别在桌面端（<code class="language-plaintext highlighter-rouge">1440x900</code>）和移动端（<code class="language-plaintext highlighter-rouge">390x844</code>）跑了一遍实景巡检，当场抓出四处只看代码很难发现的真实体验问题。</p>
+
+<h2 id="1-从-97-mb-跨隧道-jpeg-到-11-mb-本地-webp">1. 从 9.7 MB 跨隧道 JPEG 到 1.1 MB 本地 WebP</h2>
+
+<p>第一版产品卡片的封面图直接指向另一个展示子域名的 <code class="language-plaintext highlighter-rouge">cover.jpg</code>。真实渲染立刻暴露出两个问题：</p>
+
+<ol>
+  <li>产品中心一页拉起几十张几百 KB 的原图，跨隧道并发加载容易卡顿，加载期间甚至直接露出原生破图图标。</li>
+  <li>55 个产品和资料条目里有 14 个原本就没有封面图，浏览器直接刷出 14 个 404 请求。</li>
+</ol>
+
+<p>与其继续跨子域名拉原图，不如用 Pillow 在打包前把现有的 41 张封面统一缩放到 <code class="language-plaintext highlighter-rouge">800x600</code> 以内并转成 <code class="language-plaintext highlighter-rouge">quality=82</code> 的 WebP 放进 <code class="language-plaintext highlighter-rouge">public/products/&lt;slug&gt;.webp</code>，总体积从 <code class="language-plaintext highlighter-rouge">9.7 MB</code> 直接压到 <code class="language-plaintext highlighter-rouge">1.1 MB</code>。同时让同步脚本 <code class="language-plaintext highlighter-rouge">scripts/sync-catalog.mjs</code> 检查本地文件是否存在：有图的写入 <code class="language-plaintext highlighter-rouge">/products/&lt;slug&gt;.webp</code>，没图的 14 项置为空字符串 <code class="language-plaintext highlighter-rouge">""</code> 彻底消除 404。前端再抽一个统一的 <code class="language-plaintext highlighter-rouge">ProductCover</code> 组件，在地址为空或加载异常时渲染带分类标签和标题的深海蓝渐变卡片，从首页、网格、对比抽屉到详情页彻底告别破图。</p>
+
+<h2 id="2-桌面与移动端实测揪出的三类问题">2. 桌面与移动端实测揪出的三类问题</h2>
+
+<p>巡检脚本逐页核对 <code class="language-plaintext highlighter-rouge">en</code>、<code class="language-plaintext highlighter-rouge">zh</code>、<code class="language-plaintext highlighter-rouge">ms</code> 三语 DOM 盒模型后，又挖出三处细节缺陷：</p>
+
+<ul>
+  <li><strong>桌面端 <code class="language-plaintext highlighter-rouge">1440px</code> 顶栏折行</strong>：导航项加上 <code class="language-plaintext highlighter-rouge">3D Hub</code>、动效开关、语言切换和咨询按钮后，中英文菜单在 <code class="language-plaintext highlighter-rouge">1440px</code> 下被挤成两行。给所有导航按钮加上 <code class="language-plaintext highlighter-rouge">whitespace-nowrap shrink-0</code>、收紧 <code class="language-plaintext highlighter-rouge">lg</code> 间距并在 <code class="language-plaintext highlighter-rouge">2xl</code> 以下隐藏辅助按钮文字（保留图标与无障碍提示），三语顶栏重新保持单行齐平。</li>
+  <li><strong>手机端浮动条重叠与页脚遮挡</strong>：在 <code class="language-plaintext highlighter-rouge">390x844</code> 屏幕上，勾选两款产品对比时，左下角的对比胶囊（<code class="language-plaintext highlighter-rouge">bottom-16 left-4</code>）正好被右下角的 AI 助手按钮盖住；滑到最底部时固定快捷栏还会挡住版权声明。把页脚底部留白拉大到 <code class="language-plaintext highlighter-rouge">pb-28 md:pb-0</code>，并把移动端对比胶囊错层挪到 <code class="language-plaintext highlighter-rouge">bottom-32 left-4</code> 后彻底互不干扰。</li>
+  <li><strong>产品重名与按钮中英文混杂</strong>：对照渲染结果发现有两个型号因为早期沿用了同一份规格模板而显示完全相同的标题，另一款大屏型号少拼了一个字母，详情页 3D 体验按钮在英文路径下也残留了中文标签。这些都没有去手工改 JSON，而是全部写进 <code class="language-plaintext highlighter-rouge">sync-catalog.mjs</code> 的自动去重与三语映射逻辑，并用 Vitest 单测锁死（校验 55 个展示名称唯一且所有 <code class="language-plaintext highlighter-rouge">coverUrl</code> 存在）。</li>
+</ul>
+
+<h2 id="3-把肉眼巡检变成-github-actions-的-playwright-硬门禁">3. 把肉眼巡检变成 GitHub Actions 的 Playwright 硬门禁</h2>
+
+<p>问题修完不能只靠记忆防回归，于是把巡检规则直接写成 Playwright 端到端测试套件（<code class="language-plaintext highlighter-rouge">e2e/smoke.spec.ts</code>），作为独立 <code class="language-plaintext highlighter-rouge">e2e</code> 任务接入 GitHub Actions CI。每次提 PR 都会在真实 Chromium 里拉起编译后的生产服务做五项检查：</p>
+
+<ol>
+  <li><strong>无 <code class="language-plaintext highlighter-rouge">noindex</code> 与顶栏单行</strong>：遍历 <code class="language-plaintext highlighter-rouge">/en</code>、<code class="language-plaintext highlighter-rouge">/zh</code>、<code class="language-plaintext highlighter-rouge">/ms</code>，断言页面不存在 <code class="language-plaintext highlighter-rouge">meta[content*="noindex"]</code>，并逐个测量顶部导航链接 <code class="language-plaintext highlighter-rouge">boundingBox().height &lt;= 44</code>。</li>
+  <li><strong>零破图与对比抽屉</strong>：打开产品中心确认 55 张卡片里不存在 <code class="language-plaintext highlighter-rouge">img.complete &amp;&amp; img.naturalWidth === 0</code>，实测关键词搜索筛选与两款产品对比弹窗。</li>
+  <li><strong>按钮文案语言隔离</strong>：打开旗舰产品英文详情页，确认 3D 演示入口显示规范英文且不含中文残留。</li>
+  <li><strong>咨询表单与助手闭环</strong>：在联系页真实提交一条带临时 SQLite 路径的咨询，校验返回的 <code class="language-plaintext highlighter-rouge">REQ-YYYYMMDD-XXXX</code> 编号格式，并触发智能助手问答。</li>
+  <li><strong>SEO 端点精确定位</strong>：校验 <code class="language-plaintext highlighter-rouge">/robots.txt</code> 与 <code class="language-plaintext highlighter-rouge">/sitemap.xml</code>（超过 200 条链接），并用行锚定正则 <code class="language-plaintext highlighter-rouge">/^Disallow:\s*\/\s*$/m</code> 区分 <code class="language-plaintext highlighter-rouge">Disallow: /api/</code> 与全站屏蔽 <code class="language-plaintext highlighter-rouge">Disallow: /</code>，防止误放或误杀。</li>
+</ol>
+
+<p>把浏览器实测的布局尺寸、图片加载状态和响应头约束全部编码进 CI 之后，每次发版前不需要再靠人工逐页点检，就能确保视觉、内容与 SEO 不发生悄无声息的退化。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-从-97-mb-跨隧道-jpeg-到-11-mb-本地-webp">1. 从 9.7 MB 跨隧道 JPEG 到 1.1 MB 本地 WebP</a></li><li><a href="#2-桌面与移动端实测揪出的三类问题">2. 桌面与移动端实测揪出的三类问题</a></li><li><a href="#3-把肉眼巡检变成-github-actions-的-playwright-硬门禁">3. 把肉眼巡检变成 GitHub Actions 的 Playwright 硬门禁</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/">从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</a></li><li><a href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/">用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网</a></li><li><a href="/2026/12/13/frameworkless-multi-site-static-navigation-zh/">无框架整合多个静态展示站：统一顶栏、跨站三语同步与 ?solo=1 单客模式</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/14/hub-dual-flag-isolation-and-sync-zh/">
+      <span class="more-label">上一篇 · Monash Hub</span>
+      <span class="more-title">同一套代码跑双端：只读隔离解耦、白名单同步与全宽排版实践</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/">
+      <span class="more-label">下一篇 · Q&A bot</span>
+      <span class="more-title">问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

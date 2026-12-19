@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Lessons from sharing a single 20 GB VRAM workstation across 15+ team services: handling GPU contention without killing active inference, separating Tunnel vs VPN boundaries, and Nginx sub-path routing precedence." />
+<meta property="og:description" content="Lessons from sharing a single 20 GB VRAM workstation across 15+ team services: handling GPU contention without killing active inference, separating Tunnel vs VPN boundaries, and Nginx sub-path routing precedence." />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/single-gpu-workstation-governance-and-tunnel-boundaries.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T23:15:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/single-gpu-workstation-governance-and-tunnel-boundaries.png" />
+<meta property="twitter:title" content="Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T23:15:00+08:00","datePublished":"2026-12-13T23:15:00+08:00","description":"Lessons from sharing a single 20 GB VRAM workstation across 15+ team services: handling GPU contention without killing active inference, separating Tunnel vs VPN boundaries, and Nginx sub-path routing precedence.","headline":"Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing","image":"https://sxwen.com/assets/og/single-gpu-workstation-governance-and-tunnel-boundaries.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Infra & GPU Ops</span>
+    </p>
+    <h1 class="display post-title">Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing</h1><p class="lede">Lessons from sharing a single 20 GB VRAM workstation across 15+ team services: handling GPU contention without killing active inference, separating Tunnel vs VPN boundaries, and Nginx sub-path routing precedence.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T23:15:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>4 min read</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">3</span></summary>
+    <ol><li><a href="#1-checking-gpu-utilization-before-releasing-vram">1. Checking GPU utilization before releasing VRAM</a></li><li><a href="#2-three-tier-network-boundaries-instead-of-exposing-everything">2. Three-tier network boundaries instead of exposing everything</a></li><li><a href="#3-nginx--precedence-when-migrating-a-root-app-to-p">3. Nginx ^~ precedence when migrating a root app to /p/.../</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <blockquote>
+  <p><strong>Anonymization note</strong>: Hostnames, internal addresses, directory names, product models, and scene labels in this post are anonymized; no specific organization, client, or proprietary asset is disclosed.</p>
+</blockquote>
+
+<p>Earlier I documented how to isolate a second personal LLM instance on a shared 20 GB VRAM Linux workstation in <a href="/2026/12/05/shared-gpu-isolated-stack/">the isolated GPU stack post</a>. Since then, the same host (<code class="language-plaintext highlighter-rouge">192.168.x.x</code> on LAN, <code class="language-plaintext highlighter-rouge">10.x.0.1</code> over WireGuard) accumulated more than 15 team services: an ERP app, CRM, password vault, PDF toolkit, full-text NAS search, promo image generator, media server, workflow automation, 3D showcase gateway, and CAD estimator.</p>
+
+<p>Running everything on one box worked well until daily usage exposed three practical friction points: GPU starvation, messy LAN port access, and Nginx sub-path collisions.</p>
+
+<h2 id="1-checking-gpu-utilization-before-releasing-vram">1. Checking GPU utilization before releasing VRAM</h2>
+
+<p>The image studio service checks <code class="language-plaintext highlighter-rouge">nvidia-smi</code> before starting a ComfyUI job and holds requests in queue unless at least <code class="language-plaintext highlighter-rouge">8000 MiB</code> of VRAM is free. During a server audit, <code class="language-plaintext highlighter-rouge">nvidia-smi</code> showed <code class="language-plaintext highlighter-rouge">19,700 MiB / 20,475 MiB</code> used because the isolated <code class="language-plaintext highlighter-rouge">ollama-personal</code> daemon (<code class="language-plaintext highlighter-rouge">127.0.0.1:11435</code>) was holding a 26B model in memory.</p>
+
+<p>Instead of blindly restarting the daemon or forcing a model unload, checking live activity first saved an active job:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>utilization.gpu,memory.used,memory.total <span class="nt">--format</span><span class="o">=</span>csv,noheader
+<span class="c"># 92 %, 19700 MiB, 20475 MiB</span>
+</code></pre></div></div>
+
+<p>GPU compute utilization sat between 89% and 98% continuously with a moving <code class="language-plaintext highlighter-rouge">expires_at</code> timestamp in <code class="language-plaintext highlighter-rouge">/api/ps</code>, meaning an offline inference batch was actively running. The safe fix was twofold:</p>
+
+<ol>
+  <li>Shorten <code class="language-plaintext highlighter-rouge">OLLAMA_KEEP_ALIVE</code> from <code class="language-plaintext highlighter-rouge">5m</code> to <code class="language-plaintext highlighter-rouge">2m</code> in the user-level systemd unit and run <code class="language-plaintext highlighter-rouge">systemctl --user daemon-reload</code> without restarting the running process, so VRAM automatically drains two minutes after the active batch finishes.</li>
+  <li>Keep <code class="language-plaintext highlighter-rouge">flock /tmp/gpu_job.lock</code> around scheduled batch scripts and clear stale failed transient units (<code class="language-plaintext highlighter-rouge">systemctl --user reset-failed</code>) so monitoring dashboards report real failures cleanly.</li>
+</ol>
+
+<h2 id="2-three-tier-network-boundaries-instead-of-exposing-everything">2. Three-tier network boundaries instead of exposing everything</h2>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-en.webp" type="image/webp" />
+      <img src="/assets/posts/single-gpu-workstation-governance-and-tunnel-boundaries/three-tier-boundaries-en.png" width="1200" height="680" loading="lazy" alt="Diagram of three-tier network boundaries (public showcase, authenticated team apps over Cloudflare Tunnel, and LAN/WireGuard-only internal tools), plus VRAM keep-alive tuning and Nginx ^~ precedence" />
+    </picture>
+  </div>
+  <figcaption>Three-tier network boundary across 15+ team services on one 20 GB GPU host, alongside VRAM keep-alive draining and Nginx <code>^~</code> routing.</figcaption>
+</figure>
+
+<p>Team members disliked memorizing a dozen port numbers (<code class="language-plaintext highlighter-rouge">:8088</code>, <code class="language-plaintext highlighter-rouge">:8090</code>, <code class="language-plaintext highlighter-rouge">:8094</code>, <code class="language-plaintext highlighter-rouge">:8097</code>, <code class="language-plaintext highlighter-rouge">:8444</code>) and installing a self-signed Root CA just to open the password vault on mobile devices. At the same time, exposing internal tools blindly onto the internet is unsafe when half of them have no built-in login.</p>
+
+<p>Splitting services into three tiers keeps the boundary simple:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Tier</th>
+      <th style="text-align: left">Exposure</th>
+      <th style="text-align: left">Examples</th>
+      <th style="text-align: left">Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Public showcase</td>
+      <td style="text-align: left">Cloudflare Tunnel, no auth</td>
+      <td style="text-align: left">3D hub, product catalog, online product trial</td>
+      <td style="text-align: left">Shared directly with clients and mobile QR scans</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Authenticated team apps</td>
+      <td style="text-align: left">Cloudflare Tunnel + app login</td>
+      <td style="text-align: left">ERP, CRM, password vault, optional PDF/AI tools</td>
+      <td style="text-align: left">Built-in auth + free edge TLS removes self-signed Root CA friction</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">LAN / WireGuard only</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">192.168.x.x</code> / <code class="language-plaintext highlighter-rouge">10.x.0.1</code></td>
+      <td style="text-align: left">Samba NAS, NAS password portal, full-text search, draw.io, image studio, CAD estimator, status page</td>
+      <td style="text-align: left">No login gate or high local I/O; never expose to the public internet</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>One subtle trap appeared in the internal portal HTML: its link builder used <code class="language-plaintext highlighter-rouge">location.hostname + ":" + port</code>. That works when opened via LAN IP or VPN IP, yet the moment a portal sits behind an HTTPS domain (<code class="language-plaintext highlighter-rouge">work.example.com</code>), every internal card breaks by generating <code class="language-plaintext highlighter-rouge">https://work.example.com:8097</code>. Any unified portal bridging public subdomains and LAN-only tools needs explicit host awareness (HTTPS domain links for Tier 1 and Tier 2, LAN/VPN toggleable IP links for Tier 3).</p>
+
+<h2 id="3-nginx--precedence-when-migrating-a-root-app-to-p">3. Nginx <code class="language-plaintext highlighter-rouge">^~</code> precedence when migrating a root app to <code class="language-plaintext highlighter-rouge">/p/.../</code></h2>
+
+<p>Originally, the 3D showcase gateway served one legacy scene (<strong>Scene A</strong>) directly at <code class="language-plaintext highlighter-rouge">/</code> while mounting newer projects dynamically via regex:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)$</span> <span class="p">{</span> <span class="kn">return</span> <span class="mi">301</span> <span class="n">/p/</span><span class="nv">$1</span><span class="n">/</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)/$</span> <span class="p">{</span> <span class="kn">rewrite</span> <span class="s">^/p/([a-z0-9_-]+)/</span>$ <span class="n">/p/</span><span class="nv">$1</span><span class="n">/index.html</span> <span class="s">last</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)/assets/(.+)$</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/projects/</span><span class="nv">$1</span><span class="n">/site/assets/</span><span class="nv">$2</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="p">~</span> <span class="sr">^/p/([a-z0-9_-]+)/(.+)$</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/projects/</span><span class="nv">$1</span><span class="n">/site/</span><span class="nv">$2</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>When <code class="language-plaintext highlighter-rouge">/</code> became a unified showcase landing page and <strong>Scene A</strong> moved to <code class="language-plaintext highlighter-rouge">/p/scene-a/</code>, a plain prefix block like <code class="language-plaintext highlighter-rouge">location /p/scene-a/</code> would lose to the regex block <code class="language-plaintext highlighter-rouge">location ~ ^/p/([a-z0-9_-]+)/(.+)$</code> and return <code class="language-plaintext highlighter-rouge">404</code> because Nginx evaluates regex locations after plain prefixes unless <code class="language-plaintext highlighter-rouge">^~</code> is set. Adding <code class="language-plaintext highlighter-rouge">^~</code> stops regex matching on that prefix:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="p">=</span> <span class="n">/p/scene-a</span> <span class="p">{</span> <span class="kn">return</span> <span class="mi">301</span> <span class="n">/p/scene-a/</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="s">^~</span> <span class="n">/p/scene-a/assets/</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/scene_a/assets/</span><span class="p">;</span> <span class="kn">expires</span> <span class="s">7d</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">location</span> <span class="s">^~</span> <span class="n">/p/scene-a/</span> <span class="p">{</span> <span class="kn">alias</span> <span class="n">/usr/share/nginx/scene_a/</span><span class="p">;</span> <span class="kn">index</span> <span class="s">index.html</span><span class="p">;</span> <span class="kn">try_files</span> <span class="nv">$uri</span> <span class="nv">$uri</span><span class="n">/</span> <span class="p">=</span><span class="mi">404</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>After reloading the container and regenerating the QR cards for the moved path, both <code class="language-plaintext highlighter-rouge">/</code> and <code class="language-plaintext highlighter-rouge">/p/scene-a/</code> served cleanly without touching the generic <code class="language-plaintext highlighter-rouge">/p/&lt;slug&gt;/</code> auto-mount pipeline.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-checking-gpu-utilization-before-releasing-vram">1. Checking GPU utilization before releasing VRAM</a></li><li><a href="#2-three-tier-network-boundaries-instead-of-exposing-everything">2. Three-tier network boundaries instead of exposing everything</a></li><li><a href="#3-nginx--precedence-when-migrating-a-root-app-to-p">3. Nginx ^~ precedence when migrating a root app to /p/.../</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/">Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU</a></li><li><a href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp/">How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server</a></li><li><a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/">Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/13/monash-hub-100x-scale-design-note/">
+      <span class="more-label">Previous · Monash Hub</span>
+      <span class="more-title">Scaling Monash Hub 100x: a capacity and architecture design note</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/frameworkless-multi-site-static-navigation/">
+      <span class="more-label">Next · Web & Showcase</span>
+      <span class="more-title">Connecting Multiple Static Showcase Sites Without a Framework: Unified Nav, Cross-Site i18n, and Solo Mode</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

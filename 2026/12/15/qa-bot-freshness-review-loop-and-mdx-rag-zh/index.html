@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="复盘校园问答机器人防过期改造：修复明细表误报覆盖、消除译文重跑噪声并接入单入口人工审核，发布 quotegate 0.2.0 回流生产，以及用同一套 Starlight MDX 文档直接驱动微信 RAG。" />
+<meta property="og:description" content="复盘校园问答机器人防过期改造：修复明细表误报覆盖、消除译文重跑噪声并接入单入口人工审核，发布 quotegate 0.2.0 回流生产，以及用同一套 Starlight MDX 文档直接驱动微信 RAG。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/qa-bot-freshness-review-loop-and-mdx-rag-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T00:45:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/qa-bot-freshness-review-loop-and-mdx-rag-zh.png" />
+<meta property="twitter:title" content="问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-15T00:45:00+08:00","datePublished":"2026-12-15T00:45:00+08:00","description":"复盘校园问答机器人防过期改造：修复明细表误报覆盖、消除译文重跑噪声并接入单入口人工审核，发布 quotegate 0.2.0 回流生产，以及用同一套 Starlight MDX 文档直接驱动微信 RAG。","headline":"问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG","image":"https://sxwen.com/assets/og/qa-bot-freshness-review-loop-and-mdx-rag-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">问答机器人如何保鲜不误杀：<wbr>审核闭环、<wbr>PyPI 包回流与 MDX 直连 RAG</h1><p class="lede">复盘校园问答机器人防过期改造：<wbr>修复明细表误报覆盖、<wbr>消除译文重跑噪声并接入单入口人工审核，<wbr>发布 quotegate 0.2.0 回流生产，<wbr>以及用同一套 Starlight MDX 文档直接驱动微信 RAG。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-15T00:45:00+08:00">15 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/">English</a>
+        <a href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">4</span></summary>
+    <ol><li><a href="#1-为什么明细表会把官网核对和自动改写带偏">1. 为什么明细表会把官网核对和自动改写带偏</a></li><li><a href="#2-把无意义译文噪声收敛成一条单入口人工闭环">2. 把无意义译文噪声收敛成一条单入口人工闭环</a></li><li><a href="#3-发布-quotegate-020-并回流生产消除双份维护">3. 发布 quotegate 0.2.0 并回流生产消除双份维护</a></li><li><a href="#4-一套-starlight-mdx-文档直接喂给微信-rag">4. 一套 Starlight MDX 文档直接喂给微信 RAG</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>校园问答库里的手工答案很容易悄悄过期。生活费参考价涨了、学生签证页面换了新链接，或者课程代码调整了，光靠印象去翻很容易漏。最直观的思路是让程序每天自动比对官网，有出入就顺手改掉，或者在群里推更新提醒。</p>
+
+<p>但实际跑起来之后，这周连续踩了两个典型的工程坑：一个是明细表里的单项费用把总费用判成「已过期」，甚至拿一段带竖线的残缺表格行直接去替换完整回答；另一个是中文译文润色被当成官网政策大改，一次刷出 6 页重点和 56 篇一般更新，提示还在加粗星号处截断。这篇文章记录怎么把校验、改稿、审核闭环和公共工具文档检索一次性理顺。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-zh.webp" type="image/webp" />
+      <img src="/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-zh.png" width="1200" height="680" loading="lazy" alt="问答库保鲜审核闭环与文档单源入库流程图：主线 A 为英文原文 SHA-256 去噪、同页数值合并、gemma4:26b 起草进 P 编号队列人工审核；主线 B 为 monash-tools-docs 27 篇公开中文 MDX 经 clean_mdx 同步成 160 个片段，最后共同经 quotegate 0.2.0 原句核验输出" />
+    </picture>
+  </div>
+  <figcaption>官网英文变更审核队列、Starlight MDX 单源文档同步与 <code>quotegate 0.2.0</code> 原句核验的整体数据流。</figcaption>
+</figure>
+
+<h2 id="1-为什么明细表会把官网核对和自动改写带偏">1. 为什么明细表会把官网核对和自动改写带偏</h2>
+
+<p>机器人内置的 <code class="language-plaintext highlighter-rouge">wxbot/crosscheck.py</code> 会把手工问答里的金额、时长、百分比和年份，拿去和同一官网链接抓下来的片段对照。大多数纯文字政策都能正常工作，但遇到《新生学生签证费用》这类页面就翻车了。</p>
+
+<p>手工问答里写的是官网列出的总体估算费用（约 RM 2,515），而检索命中出的同一页面片段里恰巧有一行费用明细表 <code class="language-plaintext highlighter-rouge">Student pass fee | RM60</code>。核对函数原先只看命中那一段里的数字集合，见不到同页其他片段里的总额，立刻报出「与官网 RM60 冲突」；更危险的是 <code class="language-plaintext highlighter-rouge">queue_proposals()</code> 随后直接把这行带竖线 <code class="language-plaintext highlighter-rouge">|</code> 的残缺表格当成建议新答案塞进了待确认队列。</p>
+
+<p>解决这个问题只靠调提示词没用，需要在代码里加两条硬约束：</p>
+
+<ol>
+  <li><strong>同页多片段合并后再判过期</strong>：处理非年份类数值事实（金额、比例、时长）时，<code class="language-plaintext highlighter-rouge">check_qa()</code> 会把同一 <code class="language-plaintext highlighter-rouge">url</code> 下所有已检索片段提取到的数值集合先合并再比对，只要整页里依然找得到这个总额，就不算过期。</li>
+  <li><strong>禁止把表格残行变成替换提案</strong>：<code class="language-plaintext highlighter-rouge">queue_proposals()</code> 发现候选新段落里带有 Markdown 表格分隔符 <code class="language-plaintext highlighter-rouge">|</code> 时，不再生成自动替换的 <code class="language-plaintext highlighter-rouge">update_qa</code> 提案，但依然保留 22:00 汇总里的人工提醒；同时优先保留原有 <code class="language-plaintext highlighter-rouge">url</code>（<code class="language-plaintext highlighter-rouge">row["url"] or f.url</code>），并从当晚的过期列表里剔除已转为优化建议的条目，避免同一件事在一条消息里重复报两次。</li>
+</ol>
+
+<h2 id="2-把无意义译文噪声收敛成一条单入口人工闭环">2. 把无意义译文噪声收敛成一条单入口人工闭环</h2>
+
+<p>另一路定时跑在 GPU 工作站上的官网变更监控 <code class="language-plaintext highlighter-rouge">content_diff_watch.py</code> 也暴露了四个串联在一起的问题：</p>
+
+<ul>
+  <li><strong>哈希对象选错导致大面积误报</strong>：脚本原本比对的是导出后的中文 Markdown 快照。只要站点重跑过一次翻译或者统改了「文科与社会科学」这类译名，即使英文原文一字未动，第二天照样刷出几十页更新。把比对源切换回上游英文原文哈希后，无实质改动立刻静音。</li>
+  <li><strong>窗口和输出上限太小造成腰斩</strong>：先前每页只截取前 500 字送给本地模型，且 <code class="language-plaintext highlighter-rouge">max_tokens</code> 卡死在 <code class="language-plaintext highlighter-rouge">500</code>，页面后半段的学费表改动看不见，5 页还没总结完就断在 Markdown 星号里。扩宽正文窗口、把输出上限抬高到足额区间并清洗 Markdown 语法后，微信纯文本阅读干净很多。</li>
+  <li><strong>只报错不联动问答库</strong>：就算知道哪几页真变了，以前还得人工登录数据库反查哪些手工问答引用了这几条链接。</li>
+</ul>
+
+<p>改动思路是不让后台脚本擅自写库，而是全部汇总进微信同一个人工审核入口。检测到英文正文真的变动时，脚本按链接检索同步下来的 <code class="language-plaintext highlighter-rouge">kb.sqlite</code> 中所有 <code class="language-plaintext highlighter-rouge">source='owner'</code> 问答；如果没命中任何手工问答，提醒里明确标出「官网与 Hub 检索已自动更新，未波及手工问答」；一旦命中，则由本地 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 严格对照英文 diff 在保留原格式和链接的前提下起草修订版，再调用新建的 CLI 入口 <code class="language-plaintext highlighter-rouge">python -m wxbot propose-update --json-stdin --mark-shown</code> 写入待审队列，受字节上限与重复守卫保护，同时防止 22:00 汇总重复推送。</p>
+
+<p>早上收到微信提醒时，每条变更都会附带分配好的提案编号（例如 <code class="language-plaintext highlighter-rouge">P1</code>）。回复 <code class="language-plaintext highlighter-rouge">建议 P1</code> 能直接展开未截断的完整修订稿，确认无误后回复 <code class="language-plaintext highlighter-rouge">采纳 P1</code> 即刻生效。此外，平时直接在微信里教或改过问答后容易跟仓库里的 <code class="language-plaintext highlighter-rouge">qa/*.json</code> 越漂越远，于是在 <code class="language-plaintext highlighter-rouge">wxbot/brain.py</code> 新增 <code class="language-plaintext highlighter-rouge">Brain.qa_drift_summary()</code> 并接入周一 09:00 <code class="language-plaintext highlighter-rouge">本周小结</code>，每周自动提醒线上有哪些改动还没导回 GitHub。</p>
+
+<h2 id="3-发布-quotegate-020-并回流生产消除双份维护">3. 发布 <code class="language-plaintext highlighter-rouge">quotegate 0.2.0</code> 并回流生产消除双份维护</h2>
+
+<p>更早之前，我把问答机器人里「大模型只许逐字摘原句，程序再做整句扩展和上下文拦截」的核心逻辑拆成了零依赖开源包 <a href="https://github.com/Waldo0926/quotegate">quotegate</a>。不过这段时间 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 陆续修了一批边界问题（比如放行 <code class="language-plaintext highlighter-rouge">其他</code>/<code class="language-plaintext highlighter-rouge">其余</code>/<code class="language-plaintext highlighter-rouge">其中</code>、允许中文分号正常收尾、忽略网址查询串里的 <code class="language-plaintext highlighter-rouge">?</code>、把 <code class="language-plaintext highlighter-rouge">FIT2004</code> 这类课号和 <code class="language-plaintext highlighter-rouge">RM2000</code> 金额排除出过时年份检查），虽然代码同步进了 <code class="language-plaintext highlighter-rouge">quotegate</code> 主分支并把版本号升到了 <code class="language-plaintext highlighter-rouge">0.2.0</code>，但始终没打 tag 推上 PyPI，<code class="language-plaintext highlighter-rouge">wechat-bot</code> 自己也还在用内部拷贝。</p>
+
+<p>这次先打上 <code class="language-plaintext highlighter-rouge">v0.2.0</code> 标签走 GitHub Actions Trusted Publishing 发布到 PyPI（中途遇到一次 Sigstore Rekor 透明日志 502 瞬时失败，重跑后发布成功），随后在 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 的 <code class="language-plaintext highlighter-rouge">requirements.txt</code> 正式引入 <code class="language-plaintext highlighter-rouge">quotegate&gt;=0.2.0</code>，把 <code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 里的引用行解析（<code class="language-plaintext highlighter-rouge">_parse()</code>）和整句定位（<code class="language-plaintext highlighter-rouge">sentence()</code>）直接委托给 <code class="language-plaintext highlighter-rouge">quotegate.parse()</code> 与 <code class="language-plaintext highlighter-rouge">quotegate.sentence()</code>。表格表头配对、冒号列表与停用系统拦截等业务规则继续留在 <code class="language-plaintext highlighter-rouge">_why_not()</code> 里，全库 1,026 项单测全部一次通过。</p>
+
+<h2 id="4-一套-starlight-mdx-文档直接喂给微信-rag">4. 一套 Starlight MDX 文档直接喂给微信 RAG</h2>
+
+<p>最后一个痛点是免费开源工具的使用和排错答疑。平时自己维护着 <code class="language-plaintext highlighter-rouge">monash-study-kit</code>、签到助手 Chrome 扩展、<code class="language-plaintext highlighter-rouge">ed-web</code> 和 Monash Hub，在文档站 <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> 上也已经写了二十多篇图文并茂的中英双语文档（包含一键安装脚本、ChatGPT 与 Codex 接法和 <code class="language-plaintext highlighter-rouge">monash doctor</code> 排错指南），但在微信里问机器人这些工具怎么装、报错怎么办时，知识库里此前一条相关内容都没有。</p>
+
+<p>为了不再维护第二套文档，我在 <code class="language-plaintext highlighter-rouge">wxbot/chunks.py</code> 新增了第 5 类分块来源 <code class="language-plaintext highlighter-rouge">tools_docs</code>，让 <code class="language-plaintext highlighter-rouge">wechat-bot-mamo.service</code> 每 6 小时从同机同步的中文 <code class="language-plaintext highlighter-rouge">.md</code>/<code class="language-plaintext highlighter-rouge">.mdx</code> 目录拉取一次并增量建库，同时内置了一层 <code class="language-plaintext highlighter-rouge">clean_mdx()</code> 清洗器来适配微信纯文本摘录：</p>
+
+<ul>
+  <li>解析 frontmatter 里的 <code class="language-plaintext highlighter-rouge">title</code> 与 <code class="language-plaintext highlighter-rouge">description</code>，保留工具的一句话核心概括；</li>
+  <li>把 <code class="language-plaintext highlighter-rouge">&lt;TabItem label="macOS"&gt;</code> 转成 <code class="language-plaintext highlighter-rouge">macOS：</code> 分段标题，保留 <code class="language-plaintext highlighter-rouge">&lt;LinkCard&gt;</code> 外链网址，脱掉其余 JSX 组件与代码块围栏而不破坏单行安装命令；</li>
+  <li>
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr>
+          <td>把 Markdown 表格还原成 `</td>
+          <td>` 行格式（把单元格内的 <code class="language-plaintext highlighter-rouge">&lt;br /&gt;</code> 转为中文分号），让 <code class="language-plaintext highlighter-rouge">rag.py</code> 既有的表头配对逻辑直接复用；</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </li>
+  <li>显式跳过 <code class="language-plaintext highlighter-rouge">private-tools.md</code> 以及下划线开头或路径含 <code class="language-plaintext highlighter-rouge">private</code> 的目录，保证私有工具信息绝对不会混进公开机器人索引。</li>
+</ul>
+
+<p>实测这套解析逻辑把 27 篇公开中文文档切成了 160 个可直接逐字引用的干净片段；再配合 <code class="language-plaintext highlighter-rouge">qa/tools-topics.json</code> 里 7 条零 LLM 消耗的高频工具卡片，以及在高频 Moodle 和出勤签到问答末尾顺手加上一行工具指引，以后只需要维护好文档站本身，微信机器人会在下一个同步周期内自动学会所有新用法与排错步骤。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-为什么明细表会把官网核对和自动改写带偏">1. 为什么明细表会把官网核对和自动改写带偏</a></li><li><a href="#2-把无意义译文噪声收敛成一条单入口人工闭环">2. 把无意义译文噪声收敛成一条单入口人工闭环</a></li><li><a href="#3-发布-quotegate-020-并回流生产消除双份维护">3. 发布 quotegate 0.2.0 并回流生产消除双份维护</a></li><li><a href="#4-一套-starlight-mdx-文档直接喂给微信-rag">4. 一套 Starlight MDX 文档直接喂给微信 RAG</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/">把 LLM 护栏与学生工具做成可验证工程闭环</a></li><li><a href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/">问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错</a></li><li><a href="/2026/12/13/bot-qa-revisions-structure-budget-zh/">给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/">
+      <span class="more-label">上一篇 · Web & Showcase</span>
+      <span class="more-title">从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/">
+      <span class="more-label">下一篇 · Infra & GPU Ops</span>
+      <span class="more-title">把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

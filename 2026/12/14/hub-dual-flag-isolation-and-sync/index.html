@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Decoupling security flags, whitelist sync, and full-width UI on Monash Hub’s mainland node | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Decoupling security flags, whitelist sync, and full-width UI on Monash Hub’s mainland node" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Decoupling read-only security isolation from enterprise showcase flags on one codebase, adding create_app() read-only tests, automating schema-checked whitelist sync and git archive deploys, and aligning secondary pages to a 1220px grid." />
+<meta property="og:description" content="Decoupling read-only security isolation from enterprise showcase flags on one codebase, adding create_app() read-only tests, automating schema-checked whitelist sync and git archive deploys, and aligning secondary pages to a 1220px grid." />
+<link rel="canonical" href="https://sxwen.com/2026/12/14/hub-dual-flag-isolation-and-sync/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/14/hub-dual-flag-isolation-and-sync/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/hub-dual-flag-isolation-and-sync.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-14T21:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/hub-dual-flag-isolation-and-sync.png" />
+<meta property="twitter:title" content="Decoupling security flags, whitelist sync, and full-width UI on Monash Hub’s mainland node" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-14T21:30:00+08:00","datePublished":"2026-12-14T21:30:00+08:00","description":"Decoupling read-only security isolation from enterprise showcase flags on one codebase, adding create_app() read-only tests, automating schema-checked whitelist sync and git archive deploys, and aligning secondary pages to a 1220px grid.","headline":"Decoupling security flags, whitelist sync, and full-width UI on Monash Hub’s mainland node","image":"https://sxwen.com/assets/og/hub-dual-flag-isolation-and-sync.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/14/hub-dual-flag-isolation-and-sync/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/14/hub-dual-flag-isolation-and-sync/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/14/hub-dual-flag-isolation-and-sync/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/14/hub-dual-flag-isolation-and-sync-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/14/hub-dual-flag-isolation-and-sync-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/notes/">Writing</a>
+      <span aria-hidden="true">/</span>
+      <span>Monash Hub</span>
+    </p>
+    <h1 class="display post-title">Decoupling security flags, whitelist sync, and full-width UI on Monash Hub's mainland node</h1><p class="lede">Decoupling read-only security isolation from enterprise showcase flags on one codebase, adding create_app() read-only tests, automating schema-checked whitelist sync and git archive deploys, and aligning secondary pages to a 1220px grid.</p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-14T21:30:00+08:00">14 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>5 min read</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/monash-hub" rel="noopener external" target="_blank">Source repository</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Source reviewed: 2026-12-14</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/14/hub-dual-flag-isolation-and-sync/" class="on" aria-current="page">English</a>
+        <a href="/2026/12/14/hub-dual-flag-isolation-and-sync-zh/" lang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>On this page<span class="toc-mobile-count">4</span></summary>
+    <ol><li><a href="#1-two-independent-flags-instead-of-weakening-read-only-isolation">1. Two independent flags instead of weakening read-only isolation</a></li><li><a href="#2-refactoring-fastapi-into-create_app-and-unifying-consulting-snapshots">2. Refactoring FastAPI into create_app() and unifying consulting snapshots</a></li><li><a href="#3-schema-checked-whitelist-sync-and-outbound-free-ci-deployment">3. Schema-checked whitelist sync and outbound-free CI deployment</a></li><li><a href="#4-catching-narrow-column-drift-with-full-page-preview-screenshots">4. Catching narrow-column drift with full-page preview screenshots</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>In an earlier note on running <a href="/2026/11/27/hub-readonly-mirror/">one codebase for the overseas site and mainland read-only mirror</a>, I introduced <code class="language-plaintext highlighter-rouge">CN_READONLY_MODE</code> to turn off accounts, community forums, unit ratings, AI Q&amp;A and user uploads while keeping read-only study lookups online.</p>
+
+<p>Once the mainland deployment moved from a personal showcase toward an enterprise portal (adding company registration details, business scope disclosures and consulting service overviews while keeping the ICP filing under review), coupling “show consulting pages” to <code class="language-plaintext highlighter-rouge">CN_READONLY_MODE=false</code> would have quietly re-opened interactive endpoints, user tracking and file uploads. The cleaner fix was to separate security boundaries from business display controls and back both with automated tests.</p>
+
+<p>Real host addresses, SSH ports, server aliases and credentials are omitted from this note.</p>
+
+<h2 id="1-two-independent-flags-instead-of-weakening-read-only-isolation">1. Two independent flags instead of weakening read-only isolation</h2>
+
+<p>In practice, “can this node accept user accounts, uploads or payments?” and “should this node display consulting services and operator details?” are orthogonal questions:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">CN_READONLY_MODE</code> / <code class="language-plaintext highlighter-rouge">NUXT_PUBLIC_CN_READONLY_MODE</code> (<code class="language-plaintext highlighter-rouge">true</code> on mainland):</strong> owns the hard security perimeter. Interactive routers stay unmounted on FastAPI, disallowed API prefixes answer <code class="language-plaintext highlighter-rouge">403</code>, interactive Nuxt routes return <code class="language-plaintext highlighter-rouge">404</code>, and screenshot OCR uploads, community panels, Google OAuth, online ordering and client application tracking remain strictly disabled.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">NUXT_PUBLIC_SHOW_CONSULTING_SERVICES</code> and <code class="language-plaintext highlighter-rouge">NUXT_PUBLIC_SITE_OPERATOR</code>:</strong> control only whether consulting packages, service processes and mainland operating-entity disclosures appear on <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">/about</code>, <code class="language-plaintext highlighter-rouge">/exchange</code>, <code class="language-plaintext highlighter-rouge">/mamo</code>, <code class="language-plaintext highlighter-rouge">CommandPalette</code>, navigation chrome, <code class="language-plaintext highlighter-rouge">sitemap.xml.ts</code> and <code class="language-plaintext highlighter-rouge">robots.txt.ts</code>.</li>
+</ul>
+
+<p>Centralising route, sitemap and robots policy into a pure helper module (<code class="language-plaintext highlighter-rouge">frontend/utils/siteModePolicy.ts</code>) let every guard share the exact same flag matrix, and made it straightforward to cover all combinations (<code class="language-plaintext highlighter-rouge">cnReadonly</code> x <code class="language-plaintext highlighter-rouge">showConsulting</code>) in fast Vitest unit tests (<code class="language-plaintext highlighter-rouge">frontend/tests/cn-readonly.test.ts</code>).</p>
+
+<h2 id="2-refactoring-fastapi-into-create_app-and-unifying-consulting-snapshots">2. Refactoring FastAPI into <code class="language-plaintext highlighter-rouge">create_app()</code> and unifying consulting snapshots</h2>
+
+<p>Previously, <code class="language-plaintext highlighter-rouge">backend/app/main.py</code> read <code class="language-plaintext highlighter-rouge">get_settings()</code> at import time to decide which routers and <code class="language-plaintext highlighter-rouge">CN_READONLY_MODE</code> middleware to wire up. That made unit testing read-only behaviour fragile unless tests spawned a separate process with different environment variables.</p>
+
+<p>Refactoring <code class="language-plaintext highlighter-rouge">main.py</code> into a <code class="language-plaintext highlighter-rouge">create_app()</code> factory (while preserving a module-level <code class="language-plaintext highlighter-rouge">app = create_app()</code> for Uvicorn) solved that cleanly: pytest fixtures can override <code class="language-plaintext highlighter-rouge">CN_READONLY_MODE=true</code>, clear the settings cache, construct an isolated FastAPI app, override <code class="language-plaintext highlighter-rouge">get_db</code>, and verify in one suite (<code class="language-plaintext highlighter-rouge">backend/tests/test_cn_readonly.py</code>) that:</p>
+
+<ol>
+  <li>All 14 interactive and upload endpoints (auth, community, reviews, ask, assistant, profile, avatar upload, notifications, zero-result search tracking, generic upload) return <code class="language-plaintext highlighter-rouge">403</code>.</li>
+  <li>All 11 public read-only endpoints return <code class="language-plaintext highlighter-rouge">200</code>, and <code class="language-plaintext highlighter-rouge">/api/v1/search</code> omits the <code class="language-plaintext highlighter-rouge">community</code> group.</li>
+</ol>
+
+<p>I also added a read-only <code class="language-plaintext highlighter-rouge">/api/v1/public/consulting</code> endpoint (<code class="language-plaintext highlighter-rouge">backend/app/knowledge/public_content.py</code> and <code class="language-plaintext highlighter-rouge">backend/app/api/v1/public_content.py</code>) alongside <code class="language-plaintext highlighter-rouge">/api/v1/public/mamo</code>, <code class="language-plaintext highlighter-rouge">/parents</code> and <code class="language-plaintext highlighter-rouge">/tools</code>. The WeChat mini program continues rendering instantly from built-in TypeScript snapshots and refreshes silently from the same backend endpoint when online, keeping service tiers, fees, five-step process copy and compliance boundaries consistent between web and mini program without needing a new mini program binary review for every copy update.</p>
+
+<h2 id="3-schema-checked-whitelist-sync-and-outbound-free-ci-deployment">3. Schema-checked whitelist sync and outbound-free CI deployment</h2>
+
+<p>Public data on the mainland database comes exclusively from <code class="language-plaintext highlighter-rouge">deployment/sync-cn-public-data.sh</code>, which enforces a strict whitelist of 18 public tables (Handbook units, versions, offerings, assessments, requisites, learning outcomes, activities, courses, areas of study, curriculum containers/items, official sources/pages/versions, FAQs, translations and crawl job metadata). Before shipping data across the network:</p>
+
+<ol>
+  <li>The script checks <code class="language-plaintext highlighter-rouge">alembic_version</code> on both servers and exits immediately if migrations differ, guaranteeing schema lockstep before any dump runs.</li>
+  <li>It runs a read-only <code class="language-plaintext highlighter-rouge">pg_dump --data-only</code> scoped strictly to the 18 whitelisted tables and runs a local <code class="language-plaintext highlighter-rouge">grep</code> audit verifying zero <code class="language-plaintext highlighter-rouge">COPY public.users</code>, <code class="language-plaintext highlighter-rouge">community_posts</code>, <code class="language-plaintext highlighter-rouge">unit_reviews</code> or credential rows appear in the stream.</li>
+  <li>On the destination host, it verifies the SHA256 digest and applies <code class="language-plaintext highlighter-rouge">TRUNCATE ... CASCADE</code> plus restore inside a single transaction, leaving all 7 user, auth, notification, community and review tables at <code class="language-plaintext highlighter-rouge">0</code> rows.</li>
+</ol>
+
+<p>Two deployment constraints shaped the rollout pipeline as well:</p>
+
+<ul>
+  <li><strong>Jump-host support and <code class="language-plaintext highlighter-rouge">git archive</code> deploys:</strong> When direct SSH from GitHub Actions or local networks to a mainland server is constrained, adding an optional <code class="language-plaintext highlighter-rouge">DST_PROXY_JUMP</code> variable to <code class="language-plaintext highlighter-rouge">sync-cn-public-data.sh</code> keeps transfers reliable, and packaging the tested commit from GitHub Actions via <code class="language-plaintext highlighter-rouge">git archive</code> pushed over SSH (<code class="language-plaintext highlighter-rouge">deployment/deploy-cn.sh</code>) lets the mainland server rebuild cleanly without needing outbound access to GitHub.</li>
+  <li><strong>Loopback-only preview before ICP approval:</strong> Public ports <code class="language-plaintext highlighter-rouge">80</code> and <code class="language-plaintext highlighter-rouge">443</code> remain closed on the mainland server (<code class="language-plaintext highlighter-rouge">ss -tlnp</code> confirms only local loopback bindings and SSH). Previews, end-to-end verification and WeChat DevTools API debugging run exclusively through an SSH tunnel to <code class="language-plaintext highlighter-rouge">127.0.0.1:18080</code>.</li>
+</ul>
+
+<h2 id="4-catching-narrow-column-drift-with-full-page-preview-screenshots">4. Catching narrow-column drift with full-page preview screenshots</h2>
+
+<p>Running an automated Playwright capture script across 15 desktop routes (<code class="language-plaintext highlighter-rouge">1440x900</code>) over the SSH loopback tunnel surfaced something easy to miss when looking at one route at a time: while the home page, unit directory, planner and marks calculator filled the full <code class="language-plaintext highlighter-rouge">1220px</code> site container (<code class="language-plaintext highlighter-rouge">var(--container)</code>), secondary pages such as <code class="language-plaintext highlighter-rouge">/exchange</code> (<code class="language-plaintext highlighter-rouge">820px</code>), <code class="language-plaintext highlighter-rouge">/about</code> (<code class="language-plaintext highlighter-rouge">860px</code>), <code class="language-plaintext highlighter-rouge">/dates</code> (<code class="language-plaintext highlighter-rouge">820px</code>), <code class="language-plaintext highlighter-rouge">/fees/planner</code> (<code class="language-plaintext highlighter-rouge">940px</code>), <code class="language-plaintext highlighter-rouge">/graduation-checklist</code> (<code class="language-plaintext highlighter-rouge">860px</code>) and <code class="language-plaintext highlighter-rouge">/privacy</code> (<code class="language-plaintext highlighter-rouge">760px</code>) sat in narrow central columns with awkward whitespace on wide monitors.</p>
+
+<p>Aligning all secondary pages to <code class="language-plaintext highlighter-rouge">var(--container)</code> let them use proper desktop structure instead of stacked boxes:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">/exchange</code> gained a split hero masthead with jump links and official resources, four-column problem and pricing grids, a five-step horizontal process row and a two-column compliance matrix.</li>
+  <li><code class="language-plaintext highlighter-rouge">/about</code> avoided an orphan empty slot when rendering 5 business-scope cards by using a six-track grid where the first three items span 2 tracks (<code class="language-plaintext highlighter-rouge">3</code> across) and the final two span 3 tracks (<code class="language-plaintext highlighter-rouge">2</code> across), falling back smoothly to <code class="language-plaintext highlighter-rouge">2</code> columns and <code class="language-plaintext highlighter-rouge">1</code> column on smaller viewports.</li>
+  <li><code class="language-plaintext highlighter-rouge">/dates</code> moved to two-column monthly calendar cards, while <code class="language-plaintext highlighter-rouge">/fees/planner</code>, <code class="language-plaintext highlighter-rouge">/graduation-checklist</code> and <code class="language-plaintext highlighter-rouge">/privacy</code> adopted asymmetric side-by-side workbenches.</li>
+  <li>Lazy-loaded QR images needed a scroll pass before full-page screenshot capture, and a follow-up mobile script tested <code class="language-plaintext highlighter-rouge">390x844</code> scroll widths across all modified routes alongside <code class="language-plaintext highlighter-rouge">scripts/check-design.mjs</code> (zero raw hex colours, zero <code class="language-plaintext highlighter-rouge">transition: all</code>) and Playwright E2E CI.</li>
+</ul>
+
+<p>What started as a simple feature toggle now serves both sites reliably from a single tested commit while keeping every security isolation rule enforceable in CI.</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">On this page</p>
+      <ol><li><a href="#1-two-independent-flags-instead-of-weakening-read-only-isolation">1. Two independent flags instead of weakening read-only isolation</a></li><li><a href="#2-refactoring-fastapi-into-create_app-and-unifying-consulting-snapshots">2. Refactoring FastAPI into create_app() and unifying consulting snapshots</a></li><li><a href="#3-schema-checked-whitelist-sync-and-outbound-free-ci-deployment">3. Schema-checked whitelist sync and outbound-free CI deployment</a></li><li><a href="#4-catching-narrow-column-drift-with-full-page-preview-screenshots">4. Catching narrow-column drift with full-page preview screenshots</a></li></ol>
+      <a class="toc-back" href="/notes/">All writing</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="Related posts">
+    <h2>More on this subject</h2>
+    <ul><li><a href="/2026/12/13/monash-hub-100x-scale-design-note/">Scaling Monash Hub 100x: a capacity and architecture design note</a></li><li><a href="/2026/12/06/hub-ssr-dark-mode-design-check/">SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub</a></li><li><a href="/2026/12/06/hub-403-deferred-vs-failed/">Separating deferred pages from fetch failures after a 403 cleared the fee badges</a></li></ul>
+  </section>
+  <nav class="more" aria-label="More posts">
+    <a class="more-link" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/">
+      <span class="more-label">Previous · Web & Showcase</span>
+      <span class="more-title">Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/">
+      <span class="more-label">Next · Web & Showcase</span>
+      <span class="more-title">From 9.7 MB Remote Covers to 1.1 MB Local WebP and Playwright Visual CI Gates</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University. Backend and AI application development.</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="通过 wechat-bot PR #132、#133 与 #134，在不打乱引文编号的前提下补齐 20 版本问答回滚、按结构切块与预算内同步重试，以及预留 10% 安全余量的 Prompt 字符预算。" />
+<meta property="og:description" content="通过 wechat-bot PR #132、#133 与 #134，在不打乱引文编号的前提下补齐 20 版本问答回滚、按结构切块与预算内同步重试，以及预留 10% 安全余量的 Prompt 字符预算。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/bot-qa-revisions-structure-budget-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/bot-qa-revisions-structure-budget-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/bot-qa-revisions-structure-budget-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T11:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/bot-qa-revisions-structure-budget-zh.png" />
+<meta property="twitter:title" content="给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T11:00:00+08:00","datePublished":"2026-12-13T11:00:00+08:00","description":"通过 wechat-bot PR #132、#133 与 #134，在不打乱引文编号的前提下补齐 20 版本问答回滚、按结构切块与预算内同步重试，以及预留 10% 安全余量的 Prompt 字符预算。","headline":"给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算","image":"https://sxwen.com/assets/og/bot-qa-revisions-structure-budget-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/bot-qa-revisions-structure-budget-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/bot-qa-revisions-structure-budget-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/bot-qa-revisions-structure-budget-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/bot-qa-revisions-structure-budget/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/bot-qa-revisions-structure-budget/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">给微信问答机器人加上防护栏：<wbr>版本回滚、<wbr>结构切块与 Prompt 预算</h1><p class="lede">通过 wechat-bot PR #132、<wbr>#133 与 #134，<wbr>在不打乱引文编号的前提下补齐 20 版本问答回滚、<wbr>按结构切块与预算内同步重试，<wbr>以及预留 10% 安全余量的 Prompt 字符预算。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T11:00:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/wechat-bot" rel="noopener external" target="_blank">对应源码</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>资料核对：2026-12-13</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/bot-qa-revisions-structure-budget/">English</a>
+        <a href="/2026/12/13/bot-qa-revisions-structure-budget-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">3</span></summary>
+    <ol><li><a href="#1-问答版本留存只转作者主题与导入保护132">1. 问答版本留存、只转作者主题与导入保护（#132）</a></li><li><a href="#2-按标题与表格结构切块预算内同步重试与双语同义词133">2. 按标题与表格结构切块、预算内同步重试与双语同义词（#133）</a></li><li><a href="#3-10-安全余量的-prompt-字符预算与对齐的-n-引用编号134">3. 10% 安全余量的 Prompt 字符预算与对齐的 [n] 引用编号（#134）</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>在 <a href="/2026/12/07/bot-quote-rag-73-to-83-zh/">上一轮 RAG 优化</a> 中，微信问答机器人在 1,208 道评测题上的可回答准确率从 73.08% 升到了 82.98%，同时保持“只摘资料原句”的硬约束。准确率过 80% 之后，最近三轮迭代（<code class="language-plaintext highlighter-rouge">wechat-bot</code> PR #132、#133 和 #134）把重心放在运维安全、结构保真和本地模型预算控制上。</p>
+
+<h2 id="1-问答版本留存只转作者主题与导入保护132">1. 问答版本留存、只转作者主题与导入保护（<code class="language-plaintext highlighter-rouge">#132</code>）</h2>
+
+<p>以前在微信里 <code class="language-plaintext highlighter-rouge">改</code> 答案或跑批量导入时，SQLite 里的 <code class="language-plaintext highlighter-rouge">qa</code> 行会被原地覆盖，而且原本存在内存里的 <code class="language-plaintext highlighter-rouge">撤销</code> 状态只要重启部署就会丢失：</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">qa_revision</code> 历史表与不污染检索</strong>：每次修改答案、问法、链接，或者删、合并、<code class="language-plaintext highlighter-rouge">import-qa --replace</code> 覆盖之前，原样记录先写入独立表 <code class="language-plaintext highlighter-rouge">qa_revision</code>（每组最多保留最新 20 个版本）。检索匹配完全不读这张表，确保旧政策不会再被答出去；运维时可通过 <code class="language-plaintext highlighter-rouge">历史 &lt;编号&gt;</code> 和 <code class="language-plaintext highlighter-rouge">回滚 &lt;编号&gt; [序号]</code> 查旧版或恢复已删除条目。同时 <code class="language-plaintext highlighter-rouge">撤销</code> 状态改存 <code class="language-plaintext highlighter-rouge">kv</code> 表，覆盖 <code class="language-plaintext highlighter-rouge">教</code>、<code class="language-plaintext highlighter-rouge">改</code>、<code class="language-plaintext highlighter-rouge">删</code> 并跨重启生效。</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">import-qa --replace</code> 防误覆盖与 <code class="language-plaintext highlighter-rouge">qa-diff</code></strong>：记录上次与导入文件对齐的时间 <code class="language-plaintext highlighter-rouge">qa.synced_at</code>，在微信线上新教或改过的条目默认不再被旧 JSON 文件覆盖（会列出来提示，确需覆盖需显式传 <code class="language-plaintext highlighter-rouge">--force</code>）。新增 <code class="language-plaintext highlighter-rouge">qa-diff qa/*.json</code> 只比对不写库，并能列出只在线上教过的条目。</li>
+  <li><strong>高风险主题边界与 <code class="language-plaintext highlighter-rouge">复查</code> 提醒</strong>：GWP、MPU3999、Level 1 / Level 3 选课上限由 <code class="language-plaintext highlighter-rouge">brain.FORWARD_TOPICS</code> 直接拦截转给作者，不再让兜底的 RAG 或网页搜索去摘泛泛的官网条文；<code class="language-plaintext highlighter-rouge">复查 &lt;编号&gt; &lt;日期/跨度&gt;</code> 会按到期日进每晚 22:00 汇总，未处理则每周复提一次。</li>
+  <li><strong>修复公众号重试空回复竞态</strong>：<code class="language-plaintext highlighter-rouge">MPServer._once</code> 在“后台任务刚算完但原回调还没写回”的窗口遇到微信重试请求时，改为由当前回调自己存好结果，并在 <code class="language-plaintext highlighter-rouge">tests/test_mp.py</code> 补上必现回归测试。</li>
+</ul>
+
+<h2 id="2-按标题与表格结构切块预算内同步重试与双语同义词133">2. 按标题与表格结构切块、预算内同步重试与双语同义词（<code class="language-plaintext highlighter-rouge">#133</code>）</h2>
+
+<p>检索就算找到了正确网页，以前按固定字符切块常常把“满足以下条件：”和下面的列表拆散，或者把表格表头留在上一块，导致 <code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 的语境护栏判定成截断片段并丢弃。<code class="language-plaintext highlighter-rouge">wxbot/chunks.py</code> 新增 <code class="language-plaintext highlighter-rouge">split_guide()</code> 对 Monash Hub 指南块做结构化切分：</p>
+
+<ul>
+  <li>每个切片保留当前所属的章节标题。</li>
+  <li>以冒号结尾的短引导句紧跟所属列表一起入块，避免 <code class="language-plaintext highlighter-rouge">_list_block()</code> 误伤。</li>
+  <li>拆分长表格时每块自动重复表头（<code class="language-plaintext highlighter-rouge">_table_block()</code>），普通切片重叠也改按整行（<code class="language-plaintext highlighter-rouge">&lt;= 140</code> 字）延续，不再从句子中间劈开。</li>
+</ul>
+
+<p>当模型摘句全被核验丢弃且设置 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_SYNC_RETRY=1</code> 时，只要 4 秒总回复窗口还剩至少 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_SYNC_RETRY_MIN_S</code>（1.5 秒），会在本次请求内同步追问一次，不等后台异步重试。词法检索同时引入 <code class="language-plaintext highlighter-rouge">retrieve.DEFAULT_SYNONYMS</code>（涵盖 补考/supplementary、休学/intermission、成绩单/transcript 等对照），并明确排除 <code class="language-plaintext highlighter-rouge">OSHC</code> 这类仅适用于澳洲校区的词，防止马来西亚校区医保问题误拉澳洲学生保险条文。</p>
+
+<h2 id="3-10-安全余量的-prompt-字符预算与对齐的-n-引用编号134">3. 10% 安全余量的 Prompt 字符预算与对齐的 <code class="language-plaintext highlighter-rouge">[n]</code> 引用编号（<code class="language-plaintext highlighter-rouge">#134</code>）</h2>
+
+<p>对应 <code class="language-plaintext highlighter-rouge">#114</code>（压低本地模型 Prompt 长度与首字延迟），如果只靠截断长字符串，不但容易切坏原句匹配，还会打乱正文核验用的 <code class="language-plaintext highlighter-rouge">[n]</code> 序号。通过新增可选配置 <code class="language-plaintext highlighter-rouge">WXBOT_RAG_PROMPT_BUDGET</code>（默认 <code class="language-plaintext highlighter-rouge">0</code> 不开启）与 <code class="language-plaintext highlighter-rouge">rag.pack_hits()</code>，裁剪流程保持完全对齐：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">kept</span><span class="p">,</span> <span class="n">omitted</span> <span class="o">=</span> <span class="n">pack_hits</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">hits</span><span class="p">,</span> <span class="n">budget_chars</span><span class="p">)</span>
+</code></pre></div></div>
+
+<ol>
+  <li><strong>空白归一化去重</strong>：在拼接 Prompt 之前，去掉换行和多余空格后与前面完全重复的候选片段先被剔除（记为 <code class="language-plaintext highlighter-rouge">duplicate</code>）。</li>
+  <li><strong>预扣开销与 10% 安全余量</strong>：当预算大于 0 时，先按 <code class="language-plaintext highlighter-rouge">int(budget_chars * 0.9)</code> 预留 10% 安全余量，并预先扣除 <code class="language-plaintext highlighter-rouge">len(system())</code> 与问题前缀的固定字符长度。</li>
+  <li><strong>原子整段驱逐与首条保底</strong>：超出剩余预算的尾部片段整段跳过（记为 <code class="language-plaintext highlighter-rouge">budget_exceeded</code>），绝不从片段中间硬截，且即使首条本身很长也至少保留第 1 段。</li>
+  <li><strong>全链路共享同一份 <code class="language-plaintext highlighter-rouge">kept</code></strong>：<code class="language-plaintext highlighter-rouge">messages()</code>、<code class="language-plaintext highlighter-rouge">quotes()</code>、<code class="language-plaintext highlighter-rouge">_render_cited()</code> 和 <code class="language-plaintext highlighter-rouge">retry_messages()</code> 使用同一批过滤后的 <code class="language-plaintext highlighter-rouge">kept</code> 列表，且正数预算会进入 <code class="language-plaintext highlighter-rouge">rag_cache</code> 缓存键。这样 <code class="language-plaintext highlighter-rouge">[1]</code>、<code class="language-plaintext highlighter-rouge">[2]</code> 编号在 Prompt、逐字核验和最终参考链接里始终指向同一段原文，被跳过的片段编号与原因则会写入 <code class="language-plaintext highlighter-rouge">rag.Result.omitted</code> 和日志 <code class="language-plaintext highlighter-rouge">detail</code> 的 <code class="language-plaintext highlighter-rouge">omitted=...</code> 字段。</li>
+</ol>
+
+<p>截至 PR #134（含随后的 <code class="language-plaintext highlighter-rouge">.env.example</code> 与 <code class="language-plaintext highlighter-rouge">docs/OPERATIONS*.md</code> 运维说明补齐），<code class="language-plaintext highlighter-rouge">wechat-bot</code> 在本地全部 <code class="language-plaintext highlighter-rouge">pytest</code> 实测通过（<code class="language-plaintext highlighter-rouge">1015 passed</code>），<code class="language-plaintext highlighter-rouge">ruff</code> <code class="language-plaintext highlighter-rouge">--select E9,F</code> 零报错。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-问答版本留存只转作者主题与导入保护132">1. 问答版本留存、只转作者主题与导入保护（#132）</a></li><li><a href="#2-按标题与表格结构切块预算内同步重试与双语同义词133">2. 按标题与表格结构切块、预算内同步重试与双语同义词（#133）</a></li><li><a href="#3-10-安全余量的-prompt-字符预算与对齐的-n-引用编号134">3. 10% 安全余量的 Prompt 字符预算与对齐的 [n] 引用编号（#134）</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/">把 LLM 护栏与学生工具做成可验证工程闭环</a></li><li><a href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/">问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错</a></li><li><a href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/">问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/13/study-kit-context-pack-boundaries-eval-zh/">
+      <span class="more-label">上一篇 · Study Kit</span>
+      <span class="more-title">Study Kit 1.22：分层上下文包、XML 数据边界与离线检索基准</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/">
+      <span class="more-label">下一篇 · Study Kit</span>
+      <span class="more-title">五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="零构建把预编译静态站接上 Cloudflare Pages、切 DNS 前读一遍 Nginx 配置避开私有子路径误切，以及顺手解决的 cron D-Bus 假报警与 fstab 旧 UUID 磁盘告警。" />
+<meta property="og:description" content="零构建把预编译静态站接上 Cloudflare Pages、切 DNS 前读一遍 Nginx 配置避开私有子路径误切，以及顺手解决的 cron D-Bus 假报警与 fstab 旧 UUID 磁盘告警。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T01:05:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png" />
+<meta property="twitter:title" content="把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-15T01:05:00+08:00","datePublished":"2026-12-15T01:05:00+08:00","description":"零构建把预编译静态站接上 Cloudflare Pages、切 DNS 前读一遍 Nginx 配置避开私有子路径误切，以及顺手解决的 cron D-Bus 假报警与 fstab 旧 UUID 磁盘告警。","headline":"把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑","image":"https://sxwen.com/assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Infra & GPU Ops</span>
+    </p>
+    <h1 class="display post-title">把静态站迁上 Cloudflare Pages，<wbr>以及切 DNS 前拦下的一次运维踩坑</h1><p class="lede">零构建把预编译静态站接上 Cloudflare Pages、<wbr>切 DNS 前读一遍 Nginx 配置避开私有子路径误切，<wbr>以及顺手解决的 cron D-Bus 假报警与 fstab 旧 UUID 磁盘告警。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-15T01:05:00+08:00">15 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/">English</a>
+        <a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">3</span></summary>
+    <ol><li><a href="#1-直接接入预编译产物分支gh-pages-与-site零二次构建">1. 直接接入预编译产物分支（gh-pages 与 site），零二次构建</a></li><li><a href="#2-切域名前翻看-nginx及时拦下私有子路径误切">2. 切域名前翻看 Nginx，及时拦下私有子路径误切</a></li><li><a href="#3-巡检顺带治好的两个典型-linux-隐患">3. 巡检顺带治好的两个典型 Linux 隐患</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的主机名、具体公网地址与账号标识均已做泛化处理，公开仓库与域名结构与实际工程配置一致。</p>
+</blockquote>
+
+<p>把完全没有后端的纯静态 HTML 站点留在应用 VPS 上，不仅白白消耗硬盘同步和 Nginx 流量，还得一直维护 Certbot 续期和定时拉取脚本。最近整理四台服务器的分工时，趁机把静态站点和冗余配置顺手收了一遍。</p>
+
+<p>原本以为只是几分钟改个 DNS 记录的事，动手前多看了一眼 Nginx 配置却拦下了一次险些把私有站点一起切走的失误；顺着检查其余机器时，还挖出两个默默跑了很久的 Linux 经典小毛病。</p>
+
+<h2 id="1-直接接入预编译产物分支gh-pages-与-site零二次构建">1. 直接接入预编译产物分支（<code class="language-plaintext highlighter-rouge">gh-pages</code> 与 <code class="language-plaintext highlighter-rouge">site</code>），零二次构建</h2>
+
+<p>工具文档站（<code class="language-plaintext highlighter-rouge">docs.secureview.tech</code>）和本博客（<code class="language-plaintext highlighter-rouge">blog.secureview.tech</code>）之前在 GitHub Actions 里都已经做好了完整的构建链路：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">monash-tools-docs</code> 会把 Astro Starlight 编译产物推到 <code class="language-plaintext highlighter-rouge">gh-pages</code> 分支，并且构建过程里会顺带拉取 Chrome 扩展仓库打好 <code class="language-plaintext highlighter-rouge">downloads/monash-attendance-helper.zip</code>。</li>
+  <li><code class="language-plaintext highlighter-rouge">waldo0926.github.io</code> 会用 Jekyll 把静态站点生成到独立的 <code class="language-plaintext highlighter-rouge">site</code> 分支，用来把自定义域名和原 <code class="language-plaintext highlighter-rouge">waldo0926.github.io</code> 主页分开。</li>
+</ul>
+
+<p>如果在 Cloudflare Pages 里直接连 <code class="language-plaintext highlighter-rouge">main</code> 分支重跑构建命令，既拿不到文档流水线里跨仓库打包好的扩展压缩包，又容易跟已有配置打架。最稳妥的做法是让 Cloudflare Pages <strong>直接挂到编译完成分支</strong>（文档选 <code class="language-plaintext highlighter-rouge">gh-pages</code>，博客选 <code class="language-plaintext highlighter-rouge">site</code>），构建命令留空、输出目录写 <code class="language-plaintext highlighter-rouge">/</code>，相当于直接由 Cloudflare 全球节点接管 CI 已经验证过的静态产物。</p>
+
+<p>切换前先分别用 <code class="language-plaintext highlighter-rouge">dig @1.1.1.1</code> 查权威解析，并用 <code class="language-plaintext highlighter-rouge">curl --resolve</code> 直接压测 Cloudflare 边缘 IP。确认安装脚本 <code class="language-plaintext highlighter-rouge">install.sh</code>（带 <code class="language-plaintext highlighter-rouge">application/x-sh</code>）、<code class="language-plaintext highlighter-rouge">.zip</code> 下载包以及博客首页全部稳定吐出 <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> 且响应头出现 <code class="language-plaintext highlighter-rouge">server: cloudflare</code> 之后（哪怕本机路由器本地 DNS 缓存还停在旧 TTL 上也不影响验证），才上 VPS 去掉 <code class="language-plaintext highlighter-rouge">/opt/blog/sync.sh</code> 的定时任务并下线两个 Nginx 虚拟主机。值得一提的是，文档站源码目录 <code class="language-plaintext highlighter-rouge">repo/</code> 的 10 分钟定时 <code class="language-plaintext highlighter-rouge">git pull</code> 被刻意保留了下来，因为 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 依然靠它每 6 小时把最新公开中文文档增量灌进 RAG 检索库。</p>
+
+<h2 id="2-切域名前翻看-nginx及时拦下私有子路径误切">2. 切域名前翻看 Nginx，及时拦下私有子路径误切</h2>
+
+<p>本来还打算顺手把纯前端工具 <code class="language-plaintext highlighter-rouge">ed-web</code> 所在的域名 <code class="language-plaintext highlighter-rouge">monashed.secureview.tech</code> 一起迁出 VPS。好在动手前先完整读了一遍 <code class="language-plaintext highlighter-rouge">/etc/nginx/sites-available/monashed</code>，立刻发现这个域名其实是个混合配置：</p>
+
+<ul>
+  <li><strong>根路径 <code class="language-plaintext highlighter-rouge">/</code></strong>：托管的是每小时自动更新的私有学习汇总页，前面挡着 <code class="language-plaintext highlighter-rouge">auth_basic</code> 账号密码认证、<code class="language-plaintext highlighter-rouge">noindex</code> 禁止收录头和限流规则；</li>
+  <li><strong>子路径 <code class="language-plaintext highlighter-rouge">location ^~ /app/</code></strong>：只有这一层专门写了 <code class="language-plaintext highlighter-rouge">auth_basic off;</code>，放行完全运行在用户浏览器端、零后端依赖的 <code class="language-plaintext highlighter-rouge">ed-web</code>。</li>
+</ul>
+
+<p>如果当时图省事直接把整条域名的 A 记录改成 Cloudflare Pages CNAME，私有汇总站会当场失效，连带 <code class="language-plaintext highlighter-rouge">/app/</code> 路径也会 404。最后的方案是保留 <code class="language-plaintext highlighter-rouge">monashed.secureview.tech</code> 继续待在 VPS 上保护根路径，同时给 <code class="language-plaintext highlighter-rouge">ed-web</code> 单独加上 <code class="language-plaintext highlighter-rouge">.github/workflows/pages.yml</code> 并开启 <code class="language-plaintext highlighter-rouge">GitHub Actions</code> 发布源，先免费多出 <code class="language-plaintext highlighter-rouge">waldo0926.github.io/ed-web/</code> 作为不依赖 VPS 的公开镜像入口。</p>
+
+<h2 id="3-巡检顺带治好的两个典型-linux-隐患">3. 巡检顺带治好的两个典型 Linux 隐患</h2>
+
+<p>做完站点切换后对几台主机过了一遍状态检查，又抓出两个之前被忽略的问题：</p>
+
+<ol>
+  <li><strong>cron 每 15 分钟报一次假故障</strong>：多节点巡检脚本在手工 SSH 终端下全绿，一进 cron 就稳定报两项用户级 systemd 服务 <code class="language-plaintext highlighter-rouge">[FAIL]</code>，错误都是 <code class="language-plaintext highlighter-rouge">Failed to connect to bus: No medium found</code>。原因很典型：cron 启动时的精简环境变量里缺少 <code class="language-plaintext highlighter-rouge">XDG_RUNTIME_DIR</code> 和 <code class="language-plaintext highlighter-rouge">DBUS_SESSION_BUS_ADDRESS</code>，导致 <code class="language-plaintext highlighter-rouge">systemctl --user is-active</code> 根本连不上用户总线。在脚本检测函数里显式补全 <code class="language-plaintext highlighter-rouge">/run/user/&lt;uid&gt;</code> 与 <code class="language-plaintext highlighter-rouge">unix:path=/run/user/&lt;uid&gt;/bus</code> 之后，模拟 <code class="language-plaintext highlighter-rouge">env -i</code> 空环境立刻恢复全绿。</li>
+  <li><strong>128 GB 固态闲置未挂，根目录却涨到 85%</strong>：另一台只有 3.7 GB 内存的备用小主机根目录只剩 4.1 GB 可用空间，但 <code class="language-plaintext highlighter-rouge">lsblk</code> 一看，机箱里其实挂着一块 119.2 GB 的 ext4 分区 <code class="language-plaintext highlighter-rouge">/dev/sdb1</code>。查看 <code class="language-plaintext highlighter-rouge">/etc/fstab</code> 才发现，里面的 <code class="language-plaintext highlighter-rouge">/data</code> 挂载项还写着换盘前淘汰掉的旧硬盘 UUID，导致新盘一直没自动挂上。</li>
+</ol>
+
+<p>先把 <code class="language-plaintext highlighter-rouge">/etc/fstab</code> 备份并替换成 <code class="language-plaintext highlighter-rouge">/dev/sdb1</code> 真实的 UUID，执行 <code class="language-plaintext highlighter-rouge">systemctl daemon-reload &amp;&amp; mount /data</code> 后立刻释放出可用空间（117 GB 总容量，剩余 55 GB）；接着用 <code class="language-plaintext highlighter-rouge">journalctl --vacuum-size=150M</code> 清理掉 1 GB 过期系统日志与 <code class="language-plaintext highlighter-rouge">apt</code>/<code class="language-plaintext highlighter-rouge">pip</code>/<code class="language-plaintext highlighter-rouge">uv</code> 缓存，并把根目录下一份不再运行的 4.9 GB 旧备份目录<strong>无损迁移</strong>到 <code class="language-plaintext highlighter-rouge">/data</code> 下归档。一番整理后，没有删任何原有数据，系统盘占用率直接从 <strong>85%（剩 4.1 GB）降回 60%（剩 11 GB）</strong>。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-直接接入预编译产物分支gh-pages-与-site零二次构建">1. 直接接入预编译产物分支（gh-pages 与 site），零二次构建</a></li><li><a href="#2-切域名前翻看-nginx及时拦下私有子路径误切">2. 切域名前翻看 Nginx，及时拦下私有子路径误切</a></li><li><a href="#3-巡检顺带治好的两个典型-linux-隐患">3. 巡检顺带治好的两个典型 Linux 隐患</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/">20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工</a></li><li><a href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/">一条 nftables meta skuid 规则，如何悄悄弄断了 Linux 服务器的 IPv6</a></li><li><a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/">单卡 20 GB 显存工作站跑 15+ 团队服务：显存争抢、隧道边界与 Nginx 路由排坑</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/">
+      <span class="more-label">上一篇 · Q&A bot</span>
+      <span class="more-title">问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/">
+      <span class="more-label">下一篇 · Infra & GPU Ops</span>
+      <span class="more-title">一条 nftables meta skuid 规则，如何悄悄弄断了 Linux 服务器的 IPv6</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="五个公开仓库的同批加固记录：一次性引导 Cookie 与 0600 服务发现文件、Q&amp;A 写前冲突守卫、Markdown 提案快照回滚，以及双格式翻译对比报告。" />
+<meta property="og:description" content="五个公开仓库的同批加固记录：一次性引导 Cookie 与 0600 服务发现文件、Q&amp;A 写前冲突守卫、Markdown 提案快照回滚，以及双格式翻译对比报告。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/loopback-auth-conflict-guards-snapshots-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T18:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/loopback-auth-conflict-guards-snapshots-zh.png" />
+<meta property="twitter:title" content="五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T18:00:00+08:00","datePublished":"2026-12-13T18:00:00+08:00","description":"五个公开仓库的同批加固记录：一次性引导 Cookie 与 0600 服务发现文件、Q&amp;A 写前冲突守卫、Markdown 提案快照回滚，以及双格式翻译对比报告。","headline":"五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照","image":"https://sxwen.com/assets/og/loopback-auth-conflict-guards-snapshots-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/loopback-auth-conflict-guards-snapshots/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/13/loopback-auth-conflict-guards-snapshots/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Study Kit</span>
+    </p>
+    <h1 class="display post-title">五个仓库的同批加固：<wbr>本地回环鉴权、<wbr>写前冲突守卫与落盘前快照</h1><p class="lede">五个公开仓库的同批加固记录：<wbr>一次性引导 Cookie 与 0600 服务发现文件、<wbr>Q&A 写前冲突守卫、<wbr>Markdown 提案快照回滚，<wbr>以及双格式翻译对比报告。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-13T18:00:00+08:00">13 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Waldo0926/monash-study-kit" rel="noopener external" target="_blank">对应源码</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>资料核对：2026-12-13</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/13/loopback-auth-conflict-guards-snapshots/">English</a>
+        <a href="/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">4</span></summary>
+    <ol><li><a href="#1-本地回环鉴权与-0600-服务发现文件">1. 本地回环鉴权与 0600 服务发现文件</a></li><li><a href="#2-qa-写前确定性冲突守卫与官网核对提案">2. Q&amp;A 写前确定性冲突守卫与官网核对提案</a></li><li><a href="#3-带守卫的-markdown-提案队列与落盘前快照">3. 带守卫的 Markdown 提案队列与落盘前快照</a></li><li><a href="#4-机器可读-json-与人工对照-markdown-双格式翻译报告">4. 机器可读 JSON 与人工对照 Markdown 双格式翻译报告</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>今天早些时候的两篇文章分别记录了 <a href="/2026/12/13/study-kit-context-pack-boundaries-eval-zh/">Study Kit 1.22 的分层上下文包与 XML 边界</a> 和 <a href="/2026/12/13/bot-qa-revisions-structure-budget-zh/">wechat-bot 的 20 版历史回滚与 Prompt 预算控制</a>。随后一轮清理把四类工程防护机制同步落地到了五个公开仓库中：<a href="https://github.com/Waldo0926/monash-study-kit">Study Kit</a>、<a href="https://github.com/Waldo0926/isolated-local-ai-gateway">Isolated Local AI Gateway</a>、<a href="https://github.com/Waldo0926/wechat-bot">MUMGuide Q&amp;A Bot</a>、<a href="https://github.com/Waldo0926/monash-content-pipeline">Monash Content Pipeline</a> 与 <a href="https://github.com/Waldo0926/monash-hub">Monash Hub</a>。</p>
+
+<h2 id="1-本地回环鉴权与-0600-服务发现文件">1. 本地回环鉴权与 <code class="language-plaintext highlighter-rouge">0600</code> 服务发现文件</h2>
+
+<p>仅监听 <code class="language-plaintext highlighter-rouge">127.0.0.1</code> 的本地 HTTP 服务虽然不暴露给局域网或公网，但本机上的其他进程与浏览器标签页仍可尝试访问同一回环端口。这一批改动分别补齐了浏览器交互服务与本地后台推理服务的最小鉴权。</p>
+
+<h3 id="study-kit-v12305-分钟一次性引导链接与-httponly-cookie">Study Kit <code class="language-plaintext highlighter-rouge">v1.23.0</code>：5 分钟一次性引导链接与 <code class="language-plaintext highlighter-rouge">HttpOnly</code> Cookie</h3>
+
+<p>在 <code class="language-plaintext highlighter-rouge">monash-study-kit</code>（<a href="https://github.com/Waldo0926/monash-study-kit/pull/80">PR #80</a>）中，<code class="language-plaintext highlighter-rouge">src/monash_study_kit/library.py</code> 为 <code class="language-plaintext highlighter-rouge">monash library</code> 增加了两阶段会话校验，同时保留原有的 <code class="language-plaintext highlighter-rouge">127.0.0.1</code> 监听和 <code class="language-plaintext highlighter-rouge">Host</code> / <code class="language-plaintext highlighter-rouge">Origin</code> 校验：</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">make_server()</code> 启动时生成 5 分钟内一次有效的引导链接（<code class="language-plaintext highlighter-rouge">auth_url</code>，路径为 <code class="language-plaintext highlighter-rouge">/auth?token=...</code>）。</li>
+  <li><code class="language-plaintext highlighter-rouge">_handle_auth()</code> 校验 Token 通过后立即作废该 Token，并下发 <code class="language-plaintext highlighter-rouge">HttpOnly; SameSite=Strict</code> 会话 Cookie（<code class="language-plaintext highlighter-rouge">monash_library_session</code>）。<code class="language-plaintext highlighter-rouge">HEAD /auth</code> 直接返回 <code class="language-plaintext highlighter-rouge">405</code> 且不消耗 Token，避免链接预览或预检请求提前作废凭证。</li>
+  <li>未携带有效 Cookie 直接请求 <code class="language-plaintext highlighter-rouge">/</code>、<code class="language-plaintext highlighter-rouge">/download</code> 或 <code class="language-plaintext highlighter-rouge">/export</code> 会返回 <code class="language-plaintext highlighter-rouge">401</code>（隔离单元测试夹具可通过 <code class="language-plaintext highlighter-rouge">require_auth=False</code> 跳过会话引导）。</li>
+</ol>
+
+<p>最终提交后，<code class="language-plaintext highlighter-rouge">uvx ruff@0.6.9 check src tests</code> 通过，<code class="language-plaintext highlighter-rouge">uv build</code> 与 <code class="language-plaintext highlighter-rouge">check_dist.py</code> 通过（wheel 83 个文件，sdist 201 个文件），<code class="language-plaintext highlighter-rouge">uv run pytest -q</code> 实测 <code class="language-plaintext highlighter-rouge">840 passed, 15 skipped</code>，GitHub Actions 10/10 项检查全部通过。配套英文与中文说明已通过 <code class="language-plaintext highlighter-rouge">monash-tools-docs</code>（<a href="https://github.com/Waldo0926/monash-tools-docs/pull/36">PR #36</a>）同步至 <a href="https://docs.secureview.tech/zh-cn/study-kit/privacy/">docs.secureview.tech</a>。</p>
+
+<h3 id="isolated-local-ai-gateway可选-bearer-鉴权与带-pid-校验的-0600-发现文件">Isolated Local AI Gateway：可选 Bearer 鉴权与带 PID 校验的 <code class="language-plaintext highlighter-rouge">0600</code> 发现文件</h3>
+
+<p>在 <code class="language-plaintext highlighter-rouge">isolated-local-ai-gateway</code>（<a href="https://github.com/Waldo0926/isolated-local-ai-gateway/pull/4">PR #4</a>）中，<code class="language-plaintext highlighter-rouge">services/rag_gpu_server.py</code> 增加了可选环境变量 <code class="language-plaintext highlighter-rouge">RAG_AUTH_TOKEN</code>、<code class="language-plaintext highlighter-rouge">RAG_AUTO_TOKEN=1</code> 与 <code class="language-plaintext highlighter-rouge">RAG_DISCOVERY_FILE</code>，默认全部关闭以兼容现有无鉴权调用方：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">resolve_auth_token()</code> 与 <code class="language-plaintext highlighter-rouge">is_bearer_authorized()</code> 为 <code class="language-plaintext highlighter-rouge">/embed</code>、<code class="language-plaintext highlighter-rouge">/rerank</code>、<code class="language-plaintext highlighter-rouge">/index</code> 和 <code class="language-plaintext highlighter-rouge">/search</code> 增加 Bearer 校验；<code class="language-plaintext highlighter-rouge">/health</code> 不拦截且仅返回 <code class="language-plaintext highlighter-rouge">auth_enabled</code> 布尔值，不回传任何 Token。</li>
+  <li><code class="language-plaintext highlighter-rouge">write_discovery_file()</code> 通过临时文件原子写入 <code class="language-plaintext highlighter-rouge">0o600</code> 权限的 JSON 元数据（<code class="language-plaintext highlighter-rouge">pid</code>、<code class="language-plaintext highlighter-rouge">host</code>、<code class="language-plaintext highlighter-rouge">port</code> 与可选 Token）；<code class="language-plaintext highlighter-rouge">read_discovery_file()</code> 会用 <code class="language-plaintext highlighter-rouge">os.kill(pid, 0)</code> 检查进程是否仍存活，<code class="language-plaintext highlighter-rouge">remove_discovery_file()</code> 仅在记录 <code class="language-plaintext highlighter-rouge">pid</code> 与当前退出进程一致时清理文件。</li>
+</ul>
+
+<p>本地 <code class="language-plaintext highlighter-rouge">tests/test_rag_gpu_server.py</code> 全部 <code class="language-plaintext highlighter-rouge">18</code> 项 <code class="language-plaintext highlighter-rouge">unittest</code> 与 <code class="language-plaintext highlighter-rouge">py_compile</code> 通过，CI 通过。</p>
+
+<h2 id="2-qa-写前确定性冲突守卫与官网核对提案">2. Q&amp;A 写前确定性冲突守卫与官网核对提案</h2>
+
+<p>在 <code class="language-plaintext highlighter-rouge">wechat-bot</code>（<a href="https://github.com/Waldo0926/wechat-bot/pull/136">PR #136</a>）中，为管理员日常维护与自动核对补上了写前拦截与提案排队机制，全部使用确定性规则实现：</p>
+
+<ul>
+  <li><strong>写前重复与近义拦截（<code class="language-plaintext highlighter-rouge">wxbot/kb.py</code>、<code class="language-plaintext highlighter-rouge">wxbot/brain.py</code>）</strong>：通过 <code class="language-plaintext highlighter-rouge">教</code> 写入前，先调用 <code class="language-plaintext highlighter-rouge">KB.check_qa_conflict()</code> 对答案文本做归一化 SHA-256 查重。若命中完全一致的现存答案（<code class="language-plaintext highlighter-rouge">duplicate_answer</code>），直接拦截写入并提示改用 <code class="language-plaintext highlighter-rouge">也问</code> 补充同义问法；若问法相似度达到 <code class="language-plaintext highlighter-rouge">config.QA_STRONG</code> 或词项重叠达到 <code class="language-plaintext highlighter-rouge">0.75</code>（<code class="language-plaintext highlighter-rouge">possible_missing_supersede</code>），则输出提醒引导管理员使用 <code class="language-plaintext highlighter-rouge">改</code> 或 <code class="language-plaintext highlighter-rouge">删</code> 替代覆盖。</li>
+  <li><strong>官网核对单句提案化（<code class="language-plaintext highlighter-rouge">wxbot/crosscheck.py</code>）</strong>：新增的 <code class="language-plaintext highlighter-rouge">queue_proposals()</code> 接入 <code class="language-plaintext highlighter-rouge">Brain.auto_digest()</code>，把官网页面与现存 Q&amp;A 之间的单句金额、天数或年份差异生成为 <code class="language-plaintext highlighter-rouge">update_qa</code> 提案。每日 22:00 汇总通过 <code class="language-plaintext highlighter-rouge">crosscheck_prop_shown.&lt;id&gt;</code> 对每条提案只提醒一次，需管理员回复 <code class="language-plaintext highlighter-rouge">建议</code> / <code class="language-plaintext highlighter-rouge">采纳 P编号</code> 后才写入生效，并保留 <code class="language-plaintext highlighter-rouge">qa_revision</code> 历史以供 <code class="language-plaintext highlighter-rouge">撤销</code> 和 <code class="language-plaintext highlighter-rouge">回滚</code>。</li>
+</ul>
+
+<p>最终提交后，<code class="language-plaintext highlighter-rouge">uvx ruff@0.6.9 check --select E9,F wxbot tests</code> 通过，<code class="language-plaintext highlighter-rouge">.venv/bin/python -m pytest -q</code> 全量 <code class="language-plaintext highlighter-rouge">1018 passed</code>，CI 3 项检查全部通过。</p>
+
+<h2 id="3-带守卫的-markdown-提案队列与落盘前快照">3. 带守卫的 Markdown 提案队列与落盘前快照</h2>
+
+<p>在 <code class="language-plaintext highlighter-rouge">monash-content-pipeline</code>（<a href="https://github.com/Waldo0926/monash-content-pipeline/pull/3">PR #3</a>）中，原有流程生成审核简报后缺少状态化提案队列与落盘备份。新增 <code class="language-plaintext highlighter-rouge">pipeline/proposals.py</code>（<code class="language-plaintext highlighter-rouge">ProposalStore</code>、<code class="language-plaintext highlighter-rouge">safe_article_path()</code>、<code class="language-plaintext highlighter-rouge">ProposalError</code>）并在 <code class="language-plaintext highlighter-rouge">pipeline/run_pipeline.py</code> 增加 <code class="language-plaintext highlighter-rouge">--proposals-dir</code> 参数：</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">safe_article_path()</code> 阻止越界读写文章根目录之外的路径。</li>
+  <li>入队前校验 <code class="language-plaintext highlighter-rouge">validate_grounded_brief()</code> 确保包含原始官方出处链接，同时拦截归一化内容哈希重复或同文件已存在 <code class="language-plaintext highlighter-rouge">pending</code> 提案。</li>
+  <li>审核 <code class="language-plaintext highlighter-rouge">approve</code> 生效前，先将目标文章目录完整快照复制到 <code class="language-plaintext highlighter-rouge">snapshots/&lt;id&gt;/files</code> 并记录 <code class="language-plaintext highlighter-rouge">metadata.json</code>，再原子替换写入 <code class="language-plaintext highlighter-rouge">.md</code> 文件，后续可随时调用 <code class="language-plaintext highlighter-rouge">rollback_snapshot()</code> 恢复原状。</li>
+</ol>
+
+<p>本地 <code class="language-plaintext highlighter-rouge">python3 -m unittest discover -s tests -v</code> 运行 14 项测试（13 项通过，1 项 Pillow 封面合成测试因本机未安装 <code class="language-plaintext highlighter-rouge">Pillow</code> 跳过），CI 全量测试通过。</p>
+
+<h2 id="4-机器可读-json-与人工对照-markdown-双格式翻译报告">4. 机器可读 JSON 与人工对照 Markdown 双格式翻译报告</h2>
+
+<p>在 <code class="language-plaintext highlighter-rouge">monash-hub</code>（<a href="https://github.com/Waldo0926/monash-hub/pull/337">PR #337</a>，支撑 Issue <code class="language-plaintext highlighter-rouge">#317</code>）中，<code class="language-plaintext highlighter-rouge">crawler/translate/compare.py</code> 原本仅生成面向人工对比的 Markdown 表格，缺少便于跨次实验比对的统计 JSON。本次抽出纯函数 <code class="language-plaintext highlighter-rouge">summarize_model()</code>、<code class="language-plaintext highlighter-rouge">build_report()</code> 与 <code class="language-plaintext highlighter-rouge">render_markdown()</code>，并新增 <code class="language-plaintext highlighter-rouge">--json-out</code> 与 <code class="language-plaintext highlighter-rouge">--baseline</code> 参数，在保持原有对照表格式不变的同时输出各模型 <code class="language-plaintext highlighter-rouge">P50</code> / <code class="language-plaintext highlighter-rouge">P95</code> 延迟、<code class="language-plaintext highlighter-rouge">failed</code> 与 <code class="language-plaintext highlighter-rouge">kept</code> 计数及相对基线的差值。</p>
+
+<p>合成单元测试 <a href="https://github.com/Waldo0926/monash-hub/blob/main/backend/tests/test_translate_compare.py">test_translate_compare.py</a>（<code class="language-plaintext highlighter-rouge">2 passed</code>）、<code class="language-plaintext highlighter-rouge">ruff</code> 与全部 4 项 CI 检查均已通过并合入主分支。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-本地回环鉴权与-0600-服务发现文件">1. 本地回环鉴权与 0600 服务发现文件</a></li><li><a href="#2-qa-写前确定性冲突守卫与官网核对提案">2. Q&amp;A 写前确定性冲突守卫与官网核对提案</a></li><li><a href="#3-带守卫的-markdown-提案队列与落盘前快照">3. 带守卫的 Markdown 提案队列与落盘前快照</a></li><li><a href="#4-机器可读-json-与人工对照-markdown-双格式翻译报告">4. 机器可读 JSON 与人工对照 Markdown 双格式翻译报告</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/13/splitting-large-modules-without-breaking-tests-zh/">拆解近两千行大文件而不破坏 Monkeypatch 与测试契约</a></li><li><a href="/2026/12/13/mcp-security-and-zero-result-search-zh/">MCP 安全清单测试化与不存隐私的零结果搜索统计</a></li><li><a href="/2026/12/13/study-kit-context-pack-boundaries-eval-zh/">Study Kit 1.22：分层上下文包、XML 数据边界与离线检索基准</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/13/bot-qa-revisions-structure-budget-zh/">
+      <span class="more-label">上一篇 · Q&A bot</span>
+      <span class="more-title">给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/13/mcp-security-and-zero-result-search-zh/">
+      <span class="more-label">下一篇 · Study Kit</span>
+      <span class="more-title">MCP 安全清单测试化与不存隐私的零结果搜索统计</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

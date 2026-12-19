@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006DAE">
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>把 LLM 护栏与学生工具做成可验证工程闭环 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="把 LLM 护栏与学生工具做成可验证工程闭环" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="如何把 LLM 护栏、校园问答机器人与学生工具接入五层可验证工程闭环：属性测试与可执行状态机、Python/TypeScript 104 组 WAM 差分对照、故障注入真实抓出 wxbot/llm.py 生产崩溃、AST 变异体检与 SOURCE_DATE_EPOCH 可复现发布。" />
+<meta property="og:description" content="如何把 LLM 护栏、校园问答机器人与学生工具接入五层可验证工程闭环：属性测试与可执行状态机、Python/TypeScript 104 组 WAM 差分对照、故障注入真实抓出 wxbot/llm.py 生产崩溃、AST 变异体检与 SOURCE_DATE_EPOCH 可复现发布。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/verifiable-engineering-loop-for-llm-and-student-tools-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-16T04:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/verifiable-engineering-loop-for-llm-and-student-tools-zh.png" />
+<meta property="twitter:title" content="把 LLM 护栏与学生工具做成可验证工程闭环" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-16T04:00:00+08:00","datePublished":"2026-12-16T04:00:00+08:00","description":"如何把 LLM 护栏、校园问答机器人与学生工具接入五层可验证工程闭环：属性测试与可执行状态机、Python/TypeScript 104 组 WAM 差分对照、故障注入真实抓出 wxbot/llm.py 生产崩溃、AST 变异体检与 SOURCE_DATE_EPOCH 可复现发布。","headline":"把 LLM 护栏与学生工具做成可验证工程闭环","image":"https://sxwen.com/assets/og/verifiable-engineering-loop-for-llm-and-student-tools-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1797703402">
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img class="mark" src="/assets/avatar.jpg" alt="" width="34" height="34">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <a class="lang-switch" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" lang="en" hreflang="en">English</a>
+      <a class="btn btn--ghost btn--small header-cta" href="https://github.com/Waldo0926">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container post-wrap">
+  <header class="post-hero">
+    <p class="crumbs">
+      <a href="/zh/notes/">文章</a>
+      <span aria-hidden="true">/</span>
+      <span>Q&A bot</span>
+    </p>
+    <h1 class="display post-title">把 LLM 护栏与学生工具做成可验证工程闭环</h1><p class="lede">如何把 LLM 护栏、<wbr>校园问答机器人与学生工具接入五层可验证工程闭环：<wbr>属性测试与可执行状态机、<wbr>Python/TypeScript 104 组 WAM 差分对照、<wbr>故障注入真实抓出 wxbot/llm.py 生产崩溃、<wbr>AST 变异体检与 SOURCE_DATE_EPOCH 可复现发布。<wbr></p>
+    <div class="post-meta">
+      <div class="post-meta-items">
+        <time datetime="2026-12-16T04:00:00+08:00">16 Dec 2026</time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>约 10 分钟</span>
+      </div>
+      <span class="toggle" role="group" aria-label="Language">
+        <a href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/">English</a>
+        <a href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" lang="zh-Hans" class="on" aria-current="page">中文</a>
+      </span>
+    </div>
+  </header>
+  <details class="toc-mobile">
+    <summary>本文目录<span class="toc-mobile-count">5</span></summary>
+    <ol><li><a href="#1-按风险而不是按模板选工具">1. 按风险而不是按模板选工具</a></li><li><a href="#2-executable-spec-比脱离代码的-tla-更实用">2. Executable Spec 比脱离代码的 TLA+ 更实用</a></li><li><a href="#3-104-组跨端差分与真实崩溃捕获">3. 104 组跨端差分与真实崩溃捕获</a></li><li><a href="#4-ast-变异审计把盲区数字摊在台面上">4. AST 变异审计：把盲区数字摊在台面上</a></li><li><a href="#5-发布可复现与后续-ai-盲评计划">5. 发布可复现与后续 AI 盲评计划</a></li></ol>
+  </details>
+
+  <div class="post-body">
+    <article class="prose">
+      <p>写完功能和单测并不等于系统不容易出事。示例驱动的单元测试往往只验证作者脑海里想得到的输入：正常格式、双边约定好的接口、恰好正常的外部服务。这周我把 <code class="language-plaintext highlighter-rouge">quotegate</code>、<code class="language-plaintext highlighter-rouge">wechat-bot</code>、<code class="language-plaintext highlighter-rouge">monash-hub</code>、<code class="language-plaintext highlighter-rouge">monash-study-kit</code> 和 <code class="language-plaintext highlighter-rouge">monash-content-pipeline</code> 五个仓库串联检查了一遍，按每个项目真正的线上风险配齐五层确定性验证，结果当场抓出了一处 <code class="language-plaintext highlighter-rouge">wxbot/llm.py</code> 的真实生产容错漏洞，还量化出了两个模块在单测覆盖上的真实盲区。</p>
+
+<h2 id="1-按风险而不是按模板选工具">1. 按风险而不是按模板选工具</h2>
+
+<p>不同的系统最怕坏的地方不一样，如果给每个仓库硬套同样的测试工具，只会多出一堆维护成本。我把五个仓库按实际失效风险拆开，搭了同一套五层工程验证闭环：</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/five-layer-verification-loop-zh.webp" type="image/webp" />
+      <img src="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/five-layer-verification-loop-zh.png" width="1200" height="680" loading="lazy" alt="五仓库五层可验证工程闭环架构图：包含 Hypothesis 属性与状态机测试、Python 与 TypeScript 104 组 WAM 差分对照、HTTP 与 JSON-RPC 故障注入、AST 变异审计，以及 SOURCE_DATE_EPOCH 可复现打包与主从镜像巡检" />
+    </picture>
+  </div>
+  <figcaption>五个仓库对应的五层确定性防线，全部作为零运行时新增依赖的开发/CI 门禁落地。</figcaption>
+</figure>
+
+<p>五个仓库本次合并的 PR 对照与实测结果如下：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>仓库与 PR</th>
+      <th>核心验证加固内容</th>
+      <th>实测结果</th>
+      <th>额外收益或真实修复</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">quotegate</code> (#5)</td>
+      <td>Hypothesis 属性测试 + 8 类 RAG 对抗基准 + AST 变异 + 可复现打包</td>
+      <td><code class="language-plaintext highlighter-rouge">pytest</code> 23 通过；对抗 9/9 拦截、合法 3/3 放行，P95 0.019 ms</td>
+      <td>变异击杀率 79.1%（87/110），PyPI 包新增 Attestation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wechat-bot</code> (#151)</td>
+      <td>真盲评导入导出 + 跨家族裁判审计 + 8 组消融 + 故障注入</td>
+      <td><code class="language-plaintext highlighter-rouge">pytest</code> 1051 通过；<code class="language-plaintext highlighter-rouge">crosscheck</code> 变异击杀率 62.5%（20/32）</td>
+      <td>抓出并修复 <code class="language-plaintext highlighter-rouge">wxbot/llm.py</code> 非 JSON/列表响应崩溃漏洞</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-hub</code> (#352)</td>
+      <td>Python 与 TS 104 组 WAM 差分 + 课表 DAG 性质 + 爬虫故障注入</td>
+      <td>本地非 DB 212 通过 + 前端 130 Vitest 通过，后端 PG CI 通过</td>
+      <td><code class="language-plaintext highlighter-rouge">marks</code> 变异击杀率 88.9%（8/9），前端 0 新增 npm 依赖</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-study-kit</code> (#85)</td>
+      <td>可执行 <code class="language-plaintext highlighter-rouge">RuleBasedStateMachine</code> + 红队注入 + 三端可复现构建</td>
+      <td><code class="language-plaintext highlighter-rouge">pytest</code> 861 通过 15 跳过；三连 <code class="language-plaintext highlighter-rouge">uv build</code> 哈希一致</td>
+      <td><code class="language-plaintext highlighter-rouge">untrusted</code> 100%（1/1）、<code class="language-plaintext highlighter-rouge">service_actions</code> 83.3%（5/6）</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-content-pipeline</code> (#5)</td>
+      <td>HMAC 签名 Webhook 推送 + 主从 Schema/延迟巡检 + 故障注入</td>
+      <td>携带 Pillow 26/26 全过，0 跳过</td>
+      <td>Gotenberg 超时不落盘残缺 PDF，清空 <code class="language-plaintext highlighter-rouge">TODO.md</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="2-executable-spec-比脱离代码的-tla-更实用">2. Executable Spec 比脱离代码的 TLA+ 更实用</h2>
+
+<p>学生代理工具（<code class="language-plaintext highlighter-rouge">monash-study-kit</code>）最危险的操作不是多读了一段课件，而是代写确认状态机被绕过：同一次操作被重复提交、篡改参数摘要后仍然复用旧确认令牌，或者过期令牌继续放行。</p>
+
+<p>我原本考虑过单独写一份静态模型校验规约，但在小型 Python CLI 里，一份放在文档目录里的静态 <code class="language-plaintext highlighter-rouge">.tla</code> 规范很容易和真实源码脱节。于是我在 <a href="https://github.com/Waldo0926/monash-study-kit/blob/main/tests/test_action_state_machine.py">test_action_state_machine.py</a> 里直接用 Hypothesis 的 <code class="language-plaintext highlighter-rouge">RuleBasedStateMachine</code> 驱动真实的 <code class="language-plaintext highlighter-rouge">service_actions.py</code> 代码，用随机动作序列暴力穷举所有转移组合：</p>
+
+<ul>
+  <li>任意成功执行的操作，在同一令牌下最多只会触发一次；</li>
+  <li>未显式确认、归属主体不匹配或参数摘要变更，一律保持 Fail-Closed 拦截；</li>
+  <li>超过 TTL 有效期或进入终态后，所有后续重放均被状态机吸收。</li>
+</ul>
+
+<p>这套可执行的模型检查直接跑在每一次 PR 的 CI 里，源码一改就实时失效报警，不需要人工维护两份逻辑。同仓库里还补了 <code class="language-plaintext highlighter-rouge">untrusted.py</code> 与 <code class="language-plaintext highlighter-rouge">context_pack.py</code> 的提示注入红队语料（包含大小写闭合标签、属性逃逸、双向 RTL 控制符），验证包裹边界不会被用户输入逃逸。</p>
+
+<h2 id="3-104-组跨端差分与真实崩溃捕获">3. 104 组跨端差分与真实崩溃捕获</h2>
+
+<p>在前后端分离的项目里，另一类高频静默 Bug 是<strong>算法各自实现一遍，边界悄悄分叉</strong>。<code class="language-plaintext highlighter-rouge">monash-hub</code> 后端用 Python 算 WAM 与及格率，前端用 TypeScript 在浏览器实时交互算同一套公式。我们从历史边界里生成了 104 组确定性输入，固化为共享夹具 <code class="language-plaintext highlighter-rouge">marks_parity_vectors.json</code>，让后端 <code class="language-plaintext highlighter-rouge">pytest</code> 与前端 <code class="language-plaintext highlighter-rouge">vitest</code> 每次提交都对齐这 104 组真值（覆盖重修、不及格计权与零学分特例），而且前端没有引入任何额外的 npm 运行库。</p>
+
+<p>故障注入侧，我在 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 里模拟外部 LLM 接口返回 HTTP 200 但正文是损坏 JSON 或 JSON 数组（非字典对象）的极端响应。测试当场把 <code class="language-plaintext highlighter-rouge">wxbot/llm.py</code> 里 <code class="language-plaintext highlighter-rouge">_post_chat()</code> 跑崩：原本只接住了网络与 HTTP 异常，没接 <code class="language-plaintext highlighter-rouge">ValueError</code>（<code class="language-plaintext highlighter-rouge">JSONDecodeError</code> / <code class="language-plaintext highlighter-rouge">UnicodeDecodeError</code>）以及非 <code class="language-plaintext highlighter-rouge">dict</code> 类型判断。修补并封装成 <code class="language-plaintext highlighter-rouge">LLMError</code> 后，<code class="language-plaintext highlighter-rouge">wxbot/retrieve.py</code> 与 <code class="language-plaintext highlighter-rouge">brain.py</code> 在下游异常时才能干净地降级，而不是把整个请求线程炸掉。</p>
+
+<h2 id="4-ast-变异审计把盲区数字摊在台面上">4. AST 变异审计：把盲区数字摊在台面上</h2>
+
+<p>测完”代码跑得通”之后，还要反过来问一句：<strong>如果有人故意把代码里的 <code class="language-plaintext highlighter-rouge">&lt;</code> 改成 <code class="language-plaintext highlighter-rouge">&lt;=</code>，或者把 <code class="language-plaintext highlighter-rouge">and</code> 改成 <code class="language-plaintext highlighter-rouge">or</code>，现有测试到底抓不抓得住？</strong></p>
+
+<p>为了不引入重型构建依赖，我在核心仓库写了一个轻量级零依赖脚本 <code class="language-plaintext highlighter-rouge">scripts/mutation_check.py</code>，直接解析 Python AST 并对比较符、布尔运算和一元取反做单点变异，再统计变异被现有测试集击杀的比例：</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/mutation-and-coverage-chart-zh.webp" type="image/webp" />
+      <img src="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/mutation-and-coverage-chart-zh.png" width="1200" height="680" loading="lazy" alt="六个核心模块 AST 变异击杀率对照图与留存原因拆解：untrusted.py 100%（1/1）、marks.py 88.9%（8/9）、service_actions.py 83.3%（5/6）、quotegate core.py 79.1%（87/110）、crosscheck.py 62.5%（20/32）、无 PostgreSQL 下 plan.py 38.5%（20/52）" />
+    </picture>
+  </div>
+  <figcaption>六个关键模块的单点 AST 变异击杀率（Killed / Total），以及两个低于 75% 模块的真实根因。</figcaption>
+</figure>
+
+<p>把具体数据拆成表看会更直观：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>目标模块</th>
+      <th style="text-align: right">已击杀 / 总变异</th>
+      <th style="text-align: right">击杀率</th>
+      <th>留存变异特征</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-study-kit · untrusted.py</code></td>
+      <td style="text-align: right">1 / 1</td>
+      <td style="text-align: right">100.0%</td>
+      <td>XML 转义边界无明显盲区</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-hub · marks.py</code></td>
+      <td style="text-align: right">8 / 9</td>
+      <td style="text-align: right">88.9%</td>
+      <td>仅剩 1 处边界比较等价</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-study-kit · service_actions.py</code></td>
+      <td style="text-align: right">5 / 6</td>
+      <td style="text-align: right">83.3%</td>
+      <td>仅剩第 68 行 <code class="language-plaintext highlighter-rouge">now == expires_at</code> 精确等号边界</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">quotegate · core.py</code></td>
+      <td style="text-align: right">87 / 110</td>
+      <td style="text-align: right">79.1%</td>
+      <td>多数留存位于等价空白清理分支</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wechat-bot · crosscheck.py</code></td>
+      <td style="text-align: right">20 / 32</td>
+      <td style="text-align: right">62.5%</td>
+      <td>小数格式化与复合条件短路顺序覆盖偏薄</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-hub · plan.py</code>（无 DB 环境）</td>
+      <td style="text-align: right">20 / 52</td>
+      <td style="text-align: right">38.5%</td>
+      <td>半数逻辑依赖 PostgreSQL 查询路径，纯内存测试触达不到</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>这种不藏拙的数字反而最有用：它直接告诉我下一次补测试时，不需要去堆无意义的常规用例，应该把精力精准投向 <code class="language-plaintext highlighter-rouge">crosscheck.py</code> 的数值比较组合，以及为 <code class="language-plaintext highlighter-rouge">plan.py</code> 多跑几组带约束的规划树用例。</p>
+
+<h2 id="5-发布可复现与后续-ai-盲评计划">5. 发布可复现与后续 AI 盲评计划</h2>
+
+<p>在分发侧，<code class="language-plaintext highlighter-rouge">quotegate</code> 和 <code class="language-plaintext highlighter-rouge">monash-study-kit</code> 的 CI 与发布工作流都已统一锁定 <code class="language-plaintext highlighter-rouge">SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)</code>，<code class="language-plaintext highlighter-rouge">scripts/check_dist.py --verify-reproducible</code> 在同一提交下连打三次包比对 <code class="language-plaintext highlighter-rouge">wheel</code> 与 <code class="language-plaintext highlighter-rouge">sdist</code> 的 SHA-256 哈希必须完全一致，并在 PyPI 发布启用数字溯源 Attestation、在 GitHub Release 附上 <code class="language-plaintext highlighter-rouge">SHA256SUMS.txt</code>。</p>
+
+<p>最后，也是下一步真正能产生科研价值的环节：<code class="language-plaintext highlighter-rouge">wechat-bot</code> 这次同步合入了真盲评与偏倚审计工具链（<code class="language-plaintext highlighter-rouge">blind-export</code> / <code class="language-plaintext highlighter-rouge">blind-import</code>、<code class="language-plaintext highlighter-rouge">eval-judge</code> 跨家族复评与 <code class="language-plaintext highlighter-rouge">judge-audit</code> 计算 Cohen’s/Fleiss’ kappa 及 Rogan-Gladen 校正，还有支持 McNemar 精确检验的 <code class="language-plaintext highlighter-rouge">--ablate</code> 八组可控消融）。跑完这一轮工程闭环之后，下一篇笔记我就会贴出真人盲评、跨模型家族裁判偏差校正和单因子消融的完整实验数据。</p>
+
+    </article>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-按风险而不是按模板选工具">1. 按风险而不是按模板选工具</a></li><li><a href="#2-executable-spec-比脱离代码的-tla-更实用">2. Executable Spec 比脱离代码的 TLA+ 更实用</a></li><li><a href="#3-104-组跨端差分与真实崩溃捕获">3. 104 组跨端差分与真实崩溃捕获</a></li><li><a href="#4-ast-变异审计把盲区数字摊在台面上">4. AST 变异审计：把盲区数字摊在台面上</a></li><li><a href="#5-发布可复现与后续-ai-盲评计划">5. 发布可复现与后续 AI 盲评计划</a></li></ol>
+      <a class="toc-back" href="/zh/notes/">全部文章</a>
+    </aside>
+  </div>
+  <section class="post-related" aria-label="相关文章">
+    <h2>同一方向的其他文章</h2>
+    <ul><li><a href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/">问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错</a></li><li><a href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/">问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG</a></li><li><a href="/2026/12/13/bot-qa-revisions-structure-budget-zh/">给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算</a></li></ul>
+  </section>
+  <nav class="more" aria-label="更多文章">
+    <a class="more-link" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/">
+      <span class="more-label">上一篇 · Web & Showcase</span>
+      <span class="more-title">从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</span>
+    </a>
+    <a class="more-link more-link--next" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/">
+      <span class="more-label">下一篇 · Infra & GPU Ops</span>
+      <span class="more-title">20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工</span>
+    </a>
+  </nav>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Monash University Malaysia 计算机科学，记录开发与学习</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
