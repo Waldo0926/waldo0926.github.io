@@ -51,7 +51,7 @@ function card({ title, kicker, footer, zh }) {
                  border-radius: 50%; background: #edf4fa; z-index: 0; }
   .card > * { position: relative; z-index: 1; }
   .who { display: flex; align-items: center; gap: 18px; font-size: 26px; font-weight: 600; }
-  .who img { width: 60px; height: 60px; border-radius: 50%; }
+  .who img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1px solid #d5dfe9; }
   .who .site { margin-left: auto; font: 500 22px 'IBM Plex Mono', monospace; color: #56667a; }
   .kicker { margin-top: 56px; align-self: flex-start; padding: 8px 18px; border-radius: 999px;
             background: #edf4fa; color: #00507f; font: 500 22px 'IBM Plex Mono', 'Noto Sans SC', monospace; }
