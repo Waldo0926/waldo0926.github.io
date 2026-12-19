@@ -30,7 +30,7 @@ alt: /zh/about/
     </div>
     <div class="about-meta-row">
       <dt>Docs and archive</dt>
-      <dd><a href="/projects/">Complete project archive</a> · <a href="https://docs.secureview.tech" target="_blank" rel="noopener external">Tool guides</a> · <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">Status</a></dd>
+      <dd><a href="/projects/">Complete project archive</a> · <a href="https://docs.sxwen.com" target="_blank" rel="noopener external">Tool guides</a> · <a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">Status</a></dd>
     </div>
     <div class="about-meta-row">
       <dt>Elsewhere</dt>
@@ -63,7 +63,7 @@ alt: /zh/about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://github.com/Waldo0926/monash-study-kit" target="_blank" rel="noopener external">Monash Study Kit</a>
-        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.23</a><a href="https://docs.secureview.tech/study-kit/" target="_blank" rel="noopener external">Guide</a></span>
+        <span class="about-project-links"><a href="https://pypi.org/project/monash-study-kit/" target="_blank" rel="noopener external">PyPI 1.23</a><a href="https://docs.sxwen.com/study-kit/" target="_blank" rel="noopener external">Guide</a></span>
       </div>
       <p>Connects Moodle, Ed and OnTrack/Doubtfire to 7 AI clients (including <code>monash connect hermes</code>), exports complete course packages in PDF or Markdown, keeps Moodle sessions alive in the background, and supports optional mail and attendance integrations.</p>
     </li>
@@ -97,13 +97,13 @@ alt: /zh/about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://github.com/Waldo0926/ed-web" target="_blank" rel="noopener external">Ed Web</a>
-        <span class="about-project-links"><a href="https://docs.secureview.tech/ed-web/" target="_blank" rel="noopener external">Guide</a></span>
+        <span class="about-project-links"><a href="https://docs.sxwen.com/ed-web/" target="_blank" rel="noopener external">Guide</a></span>
       </div>
       <p>Reads, summarizes and searches an Ed forum right in the browser with no backend, plus one-click course material zip export.</p>
     </li>
   </ul>
 
-  <p class="about-footnote">Guides for student tools live at <a href="https://docs.secureview.tech" target="_blank" rel="noopener external">docs.secureview.tech</a>. Older coursework and experiments are in the <a href="/projects/">project archive</a>; their READMEs explain what was rebuilt and what is no longer deployed.</p>
+  <p class="about-footnote">Guides for student tools live at <a href="https://docs.sxwen.com" target="_blank" rel="noopener external">docs.sxwen.com</a>. Older coursework and experiments are in the <a href="/projects/">project archive</a>; their READMEs explain what was rebuilt and what is no longer deployed.</p>
 </section>
 
 <section class="about-section">
