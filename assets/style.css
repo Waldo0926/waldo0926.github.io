@@ -37,7 +37,7 @@
   --text-sm: 0.875rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --container: 1120px;
+  --container: 1280px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -209,7 +209,7 @@ html:lang(zh-Hans) .masthead-title {
 
 .masthead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 56px;
   align-items: center;
   padding-top: 32px;
@@ -253,7 +253,7 @@ html:lang(zh-Hans) .masthead-title {
 
 .front-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 56px;
   align-items: start;
   padding-top: 36px;
@@ -523,8 +523,8 @@ html:lang(zh-Hans) .masthead-title {
 /* --- post & editorial reading view ----------------------------------------- */
 
 .post-wrap {
-  --toc-width: 232px;
-  --post-gap: 40px;
+  --toc-width: 280px;
+  --post-gap: 48px;
   padding-top: 48px;
 }
 .crumbs { display: flex; gap: 8px; color: var(--muted-2); font-size: var(--text-sm); }
@@ -535,7 +535,7 @@ html:lang(zh-Hans) .masthead-title {
   line-height: 1.2;
   max-width: none;
 }
-.post-hero .lede { margin-top: 14px; max-width: 800px; }
+.post-hero .lede { margin-top: 14px; max-width: 860px; }
 
 .post-meta {
   display: flex;
@@ -576,7 +576,7 @@ html:lang(zh-Hans) .masthead-title {
   margin-top: 36px;
 }
 .post-body--no-toc {
-  grid-template-columns: minmax(0, 800px);
+  grid-template-columns: minmax(0, 860px);
 }
 
 .toc-mobile { display: none; }
@@ -669,7 +669,7 @@ html:lang(zh-Hans) .masthead-title {
 }
 .page-card > p,
 .page-card > ul,
-.page-card > ol { max-width: 800px; }
+.page-card > ol { max-width: 860px; }
 .page-card--wide { max-width: none; }
 
 /* --- tables in posts ------------------------------------------------------- */
@@ -721,7 +721,7 @@ html:lang(zh-Hans) .masthead-title {
 }
 .post-wrap--no-toc .post-related,
 .post-wrap--no-toc .more {
-  max-width: 800px;
+  max-width: 860px;
 }
 .more-link { display: flex; flex-direction: column; gap: 4px; color: var(--text); }
 .more-link:hover .more-title { color: var(--brand); }
@@ -840,7 +840,7 @@ html:lang(zh-Hans) .masthead-title {
 }
 .about-contact-lead {
   margin-bottom: 20px !important;
-  max-width: 800px;
+  max-width: 860px;
 }
 
 @media (max-width: 820px) {
@@ -1119,13 +1119,13 @@ html:lang(zh-Hans) .masthead-title {
 .prose .portfolio-writing a { color: var(--brand-700); }
 .prose .portfolio-writing a:hover { color: var(--brand); text-decoration: underline; }
 .portfolio-empty { margin: 28px 0; }
-.portfolio-note { margin-top: 24px; line-height: 1.6; max-width: 800px; }
+.portfolio-note { margin-top: 24px; line-height: 1.6; max-width: 860px; }
 
 /* --- notes archive (/notes/) ----------------------------------------------- */
 
 .notes-index { margin-top: 4px; }
-.notes-index > .lede { margin: 0; max-width: 800px; }
-.notes-group .post-main { max-width: 800px; }
+.notes-index > .lede { margin: 0; max-width: 860px; }
+.notes-group .post-main { max-width: 860px; }
 .notes-nav {
   display: flex;
   flex-wrap: wrap;
@@ -1158,7 +1158,7 @@ html:lang(zh-Hans) .masthead-title {
 
 /* --- article search (/search/) --------------------------------------------- */
 
-.blog-search { margin: 8px 0 48px; max-width: 800px; }
+.blog-search { margin: 8px 0 48px; max-width: 860px; }
 .blog-search > label { display: block; font-weight: 600; margin-bottom: 10px; }
 .blog-search > input {
   display: block;
@@ -1243,6 +1243,10 @@ html:lang(zh-Hans) .masthead-title {
   .masthead-aside,
   .front-rail {
     padding-left: 24px;
+  }
+  .post-wrap {
+    --toc-width: 232px;
+    --post-gap: 40px;
   }
 }
 

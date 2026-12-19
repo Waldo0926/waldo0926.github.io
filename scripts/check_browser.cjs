@@ -37,6 +37,10 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
 
     await page.setViewportSize({width:1440,height:1000});
     await page.goto(`${baseURL}${prefix}/`);
+    const gridBox1440 = await page.locator('.front-grid').boundingBox();
+    const railBox1440 = await page.locator('.front-rail').boundingBox();
+    assert(gridBox1440 && Math.abs(gridBox1440.width - 1280) <= 2, `front-grid width at 1440px ${prefix}: ${gridBox1440?.width}`);
+    assert(railBox1440 && Math.abs(railBox1440.width - 360) <= 2, `front-rail width at 1440px ${prefix}: ${railBox1440?.width}`);
     const topicCards = await page.locator('.topic-card').evaluateAll(xs => xs.map(x => ({
       href: x.getAttribute('href'),
       countText: x.querySelector('.topic-count')?.textContent || '',
