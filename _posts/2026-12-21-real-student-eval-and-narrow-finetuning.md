@@ -13,6 +13,8 @@ image: /assets/og/real-student-eval-and-narrow-finetuning.png
 
 > **Privacy note**: All real student queries used in this evaluation stay strictly inside a git-ignored directory and are never committed to any repository. This post reports only aggregate metrics and engineering lessons, with zero raw student text or personal identifiers.
 
+> **Correction (22 Dec 2026)**: The first version of this post blamed two stale score cutoffs for the flat end-to-end accuracy after the reranker fine-tune. A reader question sent me back to the per-question logs, and they don't support that for the 0.02 cutoff. Sections 2 and 5 and the reranker figure are updated.
+
 In my previous post on [lifting RAG abstention from 62% to 87%]({% post_url 2026-12-15-rag-eval-abstention-and-reranker-fallback-trap %}), every score came from a 1,177-question synthetic benchmark generated from the knowledge base: 80% Retrieval@5, 83% judge accuracy, and 87% abstention. Synthetic questions are great for fast regression checks, yet they leave one nagging question open: how much do they flatter real student conversations?
 
 Before the 90-day log purge caught up with late-September records, I exported 460 distinct real student queries (the current `screen_miss` filter removed 35 small-talk and statement rows as noise), sampled 150 randomly, and labeled every row strictly against official Monash pages and course APIs. That yielded **71 answerable questions, 56 that should abstain or escalate to a human** (7 of which are WeChat group-join admin requests), and 23 non-questions: a **127-question real test set**.
@@ -43,7 +45,7 @@ In PR #161, I instinctively added 11 broad bilingual synonym groups alongside lo
 
 In PR #162, I reverted all 11 broad synonym groups, kept contextless follow-up matching up to 36 chars, flagged MEB/orientation `key_dates` cards as guesses, and fixed a live `IndexError` crash in `wxbot/rag.py` (`_list_block()` calling `_list_continues()` with `items[-1]` on a zero-item colon-ending chunk, triggered independently by both `gemma4:12b` and `qwen3.5:9b`).
 
-On the rerun (`real-gemma4-26b-v3`), Hit@5 bounced right back **+5/-0 (exact McNemar `p=0.0625`)** to 53.5% (38/71), and abstention improved **+7/-1 (`p=0.0703`)** from 48.2% to **58.9% (33/56)**, or **67.3% (33/49)** excluding group-join requests. Across historical eras, queries logged before RAG existed (pre-Oct 24) still only hit 30.0% abstention, whereas the Rules+RAG era (Oct 24 to Nov 27) reached **68.3% (28/41)**.
+On the rerun (`real-gemma4-26b-v3`), Hit@5 bounced right back **+5/-0 (exact McNemar `p=0.0625`)** to 53.5% (38/71), and abstention improved **+7/-1 (`p=0.0703`)** from 48.2% to **58.9% (33/56)**, or **67.3% (33/49)** excluding group-join requests. Judged accuracy went the other way, from 44/71 on the baseline to 41/71 (+1/-4, `p=0.375`), which isn't significant but isn't a gain either. Across historical eras, queries logged before RAG existed (pre-Oct 24) still only hit 30.0% abstention, whereas the Rules+RAG era (Oct 24 to Nov 27) reached **68.3% (28/41)**.
 
 ## 2. A 0.56B LoRA reranker beat zero-shot 4B at 10x speed and 1/8th VRAM
 
@@ -55,10 +57,10 @@ My first thought was swapping in a much bigger zero-shot reranker, `Qwen/Qwen3-R
   <div class="shot-frame">
     <picture>
       <source srcset="{{ '/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-en.webp' | relative_url }}" type="image/webp">
-      <img src="{{ '/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Reranker ablation on 71 real answerable top-50 pools comparing no-rerank RRF@5 (45.1%), base 0.56B BGE (54.9%), zero-shot Qwen3-4B (53.5% at 12.5 GB and 3.33s), full FT BGE (56.3%), and LoRA r=16 BGE (60.6%, Hit@1 19 to 25, MRR@5 0.3641 to 0.4371) plus the positive probability shift to 0.166">
+      <img src="{{ '/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Reranker ablation on 71 real answerable top-50 pools comparing no-rerank RRF@5 (45.1%), base 0.56B BGE (54.9%), zero-shot Qwen3-4B (53.5% at 12.5 GB and 3.33s), full FT BGE (56.3%), and LoRA r=16 BGE (60.6%, Hit@1 19 to 25, MRR@5 0.3641 to 0.4371) plus the median top score on answerable questions dropping to 0.166">
     </picture>
   </div>
-  <figcaption>Left: Hit@5 across the 71 real answerable pools. Right: blind ranking gains and the probability-shift trap from BCE fine-tuning.</figcaption>
+  <figcaption>Left: Hit@5 across the 71 real answerable pools. Right: blind ranking gains and the score shift after BCE fine-tuning.</figcaption>
 </figure>
 
 So I fine-tuned the 0.56B `bge-reranker-v2-m3` on hard negatives instead:
@@ -69,7 +71,11 @@ So I fine-tuned the 0.56B `bge-reranker-v2-m3` on hard negatives instead:
 
 The **LoRA `r=16` checkpoint (`ft-lora-r16-ep2`) lifted Hit@1 from 19/71 to 25/71, Hit@5 from 39/71 (54.9%) to 43/71 (60.6%, +8/-4 paired), and MRR@5 from 0.3641 to 0.4371**. It outperformed the zero-shot 4B reranker at **336ms mean latency (10x faster)** and **1.58 GB peak VRAM (8x smaller)**.
 
-Then the third trap showed up end to end: all three generators jumped cleanly to **59.2% (42/71) Retrieval@5** (and the newest post-Nov-28 era leaped from **56% to 83%, 15/18**), yet judged accuracy stayed flat or dipped (`gemma4:26b` 41/71 to 40/71; `gemma4:12b` 48/71 to 44/71). Checking the score distributions explained why: BCE hard-negative training compressed the median positive sigmoid probability from **`0.773` down to `0.166`**, pushing 3 answerable questions below the hardcoded `RERANK_MIN=0.02` floor and perturbing the hardcoded `0.50` threshold in `curated_wins`. Ranking improved significantly, but downstream probability thresholds were still tuned to the old model.
+Then the third trap showed up end to end: all three generators moved to **59.2% (42/71) Retrieval@5** (and the newest post-Nov-28 era went from **56% to 83%, 15/18**), yet judged accuracy stayed flat or dipped (`gemma4:26b` 41/71 to 40/71, +5/-6, `p=1.0`; `gemma4:12b` 48/71 to 44/71, +2/-6, `p=0.289`). Neither change is significant with 71 questions, and neither is the offline Hit@5 gain (`p=0.388`).
+
+The score scale had moved as well. The median top score per answerable question went from **`0.773` to `0.166`**, and 3 of those questions fell below the hardcoded `RERANK_MIN=0.02` floor. I first took that as the reason accuracy didn't follow. The per-question logs say otherwise: end to end, the floor added 2 empty retrievals, and the bot had already failed both questions with the old reranker, so it cost no correct answers.
+
+The hardcoded `0.50` check in `curated_wins` is still an open question, because my eval logs don't record when it fires. Both cutoffs were set for the old model and need resetting before this reranker goes live, but I can't claim they are what held accuracy back.
 
 ## 3. Eight configurations and Qwen3.5-9B narrow fine-tuning
 
@@ -105,6 +111,6 @@ Adding an explicit override env file as the **last** `-p EnvironmentFile=` argum
 
 This round didn't produce a single magic bump across every column, yet it cleanly separated every bottleneck:
 
-1. **Temperature-calibrate `ft-lora-r16`** so the `Hit@5 60.6%` gain translates into end-to-end accuracy instead of tripping old `RERANK_MIN=0.02` and `curated_wins` (`0.50`) thresholds.
+1. **Reset the score cutoffs for `ft-lora-r16`** on held-out data, either with Platt scaling (a slope plus a bias) or by re-picking `RERANK_MIN` and the `0.50` check directly. Temperature scaling alone won't do it, because dividing a logit by a positive number never moves a score across `0.50`. I'll also log each time the `0.50` check fires, then rerun end to end.
 2. **Dial hard abstentions down to 10 to 15%** (or run DPO on top of `qwen3.5-9b-wxbot`, and test the same gentle mix on `gemma4:12b`) to keep `cut=5%` and strong non-group abstention without sacrificing recall.
 3. **Audit pre-RAG rule false positives**, since 7 of the 9 remaining non-group false answers under `qwen3.5-9b-wxbot` happened inside `qa`/`hub` routing before RAG ever ran.
