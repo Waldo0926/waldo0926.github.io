@@ -73,7 +73,7 @@ Then I searched both repos for `\b`. In Monash Hub's `keywords.py` I found my ow
 | `nottingham大学怎么申请` (applying to Nottingham) | The bot didn't notice it was about another university and let it through |
 | `最多可以选level 3吗` (is there a cap on level 3) | Q&A matching lost the `level 3` |
 
-#167 and #365 fix these. None of the new test questions has the space.
+#167 and #365 fix these, with test questions typed without the space.
 
 ## 4. Importing two answers replaced 95% of the index
 
