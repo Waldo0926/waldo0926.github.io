@@ -1,75 +1,154 @@
-# Projects on the home page, in English and Chinese. `main` ones get a row
-# with an icon; the rest go in the short list under them.
-- name: Monash Hub
-  zh: Monash Hub
-  url: https://monashhub.secureview.tech
-  pill: live
-  main: true
-  icon: '<path d="M4 5.5A1.5 1.5 0 015.5 4H10a2 2 0 012 2v14a1.5 1.5 0 00-1.5-1.5h-5A1.5 1.5 0 014 17V5.5zM20 5.5A1.5 1.5 0 0018.5 4H14a2 2 0 00-2 2v14a1.5 1.5 0 011.5-1.5h5A1.5 1.5 0 0020 17V5.5z"/>'
-  desc: Units, degree planning, WAM, Malaysia fees and key dates, in English and Chinese
-  desc_zh: 课程信息、选课规划、WAM、马来西亚学费和重要日期，中英双语
-- name: SecureView
-  zh: SecureView
-  url: https://secureview.tech
-  source: https://github.com/jsonrar/fyp-secure-file-platform
-  pill: live
-  main: true
-  icon: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'
-  desc: Secure file sharing platform, final year project
-  desc_zh: 安全文件分享平台，毕业设计
-- name: Monash Study Kit
-  zh: Monash Study Kit
-  url: https://github.com/Waldo0926/monash-study-kit
-  pill: open
-  main: true
-  icon: '<path d="M4 6h16v12H4z"/><path d="M8 10l2 2-2 2M12 14h4"/>'
-  desc: Your Moodle, Ed and OnTrack in Claude, ChatGPT, Hermes or any MCP app, with full-text search, whole-course material packages in PDF or Markdown, and optional mail and attendance
-  desc_zh: 让 Claude、ChatGPT、Hermes 等 AI 软件通过 MCP 读 Moodle、Ed 和 OnTrack，课件可以全文搜索，支持整课资料打包导出 PDF/Markdown 与隔离账号，还可以接上学校邮箱和考勤
-- name: MUMGuide Q&A Bot
-  zh: 马莫百科问答机器人
-  url: https://github.com/Waldo0926/wechat-bot
-  pill: live
-  main: true
-  icon: '<path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-7l-4 3v-3H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>'
-  desc: "Answers students on WeChat, the 马莫百科 account and Monash Hub: rules first, an AI that may only quote, the rest to me"
-  desc_zh: 在微信、公众号和 Monash Hub 网页上答同学的问题：先用规则，大模型只许摘原句，答不了的转给我
-- name: Isolated Local AI Gateway
-  zh: 独立本地大模型网关
-  url: https://github.com/Waldo0926/isolated-local-ai-gateway
-  desc: Isolated Ollama, 11-model 20 GB VRAM benchmark, lazy GPU reranker and nologin SSH tunnel
-  desc_zh: 用户级隔离 Ollama、20 GB 显存 11 模型实测、空闲自动释放的 GPU 重排服务与无 Shell 反向隧道
-- name: Personal Infra DR Suite
-  zh: 个人跨机房灾备套件
-  url: https://github.com/Waldo0926/personal-infra-dr-suite
-  desc: Pull-based 3-2-1 PostgreSQL/SQLite backups, integrity checks and GitHub cold mirrors
-  desc_zh: 拉取式 3-2-1 异地备份、SQLite 在线快照校验与 GitHub 仓库冷备模板
-- name: Monash Content Pipeline
-  zh: Monash 内容流水线
-  url: https://github.com/Waldo0926/monash-content-pipeline
-  desc: Official-page diffing, source-grounded local LLM briefs, Gotenberg PDFs and Flux covers
-  desc_zh: 官方页面归一化变更检测、带出处本地摘要、Gotenberg PDF 新生手册与封面生成
-- name: Attendance Helper
-  zh: 签到助手
-  url: https://github.com/Waldo0926/monash-attendance-reminder
-  desc: On the Chrome Web Store
-  desc_zh: Chrome 扩展，已上架应用商店，帮你找签到码
-- name: Ed Web
-  zh: Ed Web
-  url: https://github.com/Waldo0926/ed-web
-  desc: Ed forums, lessons and attachments read and zipped in the browser, with no backend
-  desc_zh: 在浏览器里抓取、搜索 Ed 论坛并按周打包课件与附件，没有后端
-- name: quotegate
-  zh: quotegate
-  url: https://github.com/Waldo0926/quotegate
-  desc: Checks a model's quotes against the source
-  desc_zh: Python 包，只留下确实出自原文的摘句
-- name: Tool docs
-  zh: 工具文档
-  url: https://docs.sxwen.com
-  desc: Guides and one-line installs
-  desc_zh: 上面这些工具的使用指南和一键安装
-- name: Status
-  zh: 运行状态
-  url: https://waldo0926.github.io/uptime/
-  desc: Public sites I run, monitored on GitHub Actions
-  desc_zh: 我在运行的公开网站状态监控页
+# The four main projects, in English and Chinese. `key` picks the cover in
+# _includes/cover.html, `slug` the page under /projects/. Every number in
+# `facts` comes from the post named in `ref`, or from the page in `url` when it
+# changes too often for a post, so check the source before editing one.
+- key: hub
+  slug: monash-hub
+  name: "Monash Hub"
+  zh: "Monash Hub"
+  kind: "Website"
+  kind_zh: "网站"
+  desc: "Units, planning, WAM, fees and dates for Monash students"
+  desc_zh: "给 Monash 同学查课程、排课、查学费和日期"
+  posts: "Monash Hub"
+  team: false
+  tech: [Nuxt, FastAPI, PostgreSQL]
+  links:
+    - name: "Open the site"
+      zh: "打开网站"
+      url: https://monashhub.secureview.tech
+    - name: "Source"
+      zh: "源代码"
+      url: https://github.com/Waldo0926/monash-hub
+  problem: "Course rules, policies, fees and dates sit in the Handbook and two campus websites, all in English. The two campuses often have different rules, and many students and parents read Chinese first."
+  problem_zh: "课程要求、政策、学费和日期分散在 Handbook 和两个校区的官网，都是英文，两个校区的规定还经常不一样。很多同学和家长更习惯看中文。"
+  approach: "One search covers all of it, and every result links to its source with the date it was last checked. The course map checks each unit for campus, teaching period and prerequisites, and keeps the plan in the browser."
+  approach_zh: "放到一个网站里搜，每条都带来源链接和核对日期。排选课时逐门检查校区、学期和先修课，计划只存在自己的浏览器里。"
+  result: "Students and parents can read it in English or Chinese, with the two campuses kept apart. Missing data is shown as unknown, not as not allowed."
+  result_zh: "同学和家长用中文或英文都能查，两个校区分开回答。查不到的数据会写未知，不当成不允许。"
+  facts:
+    - value: "2,932"
+      text: "official pages, up from 662"
+      text_zh: "个官方页面，之前是 662 个"
+      url: https://github.com/Waldo0926/monash-hub#by-the-numbers-14-december-2026
+      url_zh: https://github.com/Waldo0926/monash-hub/blob/main/README.zh-CN.md
+    - value: "5000+"
+      text: "units translated into Chinese"
+      text_zh: "门课程有中文翻译"
+      ref: translation-pipeline
+    - value: "2"
+      text: "campuses answered separately"
+      text_zh: "个校区分开回答"
+      ref: two-campuses
+- key: bot
+  slug: qa-bot
+  name: "MUMGuide Q&A bot"
+  zh: "马莫百科问答机器人"
+  kind: "WeChat bot"
+  kind_zh: "微信机器人"
+  desc: "Answers Monash Malaysia students, with sources"
+  desc_zh: "在微信上回答马来西亚校区同学的问题，并附上出处"
+  posts: "Q&A bot"
+  team: false
+  tech: [Python, SQLite, bge-m3, Ollama]
+  links:
+    - name: "Source"
+      zh: "源代码"
+      url: https://github.com/Waldo0926/wechat-bot
+    - name: "quotegate package"
+      zh: "quotegate 包"
+      url: https://github.com/Waldo0926/quotegate
+  problem: "Students ask about visas, exams and enrolment, where a made up step does more harm than no answer."
+  problem_zh: "同学常问签证、考试和选课，这些事编错一步，比不回答还麻烦。"
+  approach: "Rules come first, using answers I have taught it, Monash Hub and account articles. If they miss, a model may only pick sentences from official pages, and code checks each one word for word. The rest comes to me."
+  approach_zh: "先按规则查我教过的回答、Monash Hub 和公众号文章。都没有时，模型只能从官方页面里挑句子，程序逐字核对后才发。还是答不了的转给我。"
+  result: "Four rounds of changes raised accuracy on 1,081 mostly generated questions by about 10 points. On real student questions it was much lower, so I now test with those too."
+  result_zh: "四轮改动后，1,081 道题的准确率升了约 10 个百分点，这些题大多是自动生成的。换成真实学生提问后低了不少，所以现在两种题都测。"
+  facts:
+    - value: "82.98%"
+      text: "accuracy on the test set, from 73.08%"
+      text_zh: "测试题准确率，之前是 73.08%"
+      ref: bot-quote-rag-73-to-83
+    - value: "87%"
+      text: "of unanswerable test questions declined"
+      text_zh: "测试题里，该拒答时拒答的比例"
+      ref: rag-eval-abstention-and-reranker-fallback-trap
+    - value: "66.2%"
+      text: "accuracy on real student questions"
+      text_zh: "换成真实学生提问的准确率"
+      ref: real-student-eval-and-narrow-finetuning
+- key: sec
+  slug: secureview
+  name: "SecureView"
+  zh: "SecureView"
+  kind: "Team final year project"
+  kind_zh: "团队毕业设计"
+  desc: "File sharing where the browser encrypts every file"
+  desc_zh: "文件在浏览器里加密的文件分享平台"
+  posts: "SecureView"
+  team: true
+  tech: [FastAPI, MySQL, Argon2id, AES-256-GCM]
+  links:
+    - name: "Open the site"
+      zh: "打开网站"
+      url: https://secureview.tech
+    - name: "Source"
+      zh: "源代码"
+      url: https://github.com/jsonrar/fyp-secure-file-platform
+  problem: "With most file sharing, the server can read what you upload. SecureView is for people who need to share a private file without trusting the server with its content."
+  problem_zh: "用一般的网盘分享文件，服务器看得到内容。SecureView 给需要分享私密文件、又不想让服务器看到内容的人用。"
+  approach: "Files are encrypted before upload, and the server stores only public keys, ciphertext and encrypted keys. Shares can be revoked, and actions go into an audit log. I worked on testing, deployment and documentation."
+  approach_zh: "文件先加密再上传，服务器只存公钥、密文和加密过的密钥。分享可以撤回，操作有审计记录。我参与测试、部署和文档。"
+  result: "Load tests showed up to 78% of uploads failing at 100 users, because requests were waiting on each other for database connections. After the fix, the same test on the same server passed in full."
+  result_zh: "压测发现 100 人同时上传时最多有 78% 失败，原因是请求之间互相等数据库连接。改完后在同一台服务器上重跑，全部成功。"
+  facts:
+    - value: "0%"
+      text: "failed uploads at 100 users, from 78%"
+      text_zh: "100 人同时上传的失败率，之前是 78%"
+      ref: secureview-pool
+    - value: "633"
+      text: "backend tests passed after the fix"
+      text_zh: "个后端测试在修复后通过"
+      ref: secureview-pool
+    - value: "85%"
+      text: "backend test coverage"
+      text_zh: "后端测试覆盖率"
+      ref: secureview-pool
+- key: kit
+  slug: study-kit
+  name: "Monash Study Kit"
+  zh: "Monash Study Kit"
+  kind: "Python package"
+  kind_zh: "Python 包"
+  desc: "Lets AI apps read your Moodle, Ed and OnTrack"
+  desc_zh: "让 AI 软件读到 Moodle、Ed 和 OnTrack"
+  posts: "Study Kit"
+  team: false
+  tech: [Python, MCP, Moodle, Ed, OnTrack]
+  links:
+    - name: "Guide"
+      zh: "使用指南"
+      url: https://docs.sxwen.com
+      url_zh: https://docs.sxwen.com/zh-cn/
+    - name: "Source"
+      zh: "源代码"
+      url: https://github.com/Waldo0926/monash-study-kit
+  problem: "Slides, recordings, threads and tasks are spread over Moodle, Ed and OnTrack, so finding where a topic was taught takes a while, and an AI app cannot see any of it."
+  problem_zh: "课件、录播、讨论和作业散在 Moodle、Ed 和 OnTrack，想找某个知识点在哪里讲过很费时间，AI 软件也看不到这些资料。"
+  approach: "It syncs your units to your own computer and builds a search index there, and AI apps look things up through MCP. Moodle and Ed are read only. Optional actions such as attendance show a preview and wait for your confirmation."
+  approach_zh: "把自己的课程资料同步到自己电脑上再建索引，AI 软件通过 MCP 来查。Moodle 和 Ed 只读，签到这类可选操作会先预览，确认后才执行。"
+  result: "Search results give the file with its page number or recording time. A whole unit can be exported as PDF or Markdown, with a list of what could not be included."
+  result_zh: "搜索结果带文件名和页码，录播带时间点。整门课能导出成 PDF 或 Markdown，没导出的内容会列出原因。"
+  facts:
+    - value: "7"
+      text: "AI apps supported"
+      text_zh: "款 AI 软件可以接入"
+      ref: study-kit-ontrack-config-patching
+    - value: "3"
+      text: "study platforms in one search"
+      text_zh: "个学习平台一起搜"
+      ref: study-kit-ontrack-config-patching
+    - value: "1.23"
+      text: "version on PyPI"
+      text_zh: "PyPI 上的版本"
+      ref: mcp-security-and-zero-result-search

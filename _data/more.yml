@@ -1,0 +1,27 @@
+# The short list next to Study Kit at the bottom of the home page.
+- name: Tool docs
+  zh: 工具文档
+  url: https://docs.sxwen.com
+  url_zh: https://docs.sxwen.com/zh-cn/
+  desc: How to install and use the tools
+  desc_zh: 上面这些工具怎么装、怎么用
+- name: Status
+  zh: 运行状态
+  url: https://waldo0926.github.io/uptime/
+  desc: Whether the public sites are up
+  desc_zh: 公开网站现在是不是正常
+- name: quotegate
+  zh: quotegate
+  url: https://github.com/Waldo0926/quotegate
+  desc: Keeps only quotes found in the source
+  desc_zh: 只留下确实出自原文的摘句
+- name: Attendance Helper
+  zh: 签到助手
+  url: https://github.com/Waldo0926/monash-attendance-reminder
+  desc: Chrome extension that finds attendance codes
+  desc_zh: Chrome 扩展，帮你找签到码
+- name: Local AI gateway
+  zh: 本地大模型网关
+  url: https://github.com/Waldo0926/isolated-local-ai-gateway
+  desc: Ollama isolated per user, 11 models tested
+  desc_zh: 按用户隔离的 Ollama，实测过 11 个模型

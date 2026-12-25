@@ -11,11 +11,16 @@ alt: /about/
     <p>我是温硕勋（Shuoxun Wen），在 Monash University Malaysia 读计算机科学（Algorithms and Software 方向）。我做的项目大多来自同学和日常工程里的实际需求，上线后自己长期维护。</p>
     <p>最近我主要在琢磨一件事：AI 的回答什么时候能信。我做的微信问答机器人只能摘抄官方页面的原句，每句发出前都由代码逐字核对。用 1,177 道题测它的时候我发现，测试本身也要检查：不同的裁判模型结论不一样，自动生成的题有些本身就有问题，在一批题上调出来的提升，换一批新题不一定还在。同时也在做人工审核把关下的问答知识库自动更新与答案过期检测。我想做的方向是有依据的问答、该拒答时拒答，以及 LLM 裁判和评测标签到底有多可靠。欢迎研究合作和 RA 机会。</p>
     <p>另一条线是工程：全栈 Web 服务（FastAPI、Nuxt / Next.js、PostgreSQL / SQLite），以及我自己维护的 Linux 服务器，有自动部署、公开的<a href="https://waldo0926.github.io/uptime/" target="_blank" rel="noopener external">运行状态监控</a>和异地备份。这个博客记录这些项目背后的取舍、线上排障和实测数据，中英双语同步更新。</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/Waldo0926">{% include icon-github.html %}GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+      <a class="btn" href="/zh/projects/">看项目</a>
+    </div>
   </div>
   <dl class="about-meta">
     <div class="about-meta-row">
       <dt>就读</dt>
-      <dd>Monash University Malaysia · 计算机科学（Algorithms and Software）</dd>
+      <dd>Monash University Malaysia<br>计算机科学（Algorithms and Software）</dd>
     </div>
     <div class="about-meta-row">
       <dt>研究兴趣</dt>
@@ -23,7 +28,7 @@ alt: /about/
     </div>
     <div class="about-meta-row">
       <dt>近期</dt>
-      <dd>马来西亚软件工程实习中 · 2027 S1 赴国立台湾大学交换</dd>
+      <dd>马来西亚软件工程实习中<br>2027 S1 赴国立台湾大学交换</dd>
     </div>
     <div class="about-meta-row">
       <dt>常用技术</dt>
@@ -40,10 +45,18 @@ alt: /about/
   </dl>
 </div>
 
-<section class="about-section">
-  <div class="about-section-head">
+<section id="contact">
+  <div class="section-head">
+    <h2>联系我</h2>
+  </div>
+  <p class="about-contact-lead">邮箱 <a href="mailto:wensx0926@gmail.com">wensx0926@gmail.com</a>，或者 <a href="https://www.linkedin.com/in/shuoxun-wen/" target="_blank" rel="noopener external">LinkedIn</a>，问 Monash 的事情用微信或者 WhatsApp 更快。</p>
+  {% include contact.html %}
+</section>
+
+<section>
+  <div class="section-head">
     <h2>项目</h2>
-    <a class="about-section-more" href="/zh/projects/">查看完整项目归档 →</a>
+    <a href="/zh/projects/">查看完整项目归档</a>
   </div>
 
   <ul class="about-projects">
@@ -105,12 +118,4 @@ alt: /about/
   </ul>
 
   <p class="about-footnote">学生工具的安装和使用说明在 <a href="https://docs.sxwen.com/zh-cn/" target="_blank" rel="noopener external">docs.sxwen.com</a>；更多算法、数据、网络和旧课程项目见 <a href="/zh/projects/">完整项目归档</a>。</p>
-</section>
-
-<section class="about-section">
-  <div class="about-section-head">
-    <h2>联系我</h2>
-  </div>
-  <p class="about-contact-lead">邮箱 <a href="mailto:wensx0926@gmail.com">wensx0926@gmail.com</a>，或者 <a href="https://www.linkedin.com/in/shuoxun-wen/" target="_blank" rel="noopener external">LinkedIn</a>，问 Monash 的事情用微信或者 WhatsApp 更快。</p>
-  {% include contact.html %}
 </section>

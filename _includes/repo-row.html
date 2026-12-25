@@ -1,0 +1,26 @@
+{%- comment -%}
+  One repository from _data/portfolio.json. The name's link covers the whole
+  row, and the posts link sits on top of it.
+  Usage: {% include repo-row.html repo=p %}
+{%- endcomment -%}
+{%- assign p = include.repo -%}
+{%- assign repo_lang = page.lang | default: site.lang -%}
+{%- assign repo_t = site.data.i18n[repo_lang] -%}
+{%- assign repo_posts = 0 -%}
+{%- if p.post_project != "" -%}{%- assign repo_posts = site.posts | where: "project", p.post_project | where: "lang", repo_lang | size -%}{%- endif -%}
+<div class="repo-row" data-tech="{{ p.tech | jsonify | escape }}" data-year="{{ p.year }}" data-status="{{ p.status }}" data-ownership="{{ p.ownership }}" data-names="{{ p.name | append: ' ' | append: p.zh | append: ' ' | append: p.description | append: ' ' | append: p.description_zh | escape }}">
+  <a class="repo-name" href="{{ p.website | default: p.repo }}">{% if repo_lang == "zh-Hans" %}{{ p.zh }}{% else %}{{ p.name }}{% endif %}</a>
+  <span class="repo-desc">{% if repo_lang == "zh-Hans" %}{{ p.description_zh }}{% else %}{{ p.description }}{% endif %}</span>
+  <span class="repo-tech">{{ p.tech | slice: 0, 3 | join: " · " }}</span>
+  <span class="repo-year">{{ p.year }}</span>
+  <span class="repo-meta">
+    <span>{{ repo_t.status[p.status] }}</span>
+    <span>{{ repo_t.ownership[p.ownership] }}</span>
+    {%- if p.website %}
+    <a href="{{ p.repo }}">{{ repo_t.source_code }}</a>
+    {%- endif %}
+    {%- if repo_posts > 0 %}
+    <a href="{{ repo_t.base }}/notes/?project={{ p.post_project | url_encode }}">{{ repo_t.repo_posts | replace: "N", repo_posts }}</a>
+    {%- endif %}
+  </span>
+</div>

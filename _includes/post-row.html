@@ -1,0 +1,23 @@
+{%- comment -%}
+  One post in a list. `compact` leaves out the summary and the cover.
+  Usage: {% include post-row.html post=post %} or {% include post-row.html post=post compact=true %}
+{%- endcomment -%}
+{%- assign row = include.post -%}
+{%- unless thumbs -%}
+  {%- assign thumbs = site.static_files | where_exp: "f", "f.path contains '/assets/thumbs/'" | map: "basename" -%}
+{%- endunless -%}
+{%- assign cover = false -%}
+{%- if thumbs contains row.slug -%}{%- assign cover = true -%}{%- endif -%}
+<a class="post-row{% if include.compact %} post-row--compact{% elsif cover == false %} post-row--plain{% endif %}" href="{{ row.url | relative_url }}" data-project="{{ row.project | escape }}" data-month="{{ row.date | date: '%Y-%m' }}">
+  <time datetime="{{ row.date | date_to_xmlschema }}">{{ row.date | date: "%Y-%m-%d" }}</time>
+  <span class="post-row-text">
+    <span class="post-row-title">{{ row.title | escape }}</span>
+    {%- unless include.compact %}
+    <span class="post-row-desc">{{ row.description | escape }}</span>
+    {%- endunless %}
+    <span class="post-row-topic">{% include topic-name.html name=row.project lang=row.lang %}</span>
+  </span>
+  {%- if cover and include.compact != true %}
+  <span class="post-row-cover"><img src="{{ '/assets/thumbs/' | append: row.slug | append: '.webp' | relative_url }}" alt="" width="400" height="250" loading="lazy"></span>
+  {%- endif %}
+</a>

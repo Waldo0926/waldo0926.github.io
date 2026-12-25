@@ -1,0 +1,70 @@
+---
+layout: default
+---
+{%- comment -%} One main project. The content comes from _data/projects.yml, picked by `project` in the front matter. {%- endcomment -%}
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- assign zh = false -%}{%- if lang == "zh-Hans" -%}{%- assign zh = true -%}{%- endif -%}
+{%- assign m = site.data.projects | where: "key", page.project | first -%}
+{%- assign related = site.posts | where: "lang", lang | where: "project", m.posts -%}
+{%- capture back_url -%}{{ t.base }}/projects/{%- endcapture -%}
+<div class="container page">
+  <header class="page-head">
+    {% include back-link.html url=back_url text=t.nav_projects %}
+    <h1>{% if zh %}{{ m.zh }}{% else %}{{ m.name }}{% endif %}</h1>
+    <p class="lede">{% if zh %}{{ m.desc_zh }}{% else %}{{ m.desc }}{% endif %}</p>
+    <div class="actions">
+      {%- for link in m.links %}
+      <a class="btn{% if forloop.first %} btn--dark{% endif %}" href="{% if zh %}{{ link.url_zh | default: link.url }}{% else %}{{ link.url }}{% endif %}">{% if zh %}{{ link.zh }}{% else %}{{ link.name }}{% endif %}</a>
+      {%- endfor %}
+    </div>
+  </header>
+
+  {% include cover.html key=m.key wide=true %}
+
+  <div class="facts">
+    {%- for f in m.facts %}
+    {%- if zh and f.url_zh -%}{%- assign source_url = f.url_zh -%}
+    {%- elsif f.url -%}{%- assign source_url = f.url -%}
+    {%- else -%}
+      {%- assign source = site.posts | where: "ref", f.ref | where: "lang", lang | first -%}
+      {%- assign source_url = source.url | relative_url -%}
+    {%- endif %}
+    <div>
+      <strong>{{ f.value }}</strong>
+      <p>{% if zh %}{{ f.text_zh }}{% else %}{{ f.text }}{% endif %}</p>
+      <a href="{{ source_url }}">{{ t.source }}</a>
+    </div>
+    {%- endfor %}
+  </div>
+
+  <div class="story">
+    <section>
+      <h2>{{ t.problem }}</h2>
+      <p>{% if zh %}{{ m.problem_zh }}{% else %}{{ m.problem }}{% endif %}</p>
+    </section>
+    <section>
+      <h2>{{ t.approach }}</h2>
+      <p>{% if zh %}{{ m.approach_zh }}{% else %}{{ m.approach }}{% endif %}</p>
+    </section>
+    <section>
+      <h2>{{ t.result }}</h2>
+      <p>{% if zh %}{{ m.result_zh }}{% else %}{{ m.result }}{% endif %}</p>
+    </section>
+  </div>
+
+  <ul class="tags">
+    {%- if m.team %}<li class="tag--team">{{ t.team }}</li>{% endif %}
+    {%- for tech in m.tech %}<li>{{ tech }}</li>{% endfor %}
+  </ul>
+
+  <section>
+    <div class="section-head">
+      <h2>{{ t.related }}</h2>
+      <a href="{{ t.base }}/notes/?project={{ m.posts | url_encode }}">{{ t.all_related | replace: "N", related.size }}</a>
+    </div>
+    {%- for post in related limit: 4 %}
+    {% include post-row.html post=post %}
+    {%- endfor %}
+  </section>
+</div>

@@ -4,5 +4,16 @@ title: Page not found
 permalink: /404.html
 sitemap: false
 ---
-<p>This page does not exist, or it moved. Try the <a href="{{ '/' | relative_url }}">home page</a> or the <a href="{{ '/notes/' | relative_url }}">list of posts</a>.</p>
-<p lang="zh-Hans">这个页面不存在，或者换了地址。可以回<a href="{{ '/zh/' | relative_url }}">首页</a>，或者看<a href="{{ '/zh/notes/' | relative_url }}">全部文章</a>。</p>
+{%- comment -%} One file serves both languages, so each part says it twice. {%- endcomment -%}
+<div class="not-found">
+<p class="lede">The link may have changed. Here are recent posts, or try a <a href="{{ '/search/' | relative_url }}">search</a></p>
+<p class="lede" lang="zh-Hans">这个页面不存在，可能是链接改了，可以看看最近的文章，或者<a href="{{ '/zh/search/' | relative_url }}">搜索</a></p>
+<div class="actions">
+  <a class="btn btn--dark" href="{{ '/' | relative_url }}">Home</a>
+  <a class="btn" href="{{ '/zh/' | relative_url }}" lang="zh-Hans">中文首页</a>
+</div>
+</div>
+{%- assign posts = site.posts | where: "lang", "en" %}
+{%- for post in posts limit: 3 %}
+{% include post-row.html post=post %}
+{%- endfor %}

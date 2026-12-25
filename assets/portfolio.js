@@ -1,111 +1,89 @@
+// Filters for the repository list on /projects/: keyword, area, technology,
+// status, year and contribution. The choice is kept in the URL, so a link can
+// open a filtered list.
 (() => {
   'use strict'
-  const root = document.getElementById('portfolio')
-  if (!root) return
-  const form = document.getElementById('portfolio-filters')
-  const search = document.getElementById('portfolio-search')
-  const category = document.getElementById('portfolio-category')
-  const tech = document.getElementById('portfolio-tech')
-  const year = document.getElementById('portfolio-year')
-  const status = document.getElementById('portfolio-status')
-  const ownership = document.getElementById('portfolio-ownership')
-  const filterToggle = document.getElementById('portfolio-filter-toggle')
-  const moreToggle = document.getElementById('portfolio-more-toggle')
-  const reset = document.getElementById('portfolio-reset')
-  const output = document.getElementById('portfolio-count')
+  const bar = document.getElementById('portfolio-filter')
+  const form = document.getElementById('portfolio-tools')
+  if (!bar || !form) return
+  const buttons = [...bar.querySelectorAll('button')]
+  const groups = [...document.querySelectorAll('.repo-group')]
+  const count = document.getElementById('portfolio-count')
   const empty = document.getElementById('portfolio-empty')
-  const cards = Array.from(root.querySelectorAll('.portfolio-card'))
-  const isZh = document.documentElement.lang.toLowerCase().startsWith('zh')
-  const match = (card, attribute, value) => !value || card.dataset[attribute] === value
+  const reset = document.getElementById('portfolio-reset')
+  const selects = [...form.querySelectorAll('select')]
+  const total = count.textContent
+  // Old links used these names.
+  const renamed = { homelab: 'infra', experiments: 'algorithms' }
+  const norm = text => text.normalize('NFKC').toLowerCase()
+  let category = ''
 
-  const controls = { q: search, category, tech, year, status, ownership }
-  const selectControls = [category, tech, year, status, ownership]
-  const secondaryControls = [year, ownership]
-  const setFiltersOpen = open => {
-    if (!form || !filterToggle) return
-    form.dataset.filtersOpen = open ? 'true' : 'false'
-    filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-  }
-  const setMoreOpen = open => {
-    if (!form || !moreToggle) return
-    form.dataset.moreOpen = open ? 'true' : 'false'
-    moreToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-  }
-  const categoryAliases = { homelab: 'infra', experiments: 'algorithms' }
-  const params = new URLSearchParams(location.search)
-  for (const [key, control] of Object.entries(controls)) {
-    let value = params.get(key)
-    if (value && key === 'category') value = categoryAliases[value] || value
-    if (value && (control === search || [...control.options].some(x => x.value === value))) control.value = value
-  }
-  setFiltersOpen(selectControls.some(control => Boolean(control.value)))
-  setMoreOpen(secondaryControls.some(control => Boolean(control.value)))
-
-  function saveFilters() {
-    const url = new URL(location.href)
-    for (const [key, control] of Object.entries(controls)) {
-      if (control.value) url.searchParams.set(key, control.value)
-      else url.searchParams.delete(key)
-    }
-    history.replaceState(null, '', url.pathname + url.search + url.hash)
+  function matches(row, terms) {
+    const text = norm(row.dataset.names + ' ' + row.dataset.tech)
+    return terms.every(term => text.includes(term)) && selects.every(({ name, value }) => {
+      if (!value) return true
+      return name === 'tech' ? JSON.parse(row.dataset.tech).includes(value) : row.dataset[name] === value
+    })
   }
 
   function update() {
-    const query = search.value.normalize('NFKC').trim().toLocaleLowerCase()
-    let count = 0
-    cards.forEach(card => {
-      const visible = (!query || card.dataset.search.normalize('NFKC').toLocaleLowerCase().includes(query))
-        && (!tech.value || JSON.parse(card.dataset.tech).includes(tech.value))
-        && match(card, 'category', category.value)
-        && match(card, 'year', year.value)
-        && match(card, 'status', status.value)
-        && match(card, 'ownership', ownership.value)
-      card.hidden = !visible
-      if (visible) count++
+    const terms = norm(form.elements.q.value).split(/\s+/).filter(Boolean)
+    let found = 0
+    groups.forEach(group => {
+      const inArea = !category || group.dataset.category === category
+      let shown = 0
+      group.querySelectorAll('.repo-row').forEach(row => {
+        row.hidden = !(inArea && matches(row, terms))
+        if (!row.hidden) shown += 1
+      })
+      group.hidden = !shown
+      group.querySelector('h3 small').textContent = shown
+      found += shown
     })
-    let anyActive = false
-    for (const control of Object.values(controls)) {
-      const active = Boolean(control.value.trim())
-      control.dataset.filtered = active ? 'true' : 'false'
-      if (active) anyActive = true
-    }
-    reset.dataset.active = anyActive ? 'true' : 'false'
-    if (moreToggle) {
-      const activeMoreCount = secondaryControls.filter(control => Boolean(control.value)).length
-      moreToggle.dataset.active = activeMoreCount > 0 ? 'true' : 'false'
-      moreToggle.textContent = isZh
-        ? (activeMoreCount > 0 ? `更多筛选 (${activeMoreCount})` : '更多筛选')
-        : (activeMoreCount > 0 ? `More filters (${activeMoreCount})` : 'More filters')
-    }
-    if (filterToggle) {
-      const activeSelectCount = selectControls.filter(control => Boolean(control.value)).length
-      filterToggle.dataset.active = activeSelectCount > 0 ? 'true' : 'false'
-      filterToggle.textContent = isZh
-        ? (activeSelectCount > 0 ? `筛选 (${activeSelectCount})` : '筛选')
-        : (activeSelectCount > 0 ? `Filters (${activeSelectCount})` : 'Filters')
-    }
-    output.textContent = isZh ? `显示${count}个项目，共${cards.length}个` : `Showing ${count} of ${cards.length} projects`
-    empty.hidden = count !== 0
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.category === category)))
+    count.textContent = String(found) === total ? total : `${found} / ${total}`
+    empty.hidden = found > 0
+    reset.hidden = !category && !terms.length && selects.every(s => !s.value)
   }
 
-  for (const control of Object.values(controls)) {
-    control.addEventListener(control === search ? 'input' : 'change', () => { update(); saveFilters() })
-  }
-  if (moreToggle) {
-    moreToggle.addEventListener('click', () => {
-      setMoreOpen(form?.dataset.moreOpen !== 'true')
-    })
-  }
-  if (filterToggle) {
-    filterToggle.addEventListener('click', () => {
-      setFiltersOpen(form?.dataset.filtersOpen !== 'true')
-    })
-  }
-  reset.addEventListener('click', () => {
-    for (const control of Object.values(controls)) control.value = ''
-    saveFilters()
+  function save() {
+    const url = new URL(location.href)
+    const values = { q: form.elements.q.value.trim(), category }
+    selects.forEach(s => { values[s.name] = s.value })
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value)
+      else url.searchParams.delete(key)
+    }
+    history.replaceState(null, '', url)
     update()
-    search.focus()
+  }
+
+  bar.addEventListener('click', event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    category = button.dataset.category
+    save()
   })
+  form.addEventListener('input', save)
+  form.addEventListener('submit', event => event.preventDefault())
+  reset.addEventListener('click', () => {
+    category = form.elements.q.value = ''
+    selects.forEach(s => { s.value = '' })
+    save()
+    form.elements.q.focus()
+  })
+
+  const params = new URLSearchParams(location.search)
+  const asked = renamed[params.get('category')] || params.get('category')
+  if (buttons.some(b => b.dataset.category === asked)) category = asked
+  form.elements.q.value = params.get('q') || ''
+  selects.forEach(s => {
+    const value = params.get(s.name)
+    if ([...s.options].some(o => o.value === value)) s.value = value
+  })
+  form.querySelector('details').open = selects.some(s => s.value)
+  bar.hidden = form.hidden = false
   update()
+  // The covers come first on this page, so a filtered link scrolls to the list.
+  if (!reset.hidden && !location.hash) document.getElementById('portfolio').scrollIntoView()
 })()

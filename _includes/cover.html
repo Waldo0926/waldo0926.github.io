@@ -1,0 +1,83 @@
+{%- comment -%}
+  The picture for a main project. Monash Hub and Study Kit use a screenshot, the
+  other two are drawn here so the text follows the page language.
+  Usage: {% include cover.html key="hub" %}, with wide=true on the project page.
+
+  To change a screenshot, replace the file in assets/covers/ with one of the
+  same size. The list is in README.md.
+
+  Scores in the Q&A bot chart are the five runs in bot-quote-rag-73-to-83.
+{%- endcomment -%}
+{%- assign cover_zh = false -%}{%- if page.lang == "zh-Hans" -%}{%- assign cover_zh = true -%}{%- endif -%}
+{%- assign fit = "slice" -%}{%- if include.wide -%}{%- assign fit = "meet" -%}{%- endif -%}
+<span class="cover cover--{{ include.key }}{% if include.wide %} cover--wide{% endif %}" style="view-transition-name: cover-{{ include.key }}">
+  <span class="cover-in">
+    {%- case include.key -%}
+    {%- when "hub" -%}
+    <span class="cover-shot"><img src="{% if cover_zh %}{{ '/assets/covers/hub.webp' | relative_url }}{% else %}{{ '/assets/covers/hub-en.webp' | relative_url }}{% endif %}" alt="{% if cover_zh %}Monash Hub 首页{% else %}Monash Hub home page{% endif %}" width="1366" height="900"></span>
+    {%- when "kit" -%}
+    <span class="cover-shot"><img src="{% if cover_zh %}{{ '/assets/covers/kit.webp' | relative_url }}{% else %}{{ '/assets/covers/kit-en.webp' | relative_url }}{% endif %}" alt="{% if cover_zh %}AI 回答里带着课件文件名和页码，示例数据{% else %}An answer that names the lecture file and page, with sample data{% endif %}" width="1400" height="794"{% unless include.wide %} loading="lazy"{% endunless %}></span>
+    {%- when "bot" -%}
+    <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid {{ fit }}" role="img" aria-label="{% if cover_zh %}五轮评测准确率从 73.08% 到 82.98%{% else %}Accuracy over five runs, 73.08% to 82.98%{% endif %}">
+      <g stroke="currentColor" stroke-opacity=".16">
+        <path d="M50 330H560"/>
+        <path d="M50 245H560"/>
+        <path d="M50 160H560"/>
+        <path d="M50 75H560"/>
+      </g>
+      <g fill="currentColor" fill-opacity=".72" font-size="15">
+        <text x="50" y="323">70%</text>
+        <text x="50" y="238">75%</text>
+        <text x="50" y="153">80%</text>
+        <text x="50" y="68">85%</text>
+        <text x="80" y="358" text-anchor="middle">r2</text>
+        <text x="190" y="358" text-anchor="middle">r3</text>
+        <text x="300" y="358" text-anchor="middle">r4</text>
+        <text x="410" y="358" text-anchor="middle">r5</text>
+        <text x="520" y="358" text-anchor="middle">r6</text>
+      </g>
+      <path class="cover-line" pathLength="1" stroke-dasharray="1" d="M80 277.6L190 200.6L300 145.6L410 129.7L520 109.3" fill="none" stroke="var(--chart)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="var(--chart)">
+        <circle cx="80" cy="277.6" r="6"/>
+        <circle cx="190" cy="200.6" r="6"/>
+        <circle cx="300" cy="145.6" r="6"/>
+        <circle cx="410" cy="129.7" r="6"/>
+        <circle cx="520" cy="109.3" r="6"/>
+      </g>
+      <g class="cover-score" fill="currentColor" font-size="26">
+        <text x="98" y="297.6">73.08%</text>
+        <text x="520" y="91.3" text-anchor="middle">82.98%</text>
+      </g>
+    </svg>
+    {%- when "sec" -%}
+    <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid {{ fit }}" role="img" aria-label="{% if cover_zh %}文件在浏览器里加密，服务器只收到密文{% else %}The browser encrypts the file and the server only gets ciphertext{% endif %}">
+      <rect x="66" y="96" width="172" height="208" rx="12" fill="#fff"/>
+      <g fill="#c3cfda">
+        <rect x="88" y="130" width="96" height="10" rx="5"/>
+        <rect x="88" y="162" width="128" height="10" rx="5"/>
+        <rect x="88" y="194" width="112" height="10" rx="5"/>
+        <rect x="88" y="226" width="128" height="10" rx="5"/>
+        <rect x="88" y="258" width="72" height="10" rx="5"/>
+      </g>
+      <rect x="362" y="96" width="172" height="208" rx="12" fill="#0b1722" stroke="#4aa8e6" stroke-opacity=".6"/>
+      <g class="cover-hex" fill="#8fcaf7" font-size="15">
+        <text x="382" y="140">9f 3a c1 07 e2</text>
+        <text x="382" y="172">5b d8 4e 90 1c</text>
+        <text x="382" y="204">a6 0f 73 bb 28</text>
+        <text x="382" y="236">e4 19 c7 52 8d</text>
+        <text x="382" y="268">30 fa 6c 95 d1</text>
+      </g>
+      <path class="cover-line" pathLength="1" stroke-dasharray="1" d="M250 200H350" stroke="#4aa8e6" stroke-width="3"/>
+      <circle cx="300" cy="200" r="32" fill="#4aa8e6"/>
+      <g fill="none" stroke="#0b1722" stroke-width="3">
+        <rect x="288" y="197" width="24" height="18" rx="3" fill="#0b1722"/>
+        <path d="M292 197v-7a8 8 0 0116 0v7"/>
+      </g>
+      <g fill="#dbe6f0" font-size="16" text-anchor="middle">
+        <text x="152" y="334">{% if cover_zh %}你的浏览器{% else %}Your browser{% endif %}</text>
+        <text x="448" y="334">{% if cover_zh %}服务器收到的{% else %}What the server gets{% endif %}</text>
+      </g>
+    </svg>
+    {%- endcase %}
+  </span>
+</span>

@@ -1,0 +1,8 @@
+# Chinese names for the `project` value in post front matter. A project that is
+# not listed here keeps its English name on the Chinese pages.
+Q&A bot: 问答机器人
+Infra & GPU Ops: 服务器与 GPU
+Web & Showcase: 网站工程
+AI & Data: AI 与数据
+Monash Tools: 学生小工具
+Algorithms & C++: 算法与 C++

@@ -3,8 +3,8 @@
     "slug": "monash-hub",
     "name": "Monash Hub",
     "zh": "Monash Hub",
-    "description": "unit and degree search, course planning, WAM/GPA and official student guides",
-    "description_zh": "查课程与学位、排选课计划、算 WAM/GPA、找官方资料（网站）",
+    "description": "units, degrees, course planning, WAM, fees, dates and official guides",
+    "description_zh": "查课程和学位、排选课、算 WAM，也查学费、日期和官方资料",
     "category": "monash",
     "tech": [
       "Nuxt",
@@ -21,8 +21,8 @@
     "slug": "monash-study-kit",
     "name": "Monash Study Kit",
     "zh": "Monash Study Kit",
-    "description": "local-first Moodle, Ed and OnTrack search, budgeted context packs, whole-course exports, library auth and optional mail/attendance",
-    "description_zh": "本地 Moodle、Ed 和 OnTrack 搜索、按 Token 预算打包上下文、整课资料导出、本地库鉴权与可选邮箱/考勤",
+    "description": "Moodle, Ed and OnTrack search for AI apps, plus unit exports",
+    "description_zh": "让 AI 软件搜到 Moodle、Ed 和 OnTrack 的资料，也能导出整门课",
     "category": "monash",
     "tech": [
       "Python",
@@ -43,8 +43,8 @@
     "slug": "ed-web",
     "name": "Ed Web",
     "zh": "Ed Web",
-    "description": "reading, searching, and zipping Ed discussions, lessons, and attachments in the browser",
-    "description_zh": "在浏览器里整理、搜索 Ed 讨论区，并按周打包课件与正文附件",
+    "description": "Ed search and weekly downloads in the browser",
+    "description_zh": "在浏览器里搜 Ed 讨论区，按周打包课件和附件",
     "category": "monash",
     "tech": [
       "JavaScript",
@@ -60,8 +60,8 @@
     "slug": "monash-attendance-reminder",
     "name": "Monash Attendance Helper",
     "zh": "Monash Attendance Helper",
-    "description": "Chrome extension that looks up attendance codes; the student confirms each submission",
-    "description_zh": "找签到码的 Chrome 扩展，学生自行确认提交",
+    "description": "attendance codes in Chrome, submitted only when you confirm",
+    "description_zh": "找签到码的 Chrome 扩展，由学生自己确认提交",
     "category": "monash",
     "tech": [
       "Chrome Extension",
@@ -77,7 +77,7 @@
     "slug": "wechat-bot",
     "name": "MUMGuide Q&A Bot",
     "zh": "马莫百科问答机器人",
-    "description": "source-linked student Q&A for 马莫百科 on WeChat, the official account and Monash Hub",
+    "description": "student Q&A on WeChat and Monash Hub, with sources",
     "description_zh": "在微信、公众号和 Monash Hub 上给同学答疑，附原始来源",
     "category": "data",
     "tech": [
@@ -95,8 +95,8 @@
     "slug": "monash-abroad-tracker-demo",
     "name": "Monash Exchange Tracker Demo",
     "zh": "Monash Exchange Tracker 演示",
-    "description": "a public demonstration using synthetic data, not private exchange records",
-    "description_zh": "使用模拟数据的公开演示，不包含私人的交换记录",
+    "description": "a public demo of an exchange tracker, with made up data",
+    "description_zh": "交换进度表的公开演示，用的是模拟数据",
     "category": "monash",
     "tech": [
       "HTML",
@@ -130,8 +130,8 @@
     "slug": "SecureView",
     "name": "SecureView",
     "zh": "SecureView",
-    "description": "a team final-year project for encrypted file sharing, key management, integrity checks and audit records",
-    "description_zh": "四人毕业设计，涉及文件加密分享、密钥管理、完整性校验和审计",
+    "description": "team final year project, files encrypted in the browser",
+    "description_zh": "四人毕业设计，文件在浏览器里加密后再分享",
     "category": "engineering",
     "tech": [
       "Python",
@@ -149,7 +149,7 @@
     "slug": "quotegate",
     "name": "quotegate",
     "zh": "quotegate",
-    "description": "verifies whether a model's quotations actually appear in their cited source",
+    "description": "checks that an AI quote really appears in its source",
     "description_zh": "检查 AI 摘录的文字是否真的出自来源",
     "category": "data",
     "tech": [
@@ -166,7 +166,7 @@
     "slug": "streamswitch",
     "name": "StreamSwitch",
     "zh": "StreamSwitch",
-    "description": "TypeScript/RxJS project exploring deterministic state and reactive event streams",
+    "description": "deterministic state and event streams in TypeScript and RxJS",
     "description_zh": "TypeScript 和 RxJS 的事件流、状态管理实验",
     "category": "engineering",
     "tech": [
@@ -183,7 +183,7 @@
     "slug": "edge-fleet-ops-automation",
     "name": "Edge Fleet Ops Automation",
     "zh": "Edge Fleet Ops Automation",
-    "description": "sanitized Linux fleet monitoring, storage health and alerts; original deployment is not published",
+    "description": "Linux monitoring, disk health and alerts, sanitized",
     "description_zh": "Linux 节点巡检、磁盘健康和告警；公开版已脱敏",
     "category": "infra",
     "tech": [
@@ -201,7 +201,7 @@
     "slug": "homelab-network-automation",
     "name": "Homelab Network Automation",
     "zh": "Homelab Network Automation",
-    "description": "reconstructed iKuai monitoring and guarded network operations; original deployment retired",
+    "description": "iKuai monitoring and alerts, original deployment retired",
     "description_zh": "iKuai 网络监控、连接管理和告警；原部署已停用",
     "category": "infra",
     "tech": [
@@ -563,8 +563,8 @@
     "slug": "isolated-local-ai-gateway",
     "name": "Isolated Local AI Gateway",
     "zh": "独立本地大模型网关",
-    "description": "user-level isolated Ollama, 11-model 20 GB VRAM benchmarks, lazy bge-m3/reranker GPU server, nologin reverse SSH tunnel and SQLite KB sharding",
-    "description_zh": "用户级隔离 Ollama、20 GB 显存 11 模型实测、空闲自动释放的 bge-m3/重排 GPU 服务、无 Shell 反向 SSH 隧道和知识库分片",
+    "description": "Ollama isolated per user, 11 models tested on 20 GB",
+    "description_zh": "按用户隔离的 Ollama，在 20 GB 显卡上实测过 11 个模型",
     "category": "data",
     "tech": [
       "Linux",
@@ -582,8 +582,8 @@
     "slug": "monash-content-pipeline",
     "name": "Monash Content Pipeline",
     "zh": "Monash 内容流水线",
-    "description": "normalized official-page change detection, source-linked local LLM briefs and Gotenberg PDF handbook builder",
-    "description_zh": "官方页面归一化变更检测、带出处的本地大模型摘要和 Gotenberg PDF 新生手册生成",
+    "description": "official page changes, sourced briefs and a PDF handbook",
+    "description_zh": "发现官方页面有改动，写带出处的摘要，生成新生手册",
     "category": "monash",
     "tech": [
       "Python",
@@ -600,8 +600,8 @@
     "slug": "personal-infra-dr-suite",
     "name": "Personal Infra DR Suite",
     "zh": "个人跨机房灾备套件",
-    "description": "pull-based PostgreSQL and online SQLite off-site backups, gzip and integrity checks, Uptime Kuma and GitHub mirroring",
-    "description_zh": "拉取式 PostgreSQL 和 SQLite 在线快照异地备份、完整性校验、Uptime Kuma 与 GitHub 镜像冷备",
+    "description": "off-site PostgreSQL and SQLite backups with integrity checks",
+    "description_zh": "PostgreSQL 和 SQLite 的异地备份，带完整性校验",
     "category": "infra",
     "tech": [
       "Linux",
