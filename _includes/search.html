@@ -1,10 +1,50 @@
-{%- assign zh = false -%}{%- if page.lang == "zh-Hans" -%}{%- assign zh = true -%}{%- endif -%}
-<div id="blog-search" class="blog-search" data-lang="{% if zh %}zh-Hans{% else %}en{% endif %}">
-  <label for="blog-search-input">{% if zh %}搜索标题、正文和项目名称{% else %}Search titles, full articles and projects{% endif %}</label>
-  <input id="blog-search-input" type="search" autocomplete="off" placeholder="{% if zh %}例如：Docker、交换、MySQL…{% else %}Try Docker, exchange, MySQL…{% endif %}">
-  <p class="small muted" id="blog-search-count" role="status" aria-live="polite">{% if zh %}输入关键词开始搜索{% else %}Type to search{% endif %}</p>
-  <ol id="blog-search-results" class="blog-search-results"></ol>
-  <p class="small muted" id="blog-search-error" hidden>{% if zh %}无法读取搜索索引，请检查网络后重试{% else %}Search index unavailable. Check the connection and try again.{% endif %}</p>
-  <p class="small muted">{% if zh %}搜索在你的浏览器中完成，不需要提交查询到服务器；仅搜索博客文章，不会扫描私人文件{% else %}Search runs in your browser using published blog posts; queries are not sent to a search server.{% endif %}</p>
+{%- comment -%}
+  Searches full posts through /search-index.json and the repositories listed
+  below, all in the browser. Before anything is typed it shows common topics
+  and the latest posts.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- assign zh = false -%}{%- if lang == "zh-Hans" -%}{%- assign zh = true -%}{%- endif -%}
+{%- assign posts = site.posts | where: "lang", lang -%}
+{%- assign topics = "RAG|SecureView|MCP|PostgreSQL|GPU|WAM" | split: "|" -%}
+<form class="search-box" id="blog-search" role="search" data-index="{{ '/search-index.json' | relative_url }}">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+  <input id="blog-search-input" type="search" name="q" autocomplete="off" placeholder="{{ t.search_placeholder }}" aria-label="{{ t.nav_search }}">
+</form>
+<p class="sr-only" id="blog-search-count" role="status" aria-live="polite"></p>
+<p class="search-error" id="blog-search-error" hidden>{% if zh %}搜索索引没有加载出来，刷新再试一次{% else %}The search index did not load. Refresh to try again{% endif %}</p>
+
+<div id="search-none" hidden>
+  <h2>{% if zh %}没有找到“<span></span>”{% else %}Nothing found for “<span></span>”{% endif %}</h2>
+  <p class="muted">{% if zh %}换个短一点的词，或者看看这些主题{% else %}Try a shorter word, or one of these topics{% endif %}</p>
 </div>
+
+<div id="search-topics">
+  <p class="muted" id="search-topics-label">{{ t.common_topics }}</p>
+  <div class="chips">
+    {%- for topic in topics %}
+    <a href="?q={{ topic }}" data-q="{{ topic }}">{{ topic }}</a>
+    {%- endfor %}
+  </div>
+</div>
+
+<section id="search-recent">
+  <div class="section-head"><h2>{{ t.recent }}</h2></div>
+  {%- for post in posts limit: 4 %}
+  {% include post-row.html post=post %}
+  {%- endfor %}
+</section>
+
+<section id="search-repos" hidden>
+  <div class="section-head"><h2>{{ t.nav_projects }}</h2><span class="muted small"></span></div>
+  {%- for p in site.data.portfolio %}
+  {% include repo-row.html repo=p %}
+  {%- endfor %}
+</section>
+
+<section id="search-posts" hidden>
+  <div class="section-head"><h2>{{ t.nav_writing }}</h2><span class="muted small"></span></div>
+  <div></div>
+</section>
 <script defer src="{{ '/assets/search.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -1,122 +1,99 @@
 ---
 layout: default
 ---
-{%- assign zh = false -%}
-{%- if page.lang == "zh-Hans" -%}{%- assign zh = true -%}{%- endif -%}
-{%- assign en_post = site.posts | where: "ref", page.ref | where: "lang", "en" | first -%}
-{%- assign zh_post = site.posts | where: "ref", page.ref | where: "lang", "zh-Hans" | first -%}
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.i18n[lang] -%}
 {%- assign text = content | strip_html -%}
-{%- if zh -%}
+{%- if lang == "zh-Hans" -%}
   {%- assign minutes = text | size | divided_by: 450 | plus: 1 -%}
 {%- else -%}
   {%- assign minutes = text | number_of_words | divided_by: 220 | plus: 1 -%}
 {%- endif -%}
 {%- assign sections = content | split: '<h2 id="' -%}
-<div class="container post-wrap{% unless sections.size > 2 %} post-wrap--no-toc{% endunless %}">
-  <header class="post-hero">
-    <p class="crumbs">
-      <a href="{% if zh %}{{ '/zh/notes/' | relative_url }}{% else %}{{ '/notes/' | relative_url }}{% endif %}">{% if zh %}文章{% else %}Writing{% endif %}</a>
-      <span aria-hidden="true">/</span>
-      <span>{{ page.project }}</span>
-    </p>
-    <h1 class="display post-title">{% include zh-wrap.html text=page.title %}</h1>
-    {%- if page.description %}<p class="lede">{% include zh-wrap.html text=page.description %}</p>{% endif %}
-    <div class="post-meta">
-      <div class="post-meta-items">
-        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %b %Y" }}</time>
-        <span class="sep" aria-hidden="true">·</span>
-        <span>{% if zh %}约 {{ minutes }} 分钟{% else %}{{ minutes }} min read{% endif %}</span>
-        {%- if page.source_repo %}
-        <span class="sep" aria-hidden="true">·</span>
-        <a href="https://github.com/{% if page.source_repo contains '/' %}{{ page.source_repo }}{% else %}Waldo0926/{{ page.source_repo }}{% endif %}" rel="noopener external" target="_blank">{% if zh %}对应源码{% else %}Source repository{% endif %}</a>
-        {%- endif %}
-        {%- if page.source_checked %}
-        <span class="sep" aria-hidden="true">·</span>
-        <span>{% if zh %}资料核对：{% else %}Source reviewed: {% endif %}{{ page.source_checked }}</span>
-        {%- endif %}
-      </div>
-      {%- if en_post and zh_post %}
-      <span class="toggle" role="group" aria-label="Language">
-        <a href="{{ en_post.url | relative_url }}"{% unless zh %} class="on" aria-current="page"{% endunless %}>English</a>
-        <a href="{{ zh_post.url | relative_url }}" lang="zh-Hans"{% if zh %} class="on" aria-current="page"{% endif %}>中文</a>
-      </span>
+{%- capture toc -%}
+  {%- if sections.size > 2 -%}
+  <ol>
+    {%- for part in sections offset: 1 -%}
+    {%- assign before_close = part | split: '</h2>' | first -%}
+    {%- assign id = before_close | split: '"' | first -%}
+    {%- assign tag_end = before_close | split: '>' | first | append: '>' -%}
+    {%- assign heading = before_close | remove_first: tag_end | strip_html -%}
+    <li><a href="#{{ id }}">{{ heading }}</a></li>
+    {%- endfor -%}
+  </ol>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture back_url -%}{{ t.base }}/notes/{%- endcapture -%}
+<div class="container page">
+  <header class="post-head">
+    {% include back-link.html url=back_url text=t.nav_writing %}
+    <h1>{{ page.title | escape }}</h1>
+    {%- if page.description %}
+    <p class="lede">{{ page.description | escape }}</p>
+    {%- endif %}
+    <p class="post-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+      <a href="{{ t.base }}/notes/?project={{ page.project | url_encode }}">{% include topic-name.html name=page.project lang=lang %}</a>
+      <span>{{ t.minutes | replace: "N", minutes }}</span>
+      {%- if page.source_repo %}
+      <a href="https://github.com/{% unless page.source_repo contains '/' %}Waldo0926/{% endunless %}{{ page.source_repo }}">{{ t.source_repo }}</a>
       {%- endif %}
-    </div>
+      {%- if page.source_checked %}
+      <span>{{ t.source_checked }} {{ page.source_checked }}</span>
+      {%- endif %}
+    </p>
   </header>
 
-  {%- if sections.size > 2 %}
-  <details class="toc-mobile">
-    <summary>{% if zh %}本文目录{% else %}On this page{% endif %}<span class="toc-mobile-count">{{ sections.size | minus: 1 }}</span></summary>
-    <ol>
-      {%- for part in sections offset: 1 -%}
-      {%- assign before_close = part | split: '</h2>' | first -%}
-      {%- assign id = before_close | split: '"' | first -%}
-      {%- assign tag_end = before_close | split: '>' | first | append: '>' -%}
-      {%- assign heading = before_close | remove_first: tag_end | strip_html -%}
-      <li><a href="#{{ id }}">{{ heading }}</a></li>
-      {%- endfor -%}
-    </ol>
-  </details>
-  {%- endif %}
+  <div class="post-body">
+    <div class="post-column">
+      {%- if sections.size > 2 %}
+      <details class="toc-mobile">
+        <summary>{{ t.contents }}</summary>
+        {{ toc }}
+      </details>
+      {%- endif %}
 
-  <div class="post-body{% unless sections.size > 2 %} post-body--no-toc{% endunless %}">
-    <article class="prose">
-      {{ content | replace: '<table>', '<div class="table-wrap"><table>' | replace: '</table>', '</table></div>' }}
-    </article>
+      <article class="prose">
+        {{ content | replace: '<table>', '<div class="table-wrap"><table>' | replace: '</table>', '</table></div>' }}
+      </article>
+
+      {%- assign related = site.posts | where: "lang", lang | where: "project", page.project -%}
+      {%- if related.size > 1 %}
+      <section class="post-related">
+        <div class="section-head"><h2>{{ t.same_project }}</h2></div>
+        {%- assign shown = 0 -%}
+        {%- for r in related -%}
+          {%- if r.ref == page.ref or shown >= 3 %}{% continue %}{% endif -%}
+          {%- assign shown = shown | plus: 1 %}
+        {% include post-row.html post=r compact=true %}
+        {%- endfor %}
+      </section>
+      {%- endif %}
+
+      {%- assign same = site.posts | where: "lang", lang -%}
+      {%- assign older = nil -%}{%- assign newer = nil -%}
+      {%- for post in same -%}
+        {%- if post.url == page.url -%}
+          {%- assign older = same[forloop.index] -%}
+          {%- unless forloop.first %}{% assign newer_i = forloop.index0 | minus: 1 %}{% assign newer = same[newer_i] %}{% endunless -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor %}
+      <nav class="post-nav" aria-label="{{ t.nav_writing }}">
+        {%- if older %}
+        <a href="{{ older.url | relative_url }}"><small>{{ t.previous }}</small><span>{{ older.title | escape }}</span></a>
+        {%- endif %}
+        {%- if newer %}
+        <a class="post-nav-next" href="{{ newer.url | relative_url }}"><small>{{ t.next_post }}</small><span>{{ newer.title | escape }}</span></a>
+        {%- endif %}
+      </nav>
+    </div>
 
     {%- if sections.size > 2 %}
     <aside class="toc">
-      <p class="toc-title">{% if zh %}本文目录{% else %}On this page{% endif %}</p>
-      <ol>
-        {%- for part in sections offset: 1 -%}
-        {%- assign before_close = part | split: '</h2>' | first -%}
-        {%- assign id = before_close | split: '"' | first -%}
-        {%- assign tag_end = before_close | split: '>' | first | append: '>' -%}
-        {%- assign heading = before_close | remove_first: tag_end | strip_html -%}
-        <li><a href="#{{ id }}">{{ heading }}</a></li>
-        {%- endfor -%}
-      </ol>
-      <a class="toc-back" href="{% if zh %}{{ '/zh/notes/' | relative_url }}{% else %}{{ '/notes/' | relative_url }}{% endif %}">{% if zh %}全部文章{% else %}All writing{% endif %}</a>
+      <p class="toc-title">{{ t.contents }}</p>
+      {{ toc }}
     </aside>
     {%- endif %}
   </div>
-
-  {%- assign related = site.posts | where: "lang", page.lang | where: "project", page.project -%}
-  {%- assign related_count = 0 -%}
-  {%- for r in related -%}{%- unless r.ref == page.ref -%}{%- assign related_count = related_count | plus: 1 -%}{%- endunless -%}{%- endfor -%}
-  {%- if related_count > 0 %}
-  <section class="post-related" aria-label="{% if zh %}相关文章{% else %}Related posts{% endif %}">
-    <h2>{% if zh %}同一方向的其他文章{% else %}More on this subject{% endif %}</h2>
-    <ul>{%- assign shown = 0 -%}{%- for r in related -%}{%- unless r.ref == page.ref or shown >= 3 -%}
-      <li><a href="{{ r.url | relative_url }}">{{ r.title }}</a></li>
-      {%- assign shown = shown | plus: 1 -%}
-    {%- endunless -%}{%- endfor %}</ul>
-  </section>
-  {%- endif %}
-
-  {%- assign same = site.posts | where: "lang", page.lang -%}
-  {%- for post in same -%}
-    {%- if post.url == page.url -%}
-      {%- assign newer_i = forloop.index0 | minus: 1 -%}
-      {%- assign older_i = forloop.index0 | plus: 1 -%}
-    {%- endif -%}
-  {%- endfor -%}
-  {%- if newer_i >= 0 %}{% assign newer = same[newer_i] %}{% else %}{% assign newer = nil %}{% endif -%}
-  {%- assign older = same[older_i] -%}
-  {%- if newer or older %}
-  <nav class="more" aria-label="{% if zh %}更多文章{% else %}More posts{% endif %}">
-    {%- if older %}
-    <a class="more-link" href="{{ older.url | relative_url }}">
-      <span class="more-label">{% if zh %}上一篇{% else %}Previous{% endif %} · {{ older.project }}</span>
-      <span class="more-title">{{ older.title }}</span>
-    </a>
-    {%- else %}<span class="more-spacer" aria-hidden="true"></span>{% endif %}
-    {%- if newer %}
-    <a class="more-link more-link--next" href="{{ newer.url | relative_url }}">
-      <span class="more-label">{% if zh %}下一篇{% else %}Next{% endif %} · {{ newer.project }}</span>
-      <span class="more-title">{{ newer.title }}</span>
-    </a>
-    {%- endif %}
-  </nav>
-  {%- endif %}
 </div>

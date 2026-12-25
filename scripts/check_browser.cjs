@@ -1,176 +1,223 @@
+// Checks the built site in a real browser.
+//   node scripts/check_browser.cjs http://127.0.0.1:8877
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const baseURL = process.argv[2] || 'http://127.0.0.1:8877';
-(async () => {
-  const browser = await chromium.launch({headless:true, ...(process.env.PLAYWRIGHT_CHANNEL ? {channel:process.env.PLAYWRIGHT_CHANNEL} : {})});
-  try {
-  const page = await browser.newPage();
-  const errors=[];
-  page.on('pageerror', e=>errors.push(String(e)));
-  for(const prefix of ['', '/zh']) {
-    await page.goto(`${baseURL}${prefix}/`);
-    assert.equal(await page.locator('a.project').filter({hasText:'SecureView'}).getAttribute('href'),'https://secureview.tech');
-    const navLinks = await page.locator('header .nav a').evaluateAll(xs => xs.map(x => x.getAttribute('href')));
-    assert.deepEqual(navLinks, [`${prefix}/notes/`, `${prefix}/projects/`, `${prefix}/search/`, `${prefix}/about/`], `unexpected nav links ${prefix}`);
-    for (const width of [1440, 1920, 390]) {
-      await page.setViewportSize({width,height:1000});
-      let expected;
-      for (const route of ['about','projects','search','notes']) {
-        const res=await page.goto(`${baseURL}${prefix}/${route}/`);
-        assert.equal(res.status(),200,route);
-        const activeNav = await page.locator('header .nav a[aria-current="page"]').getAttribute('href');
-        assert.equal(activeNav, `${prefix}/${route}/`, `active nav mismatch ${prefix}/${route}/`);
-        const box=await page.locator('.page-card').boundingBox();
-        assert(box,route);
-        if(expected) { assert(Math.abs(box.width-expected.width)<1,`width ${route}`); assert(Math.abs(box.x-expected.x)<1,`alignment ${route}`); }
-        expected=box;
-        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`overflow ${route}`);
-      }
-    }
-    await page.setViewportSize({width:980,height:1000});
-    await page.goto(`${baseURL}${prefix}/`);
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow 980 ${prefix}`);
-    assert(!(await page.locator('.masthead-link--projects').isVisible()), `projects anchor should stay hidden at 980px ${prefix}`);
-    const mainBox980 = await page.locator('.front-main').boundingBox();
-    const railBox980 = await page.locator('.front-rail').boundingBox();
-    assert(mainBox980 && railBox980 && railBox980.x > mainBox980.x && Math.abs(railBox980.y - mainBox980.y) < 40, `front-rail should sit beside front-main at 980px ${prefix}`);
+const ROUTES = ['notes', 'projects', 'search', 'about'];
+const PROJECTS = ['monash-hub', 'qa-bot', 'secureview', 'study-kit'];
+const POSTS = ['/2026/12/07/bot-quote-rag-73-to-83', '/2026/12/13/frameworkless-multi-site-static-navigation', '/2026/11/03/study-kit-course-materials'];
 
-    await page.setViewportSize({width:1440,height:1000});
-    await page.goto(`${baseURL}${prefix}/`);
-    const gridBox1440 = await page.locator('.front-grid').boundingBox();
-    const railBox1440 = await page.locator('.front-rail').boundingBox();
-    assert(gridBox1440 && Math.abs(gridBox1440.width - 1280) <= 2, `front-grid width at 1440px ${prefix}: ${gridBox1440?.width}`);
-    assert(railBox1440 && Math.abs(railBox1440.width - 360) <= 2, `front-rail width at 1440px ${prefix}: ${railBox1440?.width}`);
-    const topicCards = await page.locator('.topic-card').evaluateAll(xs => xs.map(x => ({
-      href: x.getAttribute('href'),
-      countText: x.querySelector('.topic-count')?.textContent || '',
-    })));
-    assert.equal(topicCards.length, 6);
-    for (const card of topicCards) {
-      const res = await page.request.get(new URL(card.href, baseURL).href);
-      assert.equal(res.status(), 200, card.href);
+const fits = page => page.evaluate(() => {
+  const row = document.querySelector('.header-row');
+  return document.documentElement.scrollWidth <= innerWidth + 1 && row.scrollWidth <= row.clientWidth + 1;
+});
+const param = (page, name) => new URL(page.url()).searchParams.get(name);
+
+async function checkLanguage(browser, prefix) {
+  const zh = Boolean(prefix);
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await context.route(/cloudflareinsights/, route => route.abort());
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(baseURL).origin });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  const open = async path => {
+    const res = await page.goto(`${baseURL}${path}`);
+    assert.equal(res.status(), 200, path);
+    await page.evaluate(() => document.fonts.ready);
+  };
+  const postPath = path => `${path}${zh ? '-zh' : ''}/`;
+
+  // Home: menu, one line headline and introduction, projects and links.
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await open(`${prefix}/`);
+    for (const selector of ['.hero h1', '.hero .lede']) {
+      const lines = await page.locator(selector).evaluate(e => Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)));
+      assert.equal(lines, 1, `${selector} should be one line at ${width} ${prefix}`);
     }
-    const areaCounts = topicCards
-      .filter(c => c.href.includes('?category='))
-      .map(c => ({ href: c.href, count: Number.parseInt(c.countText, 10) }));
-    assert.equal(areaCounts.length, 5);
-    await page.goto(`${baseURL}${prefix}/projects/?keep=1#portfolio`);
-    assert.equal(await page.locator('.portfolio-name a').filter({hasText:'SecureView'}).getAttribute('href'),'https://secureview.tech');
-    assert(await page.locator('#portfolio-category').isVisible());
-    assert(await page.locator('#portfolio-tech').isVisible());
-    assert(await page.locator('#portfolio-status').isVisible());
-    assert(await page.locator('#portfolio-more-toggle').isVisible());
-    assert(!(await page.locator('#portfolio-year').isVisible()), 'year filter should start collapsed on desktop');
-    assert(!(await page.locator('#portfolio-ownership').isVisible()), 'ownership filter should start collapsed on desktop');
-    const firstCardTop = await page.evaluate(() => {
-      const card = document.querySelector('.portfolio-card');
-      return card ? card.getBoundingClientRect().top + window.scrollY : null;
-    });
-    assert(firstCardTop !== null && firstCardTop < 560, `first project card should appear above the fold, got top=${firstCardTop}`);
-    await page.locator('#portfolio-more-toggle').click();
-    assert(await page.locator('#portfolio-year').isVisible());
-    assert(await page.locator('#portfolio-ownership').isVisible());
-    const values={q:'ｓｔｕｄｙ',category:'monash',tech:'Python',year:'2026',status:'current',ownership:'individual'};
-    const ids={q:'search',category:'category',tech:'tech',year:'year',status:'status',ownership:'ownership'};
-    for(const [key,value] of Object.entries(values)) {
-      const input=page.locator(`#portfolio-${ids[key]}`);
-      if(key==='q')await input.fill(value);else await input.selectOption(value);
-    }
-    await page.reload();
-    assert(await page.locator('#portfolio-year').isVisible(), 'year filter should auto-expand when active in URL');
-    assert(await page.locator('#portfolio-ownership').isVisible(), 'ownership filter should auto-expand when active in URL');
-    assert((await page.locator('#portfolio-more-toggle').textContent()).includes('(2)'));
-    for(const [key,value] of Object.entries(values))assert.equal(await page.locator(`#portfolio-${ids[key]}`).inputValue(),value);
-    const visible=page.locator('.portfolio-card:visible');
-    assert(await visible.count()>0);
-    for(const card of await visible.all()) {
-      const tech=JSON.parse(await card.getAttribute('data-tech'));assert(tech.includes('Python'));
-    }
-    const filteredCount = await visible.count();
-    await page.locator('#portfolio-reset').click();
-    assert.equal(new URL(page.url()).searchParams.get('keep'),'1');
-    assert.equal(new URL(page.url()).searchParams.get('q'),null);
-    assert.equal(await page.locator('.portfolio-card:visible').count(), await page.locator('.portfolio-card').count());
-    assert(await page.locator('.portfolio-card:visible').count() > filteredCount);
-    const totalProjects = await page.locator('.portfolio-card').count();
-    assert.equal(areaCounts.reduce((s, x) => s + x.count, 0), totalProjects, 'area card counts must sum to total portfolio projects');
-    for (const { href, count } of areaCounts) {
-      assert(count > 0, `empty area card ${href}`);
-      const cat = new URL(href, baseURL).searchParams.get('category');
-      await page.locator('#portfolio-category').selectOption(cat);
-      assert.equal(await page.locator('.portfolio-card:visible').count(), count, `category count mismatch for ${cat}`);
-    }
-    await page.locator('#portfolio-reset').click();
-    await page.locator('#portfolio-search').fill('no-such-project-987654');
-    assert(await page.locator('#portfolio-empty').isVisible());
-    await page.goto(`${baseURL}${prefix}/notes/`);
-    assert(await page.locator('a[href*="study-kit-course-materials"]').count()>0);
-    for (const postPath of [
-      `/2026/12/07/bot-quote-rag-73-to-83${prefix ? '-zh' : ''}/`,
-      `/2026/12/13/frameworkless-multi-site-static-navigation${prefix ? '-zh' : ''}/`,
-    ]) {
-      const postRes = await page.goto(`${baseURL}${postPath}`);
-      assert.equal(postRes.status(), 200, postPath);
-      const layoutCheck = await page.evaluate(() => {
-        const prose = document.querySelector('article.prose');
-        const toc = document.querySelector('aside.toc');
-        const related = document.querySelector('.post-related');
-        const more = document.querySelector('.more');
-        const pr = prose.getBoundingClientRect();
-        const tr = toc ? toc.getBoundingClientRect() : null;
-        return {
-          headings: [...document.querySelectorAll('article.prose h2[id]')].map(h => h.textContent.trim()),
-          toc: [...document.querySelectorAll('aside.toc ol li a')].map(a => a.textContent.trim()),
-          overflowingTables: [...document.querySelectorAll('.table-wrap')]
-            .map((w, i) => ({ i, scrollWidth: w.scrollWidth, clientWidth: w.clientWidth }))
-            .filter(x => x.scrollWidth > x.clientWidth + 1),
-          proseWidth: pr.width,
-          tocGap: tr ? tr.left - pr.right : null,
-          badParagraphs: [...document.querySelectorAll('article.prose > p')]
-            .map((p, i) => ({ i, w: p.getBoundingClientRect().width }))
-            .filter(x => Math.abs(x.w - pr.width) > 2),
-          badHeadings: [...document.querySelectorAll('article.prose > h2')]
-            .map((h, i) => ({ i, w: h.getBoundingClientRect().width }))
-            .filter(x => Math.abs(x.w - pr.width) > 2),
-          relatedWidth: related ? related.getBoundingClientRect().width : null,
-          moreWidth: more ? more.getBoundingClientRect().width : null,
-        };
-      });
-      assert.deepEqual(layoutCheck.toc, layoutCheck.headings, `toc mismatch ${postPath}`);
-      assert.equal(layoutCheck.overflowingTables.length, 0, `desktop table overflow ${postPath}: ${JSON.stringify(layoutCheck.overflowingTables)}`);
-      assert.deepEqual(layoutCheck.badParagraphs, [], `paragraph width mismatch ${postPath}: ${JSON.stringify(layoutCheck.badParagraphs)}`);
-      assert.deepEqual(layoutCheck.badHeadings, [], `heading width mismatch ${postPath}: ${JSON.stringify(layoutCheck.badHeadings)}`);
-      if (layoutCheck.relatedWidth !== null) {
-        assert(Math.abs(layoutCheck.relatedWidth - layoutCheck.proseWidth) <= 2, `related width mismatch ${postPath}: ${layoutCheck.relatedWidth} vs ${layoutCheck.proseWidth}`);
-      }
-      if (layoutCheck.moreWidth !== null) {
-        assert(Math.abs(layoutCheck.moreWidth - layoutCheck.proseWidth) <= 2, `more width mismatch ${postPath}: ${layoutCheck.moreWidth} vs ${layoutCheck.proseWidth}`);
-      }
-      if (layoutCheck.tocGap !== null) {
-        assert(layoutCheck.tocGap >= 24 && layoutCheck.tocGap <= 56, `unexpected TOC gap ${postPath}: ${layoutCheck.tocGap}`);
-      }
-    }
-    const widePost = `/2026/12/07/bot-quote-rag-73-to-83${prefix ? '-zh' : ''}/`;
-    for (const vw of [390, 360]) {
-      await page.setViewportSize({ width: vw, height: 844 });
-      for (const path of ['/', '/projects/', '/notes/', '/2026/11/03/study-kit-course-materials' + (prefix ? '-zh' : '') + '/', widePost]) {
-        const response = await page.goto(`${baseURL}${prefix && !path.startsWith('/2026') ? prefix : ''}${path}`);
-        assert.equal(response.status(), 200);
-        if (path === '/') {
-          assert.equal(await page.locator('header .nav a:visible').count(), 4, `all 4 nav links must stay visible on mobile ${vw} ${prefix}`);
-        }
-        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow ${vw} ${prefix}${path}`);
-        assert(await page.evaluate(() => {
-          const hdr = document.querySelector('.header-row');
-          return !hdr || hdr.scrollWidth <= hdr.clientWidth + 1;
-        }), `header overflow ${vw} ${prefix}${path}`);
-      }
-    }
-    await page.setViewportSize({width:1440,height:1000});
   }
-  assert.deepEqual(errors,[]);
-  console.log('Passed: bilingual six-direction links, technology/combined filters, NFKC search, URL persistence/reload/reset, article archive, desktop prose/TOC alignment, consistent bilingual page widths at 360/390/1440/1920, live SecureView links, mobile overflow and browser errors');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const nav = await page.locator('header .nav a').evaluateAll(xs => xs.map(x => x.getAttribute('href')));
+  assert.deepEqual(nav, ROUTES.map(r => `${prefix}/${r}/`), `menu ${prefix}`);
+  const cards = await page.locator('.project-card').evaluateAll(xs => xs.map(x => x.getAttribute('href')));
+  assert.deepEqual(cards, PROJECTS.map(p => `${prefix}/projects/${p}/`), `home projects ${prefix}`);
+  assert.equal(await page.locator('.post-row').count(), 5);
+
+  // Same page width and the right menu item everywhere.
+  for (const width of [1440, 1920, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    let expected;
+    for (const route of ROUTES) {
+      await open(`${prefix}/${route}/`);
+      assert.equal(await page.locator('header .nav a[aria-current="page"]').getAttribute('href'), `${prefix}/${route}/`);
+      const box = await page.locator('.page').boundingBox();
+      if (expected) assert(Math.abs(box.width - expected.width) < 1 && Math.abs(box.x - expected.x) < 1, `page width ${route} ${width}`);
+      expected = box;
+      assert(await fits(page), `overflow ${width} ${prefix}/${route}/`);
+    }
+  }
+
+  // Project pages: every number has a source.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const project of PROJECTS) {
+    await open(`${prefix}/projects/${project}/`);
+    assert.equal(await page.locator('.facts strong').count(), 3, project);
+    for (const href of await page.locator('.facts a').evaluateAll(xs => xs.map(x => x.getAttribute('href')))) {
+      assert(/^https:\/\/|^\/2026\//.test(href), `${project} fact without a source: ${href}`);
+    }
+    assert(await page.locator('.post-row').count() > 0, `${project} has no posts`);
+  }
+  await open(`${prefix}/projects/secureview/`);
+  assert.equal(await page.locator('.actions a').first().getAttribute('href'), 'https://secureview.tech');
+
+  // Repository list and its area filter.
+  await open(`${prefix}/projects/?keep=1`);
+  const repos = page.locator('.repo-row:visible');
+  const allRepos = await repos.count();
+  const areas = await page.locator('#portfolio-filter button').evaluateAll(xs => xs.map(x => x.dataset.category).filter(Boolean));
+  assert.equal(areas.length, 5);
+  let sum = 0;
+  for (const area of areas) {
+    await page.locator(`#portfolio-filter [data-category="${area}"]`).click();
+    assert.equal(param(page, 'category'), area);
+    assert(await repos.count() > 0, `empty area ${area}`);
+    sum += await repos.count();
+  }
+  assert.equal(sum, allRepos, 'areas must add up to all repositories');
+  await page.reload();
+  assert(await repos.count() < allRepos, 'area filter lost on reload');
+  await page.locator('#portfolio-filter [data-category=""]').click();
+  assert.equal(await repos.count(), allRepos);
+  assert.equal(param(page, 'category'), null);
+  assert.equal(param(page, 'keep'), '1');
+  await open(`${prefix}/projects/?category=homelab`);
+  assert(await repos.count() < allRepos, 'old category name should still work');
+
+  // Keyword and the other four filters, kept in the URL and cleared together.
+  await open(`${prefix}/projects/?keep=1`);
+  await page.locator('#portfolio-tools summary').click();
+  for (const [name, value] of [['tech', 'Python'], ['status', 'historical'], ['year', '2026'], ['ownership', 'team']]) {
+    await page.locator(`#portfolio-tools [name="${name}"]`).selectOption(value);
+    assert.equal(param(page, name), value);
+    assert(await repos.count() > 0, `nothing for ${name}`);
+    if (name !== 'year') assert(await repos.count() < allRepos, `${name} filters nothing`);
+    await page.locator('#portfolio-reset').click();
+    assert.equal(await repos.count(), allRepos);
+    assert.equal(param(page, name), null);
+    assert.equal(param(page, 'keep'), '1');
+  }
+  await page.locator('#portfolio-tools [name="q"]').fill('ｏｌｌａｍａ');
+  assert(await repos.count() > 0 && await repos.count() < 5);
+  await page.locator('#portfolio-tools [name="q"]').fill('no-such-thing-987654');
+  assert(await page.locator('#portfolio-empty').isVisible());
+  await open(`${prefix}/projects/?status=historical&year=2026`);
+  assert(await page.locator('#portfolio-tools details').evaluate(x => x.open), 'filters from a link should be visible');
+  assert(await repos.count() < allRepos);
+
+  // Writing: every post is there, with and without a filter.
+  await open(`${prefix}/notes/`);
+  const allPosts = await page.locator('.post-row').count();
+  assert.equal(await page.locator('.notes-recent .post-row').count(), 12);
+  assert.equal(await page.locator('#notes-filter button').first().locator('small').textContent(), String(allPosts));
+  for (const button of await page.locator('#notes-filter button').all()) {
+    await button.click();
+    assert.equal(await page.locator('.post-row').count(), Number(await button.locator('small').textContent()));
+  }
+  await page.locator('#notes-filter [data-project="Q&A bot"]').click();
+  await page.reload();
+  assert.equal(param(page, 'project'), 'Q&A bot');
+  assert.equal(await page.locator('#notes-filter [aria-pressed="true"]').getAttribute('data-project'), 'Q&A bot');
+  const topics = await page.locator('.post-row').evaluateAll(xs => [...new Set(xs.map(x => x.dataset.project))]);
+  assert.deepEqual(topics, ['Q&A bot']);
+  await page.locator('#notes-filter button').first().click();
+  assert.equal(await page.locator('.post-row').count(), allPosts, 'posts lost after filtering');
+
+  // Search: full width letters, URL, no results, topics.
+  await open(`${prefix}/search/`);
+  assert(await page.locator('#search-recent').isVisible());
+  await page.locator('#blog-search-input').fill('ｐｏｓｔｇｒｅｓｑｌ');
+  await page.locator('#search-posts .post-row').first().waitFor();
+  assert(await page.locator('#search-repos .repo-row:visible').count() > 0);
+  assert(!(await page.locator('#search-recent').isVisible()));
+  await page.reload();
+  await page.locator('#search-posts .post-row').first().waitFor();
+  await page.locator('#blog-search-input').fill('no-such-thing-987654');
+  assert(await page.locator('#search-none').isVisible());
+  await page.locator('#search-topics [data-q="MCP"]').click();
+  assert.equal(param(page, 'q'), 'MCP');
+  await page.locator('#search-posts .post-row').first().waitFor();
+  assert(await page.locator('#search-posts mark').count() > 0);
+
+  // Contact cards line up and copy.
+  await open(`${prefix}/about/#contact`);
+  const left = await page.locator('.contact').evaluateAll(xs => xs.map(x => Math.round(x.querySelector('.contact-name').getBoundingClientRect().left - x.getBoundingClientRect().left)));
+  assert.equal(left.length, 4);
+  assert.equal(new Set(left).size, 1, `contact text not aligned: ${left}`);
+  await page.locator('.copy').first().click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'wensx0926@gmail.com');
+
+  // Posts: contents, widths, code copy, progress.
+  for (const path of POSTS.slice(0, 2).map(postPath)) {
+    await open(path);
+    const post = await page.evaluate(() => {
+      const prose = document.querySelector('article.prose');
+      const width = prose.getBoundingClientRect().width;
+      return {
+        headings: [...prose.querySelectorAll('h2[id]')].map(h => h.textContent.trim()),
+        contents: [...document.querySelectorAll('.toc ol a')].map(a => a.textContent.trim()),
+        wideTables: [...document.querySelectorAll('.table-wrap')].filter(t => t.scrollWidth > t.clientWidth + 1).length,
+        uneven: [...document.querySelectorAll('article.prose > p, article.prose > h2, .post-related, .post-nav')].filter(e => Math.abs(e.getBoundingClientRect().width - width) > 2).length,
+        gap: document.querySelector('.toc').getBoundingClientRect().left - prose.getBoundingClientRect().right,
+      };
+    });
+    assert.deepEqual(post.contents, post.headings, `contents ${path}`);
+    assert.equal(post.wideTables, 0, `table wider than the text ${path}`);
+    assert.equal(post.uneven, 0, `text width ${path}`);
+    assert(post.gap >= 24, `contents too close ${path}`);
+    assert.equal(await page.locator('header .nav a[aria-current]').getAttribute('href'), `${prefix}/notes/`);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('.progress').style.transform === 'scaleX(1)');
+  }
+
+  await open(postPath('/2026/12/13/frameworkless-multi-site-static-navigation'));
+  const code = page.locator('.prose div.highlighter-rouge').first();
+  await code.locator('.code-copy').click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.equal(copied, (await code.locator('pre').textContent()).replace(/\n$/, ''), 'code copy');
+
+  // Phones, tablets and dark mode.
+  for (const width of [768, 390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
+    const paths = ['/', '/projects/', '/projects/qa-bot/', '/notes/', '/about/', '/search/?q=RAG'].map(p => prefix + p);
+    for (const path of [...paths, ...POSTS.map(postPath)]) {
+      await open(path);
+      assert.equal(await page.locator('header .nav a:visible').count(), 4, `menu ${width} ${path}`);
+      assert(await page.locator('.brand span').isVisible(), `name hidden ${width} ${path}`);
+      assert(await fits(page), `overflow ${width} ${path}`);
+    }
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+
+  // Without JavaScript the lists are complete and no dead controls show.
+  const plain = await browser.newContext({ javaScriptEnabled: false });
+  const still = await plain.newPage();
+  await still.goto(`${baseURL}${prefix}/notes/`);
+  assert.equal(await still.locator('.post-row').count(), allPosts);
+  assert(!(await still.locator('#notes-filter').isVisible()));
+  await still.goto(`${baseURL}${prefix}/projects/`);
+  assert.equal(await still.locator('.repo-row:visible').count(), allRepos);
+  await plain.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) });
+  try {
+    await Promise.all(['', '/zh'].map(prefix => checkLanguage(browser, prefix)));
+    console.log('Passed: home, projects, filters, search, contact, posts, phone widths, dark mode and no JavaScript, in both languages');
   } finally {
     await browser.close();
   }
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch(e => { console.error(e); process.exitCode = 1; });

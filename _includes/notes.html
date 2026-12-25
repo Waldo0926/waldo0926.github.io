@@ -1,29 +1,39 @@
+{%- comment -%}
+  Every post in one language. The newest 12 are shown in full and the rest sit
+  under their month. assets/notes.js filters by project and keeps the choice in
+  the URL; without it the whole list is still here.
+{%- endcomment -%}
 {%- assign lang = page.lang | default: site.lang -%}
-{%- assign zh = false -%}{%- if lang == "zh-Hans" -%}{%- assign zh = true -%}{%- endif -%}
+{%- assign t = site.data.i18n[lang] -%}
 {%- assign posts = site.posts | where: "lang", lang -%}
-{%- assign groups = posts | group_by: "project" -%}
-<div class="notes-index">
-  <p class="lede">{% if zh %}按项目阅读实现、限制和修复记录，也可以{% else %}Implementation notes, limits and fixes by project. You can also {% endif %}<a href="{% if zh %}{{ '/zh/search/' | relative_url }}{% else %}{{ '/search/' | relative_url }}{% endif %}">{% if zh %}搜索全文{% else %}search all articles{% endif %}</a>{% if zh %}。{% else %}.{% endif %}</p>
-  <nav class="notes-nav" aria-label="{% if zh %}项目文章索引{% else %}Articles by project{% endif %}">
-    {% for group in groups %}<a href="#notes-{{ forloop.index }}">{{ group.name }} <span>({{ group.items.size }})</span></a>{% endfor %}
-  </nav>
-  {% for group in groups %}
-  <section id="notes-{{ forloop.index }}" class="notes-group">
-    <h2>{{ group.name }}</h2>
-    <div class="posts">
-      {% for post in group.items %}
-      <article class="post-item">
-        <div class="post-main">
-          <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-          <p class="post-excerpt">{{ post.description }}</p>
-          <p class="post-foot">
-            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
-            {% if post.tags.size > 0 %}<span class="meta-dot" aria-hidden="true">·</span><span class="notes-tags">{{ post.tags | join: ' · ' }}</span>{% endif %}
-          </p>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-  {% endfor %}
+{%- assign groups = posts | group_by: "project" | sort: "size" | reverse -%}
+{%- assign recent = posts | slice: 0, 12 -%}
+{%- assign months = posts | slice: 12, posts.size | group_by_exp: "p", "p.date | date: '%Y-%m'" -%}
+<div class="chips" id="notes-filter" role="group" aria-label="{{ t.filter_label }}" hidden>
+  <button type="button" data-project="" aria-pressed="true">{{ t.all }}<small>{{ posts.size }}</small></button>
+  {%- for g in groups %}
+  <button type="button" data-project="{{ g.name | escape }}" aria-pressed="false">{% include topic-name.html name=g.name lang=lang %}<small>{{ g.size }}</small></button>
+  {%- endfor %}
 </div>
+<h2 class="sr-only">{{ t.nav_writing }}</h2>
+<div id="notes-list">
+  <div class="notes-recent">
+    {%- for post in recent %}
+    {% include post-row.html post=post %}
+    {%- endfor %}
+  </div>
+  {%- for month in months %}
+  <details class="month" data-month="{{ month.name }}">
+    <summary>
+      <span class="month-name">{{ month.items.first.date | date: t.month_format }}</span>
+      <span class="month-count">{% if month.size == 1 %}{{ t.posts_count_one }}{% else %}{{ t.posts_count | replace: "N", month.size }}{% endif %}</span>
+    </summary>
+    <div>
+      {%- for post in month.items %}
+      {% include post-row.html post=post %}
+      {%- endfor %}
+    </div>
+  </details>
+  {%- endfor %}
+</div>
+<script defer src="{{ '/assets/notes.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

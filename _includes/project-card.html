@@ -1,0 +1,11 @@
+{%- comment -%} A main project with its cover. Usage: {% include project-card.html project=p %} {%- endcomment -%}
+{%- assign card = include.project -%}
+{%- assign card_t = site.data.i18n[page.lang] | default: site.data.i18n.en -%}
+<a class="project-card" href="{{ card_t.base }}/projects/{{ card.slug }}/">
+  {% include cover.html key=card.key %}
+  <span class="project-card-head">
+    <span class="project-card-name">{% if page.lang == "zh-Hans" %}{{ card.zh }}{% else %}{{ card.name }}{% endif %}</span>
+    <span class="project-card-kind">{% if page.lang == "zh-Hans" %}{{ card.kind_zh }}{% else %}{{ card.kind }}{% endif %}</span>
+  </span>
+  <span class="project-card-desc">{% if page.lang == "zh-Hans" %}{{ card.desc_zh }}{% else %}{{ card.desc }}{% endif %}</span>
+</a>

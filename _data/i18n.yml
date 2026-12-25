@@ -1,66 +1,144 @@
 # Interface text for the English and Chinese pages. Posts are written twice
-# instead; this only covers the layout, the home page and the 404 page.
+# instead. N in a value is replaced with a number.
 en:
   home: /
+  base: ""
   about: /about/
+  docs: https://docs.sxwen.com
+  nav_label: Main
   nav_writing: Writing
   nav_projects: Projects
   nav_search: Search
   nav_about: About
   switch_label: 中文
   switch_lang: zh-Hans
-  footer_note: Computer Science at Monash University. Trustworthy LLM Q&A, evaluation, and backend systems.
+  footer_label: Elsewhere
+  footer_note: Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work
+  footer_email: Email
+  footer_docs: Tool docs
   footer_status: Status
-  eyebrow: Computer Science · Monash University
-  headline: I build software that people actually use, and test whether it can be trusted
-  lede: Computer Science at Monash University Malaysia. Notes on LLM question answering and how to evaluate it, tools for students, systems from my internship, and the servers behind them.
-  latest: Read the latest post
-  about_me: About me
-  stack: What I work with
-  fact_posts: posts, in English and Chinese
-  fact_repos: public projects, coursework included
-  fact_live: of them running live
-  projects: Projects
-  all_repos: Browse all projects
-  also: Also
-  pill_live: Live
-  pill_open: Open source
-  writing: Writing
-  writing_note: Technical notes and lessons from the code I have written. Read in English or Chinese.
-  filter_label: Filter by project
+  headline: I build software people use, and test whether it can be trusted
+  lede: I study Computer Science at Monash University, research when to trust AI and share internship lessons
+  contact: Contact
+  focus: Focus
+  focus_text: Grounded QA, LLM evaluation, abstention
+  now: Now
+  now_text: Software engineering intern in Malaysia
+  next: Next
+  next_text: S1 2027 exchange at NTU, Taiwan
+  recent: Recent writing
+  all_posts: All N posts
+  more_work: More work
+  all_repos: All N repositories
+  repos: All repositories
   all: All
-  latest_tag: Latest
-  show_all: Show all N posts
-  date_format: "%-d %b %Y"
+  source: Source
+  team: Team project
+  problem: Problem
+  approach: Approach
+  result: Result
+  related: Related posts
+  all_related: All N
+  same_project: More from this project
+  contents: Contents
+  minutes: N min read
+  source_repo: Source repository
+  source_checked: Source reviewed
+  previous: Previous
+  next_post: Next
+  posts_count: N posts
+  posts_count_one: 1 post
+  month_format: "%B %Y"
+  filter_label: Filter by project
+  search_placeholder: Posts, projects, tech
+  common_topics: Common topics
+  copy: Copy
+  copied: Copied
+  source_code: Source code
+  repo_posts: "Related posts: N"
+  status:
+    current: Current
+    portfolio: Portfolio
+    historical: Historical
+  ownership:
+    individual: Individual
+    team: Team
+  repo_search: Name, tech or description
+  more_filters: More filters
+  clear_filters: Clear filters
+  filter_tech: Technology
+  filter_status: Status
+  filter_year: Created
+  filter_ownership: Contribution
+  repo_none: No matching projects. Try removing a filter
 zh-Hans:
   home: /zh/
+  base: /zh
   about: /zh/about/
+  docs: https://docs.sxwen.com/zh-cn/
+  nav_label: 主导航
   nav_writing: 文章
   nav_projects: 项目
   nav_search: 搜索
   nav_about: 关于
-  switch_label: English
+  switch_label: EN
   switch_lang: en
-  footer_note: Monash University 计算机科学，记录可信大模型问答、评测与后端工程
+  footer_label: 其他链接
+  footer_note: 记录可信大模型问答、评测与后端工程
+  footer_email: 邮箱
+  footer_docs: 工具文档
   footer_status: 运行状态
-  eyebrow: Monash University 计算机科学
   headline: 做真有人在用的软件，也认真测它靠不靠谱
-  lede: 在 Monash University Malaysia 读计算机科学。记录大模型问答和评测、给同学做的工具、实习里做的系统，以及背后的服务器。
-  latest: 读最新一篇
-  about_me: 关于我
-  stack: 平时在用
-  fact_posts: 篇文章，中英文各一份
-  fact_repos: 个公开项目，含课程作业
-  fact_live: 个一直开着给人用
-  projects: 项目
-  all_repos: 查看全部项目
-  also: 其他
-  pill_live: 在线
-  pill_open: 开源
-  writing: 文章
-  writing_note: 写开发过程和踩过的坑，文章都有代码链接，也有中英文版
-  filter_label: 按项目筛选
+  lede: 我是温硕勋，在 Monash University 读计算机科学，研究 AI 的回答什么时候能信，也分享实习项目和踩坑经验
+  contact: 联系我
+  focus: 方向
+  focus_text: 有依据的问答，LLM 评测可靠性，拒答
+  now: 现在
+  now_text: 在马来西亚做软件工程实习
+  next: 接下来
+  next_text: 2027 S1 去国立台湾大学交换
+  recent: 最近写的
+  all_posts: 全部 N 篇
+  more_work: 更多项目
+  all_repos: 全部 N 个仓库
+  repos: 全部仓库
   all: 全部
-  latest_tag: 最新
-  show_all: 显示全部 N 篇
-  date_format: "%Y-%m-%d"
+  source: 看出处
+  team: 团队项目
+  problem: 问题
+  approach: 做法
+  result: 结果
+  related: 相关文章
+  all_related: 全部 N 篇
+  same_project: 同一个项目的文章
+  contents: 本文目录
+  minutes: 约 N 分钟
+  source_repo: 对应源码
+  source_checked: 资料核对
+  previous: 上一篇
+  next_post: 下一篇
+  posts_count: N 篇
+  posts_count_one: 1 篇
+  month_format: "%Y 年 %-m 月"
+  filter_label: 按项目筛选
+  search_placeholder: 文章、项目、技术
+  common_topics: 常搜的主题
+  copy: 复制
+  copied: 已复制
+  source_code: 源代码
+  repo_posts: 相关文章 N 篇
+  status:
+    current: 当前项目
+    portfolio: 作品集
+    historical: 历史部署
+  ownership:
+    individual: 个人
+    team: 团队
+  repo_search: 搜索名称、技术或说明
+  more_filters: 更多筛选
+  clear_filters: 清除筛选
+  filter_tech: 技术
+  filter_status: 状态
+  filter_year: 创建年份
+  filter_ownership: 参与方式
+  repo_none: 没有符合条件的项目，试试减少筛选条件

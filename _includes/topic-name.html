@@ -1,0 +1,2 @@
+{%- comment -%} The reader's name for a post's project. Usage: {% include topic-name.html name=post.project lang=lang %} {%- endcomment -%}
+{%- if include.lang == "zh-Hans" -%}{{ site.data.topics[include.name] | default: include.name }}{%- else -%}{{ include.name }}{%- endif -%}

@@ -2,6 +2,7 @@
 layout: null
 permalink: /search-index.json
 ---
+{%- assign thumbs = site.static_files | where_exp: "f", "f.path contains '/assets/thumbs/'" | map: "basename" -%}
 [
 {%- for p in site.posts %}
   {
@@ -9,6 +10,8 @@ permalink: /search-index.json
     "url": {{ p.url | relative_url | jsonify }},
     "description": {{ p.description | default: "" | jsonify }},
     "project": {{ p.project | default: "" | jsonify }},
+    "topic": {% capture topic %}{% include topic-name.html name=p.project lang=p.lang %}{% endcapture %}{{ topic | jsonify }},
+    "cover": {% if thumbs contains p.slug %}{{ '/assets/thumbs/' | append: p.slug | append: '.webp' | relative_url | jsonify }}{% else %}null{% endif %},
     "lang": {{ p.lang | default: "en" | jsonify }},
     "date": {{ p.date | date: "%Y-%m-%d" | jsonify }},
     "content": {{ p.content | strip_html | jsonify }}
