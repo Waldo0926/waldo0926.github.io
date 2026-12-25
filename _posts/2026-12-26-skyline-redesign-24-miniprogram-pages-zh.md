@@ -19,10 +19,10 @@ image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
   <div class="shot-frame">
     <picture>
       <source srcset="{{ '/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.webp' | relative_url }}" type="image/webp">
-      <img src="{{ '/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="马莫百科小程序 v2 实拍：Skyline 浅色模式下的首页、学业规划、WAM 与 GPA 页面，以及安卓真机深色模式下的悬浮毛玻璃底栏">
+      <img src="{{ '/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="马莫百科小程序 v2 实拍：Skyline 浅色模式下的首页、学业规划、WAM 与 GPA 页面，以及安卓真机上的悬浮毛玻璃底栏实拍">
     </picture>
   </div>
-  <figcaption>从左到右：Skyline 浅色模式下的首页、学业规划与 WAM/GPA 页；最右为安卓真机深色模式实拍。</figcaption>
+  <figcaption>从左到右：Skyline 浅色模式下的首页、学业规划与 WAM/GPA 页；最右为 PR #26 后的安卓真机实拍，展示悬浮毛玻璃底栏。</figcaption>
 </figure>
 
 ## 1. 先理信息层级，再做动效

@@ -20,10 +20,10 @@ This week I redesigned all 24 pages on WeChat's Skyline renderer with `glass-eas
   <div class="shot-frame">
     <picture>
       <source srcset="{{ '/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.webp' | relative_url }}" type="image/webp">
-      <img src="{{ '/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Four screenshots of MUMGuide Mini Program v2: Home, Course Plan, and WAM/GPA in Skyline light mode, plus Home in dark mode on a real Android phone showing the floating frosted-glass tab bar">
+      <img src="{{ '/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Four screenshots of MUMGuide Mini Program v2: Home, Course Plan, and WAM/GPA in Skyline light mode, plus the lower Home view on a real Android phone showing the floating frosted-glass tab bar">
     </picture>
   </div>
-  <figcaption>Left to right: Home, Course Plan, and WAM/GPA in Skyline light mode; rightmost is a real Android phone in dark mode with the floating glass tab bar.</figcaption>
+  <figcaption>Left to right: Home, Course Plan, and WAM/GPA in Skyline light mode; rightmost is a real Android phone capture showing the floating frosted-glass tab bar after PR #26.</figcaption>
 </figure>
 
 ## 1. Visual hierarchy before adding animations
