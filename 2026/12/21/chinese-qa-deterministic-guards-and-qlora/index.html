@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Moving a local Chinese-language study and knowledge-base Q&amp;A prototype off prompt-only rules: deterministic pinyin, phonetic, and verbatim quote checks in plain Node 22, an 11-model benchmark on one 20 GB RTX 4000 Ada, three QLoRA runs (Qwen3.5-9B and Gemma 4 12B), and the VRAM and chat-template bugs along the way." />
+<meta property="og:description" content="Moving a local Chinese-language study and knowledge-base Q&amp;A prototype off prompt-only rules: deterministic pinyin, phonetic, and verbatim quote checks in plain Node 22, an 11-model benchmark on one 20 GB RTX 4000 Ada, three QLoRA runs (Qwen3.5-9B and Gemma 4 12B), and the VRAM and chat-template bugs along the way." />
+<link rel="canonical" href="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/chinese-qa-deterministic-guards-and-qlora.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-21T13:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/chinese-qa-deterministic-guards-and-qlora.png" />
+<meta property="twitter:title" content="Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-21T13:00:00+08:00","datePublished":"2026-12-21T13:00:00+08:00","description":"Moving a local Chinese-language study and knowledge-base Q&amp;A prototype off prompt-only rules: deterministic pinyin, phonetic, and verbatim quote checks in plain Node 22, an 11-model benchmark on one 20 GB RTX 4000 Ada, three QLoRA runs (Qwen3.5-9B and Gemma 4 12B), and the VRAM and chat-template bugs along the way.","headline":"Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB","image":"https://sxwen.com/assets/og/chinese-qa-deterministic-guards-and-qlora.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB</h1>
+    <p class="lede">Moving a local Chinese-language study and knowledge-base Q&amp;A prototype off prompt-only rules: deterministic pinyin, phonetic, and verbatim quote checks in plain Node 22, an 11-model benchmark on one 20 GB RTX 4000 Ada, three QLoRA runs (Qwen3.5-9B and Gemma 4 12B), and the VRAM and chat-template bugs along the way.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-21T13:00:00+08:00">2026-12-21</time>
+      <a href="/notes/?project=AI+%26+Data">AI & Data</a>
+      <span>9 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-replacing-prompt-only-rules-with-plain-node-22-checks">1. Replacing prompt-only rules with plain Node 22 checks</a></li><li><a href="#2-benchmarking-11-local-models-on-one-20-gb-card">2. Benchmarking 11 local models on one 20 GB card</a></li><li><a href="#3-three-controlled-qlora-runs-and-four-20-gb-traps">3. Three controlled QLoRA runs and four 20 GB traps</a></li><li><a href="#4-choosing-one-default-model-and-leaving-routing-optional">4. Choosing one default model and leaving routing optional</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization &amp; eval note</strong>: Host details, project/persona names, curriculum specifics, and sample quote text are generalized or anonymized in this post, and zero user messages are stored. The 30 pinyin cases and 30 document Q&amp;A questions used here are an initial held-out draft awaiting review by domain experts. The check log (<code class="language-plaintext highlighter-rouge">data/checks.jsonl</code>) records only aggregate counts, pass/fail flags, and model names.</p>
+</blockquote>
+
+<p>I have been working on a local Chinese-language study and document Q&amp;A prototype running on a zero-dependency Node 22 server talking to Ollama on a single 20 GB RTX 4000 Ada workstation.</p>
+
+<p>For a while, two core rules lived only inside system prompts. In pronunciation mode, my server injected standard readings from <code class="language-plaintext highlighter-rouge">pinyin-pro</code> into the prompt, yet nothing checked what the model actually wrote back. In knowledge-base Q&amp;A mode, the prompt told the model to answer strictly from local markdown files, yet nothing checked its quotes either. After building <code class="language-plaintext highlighter-rouge">quotegate</code> and testing real student traffic on my <a href="/2026/12/21/real-student-eval-and-narrow-finetuning/">Monash Q&amp;A bot</a>, leaving both checks as polite prompt instructions felt unreliable.</p>
+
+<p>This post covers what happened when I moved those rules into deterministic code, ran 11 local models on one 20 GB card, and fine-tuned three 4-bit QLoRA adapters to see whether a smaller model could match or beat a 27B default.</p>
+
+<h2 id="1-replacing-prompt-only-rules-with-plain-node-22-checks">1. Replacing prompt-only rules with plain Node 22 checks</h2>
+
+<p>The first change added <code class="language-plaintext highlighter-rouge">lib/checks.js</code>, reusing the same <code class="language-plaintext highlighter-rouge">pinyin-pro</code> bundle and <code class="language-plaintext highlighter-rouge">CUSTOM_DICT</code> that the browser already loads so there is one source of truth for polyphones and classical readings.</p>
+
+<p>For knowledge-base Q&amp;A answers, retrieval numbers each matched markdown section (<code class="language-plaintext highlighter-rouge">S1</code>, <code class="language-plaintext highlighter-rouge">S2</code>, and so on) using IDF-weighted character bigrams. Before adding IDF weighting, high-frequency words drowned out the rare tokens in one policy question and left recall at 24/25; adding IDF brought in-KB recall to 25/25. The model puts verbatim text in corner brackets followed by its section ID, like <code class="language-plaintext highlighter-rouge">「第一部分 写作，30 分」[S1]</code>. After generation, <code class="language-plaintext highlighter-rouge">checkKbQuotes()</code> normalizes only whitespace, inline-code backticks, and full/half width punctuation. Quotes that fail to appear verbatim inside their named section get replaced with <code class="language-plaintext highlighter-rouge">（未在知识库中找到）</code> plus a reminder to verify against official source documents.</p>
+
+<p>For pronunciation, answers use <code class="language-plaintext highlighter-rouge">字(pīnyīn)</code> or <code class="language-plaintext highlighter-rouge">词语(cí yǔ)</code>. In <code class="language-plaintext highlighter-rouge">pron</code> mode, <code class="language-plaintext highlighter-rouge">server.js</code> buffers the short reply with a 3-second SSE keepalive and repairs wrong annotations inline through <code class="language-plaintext highlighter-rouge">checkPinyin().verifiedText</code>, so users never see a wrong tone flash on screen. Raw error counts still go into <code class="language-plaintext highlighter-rouge">data/checks.jsonl</code> honestly. Non-<code class="language-plaintext highlighter-rouge">pron</code> pinyin queries keep streaming live and append a <code class="language-plaintext highlighter-rouge">拼音更正</code> block at the end.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/chinese-qa-deterministic-guards-and-qlora/guard-pipeline-en.webp" type="image/webp" />
+      <img src="/assets/posts/chinese-qa-deterministic-guards-and-qlora/guard-pipeline-en.png" width="1200" height="680" loading="lazy" alt="Left: four prompt-only failures including literal placeholder echoes (36 of 42 qwen3.8 failures), ellipsis quotes (7 of 7 qwen3.6 failures), articulation mismatches, and pinyin-pro dictionary gaps. Right: dual deterministic guard pipeline for KB quotes and buffered inline pinyin repair." />
+    </picture>
+  </div>
+  <figcaption>Left: failures from the first prompt-only evaluation run. Right: the zero-dependency dual guard pipeline added to replace prompt-only rules.</figcaption>
+</figure>
+
+<p>Four bugs turned up right away once the checker started inspecting real model output:</p>
+
+<ol>
+  <li><strong>Models copy abstract placeholders literally.</strong> Early on, the prompt showed the format as <code class="language-plaintext highlighter-rouge">「原文」[S1]</code>. On the first run, <code class="language-plaintext highlighter-rouge">qwen3.8:27b-q4_K_M</code> scored 31.1% quote pass rate (19/61), and 36 of its 42 failures literally echoed the word <code class="language-plaintext highlighter-rouge">「原文」</code>. Switching to a concrete example (<code class="language-plaintext highlighter-rouge">「第一部分 写作，30 分」[S1]</code>) and banning <code class="language-plaintext highlighter-rouge">……</code> ellipses inside quotes dropped placeholder copies from 36 to 0 and lifted <code class="language-plaintext highlighter-rouge">qwen3.8</code> to 97.4% (38/39).</li>
+  <li><strong>Ellipses break exact substring matching.</strong> Every one of <code class="language-plaintext highlighter-rouge">qwen3.6:27b-q4_K_M</code>’s 7 failed quotes inserted <code class="language-plaintext highlighter-rouge">……</code> to skip words in the middle of a sentence.</li>
+  <li><strong>Right pinyin does not stop wrong articulation advice.</strong> Even when <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> wrote every pinyin syllable correctly (0/199 raw errors), it explained <code class="language-plaintext highlighter-rouge">行(háng/xíng)</code> in one polyphone question by calling <code class="language-plaintext highlighter-rouge">h</code> and <code class="language-plaintext highlighter-rouge">x</code> retroflex initials. In another case, my first fine-tuned 9B model gave <code class="language-plaintext highlighter-rouge">结(jiē)</code> the tongue position for <code class="language-plaintext highlighter-rouge">z c s</code>. I added <code class="language-plaintext highlighter-rouge">checkPhoneticClaims()</code> to catch mismatches between claimed tongue positions, initials, or tone numbers and the actual pinyin (with explicit guards for front nasals and rhetorical questions so it stayed at zero false positives across all 210 replies from the first 7 models).</li>
+  <li><strong>Open-source dictionaries miss readings too.</strong> Inspecting flagged errors showed several cases where the model was right and <code class="language-plaintext highlighter-rouge">pinyin-pro</code> was wrong: <code class="language-plaintext highlighter-rouge">蕃衍</code>, <code class="language-plaintext highlighter-rouge">鲜少</code>, <code class="language-plaintext highlighter-rouge">窗户</code>, <code class="language-plaintext highlighter-rouge">结实</code>, verb-complement <code class="language-plaintext highlighter-rouge">得</code> (<code class="language-plaintext highlighter-rouge">写得</code>, <code class="language-plaintext highlighter-rouge">跑得</code>, <code class="language-plaintext highlighter-rouge">说得</code>, <code class="language-plaintext highlighter-rouge">笑得</code>), common neutral tones (<code class="language-plaintext highlighter-rouge">收拾</code>, <code class="language-plaintext highlighter-rouge">踏实</code>, <code class="language-plaintext highlighter-rouge">马虎</code>, <code class="language-plaintext highlighter-rouge">客气</code>, <code class="language-plaintext highlighter-rouge">商量</code>, <code class="language-plaintext highlighter-rouge">意思</code>, <code class="language-plaintext highlighter-rouge">关系</code>, <code class="language-plaintext highlighter-rouge">地方</code>, <code class="language-plaintext highlighter-rouge">时候</code>, <code class="language-plaintext highlighter-rouge">明白</code>, <code class="language-plaintext highlighter-rouge">麻烦</code>), <code class="language-plaintext highlighter-rouge">军帖</code>, and <code class="language-plaintext highlighter-rouge">可汗大点兵</code>. I synced 25 new entries into <code class="language-plaintext highlighter-rouge">CUSTOM_DICT</code> and <code class="language-plaintext highlighter-rouge">window.CUSTOM_PINYIN</code>, added <code class="language-plaintext highlighter-rouge">ue</code> to the frontend <code class="language-plaintext highlighter-rouge">VALID_SYLL</code> regex, and skipped <code class="language-plaintext highlighter-rouge">k === 1</code> explanatory glosses like <code class="language-plaintext highlighter-rouge">目的（wèi）</code> so the checker stopped blaming models for naming a wrong reading while explaining it.</li>
+</ol>
+
+<p>With inline repair active, user-facing pinyin error rate dropped to 0.0% across all 11 models tested later. The raw numbers still matter because I want the model itself to need fewer repairs and stop leaking bad articulation explanations.</p>
+
+<h2 id="2-benchmarking-11-local-models-on-one-20-gb-card">2. Benchmarking 11 local models on one 20 GB card</h2>
+
+<p>All runs used the same 30 pinyin + 30 KB Q&amp;A draft suite (25 in-KB, 5 out-of-KB) at <code class="language-plaintext highlighter-rouge">num_ctx=12288</code>, unloaded cleanly between runs, and re-scored offline under the final checker. Earlier I tested <a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/">9 local models on the same 20 GB workstation</a> for general tasks; here the rankings shifted once strict Chinese tones and verbatim quoting took over.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/chinese-qa-deterministic-guards-and-qlora/eleven-model-benchmark-en.webp" type="image/webp" />
+      <img src="/assets/posts/chinese-qa-deterministic-guards-and-qlora/eleven-model-benchmark-en.png" width="1200" height="680" loading="lazy" alt="Scorecard table of 11 local models on one 20 GB RTX 4000 Ada showing raw pinyin errors, phonetic errors, in-KB citations, out-of-KB abstention, quote pass rate, clean KB score out of 30, and average latency." />
+    </picture>
+  </div>
+  <figcaption>All 11 local models re-scored with the final checker (raw outputs shown before inline <code>pron</code> repair). Clean KB counts in-KB answers with at least one citation and zero failed quotes, plus out-of-KB answers that abstain with zero failed quotes.</figcaption>
+</figure>
+
+<p>A few results stood out:</p>
+
+<ul>
+  <li><strong>Off-the-shelf <code class="language-plaintext highlighter-rouge">gemma4:26b</code> beat the larger Qwen 27B models on speed and citations</strong>: 25/25 in-KB cited, 5/5 out-of-KB abstained, 95.5% (85/89) quote pass, 0.7% (2/277) raw pinyin error, 0 phonetic errors, and 2.3s / 5.0s latency (roughly 3.7x faster than <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> on KB Q&amp;A). Its downside is taking 18 GB of a 20 GB card.</li>
+  <li><strong>Base <code class="language-plaintext highlighter-rouge">gemma4:12b</code> (8.0 GB) was the only model with 30/30 annotations, 0.0% (0/198) raw pinyin errors, and 0 phonetic errors.</strong> Its slower latency in the chart (14.4s / 17.7s) happened because a background embedding job briefly shared ~1.7 GiB of VRAM; on idle slices it replied in 5.0s to 6.6s.</li>
+  <li><strong>Mid-size <code class="language-plaintext highlighter-rouge">qwen3:14b</code> (8.4 GB) missed badly</strong>: 8.8% (10/114) raw pinyin errors, 60.9% (14/23) quote pass, and 16.7% (5/30) completely blocked KB answers. I dropped it immediately.</li>
+  <li><strong>Community “abliterated” weights are the wrong tool here.</strong> I checked <code class="language-plaintext highlighter-rouge">qwen3.6</code> and <code class="language-plaintext highlighter-rouge">qwen3.8</code> abliterated releases and skipped them. They remove safety refusals rather than teaching a model to admit missing knowledge-base facts, which is the opposite of what an educational Q&amp;A tool needs.</li>
+</ul>
+
+<h2 id="3-three-controlled-qlora-runs-and-four-20-gb-traps">3. Three controlled QLoRA runs and four 20 GB traps</h2>
+
+<p>Because the 27B and 26B models leave almost no VRAM headroom for other services on the workstation, I built <code class="language-plaintext highlighter-rouge">scripts/build-sft-dataset.mjs</code> to generate verifier-filtered training data strictly isolated from the held-out suite (rejecting any KB question with character-bigram Jaccard &gt;= 0.45 and any overlapping pinyin target keys). Only replies that passed <code class="language-plaintext highlighter-rouge">lib/checks.js</code> survived.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/chinese-qa-deterministic-guards-and-qlora/qlora-ablation-and-vram-en.webp" type="image/webp" />
+      <img src="/assets/posts/chinese-qa-deterministic-guards-and-qlora/qlora-ablation-and-vram-en.png" width="1200" height="680" loading="lazy" alt="Left: clean KB pass count across qwen3.5:9b base (10/30), Round 1 (27/30), Round 2 (24/30), gemma4:12b base (23/30), and gemma4-12b-grounded (24/30), with best validation eval_loss cards. Right: four 20 GB VRAM and tooling fixes." />
+    </picture>
+  </div>
+  <figcaption>Left: controlled ablation across all three 4-bit QLoRA runs and their bases. Right: the four fixes needed to train 5.4k-token Chinese contexts on one 20 GB GPU.</figcaption>
+</figure>
+
+<p>The three runs told a clear story:</p>
+
+<ol>
+  <li><strong>Round 1, <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded</code> (274 train / 30 val, <code class="language-plaintext highlighter-rouge">gemma4:26b</code> teacher, 85 min, best <code class="language-plaintext highlighter-rouge">eval_loss=0.6673</code>, 5.3 GiB <code class="language-plaintext highlighter-rouge">Q4_K_M</code>)</strong>: Against base <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>, in-KB citations jumped from 5/25 to 24/25 (+19/-0, exact McNemar <code class="language-plaintext highlighter-rouge">p = 3.81e-6</code>), clean KB jumped from 10/30 to 27/30 (+17/-0, <code class="language-plaintext highlighter-rouge">p = 1.53e-5</code>), quote pass hit 97.6% (80/82), and all 5 out-of-KB abstentions included valid adjacent quotes. Raw pinyin stayed at 4.0% (9/224), proving that a small SFT run fixes formatting and abstention discipline much better than memorized tones.</li>
+  <li><strong>Round 2, <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded-v2</code> (325 train / 36 val, reused 240 KB rows + 121/150 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> pinyin drills filtered by both <code class="language-plaintext highlighter-rouge">checkPinyin</code> and <code class="language-plaintext highlighter-rouge">checkPhoneticClaims</code>, 93 min, best <code class="language-plaintext highlighter-rouge">eval_loss=0.4630</code>)</strong>: Raw pinyin dropped to 2.5% (4/162, after fixing the <code class="language-plaintext highlighter-rouge">目的（wèi）</code> false positive) and in-KB citations hit 25/25. Quote pass dipped slightly to 93.1% (81/87) and clean KB landed at 24/30 (not significantly different from Round 1, <code class="language-plaintext highlighter-rouge">p = 0.453</code>; still ahead of <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code>, <code class="language-plaintext highlighter-rouge">p = 0.0078</code>). Doubling pinyin data moved the needle, yet could not get 9B down to 0% raw error.</li>
+  <li><strong>Controlled same-dataset run, <code class="language-plaintext highlighter-rouge">gemma4-12b-grounded</code> (exact same 274/30 Round 1 split, audited 0 char and 0 phonetic errors across all 64 pinyin rows, 185 min, best <code class="language-plaintext highlighter-rouge">eval_loss=0.5683</code>, 6.9 GiB <code class="language-plaintext highlighter-rouge">Q4_K_M</code>)</strong>: Kept native <strong>0.0% (0/198) raw pinyin error</strong>, hit 22/25 in-KB cited (vs <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code>, <code class="language-plaintext highlighter-rouge">p = 0.0129</code>), raised quote count from 59 to 100 at <strong>96.0% (96/100)</strong> pass rate, and turned the base model’s 2 bare abstentions into <strong>5/5 abstentions with 10/10 verified adjacent quotes</strong>. Clean KB finished at 24/30 (vs base <code class="language-plaintext highlighter-rouge">23/30</code>, <code class="language-plaintext highlighter-rouge">p = 1</code>; vs Round 1 <code class="language-plaintext highlighter-rouge">27/30</code>, <code class="language-plaintext highlighter-rouge">p = 0.453</code>), running at 3.9s / 10.8s. Even <code class="language-plaintext highlighter-rouge">gemma4-12b-grounded</code> still triggered one <code class="language-plaintext highlighter-rouge">checkPhoneticClaims()</code> warning (calling initial <code class="language-plaintext highlighter-rouge">f</code> retroflex), which is why the deterministic guard stays on permanently.</li>
+</ol>
+
+<p>Getting these runs through 20 GB VRAM hit four concrete bugs worth keeping in my notes:</p>
+
+<ul>
+  <li><strong>248k-vocab full logits OOM.</strong> Qwen3.5 has a 248,320-token vocabulary. Computing float32 <code class="language-plaintext highlighter-rouge">lm_head</code> logits over a 4,094-token prompt blew past VRAM before training even started. Writing a small <code class="language-plaintext highlighter-rouge">CompletionOnlyTrainer</code> that passes <code class="language-plaintext highlighter-rouge">logits_to_keep</code> for assistant completion tokens only cut logits memory roughly 20x and let all 274/274 rows train at <code class="language-plaintext highlighter-rouge">max_len=5120</code>.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">prepare_model_for_kbit_training()</code> fp32 embedding upcast.</strong> On <code class="language-plaintext highlighter-rouge">google/gemma-4-12B-it</code>, the helper silently upcast the tied 262,144-token embedding matrix to fp32 (nearly +2 GiB), causing CUDA OOM on the 5,371-token longest row. Leaving embeddings in <code class="language-plaintext highlighter-rouge">bfloat16</code> with <code class="language-plaintext highlighter-rouge">use_reentrant=False</code> gradient checkpointing dropped peak VRAM to <strong>12.91 GiB</strong>.</li>
+  <li><strong>Gemma 4 <code class="language-plaintext highlighter-rouge">enable_thinking=False</code> template mismatch.</strong> Passing <code class="language-plaintext highlighter-rouge">enable_thinking=False</code> emitted <code class="language-plaintext highlighter-rouge">&lt;|channel&gt;thought\n&lt;channel|&gt;</code> on the generation prompt (<code class="language-plaintext highlighter-rouge">add_generation_prompt=True</code>) while omitting it from <code class="language-plaintext highlighter-rouge">full_text</code>, so <code class="language-plaintext highlighter-rouge">full_text.startswith(prefix_text)</code> returned <code class="language-plaintext highlighter-rouge">False</code>. Matching <code class="language-plaintext highlighter-rouge">messages[-1]["content"]</code> directly and appending <code class="language-plaintext highlighter-rouge">&lt;turn|&gt;\n</code> (token 106) aligned completion labels cleanly.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">ollama create -q</code> only runs on MLX.</strong> On Linux CUDA, <code class="language-plaintext highlighter-rouge">ollama create -q q4_K_M</code> failed with missing MLX support. Converting merged bf16 weights with <code class="language-plaintext highlighter-rouge">llama.cpp</code>’s <code class="language-plaintext highlighter-rouge">convert_hf_to_gguf.py</code> and quantizing with a CPU-only <code class="language-plaintext highlighter-rouge">llama-quantize</code> build produced clean <code class="language-plaintext highlighter-rouge">Q4_K_M</code> GGUFs in under two minutes.</li>
+</ul>
+
+<h2 id="4-choosing-one-default-model-and-leaving-routing-optional">4. Choosing one default model and leaving routing optional</h2>
+
+<p>With <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_LOADED_MODELS=1</code> on a shared 20 GB card, running <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> for pronunciation and <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded</code> for document Q&amp;A back-to-back forces Ollama to evict 17 GB and reload 5.7 GB every time a user switches modes, adding 8 to 15 seconds per switch.</p>
+
+<p>So I switched the default to <strong><code class="language-plaintext highlighter-rouge">gemma4-12b-grounded</code></strong> (<code class="language-plaintext highlighter-rouge">6.9 GiB Q4_K_M</code>). It fits comfortably beside other GPU jobs with roughly 11 GB free, keeps native 0.0% raw pinyin errors, hits 96.0% quote pass rate with 10/10 valid adjacent abstention quotes, and responds almost twice as fast as <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> on KB Q&amp;A. I also imported <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded</code> alongside it and added <code class="language-plaintext highlighter-rouge">resolveModel(agent)</code> in <code class="language-plaintext highlighter-rouge">server.js</code> for optional per-mode environment overrides. Those stay commented out on a single 20 GB card, ready if the setup ever moves to a larger GPU or multi-card host. <code class="language-plaintext highlighter-rouge">data/checks.jsonl</code> now logs the <code class="language-plaintext highlighter-rouge">model</code> field as well.</p>
+
+<p>Next up: getting domain experts to review the 30+30 held-out draft, running a short DPO pass on real error pairs once the benchmark is locked, and replacing character-bigram search with embeddings when the full document set arrives.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/10/malay-asr-round-two/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-10T17:30:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</span>
+    <span class="post-row-topic">AI & Data</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/09/cpu-offline-malay-asr-tuning/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-09T12:00:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</span>
+    <span class="post-row-topic">AI & Data</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/06/pattern-recognition-numpy-stability/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T10:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Numerical stability notes from rewriting six pattern recognition algorithms in NumPy</span>
+    <span class="post-row-topic">AI & Data</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/21/real-student-eval-and-narrow-finetuning/"><small>Previous</small><span>Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps</span></a>
+        <a class="post-nav-next" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/"><small>Next</small><span>Zero-Downtime Domain Migration, Access OTP, Web NAS &amp; Dual-SAN VPN</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-replacing-prompt-only-rules-with-plain-node-22-checks">1. Replacing prompt-only rules with plain Node 22 checks</a></li><li><a href="#2-benchmarking-11-local-models-on-one-20-gb-card">2. Benchmarking 11 local models on one 20 GB card</a></li><li><a href="#3-three-controlled-qlora-runs-and-four-20-gb-traps">3. Three controlled QLoRA runs and four 20 GB traps</a></li><li><a href="#4-choosing-one-default-model-and-leaving-routing-optional">4. Choosing one default model and leaving routing optional</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

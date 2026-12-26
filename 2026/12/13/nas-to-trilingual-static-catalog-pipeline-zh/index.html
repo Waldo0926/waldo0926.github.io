@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>把共享 NAS 目录自动建成三语静态资料站：LLM 防幻觉与四个真实踩坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="把共享 NAS 目录自动建成三语静态资料站：LLM 防幻觉与四个真实踩坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="以只读挂载的方式把公司 NAS 产品目录自动构建成 55 个三语静态资料页、Gotenberg 一页规格书 PDF 与二维码卡片，记录数值防幻觉校验以及上线后遇到的四个真实数据踩坑。" />
+<meta property="og:description" content="以只读挂载的方式把公司 NAS 产品目录自动构建成 55 个三语静态资料页、Gotenberg 一页规格书 PDF 与二维码卡片，记录数值防幻觉校验以及上线后遇到的四个真实数据踩坑。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/nas-to-trilingual-static-catalog-pipeline-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T23:10:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/nas-to-trilingual-static-catalog-pipeline-zh.png" />
+<meta property="twitter:title" content="把共享 NAS 目录自动建成三语静态资料站：LLM 防幻觉与四个真实踩坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T23:10:00+08:00","datePublished":"2026-12-13T23:10:00+08:00","description":"以只读挂载的方式把公司 NAS 产品目录自动构建成 55 个三语静态资料页、Gotenberg 一页规格书 PDF 与二维码卡片，记录数值防幻觉校验以及上线后遇到的四个真实数据踩坑。","headline":"把共享 NAS 目录自动建成三语静态资料站：LLM 防幻觉与四个真实踩坑","image":"https://sxwen.com/assets/og/nas-to-trilingual-static-catalog-pipeline-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/nas-to-trilingual-static-catalog-pipeline/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/13/nas-to-trilingual-static-catalog-pipeline/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>把共享 NAS 目录自动建成三语静态资料站：LLM 防幻觉与四个真实踩坑</h1>
+    <p class="lede">以只读挂载的方式把公司 NAS 产品目录自动构建成 55 个三语静态资料页、Gotenberg 一页规格书 PDF 与二维码卡片，记录数值防幻觉校验以及上线后遇到的四个真实数据踩坑。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-13T23:10:00+08:00">2026-12-13</time>
+      <a href="/zh/notes/?project=Web+%26+Showcase">网站工程</a>
+      <span>约 6 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-三段式流水线与数值防幻觉门禁">1. 三段式流水线与数值防幻觉门禁</a></li><li><a href="#2-真实文件目录里踩出的四个坑">2. 真实文件目录里踩出的四个坑</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的主机地址、域名、目录名、产品型号与场景名称均已做泛化脱敏处理，不涉及具体企业、客户或内部业务数据。</p>
+</blockquote>
+
+<p>团队日常把宣传册、Word 规格表、PPT 和演示视频按目录存放在 Samba NAS 上。内网找文件很方便，但销售在外面用手机给客户发资料时，需要的是能直接点开的网页、干净脱敏的 PDF、中英马三语规格页，以及可以印在彩页上的二维码。</p>
+
+<p>为了避免人工维护两套资料，我用 Docker 里的 Python 脚本搭了一条夜间自动构建流水线：只读挂载 NAS 的已核准产品目录，自动生成整套静态产品资料中心。</p>
+
+<h2 id="1-三段式流水线与数值防幻觉门禁">1. 三段式流水线与数值防幻觉门禁</h2>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/nas-to-trilingual-static-catalog-pipeline/nas-catalog-pipeline-zh.webp" type="image/webp" />
+      <img src="/assets/posts/nas-to-trilingual-static-catalog-pipeline/nas-catalog-pipeline-zh.png" width="1200" height="680" loading="lazy" alt="只读 Samba NAS 目录经价格拦截、本地 gemma4:12b 抽取加数字回源校验、输出 55 个三语静态页与 Gotenberg PDF 和二维码卡片的四阶段流程图" />
+    </picture>
+  </div>
+  <figcaption>从只读 Samba NAS 挂载到报价单隔离、<code>verified()</code> 数字回源核验以及 Gotenberg 单页 PDF 产出的完整流水线。</figcaption>
+</figure>
+
+<p>整套脚本每天凌晨定时跑一遍，分成三步：</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">catalog.py</code>（扫描与敏感文件过滤）</strong>：调用 <code class="language-plaintext highlighter-rouge">PyMuPDF</code>、<code class="language-plaintext highlighter-rouge">python-docx</code>、<code class="language-plaintext highlighter-rouge">python-pptx</code>、<code class="language-plaintext highlighter-rouge">openpyxl</code> 抽取文档文本，按目录层级划分优先级（根目录优先于补充资料，历史版本归档不对外公开），并用正则扫描 <code class="language-plaintext highlighter-rouge">RM</code>、<code class="language-plaintext highlighter-rouge">MYR</code>、<code class="language-plaintext highlighter-rouge">USD</code>、单价、报价、成本价等关键词。命中价格规则的文件写入 <code class="language-plaintext highlighter-rouge">review.txt</code>，绝不复制到网页输出目录。</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">specs.py</code>（本地模型抽取与数值防幻觉）</strong>：把最多 30 KB 的文本喂给本机 Ollama（<code class="language-plaintext highlighter-rouge">gemma4:12b</code>），用 JSON Schema 强制输出英文摘要、亮点与最多 18 行核心规格，再翻译成简体中文和马来西亚马来语，数值列原样保留不进翻译。落地前每条规格都要过一遍确定性校验：</li>
+</ol>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">verified</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">source_norm</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">nums</span> <span class="o">=</span> <span class="n">re</span><span class="p">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s">"\d+(?:\.\d+)?"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nums</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">n</span> <span class="ow">in</span> <span class="n">source_norm</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">)</span>
+    <span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">re</span><span class="p">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s">"[a-z]{4,}"</span><span class="p">,</span> <span class="n">value</span><span class="p">.</span><span class="n">lower</span><span class="p">())]</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="n">words</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">source_norm</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>只要规格值里的数字没有在归一化原文里出现，整行直接丢弃进 <code class="language-plaintext highlighter-rouge">"dropped"</code>，宁可少写一行也不让模型编参数。</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">build_site.py</code>（站点、Gotenberg 排版与二维码）</strong>：拷贝公开 PDF 与 400 MB 以内的演示视频，从 PDF 首页抽封面图，调本机 Gotenberg 容器把三语 HTML 渲染成 A4 一页规格书 PDF，输出 55 个产品静态页面与 300 DPI 二维码卡片回写到销售模板目录。</li>
+</ol>
+
+<h2 id="2-真实文件目录里踩出的四个坑">2. 真实文件目录里踩出的四个坑</h2>
+
+<p>这套流水线跑在 55 个真实人工维护的文件夹上，立刻暴露出四个纯测试样例看不出来的问题：</p>
+
+<h3 id="坑一一份-word-里塞了两款产品数字对但张冠李戴">坑一：一份 Word 里塞了两款产品，数字对但张冠李戴</h3>
+<p>某款产品目录里放了一份 <code class="language-plaintext highlighter-rouge">.docx</code>，里面第一张参数表写的是另一款型号（模型 B），第二张表才是当前型号（模型 A）。本地模型把第一张表的 14 个数字原封不动抽了出来，数字校验 100% 通过，结果生成出来的标题和简介把产品 A 写成了产品 B。数字核对只能证明「数据出自原文」，证明不了「目录里放对了文件」。最后人工核对修正描述 JSON，保留对应规格。</p>
+
+<h3 id="坑二提示词要求简体中文仍然偶发混出繁体">坑二：提示词要求简体中文，仍然偶发混出繁体</h3>
+<p>虽然在系统提示词里明确要求 Simplified Chinese，但在全量巡检 <code class="language-plaintext highlighter-rouge">work/specs/*.json</code> 的 <code class="language-plaintext highlighter-rouge">zh</code> 字段时，依然有两份规格书里夹杂了 <code class="language-plaintext highlighter-rouge">開發</code>、<code class="language-plaintext highlighter-rouge">邏輯</code>、<code class="language-plaintext highlighter-rouge">編程</code>、<code class="language-plaintext highlighter-rouge">軟體</code>、<code class="language-plaintext highlighter-rouge">硬體</code> 等纯繁体字。后来加了一遍严格繁体字符集扫描脚本，定位并统一转回规范简体。</p>
+
+<h3 id="坑三几百-mb-的印刷原档与-0-页损坏-pdf">坑三：几百 MB 的印刷原档与 0 页损坏 PDF</h3>
+<p>把「综合目录与方案总览」纳入构建后，扫描发现根目录混着 154 MB 到 685 MB 不等的未压扁印刷原档 PDF，甚至还有一个 248 MB 的文件在 <code class="language-plaintext highlighter-rouge">PyMuPDF</code> 下读出 <code class="language-plaintext highlighter-rouge">len(doc) == 0</code> 页。如果不加限制，不仅网页拷贝膨胀、客户手机端根本下载不动，封面截图还会抛越界异常。最终在 <code class="language-plaintext highlighter-rouge">build_site.py</code> 里对总册分类加上 <code class="language-plaintext highlighter-rouge">100 MB</code> 上限过滤（跳过项写进 <code class="language-plaintext highlighter-rouge">review.txt</code> 提示在 NAS 原目录查阅），同时在 <code class="language-plaintext highlighter-rouge">thumb_from_pdf()</code> 里补上 <code class="language-plaintext highlighter-rouge">len(d) == 0</code> 保护。</p>
+
+<h3 id="坑四纯视频演示条目与定时任务的-ollama-依赖">坑四：纯视频演示条目与定时任务的 Ollama 依赖</h3>
+<p>有两款演示产品只有 <code class="language-plaintext highlighter-rouge">.mp4</code> 视频、没有任何 PDF 或 Word 文档，在站点里卡片没有封面图也没有介绍。这里没有去编造参数表，而是用容器里的 <code class="language-plaintext highlighter-rouge">ffmpeg</code> 截取视频第 15 秒关键帧作 <code class="language-plaintext highlighter-rouge">cover.jpg</code>，并在 <code class="language-plaintext highlighter-rouge">build_site.py</code> 里增加 <code class="language-plaintext highlighter-rouge">"video_only"</code> 和 <code class="language-plaintext highlighter-rouge">"overview"</code> 两种状态，只渲染三语概述与视频播放器，跳过规格表和规格书 PDF 生成。同时修改 <code class="language-plaintext highlighter-rouge">rebuild.sh</code>，仅当存在尚未生成 JSON 的新目录时才触发 <code class="language-plaintext highlighter-rouge">specs.py</code>，防止公司端 Ollama 未加载模型时把整晚的网页重建脚本拖垮。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/13/compressing-glb-without-changing-gltfloader-zh/"><small>上一篇</small><span>不改前端 Loader，把 40 MB 的 Three.js 场景 GLB 压到 14 MB</span></a>
+        <a class="post-nav-next" href="/2026/12/13/monash-hub-100x-scale-design-note-zh/"><small>下一篇</small><span>Monash Hub 100 倍规模扩展推演：读写分离、礼貌爬虫与检索降级</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-三段式流水线与数值防幻觉门禁">1. 三段式流水线与数值防幻觉门禁</a></li><li><a href="#2-真实文件目录里踩出的四个坑">2. 真实文件目录里踩出的四个坑</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

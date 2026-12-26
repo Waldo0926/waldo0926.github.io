@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Rebuilding a trilingual corporate website on Next.js 15 with built-in node:sqlite, zero-GPU grounded product search, and Cloudflare Tunnel cutover lessons." />
+<meta property="og:description" content="Rebuilding a trilingual corporate website on Next.js 15 with built-in node:sqlite, zero-GPU grounded product search, and Cloudflare Tunnel cutover lessons." />
+<link rel="canonical" href="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-14T21:25:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu.png" />
+<meta property="twitter:title" content="Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-14T21:25:00+08:00","datePublished":"2026-12-14T21:25:00+08:00","description":"Rebuilding a trilingual corporate website on Next.js 15 with built-in node:sqlite, zero-GPU grounded product search, and Cloudflare Tunnel cutover lessons.","headline":"Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search","image":"https://sxwen.com/assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search</h1>
+    <p class="lede">Rebuilding a trilingual corporate website on Next.js 15 with built-in node:sqlite, zero-GPU grounded product search, and Cloudflare Tunnel cutover lessons.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-14T21:25:00+08:00">2026-12-14</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>4 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-zero-compile-sqlite-persistence-via-nodesqlite">1. Zero-compile SQLite persistence via node:sqlite</a></li><li><a href="#2-keeping-a-public-qa-widget-off-the-shared-gpu">2. Keeping a public Q&amp;A widget off the shared GPU</a></li><li><a href="#3-build-time-price-filtering-and-preview-noindex-isolation">3. Build-time price filtering and preview noindex isolation</a></li><li><a href="#4-credential-free-shipping-and-the-dns-cache-split">4. Credential-free shipping and the DNS cache split</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Hostnames, internal addresses, directory names, product models, and scene labels in this post are anonymized; no specific organization, client, or proprietary asset is disclosed.</p>
+</blockquote>
+
+<p>Earlier I described <a href="/2026/12/13/nas-to-trilingual-static-catalog-pipeline/">how a nightly Python pipeline turned a shared NAS folder into 55 trilingual static product sheets</a>. That solved sales distribution, yet the public corporate domain still redirected to an external site whose <code class="language-plaintext highlighter-rouge">robots.txt</code> set <code class="language-plaintext highlighter-rouge">Disallow: /</code>, whose <code class="language-plaintext highlighter-rouge">sitemap.xml</code> was empty, whose contact form only opened <code class="language-plaintext highlighter-rouge">mailto:</code>, and whose pages exposed barely a quarter of the hardware catalog.</p>
+
+<p>Instead of patching an opaque build output, I rebuilt the entire trilingual site (<code class="language-plaintext highlighter-rouge">en</code>, <code class="language-plaintext highlighter-rouge">zh</code>, <code class="language-plaintext highlighter-rouge">ms</code>) from scratch in Next.js 15 App Router and deployed it in a loopback-bound Docker container on the office Linux host.</p>
+
+<h2 id="1-zero-compile-sqlite-persistence-via-nodesqlite">1. Zero-compile SQLite persistence via <code class="language-plaintext highlighter-rouge">node:sqlite</code></h2>
+
+<p>Contact forms on small company sites fail silently in two common ways: <code class="language-plaintext highlighter-rouge">mailto:</code> links drop leads when visitors browse on a phone without a configured mail app, and direct webhook calls drop leads whenever the downstream workflow engine or CRM restarts.</p>
+
+<p>To avoid both failure modes without adding a separate database container, the <code class="language-plaintext highlighter-rouge">POST /api/inquiries</code> handler validates submissions with Zod, enforces an in-memory sliding-window IP rate limit and hidden honeypot check, writes every lead first to a local SQLite database with a generated reference code, and only then forwards the JSON payload asynchronously to an internal <code class="language-plaintext highlighter-rouge">n8n</code> webhook with a 5-second timeout. If the webhook fails or is temporarily unconfigured, the row stays intact with <code class="language-plaintext highlighter-rouge">webhook_status</code> marked <code class="language-plaintext highlighter-rouge">"failed"</code> or <code class="language-plaintext highlighter-rouge">"skipped"</code>.</p>
+
+<p>Using Node 22’s built-in <code class="language-plaintext highlighter-rouge">node:sqlite</code> (<code class="language-plaintext highlighter-rouge">DatabaseSync</code>) eliminated native C++ compilation (<code class="language-plaintext highlighter-rouge">better-sqlite3</code> / <code class="language-plaintext highlighter-rouge">node-gyp</code>) across both macOS local builds and Alpine Linux Docker images. One bundler gotcha surfaced immediately: Next.js attempts to analyze built-in <code class="language-plaintext highlighter-rouge">node:</code> imports during bundling unless explicitly marked external in <code class="language-plaintext highlighter-rouge">next.config.ts</code>:</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nextConfig</span><span class="p">:</span> <span class="nx">NextConfig</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">output</span><span class="p">:</span> <span class="dl">"</span><span class="s2">standalone</span><span class="dl">"</span><span class="p">,</span>
+  <span class="na">serverExternalPackages</span><span class="p">:</span> <span class="p">[</span><span class="dl">"</span><span class="s2">node:sqlite</span><span class="dl">"</span><span class="p">],</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>That single configuration line kept the Docker runtime image minimal on <code class="language-plaintext highlighter-rouge">node:22-alpine</code> while preserving synchronous, ACID-backed SQLite writes inside <code class="language-plaintext highlighter-rouge">/app/data/inquiries.sqlite</code>.</p>
+
+<h2 id="2-keeping-a-public-qa-widget-off-the-shared-gpu">2. Keeping a public Q&amp;A widget off the shared GPU</h2>
+
+<p>The host workstation runs a single 20 GB GPU reserved for 3D rendering, video restoration, and internal knowledge tools. Wiring a public website chat bubble directly to local Ollama would let external visitors stall or OOM internal GPU workloads.</p>
+
+<p>Instead, <code class="language-plaintext highlighter-rouge">POST /api/assistant</code> defaults to deterministic, zero-GPU trilingual retrieval over the 55-item catalog, four institutional solution blueprints, and live 3D showcase portals. Queries pass through an <code class="language-plaintext highlighter-rouge">en</code>/<code class="language-plaintext highlighter-rouge">zh</code>/<code class="language-plaintext highlighter-rouge">ms</code> synonym expander (linking domain terms like <code class="language-plaintext highlighter-rouge">smartboard</code>, <code class="language-plaintext highlighter-rouge">interactive</code>, <code class="language-plaintext highlighter-rouge">recording</code>, <code class="language-plaintext highlighter-rouge">drone</code>, and <code class="language-plaintext highlighter-rouge">3d</code> across all three languages), rank matching products by field weight, return clickable links, and always append a fixed disclaimer stating that confirmed pricing, stock, and warranty require a formal human quotation. An optional external OpenAI-compatible API adapter behind a daily request cap (<code class="language-plaintext highlighter-rouge">ASSISTANT_DAILY_LLM_CAP</code>) remains disabled unless explicitly configured.</p>
+
+<h2 id="3-build-time-price-filtering-and-preview-noindex-isolation">3. Build-time price filtering and preview <code class="language-plaintext highlighter-rouge">noindex</code> isolation</h2>
+
+<p>Syncing 55 catalog entries directly from internal workspace metadata carries a real leak risk: dealer spreadsheets and internal cost sheets live alongside public brochures. The build-time sync script (<code class="language-plaintext highlighter-rouge">scripts/sync-catalog.mjs</code>) runs a strict Zod filter dropping every document where <code class="language-plaintext highlighter-rouge">price_flag === true</code> or <code class="language-plaintext highlighter-rouge">tier &gt; 0</code> (excluding 194 internal documents in the first run), and unit tests scan the generated JSON artifact to guarantee those documents never enter source control.</p>
+
+<p>A second SEO trap appeared once the site needed both a staging preview domain (<code class="language-plaintext highlighter-rouge">preview.example.com</code>) and production domains (<code class="language-plaintext highlighter-rouge">example.com</code>, <code class="language-plaintext highlighter-rouge">www.example.com</code>) pointing at the exact same container: search engines could index the preview host as duplicate content. Rather than embedding <code class="language-plaintext highlighter-rouge">&lt;meta name="robots" content="noindex"&gt;</code> in HTML, a lightweight <code class="language-plaintext highlighter-rouge">src/middleware.ts</code> checks the incoming <code class="language-plaintext highlighter-rouge">Host</code> header and injects <code class="language-plaintext highlighter-rouge">X-Robots-Tag: noindex, nofollow</code> strictly when <code class="language-plaintext highlighter-rouge">host.startsWith("preview.")</code>:</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">function</span> <span class="nx">middleware</span><span class="p">(</span><span class="nx">request</span><span class="p">:</span> <span class="nx">NextRequest</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">response</span> <span class="o">=</span> <span class="nx">NextResponse</span><span class="p">.</span><span class="nx">next</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">host</span> <span class="o">=</span> <span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">headers</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="dl">"</span><span class="s2">host</span><span class="dl">"</span><span class="p">)</span> <span class="o">||</span> <span class="dl">""</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">();</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">host</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="dl">"</span><span class="s2">preview.</span><span class="dl">"</span><span class="p">))</span> <span class="p">{</span>
+    <span class="nx">response</span><span class="p">.</span><span class="nx">headers</span><span class="p">.</span><span class="kd">set</span><span class="p">(</span><span class="dl">"</span><span class="s2">X-Robots-Tag</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">noindex, nofollow</span><span class="dl">"</span><span class="p">);</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="nx">response</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Combined with a generated <code class="language-plaintext highlighter-rouge">sitemap.xml</code> (237 localized <code class="language-plaintext highlighter-rouge">hreflang</code> URLs), <code class="language-plaintext highlighter-rouge">Organization</code>, <code class="language-plaintext highlighter-rouge">Product</code>, <code class="language-plaintext highlighter-rouge">BreadcrumbList</code>, and <code class="language-plaintext highlighter-rouge">FAQPage</code> JSON-LD blocks, and offline-safe Google Fonts links (avoiding build-time <code class="language-plaintext highlighter-rouge">next/font</code> network fetches inside sandboxed CI and Docker builds), the production origin became cleanly indexable without touching the preview guard.</p>
+
+<h2 id="4-credential-free-shipping-and-the-dns-cache-split">4. Credential-free shipping and the DNS cache split</h2>
+
+<p>Because the Linux server hosts shared office tools, zero GitHub credentials are stored on the machine. Deployments pack a clean branch archive from the workstation using <code class="language-plaintext highlighter-rouge">git archive</code>, copy the tarball over SSH to <code class="language-plaintext highlighter-rouge">/tmp</code>, extract it into an isolated app folder, and rebuild the container bound exclusively to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> behind Cloudflare Zero Trust Tunnel.</p>
+
+<p>During domain cutover, deleting the legacy 301 redirect rule and attaching both the apex and <code class="language-plaintext highlighter-rouge">www</code> hostnames to the tunnel looked broken from the workstation browser: Chrome showed a blank page with a certificate mismatch (<code class="language-plaintext highlighter-rouge">404</code>). Querying different resolvers revealed why. Public <code class="language-plaintext highlighter-rouge">8.8.8.8</code> already returned the new Cloudflare edge proxy IPs and served HTTP 200 across every route, whereas <code class="language-plaintext highlighter-rouge">1.1.1.1</code> and local Tailscale DNS caches still held the previous hosting provider’s IP (<code class="language-plaintext highlighter-rouge">203.0.113.22</code>) until TTL expiration and a local <code class="language-plaintext highlighter-rouge">dscacheutil -flushcache</code> cleared them. Verifying against the edge IP directly via <code class="language-plaintext highlighter-rouge">curl --resolve</code> separated propagation lag from actual tunnel misconfiguration in under a minute.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/22/erp-role-audit-and-approval-governance/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/prompt-only-to-deterministic-llm-guards/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">From Prompt-Only Rules to Deterministic LLM Output Guards Across Two Live Systems</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">From 9.7 MB Remote Covers to 1.1 MB Local WebP and Playwright Visual CI Gates</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/13/frameworkless-multi-site-static-navigation/"><small>Previous</small><span>Connecting Multiple Static Showcase Sites Without a Framework: Unified Nav, Cross-Site i18n, and Solo Mode</span></a>
+        <a class="post-nav-next" href="/2026/12/14/hub-dual-flag-isolation-and-sync/"><small>Next</small><span>Decoupling security flags, whitelist sync, and full-width UI on Monash Hub&#39;s mainland node</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-zero-compile-sqlite-persistence-via-nodesqlite">1. Zero-compile SQLite persistence via node:sqlite</a></li><li><a href="#2-keeping-a-public-qa-widget-off-the-shared-gpu">2. Keeping a public Q&amp;A widget off the shared GPU</a></li><li><a href="#3-build-time-price-filtering-and-preview-noindex-isolation">3. Build-time price filtering and preview noindex isolation</a></li><li><a href="#4-credential-free-shipping-and-the-dns-cache-split">4. Credential-free shipping and the DNS cache split</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

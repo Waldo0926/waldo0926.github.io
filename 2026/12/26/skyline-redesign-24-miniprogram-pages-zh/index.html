@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。" />
+<meta property="og:description" content="不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-26T00:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages-zh.png" />
+<meta property="twitter:title" content="把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-26T00:40:00+08:00","datePublished":"2026-12-26T00:40:00+08:00","description":"不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。","headline":"把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑","image":"https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑</h1>
+    <p class="lede">不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+      <a href="/zh/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>约 10 分钟</span>
+      <span>资料核对 2026-12-26</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-先理信息层级再做动效">1. 先理信息层级，再做动效</a></li><li><a href="#2-在开发者工具里踩到的五个-skyline-坑">2. 在开发者工具里踩到的五个 Skyline 坑</a></li><li><a href="#3-第六个坑只在安卓真机上复现的空-slot">3. 第六个坑：只在安卓真机上复现的空 &lt;slot&gt;</a></li><li><a href="#4-留给真机手动检查的两件事">4. 留给真机手动检查的两件事</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>刚做马莫百科微信小程序的时候，我只顾着把数据跑通：校历倒计时、2025 到 2027 年课程手册、本地排课、WAM 和 GPA 计算、学费查询、官方政策指南。24 个页面攒下来，几乎每一页都是灰底细边框配表单卡片。功能都在，但在手机小屏上看长篇政策或者翻学期排课，读起来很挤。</p>
+
+<p>这周我把 24 个页面全部迁到了微信的 Skyline 渲染引擎和 <code class="language-plaintext highlighter-rouge">glass-easel</code> 组件框架，换上了悬浮毛玻璃自定义底栏和 <code class="language-plaintext highlighter-rouge">open-container</code> 卡片展开过渡，同时保留 WebView 降级兼容。整个过程没有引入 Vant 或 TDesign 这类第三方 UI 库，<code class="language-plaintext highlighter-rouge">miniprogram/</code> 目录总大小是 <strong>1.295 MB</strong>（低于微信 2 MB 主包上限，不需要拆包），后端接口和原有本地缓存键（<code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code>、<code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code>）保持不变，14 个测试文件共 44 项单测全部通过。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.png" width="1200" height="680" loading="lazy" alt="马莫百科小程序 v2 实拍：Skyline 浅色模式下的首页、学业规划、WAM 与 GPA 页面，以及安卓真机上的悬浮毛玻璃底栏实拍" />
+    </picture>
+  </div>
+  <figcaption>从左到右：Skyline 浅色模式下的首页、学业规划与 WAM/GPA 页；最右为 PR #26 后的安卓真机实拍，展示悬浮毛玻璃底栏。</figcaption>
+</figure>
+
+<h2 id="1-先理信息层级再做动效">1. 先理信息层级，再做动效</h2>
+
+<p>改版里最省力也最明显的一步，其实是做减法。</p>
+
+<ul>
+  <li><strong>五组低饱和粉彩色块只用在核心摘要卡</strong>。嫩绿给重要日期和完成进度，浅蓝给排课与学位，蜜桃色给 WAM 与费用总额，浅粉给文章与指南，奶黄给学费工具和课程页头。真正需要安静阅读的长正文（官方指南详情、课程简介、家长入口里的政策说明）保持白底黑字（深色模式为深灰蓝底），不堆色块。</li>
+  <li><strong>一个页面壳 + 13 个自建轻量组件</strong>。不再让 24 个页面各自写状态栏高度和弹窗遮罩，我抽了一层 <code class="language-plaintext highlighter-rouge">page-shell</code>（处理状态栏与胶囊对齐、<code class="language-plaintext highlighter-rouge">&lt;scroll-view type="list"&gt;</code> 列表滚动，以及给底部弹层和固定按钮留出 <code class="language-plaintext highlighter-rouge">overlay</code> 插槽），再配上 12 个基础组件（<code class="language-plaintext highlighter-rouge">hero-card</code>、<code class="language-plaintext highlighter-rouge">stat-card</code>、<code class="language-plaintext highlighter-rouge">list-row</code>、<code class="language-plaintext highlighter-rouge">chip-row</code>、<code class="language-plaintext highlighter-rouge">segment</code>、<code class="language-plaintext highlighter-rouge">rolling-number</code>、<code class="language-plaintext highlighter-rouge">progress-ring</code>、<code class="language-plaintext highlighter-rouge">bar-chart</code>、<code class="language-plaintext highlighter-rouge">check-item</code>、<code class="language-plaintext highlighter-rouge">empty-state</code>、<code class="language-plaintext highlighter-rouge">error-state</code>、<code class="language-plaintext highlighter-rouge">bottom-sheet</code>）。</li>
+  <li><strong>不破坏老用户的本地缓存</strong>。之前排过课或录过分的同学，数据已经存在 <code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code> 和 <code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code> 里。这次只新增了两个可选键：<code class="language-plaintext highlighter-rouge">mamo_plan_degree_v1</code> 存选定的目标学位，<code class="language-plaintext highlighter-rouge">mamo_plan_credits_v1</code> 存经接口校验后的真实总学分。首页排课卡只有在拿到已核验学分且选定了学位时才画进度环，未校验前老老实实显示门数，不再拿 <code class="language-plaintext highlighter-rouge">门数 × 6</code> 硬猜。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-zh.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-zh.png" width="1200" height="680" loading="lazy" alt="24 页 Skyline 与 WebView 双端分层架构，以及实测修掉的四类 Skyline 渲染坑" />
+    </picture>
+  </div>
+  <figcaption>左：不引入第三方组件库、把 24 页压在 1.295 MB 内的四层结构；右：Skyline 实测修掉的四类样式差异。</figcaption>
+</figure>
+
+<h2 id="2-在开发者工具里踩到的五个-skyline-坑">2. 在开发者工具里踩到的五个 Skyline 坑</h2>
+
+<p>把页面切成 <code class="language-plaintext highlighter-rouge">"renderer": "skyline"</code> 并打开 <code class="language-plaintext highlighter-rouge">"defaultDisplayBlock": true</code>、<code class="language-plaintext highlighter-rouge">"defaultContentBox": true</code> 之后，有五处表现和 WebView 完全不一样。</p>
+
+<h3 id="1-shadow-root-不认全局标签盒模型重置">1. Shadow Root 不认全局标签盒模型重置</h3>
+<p>在 <code class="language-plaintext highlighter-rouge">app.wxss</code> 里写 <code class="language-plaintext highlighter-rouge">view, text { box-sizing: border-box; }</code>，WebView 下通常没问题；但切到 <code class="language-plaintext highlighter-rouge">glass-easel</code> 后，自定义组件的 Shadow Root 不会干净继承这条标签规则。第一版跑起来时，几乎所有带 <code class="language-plaintext highlighter-rouge">width: 100%</code> 和左右内边距的卡片都往右侧溢出一截。最后给每个带内边距的类显式写上 <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> 才彻底齐边。</p>
+
+<h3 id="2-圆角半色边框在-skyline-下会斜切变弦">2. 圆角半色边框在 Skyline 下会斜切变弦</h3>
+<p>第一版 <code class="language-plaintext highlighter-rouge">progress-ring</code> 用了前端常见的 CSS 技巧：正方形加 <code class="language-plaintext highlighter-rouge">border-radius: 50%</code>，两条边透明、两条边上色，再按百分比旋转。WebView 下画出来是圆弧，Skyline 下却会把变色交界处折成一条斜穿圆心的直弦。后来改用两个实心旋转半圆扇形包在裁切容器里，中间叠一层和卡片底色一致的实心圆遮罩，Skyline 和 WebView 渲染出来就一致了。</p>
+
+<h3 id="3-flex-子组件塌成零宽无定高-scroll-view-压扁弹层">3. Flex 子组件塌成零宽，无定高 <code class="language-plaintext highlighter-rouge">scroll-view</code> 压扁弹层</h3>
+<p>接入真实数据后又撞上两处容器塌陷：</p>
+
+<ul>
+  <li>WAM 卡片里的 <code class="language-plaintext highlighter-rouge">&lt;bar-chart&gt;</code> 放进 Flex 行后，在 Skyline 下宽度直接缩成 0，给组件补上 <code class="language-plaintext highlighter-rouge">:host { display: block; width: 100%; }</code> 才撑开。</li>
+  <li>底部弹层 <code class="language-plaintext highlighter-rouge">bottom-sheet</code> 一开始把内容区包在带 <code class="language-plaintext highlighter-rouge">max-height</code> 的 <code class="language-plaintext highlighter-rouge">&lt;scroll-view&gt;</code> 里，Skyline 下没有明确 <code class="language-plaintext highlighter-rouge">height</code> 时滚动区会塌陷，整个弹层只剩顶上一条标题栏。改为默认用普通 <code class="language-plaintext highlighter-rouge">&lt;view&gt;</code> 自适应内容，只有真正需要长列表滚动（比如选学位、搜课程）时才传 <code class="language-plaintext highlighter-rouge">scrollable</code> 并给明确高度 <code class="language-plaintext highlighter-rouge">56vh</code>。</li>
+</ul>
+
+<h3 id="4-webview-降级时-custom-tab-bar-读不到-page-变量">4. WebView 降级时 <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> 读不到 <code class="language-plaintext highlighter-rouge">page</code> 变量</h3>
+<p>切回 WebView 验证降级路径时，底部毛玻璃栏整条变成了透明。原因是 WebView 下 <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> 挂载在 <code class="language-plaintext highlighter-rouge">page</code> 节点之外，写在 <code class="language-plaintext highlighter-rouge">page</code> 上的 CSS 变量传不进去。把浅色和深色两套底栏变量直接写进 <code class="language-plaintext highlighter-rouge">.ctb-shell</code> 自包含，两个渲染引擎下就都正常了。</p>
+
+<h3 id="5-首屏卡片高度跳动和双击重复进页">5. 首屏卡片高度跳动和双击重复进页</h3>
+<p>首页顶部日期卡在加载中、断网和正常显示三种状态之间原本高度不齐，断网重连时下方卡片会上下跳。统一最小高度后，实测加载态和断网态高度都是 <code class="language-plaintext highlighter-rouge">255.2px</code>。另外快速连点 <code class="language-plaintext highlighter-rouge">open-container</code> 卡片会把同一个子页压进页面栈两次，在 <code class="language-plaintext highlighter-rouge">utils/nav.ts</code> 里加了短时跳转锁，并在直接从分享卡片点进子页时把返回按钮兜底到首页。</p>
+
+<h2 id="3-第六个坑只在安卓真机上复现的空-slot">3. 第六个坑：只在安卓真机上复现的空 <code class="language-plaintext highlighter-rouge">&lt;slot&gt;</code></h2>
+
+<p>24 页在开发者工具里都跑通之后，我把分支合进 <code class="language-plaintext highlighter-rouge">main</code>，用一台安卓真机（一加，微信 <code class="language-plaintext highlighter-rouge">8.0.76</code>，基础库 <code class="language-plaintext highlighter-rouge">3.18.3</code>，深色模式）扫码实测。</p>
+
+<p>页面深色配色和卡片对比度都正常，但底部的「首页、课程、指南、工具、马莫」整条不见了，上下怎么滑都没有。</p>
+
+<p>我第一反应是 Skyline 定位规则问题：微信官方文档写着 Skyline 下的 <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> 要用 <code class="language-plaintext highlighter-rouge">position: absolute</code> 和 <code class="language-plaintext highlighter-rouge">pointer-events: auto</code>，不能只靠 <code class="language-plaintext highlighter-rouge">fixed</code>，而且 <code class="language-plaintext highlighter-rouge">this.getTabBar()</code> 在 Skyline 下是异步回调。按这套改完提了 PR #24 再扫码，真机底栏还是空的。</p>
+
+<p>直接开真机调试，在远程 WXML 面板里点开 <code class="language-plaintext highlighter-rouge">&lt;custom-tab-bar/index&gt;</code> 的 <code class="language-plaintext highlighter-rouge">#shadow-root</code>，两秒就看到真相了：</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;custom-tab-bar</span><span class="err">/</span><span class="na">index</span><span class="nt">&gt;</span>
+  #shadow-root
+    <span class="nt">&lt;slot&gt;&lt;/slot&gt;</span>
+<span class="nt">&lt;/custom-tab-bar</span><span class="err">/index</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p>里面既没有 <code class="language-plaintext highlighter-rouge">.ctb-shell</code> 也没有图标，只剩一个空的 <code class="language-plaintext highlighter-rouge">&lt;slot&gt;&lt;/slot&gt;</code>。在 <code class="language-plaintext highlighter-rouge">glass-easel</code> 里，这意味着组件模板压根没注册进去，引擎只能落回空壳占位。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-zh.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-zh.png" width="1200" height="680" loading="lazy" alt="真机底栏消失排查对比：左侧为上传过滤无依赖文件与缺少全局 glass-easel 导致空 slot，右侧为三步修复方案" />
+    </picture>
+  </div>
+  <figcaption>左：为什么模拟器一直正常，上真机却只剩空 <code>&lt;slot&gt;</code>；右：PR #25 里的三步修复。</figcaption>
+</figure>
+
+<p>最后查出是两个配置叠加在一起：</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">project.config.json</code> 开着 <code class="language-plaintext highlighter-rouge">ignoreUploadUnusedFiles: true</code>（上传时过滤无依赖文件）</strong>。<code class="language-plaintext highlighter-rouge">custom-tab-bar/index</code> 是微信底层隐式挂载的，不会出现在任何页面的 <code class="language-plaintext highlighter-rouge">usingComponents</code> 里。本地模拟器直接读磁盘文件、不跑这个过滤，所以始终能看见底栏；一到真机调试或预览上传，静态分析把它当成无依赖文件整块剔掉了。</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">app.json</code> 全局漏了 <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code></strong>。我把这行写进了全部 24 个单页配置，却没写在根配置 <code class="language-plaintext highlighter-rouge">app.json</code> 里，全局挂载的底栏没有和页面走同一套 <code class="language-plaintext highlighter-rouge">glass-easel</code> 编译。</li>
+</ol>
+
+<p>把 <code class="language-plaintext highlighter-rouge">project.config.json</code> 里的 <code class="language-plaintext highlighter-rouge">ignoreUploadUnusedFiles</code> 和 <code class="language-plaintext highlighter-rouge">ignoreDevUnusedFiles</code> 设为 <code class="language-plaintext highlighter-rouge">false</code>，在 <code class="language-plaintext highlighter-rouge">app.json</code> 顶层补上 <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code>，再配合按渲染器区分定位（Skyline 用 <code class="language-plaintext highlighter-rouge">absolute</code>，WebView 留 <code class="language-plaintext highlighter-rouge">fixed</code>），重新扫码后安卓真机深色模式下的悬浮毛玻璃底栏立刻就出来了。</p>
+
+<h2 id="4-留给真机手动检查的两件事">4. 留给真机手动检查的两件事</h2>
+
+<p>自动化脚本虽然能批量截完 24 页 Skyline 浅色图并检查本地缓存读写，但有两项还是得靠真机过一遍：一是开发者工具自动化接口切不了模拟器深色开关，深色模式对比度必须上真机看；二是小屏换行和信息顺序，很多时候拿手机自己滑一屏比看模拟器直观得多。比如真机滑到首页最底部时，一眼就能觉得「试试搜」跟顶部的搜索框离得太远，而且点进搜索页第一屏本来就有热词，干脆在 PR #26 里顺手删掉了。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/24/withdrawal-date-off-by-one-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">退课截止日差了一天，修的时候又发现三个问题</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/hub-dual-flag-isolation-and-sync-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">同一套代码跑双端：只读隔离解耦、白名单同步与全宽排版实践</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/13/monash-hub-100x-scale-design-note-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 100 倍规模扩展推演：读写分离、礼貌爬虫与检索降级</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/24/withdrawal-date-off-by-one-zh/"><small>上一篇</small><span>退课截止日差了一天，修的时候又发现三个问题</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-先理信息层级再做动效">1. 先理信息层级，再做动效</a></li><li><a href="#2-在开发者工具里踩到的五个-skyline-坑">2. 在开发者工具里踩到的五个 Skyline 坑</a></li><li><a href="#3-第六个坑只在安卓真机上复现的空-slot">3. 第六个坑：只在安卓真机上复现的空 &lt;slot&gt;</a></li><li><a href="#4-留给真机手动检查的两件事">4. 留给真机手动检查的两件事</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Adding cookie-backed SSR dark mode, trimming Google Fonts from five to two, filtering messy search logs, and enforcing CSS rules with an 87-file CI script on Monash Hub." />
+<meta property="og:description" content="Adding cookie-backed SSR dark mode, trimming Google Fonts from five to two, filtering messy search logs, and enforcing CSS rules with an 87-file CI script on Monash Hub." />
+<link rel="canonical" href="https://sxwen.com/2026/12/06/hub-ssr-dark-mode-design-check/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/06/hub-ssr-dark-mode-design-check/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/hub-ssr-dark-mode-design-check.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T18:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/hub-ssr-dark-mode-design-check.png" />
+<meta property="twitter:title" content="SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T18:30:00+08:00","datePublished":"2026-12-06T18:30:00+08:00","description":"Adding cookie-backed SSR dark mode, trimming Google Fonts from five to two, filtering messy search logs, and enforcing CSS rules with an 87-file CI script on Monash Hub.","headline":"SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub","image":"https://sxwen.com/assets/og/hub-ssr-dark-mode-design-check.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/06/hub-ssr-dark-mode-design-check/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/06/hub-ssr-dark-mode-design-check/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/06/hub-ssr-dark-mode-design-check/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/06/hub-ssr-dark-mode-design-check-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/06/hub-ssr-dark-mode-design-check-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub</h1>
+    <p class="lede">Adding cookie-backed SSR dark mode, trimming Google Fonts from five to two, filtering messy search logs, and enforcing CSS rules with an 87-file CI script on Monash Hub.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-06T18:30:00+08:00">2026-12-06</time>
+      <a href="/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>3 min read</span>
+      <a href="https://github.com/Waldo0926/monash-hub">Source repository</a>
+      <span>Source reviewed 2026-12-06</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#dark-mode-via-a-cookie-so-ssr-does-not-flash">Dark mode via a cookie so SSR does not flash</a></li><li><a href="#checking-87-vue-and-css-files-in-ci">Checking 87 Vue and CSS files in CI</a></li><li><a href="#trimming-fonts-and-cleaning-real-home-searches">Trimming fonts and cleaning real home searches</a></li><li><a href="#small-cross-page-fixes-that-showed-up-on-phones">Small cross-page fixes that showed up on phones</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>After <a href="/2026/11/27/hub-home-layout-and-e2e/">rebalancing the home page layout</a>, I did a broader frontend pass in <a href="https://github.com/Waldo0926/monash-hub/pull/321">PR #321</a> across 44 files. Most of the visible changes were dark mode, <code class="language-plaintext highlighter-rouge">Cmd/Ctrl + K</code> search and tighter mobile spacing, but the parts worth keeping notes on are the engineering details that prevent regressions once new pages are added later.</p>
+
+<h2 id="dark-mode-via-a-cookie-so-ssr-does-not-flash">Dark mode via a cookie so SSR does not flash</h2>
+
+<p>Reading a theme from <code class="language-plaintext highlighter-rouge">localStorage</code> only works after client JS runs, so reloading a dark page flashes white first. In <code class="language-plaintext highlighter-rouge">frontend/composables/useTheme.ts</code>, I stored the preference (<code class="language-plaintext highlighter-rouge">auto</code>, <code class="language-plaintext highlighter-rouge">light</code>, or <code class="language-plaintext highlighter-rouge">dark</code>) in a one-year <code class="language-plaintext highlighter-rouge">mh_theme</code> cookie (<code class="language-plaintext highlighter-rouge">sameSite: 'lax'</code>) instead.</p>
+
+<p><code class="language-plaintext highlighter-rouge">frontend/app.vue</code> passes that value into <code class="language-plaintext highlighter-rouge">useHead({ htmlAttrs: { lang: htmlLang, 'data-theme': htmlTheme } })</code>. When a visitor explicitly picks <code class="language-plaintext highlighter-rouge">light</code> or <code class="language-plaintext highlighter-rouge">dark</code>, Nuxt emits <code class="language-plaintext highlighter-rouge">&lt;html data-theme="..."&gt;</code> during SSR before any stylesheet finishes painting. When the preference is <code class="language-plaintext highlighter-rouge">auto</code>, the cookie is cleared (<code class="language-plaintext highlighter-rouge">null</code>), <code class="language-plaintext highlighter-rouge">data-theme</code> is omitted, and <code class="language-plaintext highlighter-rouge">matchMedia('(prefers-color-scheme: dark)')</code> tracks OS changes on the client.</p>
+
+<h2 id="checking-87-vue-and-css-files-in-ci">Checking 87 Vue and CSS files in CI</h2>
+
+<p>When I collected scattered hex colours into <code class="language-plaintext highlighter-rouge">frontend/assets/css/tokens.css</code>, I knew hardcoded colours and <code class="language-plaintext highlighter-rouge">transition: all</code> would creep back in over time. <code class="language-plaintext highlighter-rouge">frontend/scripts/check-design.mjs</code> is a small zero-dependency Node script wired into CI that walks <code class="language-plaintext highlighter-rouge">assets/css</code>, <code class="language-plaintext highlighter-rouge">components</code>, <code class="language-plaintext highlighter-rouge">layouts</code> and <code class="language-plaintext highlighter-rouge">pages</code> (87 files), extracts <code class="language-plaintext highlighter-rouge">&lt;style&gt;</code> blocks, and fails the build on four patterns:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">transition: all</code> instead of naming the CSS properties being animated</li>
+  <li><code class="language-plaintext highlighter-rouge">text-transform: uppercase</code> outside text inputs (<code class="language-plaintext highlighter-rouge">.code-input</code>, <code class="language-plaintext highlighter-rouge">.composer-code</code>, <code class="language-plaintext highlighter-rouge">input</code>)</li>
+  <li>decorative <code class="language-plaintext highlighter-rouge">.eyebrow</code> or <code class="language-plaintext highlighter-rouge">.kicker</code> pre-heading classes</li>
+  <li>raw <code class="language-plaintext highlighter-rouge">#hex</code> colours outside <code class="language-plaintext highlighter-rouge">assets/css/tokens.css</code>, <code class="language-plaintext highlighter-rouge">components/GoogleSignIn.vue</code> (brand SVG), or <code class="language-plaintext highlighter-rouge">@media print</code> blocks (tracked by brace depth so print styles can still set plain black on white)</li>
+</ul>
+
+<p>Running <code class="language-plaintext highlighter-rouge">npm run check:design</code> takes a fraction of a second and keeps dark-mode contrast from breaking whenever a component is edited later.</p>
+
+<h2 id="trimming-fonts-and-cleaning-real-home-searches">Trimming fonts and cleaning real home searches</h2>
+
+<p>Two smaller fixes came straight from inspecting real traffic:</p>
+
+<ul>
+  <li><strong>Fewer webfonts (<code class="language-plaintext highlighter-rouge">frontend/app.vue</code>)</strong>: I trimmed Google Fonts from five families down to two (<code class="language-plaintext highlighter-rouge">IBM Plex Sans</code> and <code class="language-plaintext highlighter-rouge">Source Serif 4</code>), left Chinese text on system fonts, and used <code class="language-plaintext highlighter-rouge">tabular-nums</code> for aligned numbers instead of loading a third monospace family. In China read-only mode (<code class="language-plaintext highlighter-rouge">cnReadonly</code>), Google Fonts links are skipped altogether so nothing stalls waiting on <code class="language-plaintext highlighter-rouge">fonts.googleapis.com</code>.</li>
+  <li><strong>Filtering popular search logs (<code class="language-plaintext highlighter-rouge">frontend/utils/popularTerms.ts</code>)</strong>: Showing raw frequent queries under the home search box occasionally surfaced full questions (<code class="language-plaintext highlighter-rouge">"去maybank办银行卡需要带什么材料?"</code>) or typos (<code class="language-plaintext highlighter-rouge">"etx"</code>). <code class="language-plaintext highlighter-rouge">isCleanPopularTerm</code> always keeps valid unit/course codes (<code class="language-plaintext highlighter-rouge">CODE_RE</code>), drops strings containing question punctuation, counts CJK characters as width 2 and drops anything over weight 22, and removes 1 to 3 letter lowercase Latin typos unless they appear in a 25-word allowlist (<code class="language-plaintext highlighter-rouge">ai</code>, <code class="language-plaintext highlighter-rouge">cs</code>, <code class="language-plaintext highlighter-rouge">wam</code>, <code class="language-plaintext highlighter-rouge">gpa</code>, <code class="language-plaintext highlighter-rouge">wes</code>, <code class="language-plaintext highlighter-rouge">emgs</code>, <code class="language-plaintext highlighter-rouge">sst</code>, etc.).</li>
+</ul>
+
+<h2 id="small-cross-page-fixes-that-showed-up-on-phones">Small cross-page fixes that showed up on phones</h2>
+
+<p>A few layout bugs only stood out when testing at <code class="language-plaintext highlighter-rouge">390x844</code>:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">SiteAssistant.vue</code> moved out of a bottom-right floating button into the header so it stopped covering the footer and <code class="language-plaintext highlighter-rouge">/marks</code> results on small screens.</li>
+  <li><code class="language-plaintext highlighter-rouge">LanguageSwitcher.vue</code> explicitly syncs the native <code class="language-plaintext highlighter-rouge">&lt;select&gt;</code> DOM value in <code class="language-plaintext highlighter-rouge">onMounted</code> and <code class="language-plaintext highlighter-rouge">watch(locale)</code>, hides browser duplicate carets (<code class="language-plaintext highlighter-rouge">appearance: none</code>, <code class="language-plaintext highlighter-rouge">::-ms-expand</code>, <code class="language-plaintext highlighter-rouge">::picker-icon</code>), and reloads on change so SSR header links and the selector stay in the same language.</li>
+  <li><code class="language-plaintext highlighter-rouge">useCampusPreference.ts</code> stores <code class="language-plaintext highlighter-rouge">mh_home_campus</code> (<code class="language-plaintext highlighter-rouge">malaysia</code> by default, or <code class="language-plaintext highlighter-rouge">australia</code>) in a cookie so switching campus carries across <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">/units</code> and <code class="language-plaintext highlighter-rouge">/guides</code>, and <code class="language-plaintext highlighter-rouge">CommandPalette.vue</code> adds global <code class="language-plaintext highlighter-rouge">Cmd/Ctrl + K</code> search without showing two search bars at the top of the home page.</li>
+</ul>
+
+<p>All 25 frontend test files (118 tests), <code class="language-plaintext highlighter-rouge">check-design.mjs</code> (87 files, 0 issues), <code class="language-plaintext highlighter-rouge">check-chinese-copy.mjs</code>, and Playwright browser tests passed before merging <a href="https://github.com/Waldo0926/monash-hub/pull/321">PR #321</a>.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/24/withdrawal-date-off-by-one/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/hub-dual-flag-isolation-and-sync/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Decoupling security flags, whitelist sync, and full-width UI on Monash Hub&#39;s mainland node</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/06/rtx4000-11-model-benchmark/"><small>Previous</small><span>Benchmarking 11 local models on a shared 20 GB RTX 4000 Ada</span></a>
+        <a class="post-nav-next" href="/2026/12/07/bot-quote-rag-73-to-83/"><small>Next</small><span>Pushing quote-only RAG from 73% to 83% on 1,208 questions</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#dark-mode-via-a-cookie-so-ssr-does-not-flash">Dark mode via a cookie so SSR does not flash</a></li><li><a href="#checking-87-vue-and-css-files-in-ci">Checking 87 Vue and CSS files in CI</a></li><li><a href="#trimming-fonts-and-cleaning-real-home-searches">Trimming fonts and cleaning real home searches</a></li><li><a href="#small-cross-page-fixes-that-showed-up-on-phones">Small cross-page fixes that showed up on phones</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

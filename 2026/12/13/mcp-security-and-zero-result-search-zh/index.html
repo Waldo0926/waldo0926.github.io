@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>MCP 安全清单测试化与不存隐私的零结果搜索统计 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="MCP 安全清单测试化与不存隐私的零结果搜索统计" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="清理近期公开 Issue 时的两段工程复盘：在 Study Kit v1.23.1 中把远程 MCP 安全清单落成并发防重放测试，以及在 Monash Hub 中不存用户隐私前提下统计匿名零结果搜索词。" />
+<meta property="og:description" content="清理近期公开 Issue 时的两段工程复盘：在 Study Kit v1.23.1 中把远程 MCP 安全清单落成并发防重放测试，以及在 Monash Hub 中不存用户隐私前提下统计匿名零结果搜索词。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/mcp-security-and-zero-result-search-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/mcp-security-and-zero-result-search-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/mcp-security-and-zero-result-search-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T21:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/mcp-security-and-zero-result-search-zh.png" />
+<meta property="twitter:title" content="MCP 安全清单测试化与不存隐私的零结果搜索统计" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T21:30:00+08:00","datePublished":"2026-12-13T21:30:00+08:00","description":"清理近期公开 Issue 时的两段工程复盘：在 Study Kit v1.23.1 中把远程 MCP 安全清单落成并发防重放测试，以及在 Monash Hub 中不存用户隐私前提下统计匿名零结果搜索词。","headline":"MCP 安全清单测试化与不存隐私的零结果搜索统计","image":"https://sxwen.com/assets/og/mcp-security-and-zero-result-search-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/mcp-security-and-zero-result-search-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/mcp-security-and-zero-result-search-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/mcp-security-and-zero-result-search-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/mcp-security-and-zero-result-search/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/13/mcp-security-and-zero-result-search/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>MCP 安全清单测试化与不存隐私的零结果搜索统计</h1>
+    <p class="lede">清理近期公开 Issue 时的两段工程复盘：在 Study Kit v1.23.1 中把远程 MCP 安全清单落成并发防重放测试，以及在 Monash Hub 中不存用户隐私前提下统计匿名零结果搜索词。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-13T21:30:00+08:00">2026-12-13</time>
+      <a href="/zh/notes/?project=Study+Kit">Study Kit</a>
+      <span>约 6 分钟</span>
+      <a href="https://github.com/Waldo0926/monash-study-kit">对应源码</a>
+      <span>资料核对 2026-12-13</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-把远程-mcp-安全清单落成并发防重放负向测试monash-study-kit-v1231">1. 把远程 MCP 安全清单落成并发防重放负向测试（monash-study-kit v1.23.1）</a></li><li><a href="#2-不存用户隐私的匿名零结果搜索统计monash-hub">2. 不存用户隐私的匿名零结果搜索统计（monash-hub）</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>继 <a href="/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/">前面五个仓库的同批加固</a> 之后，这一轮继续清理公开 Issue，过程中在 <a href="https://github.com/Waldo0926/monash-study-kit">Study Kit</a>（<code class="language-plaintext highlighter-rouge">v1.23.1</code>，<a href="https://github.com/Waldo0926/monash-study-kit/pull/81">PR #81</a>）和 <a href="https://github.com/Waldo0926/monash-hub">Monash Hub</a>（<a href="https://github.com/Waldo0926/monash-hub/pull/338">PR #338</a>）里沉淀了两段比较具体的工程实践。</p>
+
+<h2 id="1-把远程-mcp-安全清单落成并发防重放负向测试monash-study-kit-v1231">1. 把远程 MCP 安全清单落成并发防重放负向测试（<code class="language-plaintext highlighter-rouge">monash-study-kit</code> <code class="language-plaintext highlighter-rouge">v1.23.1</code>）</h2>
+
+<p>当 OAuth scope、反代路径和两步确认流程持续演进时，只写在文档里的安全核验清单很容易过期。关闭 Issue <code class="language-plaintext highlighter-rouge">#69</code> 与 <code class="language-plaintext highlighter-rouge">#70</code> 时，我把 <code class="language-plaintext highlighter-rouge">v1.5</code> 安全核验清单逐条写进了 <code class="language-plaintext highlighter-rouge">tests/test_security_v15.py</code> 和 <code class="language-plaintext highlighter-rouge">tests/test_ontrack.py</code> 的自动负向测试。</p>
+
+<h3 id="两步确认防重放与隔离测试覆盖项">两步确认防重放与隔离测试覆盖项</h3>
+
+<ul>
+  <li><strong>单次执行确认票据（<code class="language-plaintext highlighter-rouge">service_actions.execute</code>）</strong>：确认票据绑定 <code class="language-plaintext highlighter-rouge">client_id</code>、动作类型和精确载荷哈希，过期、被篡改、跨客户端或处于 <code class="language-plaintext highlighter-rouge">unknown</code> 状态的票据一律拒绝重放；同时用双线程并发调用验证 SQLite <code class="language-plaintext highlighter-rouge">BEGIN IMMEDIATE</code> 行锁，保证同一票据只有一个线程能抢到并触发一次外部动作。</li>
+  <li><strong>草稿防漂移校验（<code class="language-plaintext highlighter-rouge">send_draft</code>）</strong>：真正发送 Gmail 草稿前会重新计算当前草稿内容的 <code class="language-plaintext highlighter-rouge">raw_sha256</code>，若用户在预览确认后改过草稿内容，则直接拒绝发送。</li>
+  <li><strong>OAuth / PKCE 与反代暴露面</strong>：负向用例覆盖缺失或错误的 <code class="language-plaintext highlighter-rouge">code_verifier</code>、授权码重放、未注册回调地址、吊销单个客户端而不影响其他客户端，以及反代下非 <code class="language-plaintext highlighter-rouge">/mcp</code> 与未认证路径返回 <code class="language-plaintext highlighter-rouge">404</code> / <code class="language-plaintext highlighter-rouge">405</code> / <code class="language-plaintext highlighter-rouge">403</code>。</li>
+</ul>
+
+<h3 id="写测试时实际抓出的-3-个遗漏">写测试时实际抓出的 3 个遗漏</h3>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">src/monash_study_kit/remote.py</code>：<code class="language-plaintext highlighter-rouge">SCOPES</code> 列表漏掉了 <code class="language-plaintext highlighter-rouge">ontrack.read</code> 与 <code class="language-plaintext highlighter-rouge">ontrack.write</code>，导致 OAuth 元数据声明和显式 scope 校验与配对页面选项不一致（兼容原有 <code class="language-plaintext highlighter-rouge">monash</code> 客户端）。</li>
+  <li><code class="language-plaintext highlighter-rouge">src/monash_study_kit/doctor.py</code>：<code class="language-plaintext highlighter-rouge">scrub()</code> 原本未遮蔽 JSON 引号形式的凭据字段（<code class="language-plaintext highlighter-rouge">access_token</code>、<code class="language-plaintext highlighter-rouge">refresh_token</code>、<code class="language-plaintext highlighter-rouge">auth_token</code>、<code class="language-plaintext highlighter-rouge">id_token</code>、<code class="language-plaintext highlighter-rouge">client_secret</code>、<code class="language-plaintext highlighter-rouge">code_verifier</code>）、<code class="language-plaintext highlighter-rouge">Cookie:</code> 请求头以及 Google OAuth 原始令牌前缀（<code class="language-plaintext highlighter-rouge">ya29.*</code>、<code class="language-plaintext highlighter-rouge">1//*</code>）。</li>
+  <li><code class="language-plaintext highlighter-rouge">src/monash_study_kit/ontrack.py</code>：<code class="language-plaintext highlighter-rouge">read_task_sheet_markdown</code> 缓存任务书 PDF 时未走 <code class="language-plaintext highlighter-rouge">save_download()</code> 的 PID 级原子临时文件与失败清理逻辑。</li>
+</ol>
+
+<p>同时在 <code class="language-plaintext highlighter-rouge">docs/SECURITY-REVIEW-1.5-SCOPE.md</code> 中明确写出剩余边界：服务端鉴权、预览绑定和单次消费都已有测试保护，但第三方 MCP 客户端是否在弹窗确认前如实展示预览原文，仍取决于客户端自身界面。合入前（<code class="language-plaintext highlighter-rouge">0283485</code>），<code class="language-plaintext highlighter-rouge">uv run pytest -rs -q</code> 实测 <code class="language-plaintext highlighter-rouge">852 passed, 15 skipped</code>，<code class="language-plaintext highlighter-rouge">uvx ruff@0.6.9 check src tests</code> 与 <code class="language-plaintext highlighter-rouge">check_dist.py 1.23.1</code>（wheel 83 个文件，sdist 202 个文件）及 10/10 跨平台 GitHub Actions CI 全部通过。</p>
+
+<h2 id="2-不存用户隐私的匿名零结果搜索统计monash-hub">2. 不存用户隐私的匿名零结果搜索统计（<code class="language-plaintext highlighter-rouge">monash-hub</code>）</h2>
+
+<p><code class="language-plaintext highlighter-rouge">monash-hub</code> 此前已经上线过分类式的“缺漏反馈”（<code class="language-plaintext highlighter-rouge">#315</code>），但线上真实提交数为 <code class="language-plaintext highlighter-rouge">0</code>，而 <code class="language-plaintext highlighter-rouge">crawler/official/seeds.py</code> 的官网内容扩充又需要依据学生真实搜不到的词。我需要知道大家搜不到什么，同时绝不能把搜索框变成记录个人查询的日志表。</p>
+
+<h3 id="backendappsearchpopularpy-的准入与隔离设计"><code class="language-plaintext highlighter-rouge">backend/app/search/popular.py</code> 的准入与隔离设计</h3>
+
+<ul>
+  <li><strong>复用按天聚合表，零个人字段</strong>：零结果词条以 <code class="language-plaintext highlighter-rouge">zero:&lt;normalised&gt;</code> 前缀写入既有的 <code class="language-plaintext highlighter-rouge">search_terms</code> 按天计数表，只保留词条与日期，不记录用户 ID、IP、会话或精确时间戳。</li>
+  <li><strong>严格入口过滤（<code class="language-plaintext highlighter-rouge">normalise_zero()</code>）</strong>：统一转小写并清理空白，限制 <code class="language-plaintext highlighter-rouge">MAX_ZERO_LENGTH = 40</code> 且不超过 <code class="language-plaintext highlighter-rouge">MAX_ZERO_WORDS = 3</code> 个词；凡是命中邮箱、URL、域名、5 位以上连续数字（学号或手机号）、问句或整段聊天粘贴的查询全部直接丢弃。</li>
+  <li><strong>防刷与读写隔离</strong>：单日计数同样受 <code class="language-plaintext highlighter-rouge">DAILY_CAP</code> 上限约束，统计读取 <code class="language-plaintext highlighter-rouge">zero_results(min_days=2)</code> 只返回至少在两个不同自然日出现过的词；<code class="language-plaintext highlighter-rouge">/api/v1/search/popular</code> 明确排除 <code class="language-plaintext highlighter-rouge">zero:</code> 行，国内只读模式 <code class="language-plaintext highlighter-rouge">CN_READONLY_MODE</code> 跳过写入，并在 <code class="language-plaintext highlighter-rouge">frontend/pages/privacy.vue</code> 公开说明该统计规则。</li>
+  <li><strong>只读分析命令</strong>：运维侧通过 <code class="language-plaintext highlighter-rouge">python -m app.search.misses_report</code>（<code class="language-plaintext highlighter-rouge">backend/app/search/misses_report.py</code>）合并多日 <code class="language-plaintext highlighter-rouge">zero:</code> 词频与分类缺失反馈，用来挑选下一步官方 seed。</li>
+</ul>
+
+<p>这套改动在 PR #338 第一轮 CI 跑 1,751 项后端测试时顺手抓出 1 处旧用例差异：<code class="language-plaintext highlighter-rouge">backend/tests/test_popular_searches.py</code> 中的 <code class="language-plaintext highlighter-rouge">test_a_search_that_finds_something_is_counted_once_per_search</code> 原本断言搜 <code class="language-plaintext highlighter-rouge">ZZZ9999</code> 不会写入数据库，而新逻辑会按预期记下 <code class="language-plaintext highlighter-rouge">('zero:zzz9999', 'ZZZ9999', 1, today)</code>。更新断言后（<code class="language-plaintext highlighter-rouge">5dc4a7b</code>），后端 PostgreSQL 全量 1,751 项测试与前端、浏览器 E2E 全部通过并合入（<code class="language-plaintext highlighter-rouge">b77b4d6</code>）。同一次 PR 也一并关闭了 2026 Handbook 跨 10 学院 30 门课抽检（<code class="language-plaintext highlighter-rouge">#314</code>，30/30 一致）和 <code class="language-plaintext highlighter-rouge">/units/compare</code> 线上验收（<code class="language-plaintext highlighter-rouge">#316</code>）；<code class="language-plaintext highlighter-rouge">#315</code> 等线上跑几天真实 <code class="language-plaintext highlighter-rouge">zero:</code> 数据后再收尾，<code class="language-plaintext highlighter-rouge">#317</code> 则等确认剩余 20 条旧引擎官网译文的回填模型后执行。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/13/splitting-large-modules-without-breaking-tests-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T22:55:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">拆解近两千行大文件而不破坏 Monkeypatch 与测试契约</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T18:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/13/study-kit-context-pack-boundaries-eval-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T10:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.22：分层上下文包、XML 数据边界与离线检索基准</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/"><small>上一篇</small><span>五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照</span></a>
+        <a class="post-nav-next" href="/2026/12/13/evolution-chain-anti-divergence-zh/"><small>下一篇</small><span>单向演进链的防分叉实践：边角 Bug 回流与测试契约对齐</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-把远程-mcp-安全清单落成并发防重放负向测试monash-study-kit-v1231">1. 把远程 MCP 安全清单落成并发防重放负向测试（monash-study-kit v1.23.1）</a></li><li><a href="#2-不存用户隐私的匿名零结果搜索统计monash-hub">2. 不存用户隐私的匿名零结果搜索统计（monash-hub）</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

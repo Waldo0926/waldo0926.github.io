@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="记录我把 21 个自托管 Web 服务迁到同一个域名下、给 5 个无原生登录的内部工具加上 Cloudflare Access 邮箱 OTP、在 Samba 旁加网页版 NAS，以及准备双 SAN 证书平滑迁移 VPN 域名的过程。" />
+<meta property="og:description" content="记录我把 21 个自托管 Web 服务迁到同一个域名下、给 5 个无原生登录的内部工具加上 Cloudflare Access 邮箱 OTP、在 Samba 旁加网页版 NAS，以及准备双 SAN 证书平滑迁移 VPN 域名的过程。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-22T18:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png" />
+<meta property="twitter:title" content="多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-22T18:00:00+08:00","datePublished":"2026-12-22T18:00:00+08:00","description":"记录我把 21 个自托管 Web 服务迁到同一个域名下、给 5 个无原生登录的内部工具加上 Cloudflare Access 邮箱 OTP、在 Samba 旁加网页版 NAS，以及准备双 SAN 证书平滑迁移 VPN 域名的过程。","headline":"多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践","image":"https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践</h1>
+    <p class="lede">记录我把 21 个自托管 Web 服务迁到同一个域名下、给 5 个无原生登录的内部工具加上 Cloudflare Access 邮箱 OTP、在 Samba 旁加网页版 NAS，以及准备双 SAN 证书平滑迁移 VPN 域名的过程。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+      <a href="/zh/notes/?project=Infra+%26+GPU+Ops">服务器与 GPU</a>
+      <span>约 9 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-动旧隧道前先看一眼里面还挂着什么">1. 动旧隧道前先看一眼里面还挂着什么</a></li><li><a href="#2-在-samba-旁边加一个网页版-nas">2. 在 Samba 旁边加一个网页版 NAS</a></li><li><a href="#3-用双-san-证书平滑迁移-vpn-域名">3. 用双 SAN 证书平滑迁移 VPN 域名</a></li><li><a href="#还没做完的事">还没做完的事</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的域名、网段、目录名、账号名与隧道编号均已替换为文档占位符（<code class="language-plaintext highlighter-rouge">corp.example</code>、<code class="language-plaintext highlighter-rouge">legacy.example</code>、<code class="language-plaintext highlighter-rouge">192.0.2.x</code>、<code class="language-plaintext highlighter-rouge">10.x.0.1</code>），不包含任何真实机构信息、口令或私钥。</p>
+</blockquote>
+
+<p>一台 Linux 服务器跑了几个月，访问地址就散得到处都是。有的挂在旧的个人域名下，有的已经换成了公司域名，还有一半只能靠 <code class="language-plaintext highlighter-rouge">192.0.2.x:&lt;端口&gt;</code> 打开，外出同事的 VPN 配置也还连着旧域名。</p>
+
+<p>今天我把剩下的网页服务都迁到了 <code class="language-plaintext highlighter-rouge">corp.example</code> 下面，给 Samba NAS 配了一个网页端，同时把 VPN 域名的平滑切换脚本也准备好了，避免影响正在国外出差的同事。</p>
+
+<h2 id="1-动旧隧道前先看一眼里面还挂着什么">1. 动旧隧道前先看一眼里面还挂着什么</h2>
+
+<p>服务器上有一个旧的 <code class="language-plaintext highlighter-rouge">cloudflared</code> 用户服务，里面还留着两条已经迁走的业务域名。我差点顺手把它停了，还好先查了 <code class="language-plaintext highlighter-rouge">journalctl</code> 里的隧道配置，发现同一条隧道还承载着 4 个完全无关的独立站点（<code class="language-plaintext highlighter-rouge">*.legacy.example</code>）。所以我没有停掉这个服务，只标出后面在旧 Cloudflare 后台删掉那两条已经迁走的域名就行。</p>
+
+<p>正式的 <code class="language-plaintext highlighter-rouge">corp.example</code> 隧道现在一共 21 条路由。其中 16 条要么是公开静态页，要么本身就有账号密码登录（官网、导航门户、展示站、ERP、CRM、AI 助手、PDF 工具、密码库、视频库、产品后台、画图、自动化、状态页和演示平台），直接走 HTTPS。另外 5 个工具（<code class="language-plaintext highlighter-rouge">nas</code>、<code class="language-plaintext highlighter-rouge">nas-pw</code>、<code class="language-plaintext highlighter-rouge">search</code>、<code class="language-plaintext highlighter-rouge">studio</code> 和 <code class="language-plaintext highlighter-rouge">pa.corp.example</code>）没有登录页面或者权限较高，我先在 Cloudflare Access 里建好自托管应用，绑上域名邮箱的一次性验证码策略（24 小时免重登），然后才添加对应的 Tunnel 公网路由。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/access-topology-zh.webp" type="image/webp" />
+      <img src="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/access-topology-zh.png" width="1200" height="680" loading="lazy" alt="脱敏访问拓扑图：16 条直连 HTTPS 路由、5 条 Cloudflare Access 邮箱 OTP 路由、保持隔离的旧隧道，以及单台 Linux 主机上的网页版 NAS 与仅内网 SMB 445。" />
+    </picture>
+  </div>
+  <figcaption>迁移后的访问布局：16 条直连 HTTPS、5 条 Access 邮箱 OTP、独立保留的旧隧道，以及仅限内网与 WireGuard 的 SMB 445。</figcaption>
+</figure>
+
+<p>每条加完我都用不带 Cookie 的 <code class="language-plaintext highlighter-rouge">curl</code> 测了一遍，确认全部返回 HTTP <code class="language-plaintext highlighter-rouge">302</code> 跳转到 <code class="language-plaintext highlighter-rouge">cloudflareaccess.com</code>。刚加完 <code class="language-plaintext highlighter-rouge">nas.corp.example</code> 时本机一度返回 <code class="language-plaintext highlighter-rouge">000</code>，其实只是几分钟前查过一次还没建好的域名，本地缓存了 NXDOMAIN。直接指定 <code class="language-plaintext highlighter-rouge">1.1.1.1</code> 测一下就通了：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ dig +short @1.1.1.1 nas.corp.example
+198.51.100.10
+$ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" \
+  --resolve nas.corp.example:443:198.51.100.10 https://nas.corp.example
+302 https://example.cloudflareaccess.com/cdn-cgi/access/login/nas.corp.example...
+</code></pre></div></div>
+
+<h2 id="2-在-samba-旁边加一个网页版-nas">2. 在 Samba 旁边加一个网页版 NAS</h2>
+
+<p>原生的 SMB（445 端口）过不了 Cloudflare 的 HTTP 隧道，同事在外面只下个 PDF 也得先开 WireGuard。我在 Samba 旁边起了一个 FileBrowser 容器挂到 <code class="language-plaintext highlighter-rouge">nas.corp.example</code>，外网直接用浏览器访问，办公室和开着 WireGuard 的电脑照旧挂载 SMB 盘符。</p>
+
+<p>容器里只挂了 7 个业务目录，<code class="language-plaintext highlighter-rouge">Backups</code> 和 <code class="language-plaintext highlighter-rouge">lost+found</code> 没挂进去。4 个公共资料库（产品资料、3D 归档、媒体素材、装机软件）用 <code class="language-plaintext highlighter-rouge">:ro</code> 只读挂载，就算网页端误操作或者程序有 Bug，写入也会被文件系统直接拒绝：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ docker exec web-nas touch /srv/Products/.ro_test
+touch: /srv/Products/.ro_test: Read-only file system
+</code></pre></div></div>
+
+<p>剩下 3 个可写目录（个人空间、部门目录、项目目录）用 <code class="language-plaintext highlighter-rouge">:rw</code> 挂载。我关掉了公开注册和普通账号的 <code class="language-plaintext highlighter-rouge">execute</code>、<code class="language-plaintext highlighter-rouge">share</code> 权限，再按人写正则拒绝规则，挡住别人的个人目录、没授权的部门目录和 <code class="language-plaintext highlighter-rouge">.RecycleBin</code>。TUS 分片大小调到 20 MB，这样大文件也能绕开 Cloudflare 的 100 MB 单请求限制。</p>
+
+<p>跑起来以后在终端输出里抓到两个小问题。一是 <code class="language-plaintext highlighter-rouge">filebrowser config set --dir-mode 2770</code> 把 <code class="language-plaintext highlighter-rouge">2770</code> 当成了十进制，实际写成了 <code class="language-plaintext highlighter-rouge">0o5322</code>：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Directory Creation Mode: 0o5322
+</code></pre></div></div>
+
+<p>停掉容器改成 <code class="language-plaintext highlighter-rouge">--dirMode 0770 --fileMode 0660</code>，确认输出变成 <code class="language-plaintext highlighter-rouge">0o770</code> 才重新启动。二是启动日志里提示原版项目已经归档：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NOTICE: File Browser is being wound down.
+NOTICE: The project is archived on 2026-09-01, after which there will be no
+NOTICE: further releases and no security fixes.
+</code></pre></div></div>
+
+<p>前面已经挡了 Cloudflare Access 邮箱验证，目前先这样用着，后面再抽空换一个还在维护的分支。</p>
+
+<p>NAS 自助改密门户（<code class="language-plaintext highlighter-rouge">nas-pw.corp.example</code>）本来只监听 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>、内网和 WireGuard。把隧道回源指向 <code class="language-plaintext highlighter-rouge">127.0.0.1</code> 并套上 Access 之后，不用改原有代码里的 IP 白名单，也不用动路由器端口转发。</p>
+
+<h2 id="3-用双-san-证书平滑迁移-vpn-域名">3. 用双 SAN 证书平滑迁移 VPN 域名</h2>
+
+<p>把 VPN 域名从 <code class="language-plaintext highlighter-rouge">vpn.legacy.example</code> 迁到 <code class="language-plaintext highlighter-rouge">vpn.corp.example</code> 最麻烦，因为有同事人在外面还靠旧配置上网。</p>
+
+<p>分开看其实简单一点。WireGuard（UDP 51820）和 VLESS+Reality（TCP 443）在服务端不校验自己的域名，只要两条 DDNS 记录指向同一个公网 IP，新旧地址就能同时连。Hysteria2（UDP 443）会校验 TLS SNI 和证书域名，如果直接改掉 sing-box 内联 ACME 里的域名，发着 <code class="language-plaintext highlighter-rouge">sni=vpn.legacy.example</code> 的存量客户端会立刻握手失败。而且两个域名分属两个不同的 Cloudflare 账号，内联 ACME 本来也快被新版本移除了。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/dual-san-vpn-migration-zh.webp" type="image/webp" />
+      <img src="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/dual-san-vpn-migration-zh.png" width="1200" height="680" loading="lazy" alt="对比图：左侧直接替换内联 ACME 会导致旧 Hysteria2 客户端立刻断线；右侧通过 Certbot 双区域 DNS-01 Hook 签发同时包含新旧域名的双 SAN 证书实现零停机切换。" />
+    </picture>
+  </div>
+  <figcaption>左：直接改内联 ACME 会让存量 Hysteria2 客户端断线；右：一张双 SAN 证书同时兼容新旧域名，新设备默认走 corp.example。</figcaption>
+</figure>
+
+<p>我写了一个小的 Certbot DNS-01 Hook，按 <code class="language-plaintext highlighter-rouge">CERTBOT_DOMAIN</code> 分别读取两份权限 <code class="language-plaintext highlighter-rouge">600</code> 的 Token 文件，在两个 Cloudflare 账号里自动加 <code class="language-plaintext highlighter-rouge">_acme-challenge</code> TXT 记录，等 25 秒验证签出同时含 <code class="language-plaintext highlighter-rouge">DNS:vpn.corp.example</code> 和 <code class="language-plaintext highlighter-rouge">DNS:vpn.legacy.example</code> 的 Let’s Encrypt 证书，再删掉 TXT 记录。续期后的 deploy hook 会把证书复制到 sing-box 目录（<code class="language-plaintext highlighter-rouge">root:sing-box 640</code>）并热重载。</p>
+
+<p>脚本切换时只把 <code class="language-plaintext highlighter-rouge">hy2-in.tls</code> 从内联 ACME 改成静态 <code class="language-plaintext highlighter-rouge">certificate_path</code> 和 <code class="language-plaintext highlighter-rouge">key_path</code>，不动任何用户的 UUID 和密码，同时把 <code class="language-plaintext highlighter-rouge">/etc/wireguard/endpoint</code> 和 <code class="language-plaintext highlighter-rouge">meta.env</code> 改到 <code class="language-plaintext highlighter-rouge">vpn.corp.example</code>，保证以后新发的配置默认走新域名。顺便检查旧 DDNS 定时器的 drop-in 时，看到里面还挂着一行防火墙同步脚本：</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[Service]</span>
+<span class="py">ExecStartPost</span><span class="p">=</span><span class="s">-/usr/local/sbin/proxy-guard-sync.sh</span>
+</code></pre></div></div>
+
+<p>它顺带负责刷新 <code class="language-plaintext highlighter-rouge">nftables</code> 的动态公网 IP 集合，所以旧定时器暂时也不能停。</p>
+
+<h2 id="还没做完的事">还没做完的事</h2>
+
+<p>双域名切换脚本已经加上了时间戳备份和 <code class="language-plaintext highlighter-rouge">ERR</code> 自动回滚，跑过 <code class="language-plaintext highlighter-rouge">bash -n</code> 语法检查，留着下班后再执行。跑完以后还要去旧 Cloudflare 账号里删掉那两条已经迁走的业务域名，等海外同事方便时慢慢换成新 VPN 配置，另外后续找时间把归档的 FileBrowser 换掉。</p>
+
+<p>给同事用的访问指南我也重新生成了一版 3 页 A4 的中英双语 PDF 和 Word 文档，写清楚哪些网址点开就能用、哪些会跳邮箱验证码，以及什么时候才需要开 WireGuard 挂盘符。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Mac 与 20 GB 单卡协同：从零搭建中英马三语真 4K AI 视频流水线</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/"><small>上一篇</small><span>中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录</span></a>
+        <a class="post-nav-next" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/"><small>下一篇</small><span>用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-动旧隧道前先看一眼里面还挂着什么">1. 动旧隧道前先看一眼里面还挂着什么</a></li><li><a href="#2-在-samba-旁边加一个网页版-nas">2. 在 Samba 旁边加一个网页版 NAS</a></li><li><a href="#3-用双-san-证书平滑迁移-vpn-域名">3. 用双 SAN 证书平滑迁移 VPN 域名</a></li><li><a href="#还没做完的事">还没做完的事</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

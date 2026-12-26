@@ -1,0 +1,1061 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="3.10.0">Jekyll</generator><link href="https://sxwen.com/feed.xml" rel="self" type="application/atom+xml" /><link href="https://sxwen.com/" rel="alternate" type="text/html" hreflang="en" /><updated>2026-12-26T17:33:22+08:00</updated><id>https://sxwen.com/feed.xml</id><title type="html">Shuoxun Wen</title><subtitle>Projects, code and engineering notes from Shuoxun Wen, Computer Science at Monash University Malaysia.</subtitle><author><name>Shuoxun Wen</name></author><entry xml:lang="zh-Hans"><title type="html">把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑</title><link href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" rel="alternate" type="text/html" title="把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑" /><published>2026-12-26T00:40:00+08:00</published><updated>2026-12-26T00:40:00+08:00</updated><id>https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/"><![CDATA[<p>刚做马莫百科微信小程序的时候，我只顾着把数据跑通：校历倒计时、2025 到 2027 年课程手册、本地排课、WAM 和 GPA 计算、学费查询、官方政策指南。24 个页面攒下来，几乎每一页都是灰底细边框配表单卡片。功能都在，但在手机小屏上看长篇政策或者翻学期排课，读起来很挤。</p>
+
+<p>这周我把 24 个页面全部迁到了微信的 Skyline 渲染引擎和 <code class="language-plaintext highlighter-rouge">glass-easel</code> 组件框架，换上了悬浮毛玻璃自定义底栏和 <code class="language-plaintext highlighter-rouge">open-container</code> 卡片展开过渡，同时保留 WebView 降级兼容。整个过程没有引入 Vant 或 TDesign 这类第三方 UI 库，<code class="language-plaintext highlighter-rouge">miniprogram/</code> 目录总大小是 <strong>1.295 MB</strong>（低于微信 2 MB 主包上限，不需要拆包），后端接口和原有本地缓存键（<code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code>、<code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code>）保持不变，14 个测试文件共 44 项单测全部通过。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-zh.png" width="1200" height="680" loading="lazy" alt="马莫百科小程序 v2 实拍：Skyline 浅色模式下的首页、学业规划、WAM 与 GPA 页面，以及安卓真机上的悬浮毛玻璃底栏实拍" />
+    </picture>
+  </div>
+  <figcaption>从左到右：Skyline 浅色模式下的首页、学业规划与 WAM/GPA 页；最右为 PR #26 后的安卓真机实拍，展示悬浮毛玻璃底栏。</figcaption>
+</figure>
+
+<h2 id="1-先理信息层级再做动效">1. 先理信息层级，再做动效</h2>
+
+<p>改版里最省力也最明显的一步，其实是做减法。</p>
+
+<ul>
+  <li><strong>五组低饱和粉彩色块只用在核心摘要卡</strong>。嫩绿给重要日期和完成进度，浅蓝给排课与学位，蜜桃色给 WAM 与费用总额，浅粉给文章与指南，奶黄给学费工具和课程页头。真正需要安静阅读的长正文（官方指南详情、课程简介、家长入口里的政策说明）保持白底黑字（深色模式为深灰蓝底），不堆色块。</li>
+  <li><strong>一个页面壳 + 13 个自建轻量组件</strong>。不再让 24 个页面各自写状态栏高度和弹窗遮罩，我抽了一层 <code class="language-plaintext highlighter-rouge">page-shell</code>（处理状态栏与胶囊对齐、<code class="language-plaintext highlighter-rouge">&lt;scroll-view type="list"&gt;</code> 列表滚动，以及给底部弹层和固定按钮留出 <code class="language-plaintext highlighter-rouge">overlay</code> 插槽），再配上 12 个基础组件（<code class="language-plaintext highlighter-rouge">hero-card</code>、<code class="language-plaintext highlighter-rouge">stat-card</code>、<code class="language-plaintext highlighter-rouge">list-row</code>、<code class="language-plaintext highlighter-rouge">chip-row</code>、<code class="language-plaintext highlighter-rouge">segment</code>、<code class="language-plaintext highlighter-rouge">rolling-number</code>、<code class="language-plaintext highlighter-rouge">progress-ring</code>、<code class="language-plaintext highlighter-rouge">bar-chart</code>、<code class="language-plaintext highlighter-rouge">check-item</code>、<code class="language-plaintext highlighter-rouge">empty-state</code>、<code class="language-plaintext highlighter-rouge">error-state</code>、<code class="language-plaintext highlighter-rouge">bottom-sheet</code>）。</li>
+  <li><strong>不破坏老用户的本地缓存</strong>。之前排过课或录过分的同学，数据已经存在 <code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code> 和 <code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code> 里。这次只新增了两个可选键：<code class="language-plaintext highlighter-rouge">mamo_plan_degree_v1</code> 存选定的目标学位，<code class="language-plaintext highlighter-rouge">mamo_plan_credits_v1</code> 存经接口校验后的真实总学分。首页排课卡只有在拿到已核验学分且选定了学位时才画进度环，未校验前老老实实显示门数，不再拿 <code class="language-plaintext highlighter-rouge">门数 × 6</code> 硬猜。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-zh.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-zh.png" width="1200" height="680" loading="lazy" alt="24 页 Skyline 与 WebView 双端分层架构，以及实测修掉的四类 Skyline 渲染坑" />
+    </picture>
+  </div>
+  <figcaption>左：不引入第三方组件库、把 24 页压在 1.295 MB 内的四层结构；右：Skyline 实测修掉的四类样式差异。</figcaption>
+</figure>
+
+<h2 id="2-在开发者工具里踩到的五个-skyline-坑">2. 在开发者工具里踩到的五个 Skyline 坑</h2>
+
+<p>把页面切成 <code class="language-plaintext highlighter-rouge">"renderer": "skyline"</code> 并打开 <code class="language-plaintext highlighter-rouge">"defaultDisplayBlock": true</code>、<code class="language-plaintext highlighter-rouge">"defaultContentBox": true</code> 之后，有五处表现和 WebView 完全不一样。</p>
+
+<h3 id="1-shadow-root-不认全局标签盒模型重置">1. Shadow Root 不认全局标签盒模型重置</h3>
+<p>在 <code class="language-plaintext highlighter-rouge">app.wxss</code> 里写 <code class="language-plaintext highlighter-rouge">view, text { box-sizing: border-box; }</code>，WebView 下通常没问题；但切到 <code class="language-plaintext highlighter-rouge">glass-easel</code> 后，自定义组件的 Shadow Root 不会干净继承这条标签规则。第一版跑起来时，几乎所有带 <code class="language-plaintext highlighter-rouge">width: 100%</code> 和左右内边距的卡片都往右侧溢出一截。最后给每个带内边距的类显式写上 <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> 才彻底齐边。</p>
+
+<h3 id="2-圆角半色边框在-skyline-下会斜切变弦">2. 圆角半色边框在 Skyline 下会斜切变弦</h3>
+<p>第一版 <code class="language-plaintext highlighter-rouge">progress-ring</code> 用了前端常见的 CSS 技巧：正方形加 <code class="language-plaintext highlighter-rouge">border-radius: 50%</code>，两条边透明、两条边上色，再按百分比旋转。WebView 下画出来是圆弧，Skyline 下却会把变色交界处折成一条斜穿圆心的直弦。后来改用两个实心旋转半圆扇形包在裁切容器里，中间叠一层和卡片底色一致的实心圆遮罩，Skyline 和 WebView 渲染出来就一致了。</p>
+
+<h3 id="3-flex-子组件塌成零宽无定高-scroll-view-压扁弹层">3. Flex 子组件塌成零宽，无定高 <code class="language-plaintext highlighter-rouge">scroll-view</code> 压扁弹层</h3>
+<p>接入真实数据后又撞上两处容器塌陷：</p>
+
+<ul>
+  <li>WAM 卡片里的 <code class="language-plaintext highlighter-rouge">&lt;bar-chart&gt;</code> 放进 Flex 行后，在 Skyline 下宽度直接缩成 0，给组件补上 <code class="language-plaintext highlighter-rouge">:host { display: block; width: 100%; }</code> 才撑开。</li>
+  <li>底部弹层 <code class="language-plaintext highlighter-rouge">bottom-sheet</code> 一开始把内容区包在带 <code class="language-plaintext highlighter-rouge">max-height</code> 的 <code class="language-plaintext highlighter-rouge">&lt;scroll-view&gt;</code> 里，Skyline 下没有明确 <code class="language-plaintext highlighter-rouge">height</code> 时滚动区会塌陷，整个弹层只剩顶上一条标题栏。改为默认用普通 <code class="language-plaintext highlighter-rouge">&lt;view&gt;</code> 自适应内容，只有真正需要长列表滚动（比如选学位、搜课程）时才传 <code class="language-plaintext highlighter-rouge">scrollable</code> 并给明确高度 <code class="language-plaintext highlighter-rouge">56vh</code>。</li>
+</ul>
+
+<h3 id="4-webview-降级时-custom-tab-bar-读不到-page-变量">4. WebView 降级时 <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> 读不到 <code class="language-plaintext highlighter-rouge">page</code> 变量</h3>
+<p>切回 WebView 验证降级路径时，底部毛玻璃栏整条变成了透明。原因是 WebView 下 <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> 挂载在 <code class="language-plaintext highlighter-rouge">page</code> 节点之外，写在 <code class="language-plaintext highlighter-rouge">page</code> 上的 CSS 变量传不进去。把浅色和深色两套底栏变量直接写进 <code class="language-plaintext highlighter-rouge">.ctb-shell</code> 自包含，两个渲染引擎下就都正常了。</p>
+
+<h3 id="5-首屏卡片高度跳动和双击重复进页">5. 首屏卡片高度跳动和双击重复进页</h3>
+<p>首页顶部日期卡在加载中、断网和正常显示三种状态之间原本高度不齐，断网重连时下方卡片会上下跳。统一最小高度后，实测加载态和断网态高度都是 <code class="language-plaintext highlighter-rouge">255.2px</code>。另外快速连点 <code class="language-plaintext highlighter-rouge">open-container</code> 卡片会把同一个子页压进页面栈两次，在 <code class="language-plaintext highlighter-rouge">utils/nav.ts</code> 里加了短时跳转锁，并在直接从分享卡片点进子页时把返回按钮兜底到首页。</p>
+
+<h2 id="3-第六个坑只在安卓真机上复现的空-slot">3. 第六个坑：只在安卓真机上复现的空 <code class="language-plaintext highlighter-rouge">&lt;slot&gt;</code></h2>
+
+<p>24 页在开发者工具里都跑通之后，我把分支合进 <code class="language-plaintext highlighter-rouge">main</code>，用一台安卓真机（一加，微信 <code class="language-plaintext highlighter-rouge">8.0.76</code>，基础库 <code class="language-plaintext highlighter-rouge">3.18.3</code>，深色模式）扫码实测。</p>
+
+<p>页面深色配色和卡片对比度都正常，但底部的「首页、课程、指南、工具、马莫」整条不见了，上下怎么滑都没有。</p>
+
+<p>我第一反应是 Skyline 定位规则问题：微信官方文档写着 Skyline 下的 <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> 要用 <code class="language-plaintext highlighter-rouge">position: absolute</code> 和 <code class="language-plaintext highlighter-rouge">pointer-events: auto</code>，不能只靠 <code class="language-plaintext highlighter-rouge">fixed</code>，而且 <code class="language-plaintext highlighter-rouge">this.getTabBar()</code> 在 Skyline 下是异步回调。按这套改完提了 PR #24 再扫码，真机底栏还是空的。</p>
+
+<p>直接开真机调试，在远程 WXML 面板里点开 <code class="language-plaintext highlighter-rouge">&lt;custom-tab-bar/index&gt;</code> 的 <code class="language-plaintext highlighter-rouge">#shadow-root</code>，两秒就看到真相了：</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;custom-tab-bar</span><span class="err">/</span><span class="na">index</span><span class="nt">&gt;</span>
+  #shadow-root
+    <span class="nt">&lt;slot&gt;&lt;/slot&gt;</span>
+<span class="nt">&lt;/custom-tab-bar</span><span class="err">/index</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p>里面既没有 <code class="language-plaintext highlighter-rouge">.ctb-shell</code> 也没有图标，只剩一个空的 <code class="language-plaintext highlighter-rouge">&lt;slot&gt;&lt;/slot&gt;</code>。在 <code class="language-plaintext highlighter-rouge">glass-easel</code> 里，这意味着组件模板压根没注册进去，引擎只能落回空壳占位。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-zh.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-zh.png" width="1200" height="680" loading="lazy" alt="真机底栏消失排查对比：左侧为上传过滤无依赖文件与缺少全局 glass-easel 导致空 slot，右侧为三步修复方案" />
+    </picture>
+  </div>
+  <figcaption>左：为什么模拟器一直正常，上真机却只剩空 <code>&lt;slot&gt;</code>；右：PR #25 里的三步修复。</figcaption>
+</figure>
+
+<p>最后查出是两个配置叠加在一起：</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">project.config.json</code> 开着 <code class="language-plaintext highlighter-rouge">ignoreUploadUnusedFiles: true</code>（上传时过滤无依赖文件）</strong>。<code class="language-plaintext highlighter-rouge">custom-tab-bar/index</code> 是微信底层隐式挂载的，不会出现在任何页面的 <code class="language-plaintext highlighter-rouge">usingComponents</code> 里。本地模拟器直接读磁盘文件、不跑这个过滤，所以始终能看见底栏；一到真机调试或预览上传，静态分析把它当成无依赖文件整块剔掉了。</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">app.json</code> 全局漏了 <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code></strong>。我把这行写进了全部 24 个单页配置，却没写在根配置 <code class="language-plaintext highlighter-rouge">app.json</code> 里，全局挂载的底栏没有和页面走同一套 <code class="language-plaintext highlighter-rouge">glass-easel</code> 编译。</li>
+</ol>
+
+<p>把 <code class="language-plaintext highlighter-rouge">project.config.json</code> 里的 <code class="language-plaintext highlighter-rouge">ignoreUploadUnusedFiles</code> 和 <code class="language-plaintext highlighter-rouge">ignoreDevUnusedFiles</code> 设为 <code class="language-plaintext highlighter-rouge">false</code>，在 <code class="language-plaintext highlighter-rouge">app.json</code> 顶层补上 <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code>，再配合按渲染器区分定位（Skyline 用 <code class="language-plaintext highlighter-rouge">absolute</code>，WebView 留 <code class="language-plaintext highlighter-rouge">fixed</code>），重新扫码后安卓真机深色模式下的悬浮毛玻璃底栏立刻就出来了。</p>
+
+<h2 id="4-留给真机手动检查的两件事">4. 留给真机手动检查的两件事</h2>
+
+<p>自动化脚本虽然能批量截完 24 页 Skyline 浅色图并检查本地缓存读写，但有两项还是得靠真机过一遍：一是开发者工具自动化接口切不了模拟器深色开关，深色模式对比度必须上真机看；二是小屏换行和信息顺序，很多时候拿手机自己滑一屏比看模拟器直观得多。比如真机滑到首页最底部时，一眼就能觉得「试试搜」跟顶部的搜索框离得太远，而且点进搜索页第一屏本来就有热词，干脆在 PR #26 里顺手删掉了。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="WeChat Mini Program" /><category term="Skyline" /><category term="TypeScript" /><category term="CSS" /><category term="UI" /><summary type="html"><![CDATA[不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs</title><link href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/" rel="alternate" type="text/html" title="Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs" /><published>2026-12-26T00:40:00+08:00</published><updated>2026-12-26T00:40:00+08:00</updated><id>https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages</id><content type="html" xml:base="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/"><![CDATA[<p>When I first built the WeChat Mini Program for Monash Hub (MUMGuide), I cared about getting the data working: key dates, 2025 to 2027 handbook search, local course planning, WAM and GPA calculation, tuition lookup, and official guides. Twenty-four pages later, every screen still looked like a generic grey form stacked with hairline borders. It worked, but reading a long policy page or scanning a semester plan on a phone felt cramped.</p>
+
+<p>This week I redesigned all 24 pages on WeChat’s Skyline renderer with <code class="language-plaintext highlighter-rouge">glass-easel</code>, added a floating frosted-glass tab bar and <code class="language-plaintext highlighter-rouge">open-container</code> card transitions, and kept WebView fallback intact. I did not pull in Vant, TDesign, or any third-party UI kit. The entire <code class="language-plaintext highlighter-rouge">miniprogram/</code> directory sits at <strong>1.295 MB</strong> (under WeChat’s 2 MB main package cap, so no subpackages were needed), every API response and local storage key (<code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code>, <code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code>) stayed unchanged, and all 44 unit tests across 14 files continued to pass.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.png" width="1200" height="680" loading="lazy" alt="Four screenshots of MUMGuide Mini Program v2: Home, Course Plan, and WAM/GPA in Skyline light mode, plus the lower Home view on a real Android phone showing the floating frosted-glass tab bar" />
+    </picture>
+  </div>
+  <figcaption>Left to right: Home, Course Plan, and WAM/GPA in Skyline light mode; rightmost is a real Android phone capture showing the floating frosted-glass tab bar after PR #26.</figcaption>
+</figure>
+
+<h2 id="1-visual-hierarchy-before-adding-animations">1. Visual hierarchy before adding animations</h2>
+
+<p>Most of the redesign came from cutting noise rather than adding decoration.</p>
+
+<ul>
+  <li><strong>Five soft pastel tones, reserved for summary cards.</strong> Lime marks key dates and completion, sky marks course planning and degrees, peach marks WAM and cost totals, pink marks guides and articles, and butter marks tuition tools and course headers. Long reading surfaces (official policy details, unit overviews, and the parent handbook) stay plain white in light mode and dark slate in dark mode so body text remains easy to read.</li>
+  <li><strong>One shell and 13 lightweight components.</strong> Instead of copying navigation bars, empty states, and modals across 24 pages, I built a single <code class="language-plaintext highlighter-rouge">page-shell</code> (custom status-bar and capsule-aligned header, <code class="language-plaintext highlighter-rouge">&lt;scroll-view type="list"&gt;</code>, and an overlay slot for sheets and fixed action bars) plus 12 focused components (<code class="language-plaintext highlighter-rouge">hero-card</code>, <code class="language-plaintext highlighter-rouge">stat-card</code>, <code class="language-plaintext highlighter-rouge">list-row</code>, <code class="language-plaintext highlighter-rouge">chip-row</code>, <code class="language-plaintext highlighter-rouge">segment</code>, <code class="language-plaintext highlighter-rouge">rolling-number</code>, <code class="language-plaintext highlighter-rouge">progress-ring</code>, <code class="language-plaintext highlighter-rouge">bar-chart</code>, <code class="language-plaintext highlighter-rouge">check-item</code>, <code class="language-plaintext highlighter-rouge">empty-state</code>, <code class="language-plaintext highlighter-rouge">error-state</code>, and <code class="language-plaintext highlighter-rouge">bottom-sheet</code>).</li>
+  <li><strong>Keep old user data untouched.</strong> Existing students already have plans saved under <code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code> and grades under <code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code>. I added two separate optional keys (<code class="language-plaintext highlighter-rouge">mamo_plan_degree_v1</code> for the chosen degree and <code class="language-plaintext highlighter-rouge">mamo_plan_credits_v1</code> for server-verified credit totals) so the Home page only draws a degree progress ring when a real degree target and verified credit count exist. Before a check completes, it shows the unit count instead of guessing <code class="language-plaintext highlighter-rouge">units * 6</code>.</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-en.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-en.png" width="1200" height="680" loading="lazy" alt="Layered architecture of the 24-page Mini Program (app tokens, 13 custom components, 24 pages, unchanged local storage) alongside four Skyline rendering fixes" />
+    </picture>
+  </div>
+  <figcaption>Left: the four layers holding all 24 pages in 1.295 MB. Right: the four Skyline rendering fixes found during visual testing.</figcaption>
+</figure>
+
+<h2 id="2-five-skyline-layout-bugs-caught-in-devtools">2. Five Skyline layout bugs caught in DevTools</h2>
+
+<p>Switching pages to <code class="language-plaintext highlighter-rouge">"renderer": "skyline"</code> with <code class="language-plaintext highlighter-rouge">"defaultDisplayBlock": true</code> and <code class="language-plaintext highlighter-rouge">"defaultContentBox": true</code> surfaced differences that never show up in WebView.</p>
+
+<h3 id="1-shadow-roots-ignore-global-tag-selectors">1. Shadow roots ignore global tag selectors</h3>
+<p>In <code class="language-plaintext highlighter-rouge">app.wxss</code>, writing <code class="language-plaintext highlighter-rouge">view, text { box-sizing: border-box; }</code> works on WebView pages, yet under <code class="language-plaintext highlighter-rouge">glass-easel</code> those tag rules do not apply cleanly inside custom component shadow roots. Every full-width card with horizontal padding overflowed the right edge of the viewport on the first Skyline run. Putting explicit <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> on each padded class fixed it everywhere.</p>
+
+<h3 id="2-rounded-partial-borders-draw-straight-chords-in-skyline">2. Rounded partial borders draw straight chords in Skyline</h3>
+<p>My first <code class="language-plaintext highlighter-rouge">progress-ring</code> used the classic CSS trick of a circular element with two transparent borders and two colored borders rotated by percentage. WebView renders smooth arcs; Skyline mitered the color boundary into a diagonal straight line cutting across the ring. Rewriting the ring with two solid rotating half-wedges clipped inside circular halves, topped by a solid inner mask circle matching the card background, rendered crisp arcs in both Skyline and WebView.</p>
+
+<h3 id="3-flex-children-collapse-and-unbounded-scroll-view-flattens-sheets">3. Flex children collapse and unbounded <code class="language-plaintext highlighter-rouge">scroll-view</code> flattens sheets</h3>
+<p>Two more component bugs showed up as soon as real data loaded:</p>
+
+<ul>
+  <li>Placing <code class="language-plaintext highlighter-rouge">&lt;bar-chart&gt;</code> directly inside a flex container collapsed it to zero width in Skyline until its stylesheet declared <code class="language-plaintext highlighter-rouge">:host { display: block; width: 100%; }</code>.</li>
+  <li>Inside <code class="language-plaintext highlighter-rouge">bottom-sheet</code>, wrapping short options in a <code class="language-plaintext highlighter-rouge">&lt;scroll-view&gt;</code> with <code class="language-plaintext highlighter-rouge">max-height</code> caused Skyline to collapse the scroll region to zero, leaving only the sheet title bar at the bottom of the screen. Defaulting to a normal <code class="language-plaintext highlighter-rouge">&lt;view&gt;</code> and switching to an explicit <code class="language-plaintext highlighter-rouge">height: 56vh</code> <code class="language-plaintext highlighter-rouge">&lt;scroll-view&gt;</code> only when <code class="language-plaintext highlighter-rouge">scrollable</code> is true fixed both short sheets and searchable degree pickers.</li>
+</ul>
+
+<h3 id="4-custom-tab-bar-does-not-inherit-page-css-variables-in-webview">4. <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> does not inherit <code class="language-plaintext highlighter-rouge">page</code> CSS variables in WebView</h3>
+<p>When I flipped DevTools back to WebView mode to verify the fallback path, the floating glass tab bar turned completely transparent. In WebView, <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> lives outside the <code class="language-plaintext highlighter-rouge">page</code> element, so CSS custom properties declared on <code class="language-plaintext highlighter-rouge">page</code> never reach it. Defining self-contained light and dark variables directly on <code class="language-plaintext highlighter-rouge">.ctb-shell</code> made the bar match in both engines.</p>
+
+<h3 id="5-card-height-jump-and-double-tap-duplicate-routes">5. Card height jump and double-tap duplicate routes</h3>
+<p>On Home, the top key-date card shifted vertically between loading, offline, and loaded states. Setting a matching <code class="language-plaintext highlighter-rouge">min-height</code> held the card at <code class="language-plaintext highlighter-rouge">255.2px</code> across loaded and offline states. Separately, tapping an <code class="language-plaintext highlighter-rouge">open-container</code> card twice quickly pushed two copies of the same page onto the stack, so I added a short route lock in <code class="language-plaintext highlighter-rouge">utils/nav.ts</code> and a home fallback in <code class="language-plaintext highlighter-rouge">safeNavigateBack</code> when a page is opened directly from a shared link.</p>
+
+<h2 id="3-the-sixth-bug-only-happened-on-a-real-android-phone">3. The sixth bug only happened on a real Android phone</h2>
+
+<p>Everything looked clean across all 24 pages in the simulator, so I merged the redesign and scanned the preview code on an Android phone (OnePlus, WeChat <code class="language-plaintext highlighter-rouge">8.0.76</code>, base library <code class="language-plaintext highlighter-rouge">3.18.3</code>, dark mode).</p>
+
+<p>The dark palette and cards rendered cleanly, yet the bottom tab bar was completely gone. Scrolling up and down showed nothing at the bottom.</p>
+
+<p>My first guess was Skyline positioning: the official Skyline docs require <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> to use <code class="language-plaintext highlighter-rouge">position: absolute</code> with <code class="language-plaintext highlighter-rouge">pointer-events: auto</code> instead of <code class="language-plaintext highlighter-rouge">position: fixed</code>, and <code class="language-plaintext highlighter-rouge">this.getTabBar()</code> uses an async callback under Skyline. I shipped that fix in PR #24, scanned again, and the tab bar was still missing.</p>
+
+<p>Opening Remote Debugging (<code class="language-plaintext highlighter-rouge">真机调试</code>) and expanding <code class="language-plaintext highlighter-rouge">&lt;custom-tab-bar/index&gt;</code> in the WXML tree gave the answer in two seconds:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;custom-tab-bar</span><span class="err">/</span><span class="na">index</span><span class="nt">&gt;</span>
+  #shadow-root
+    <span class="nt">&lt;slot&gt;&lt;/slot&gt;</span>
+<span class="nt">&lt;/custom-tab-bar</span><span class="err">/index</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p>There was no <code class="language-plaintext highlighter-rouge">.ctb-shell</code>, no <code class="language-plaintext highlighter-rouge">.ctb-dock</code>, and no icons inside the shadow root at all. Under <code class="language-plaintext highlighter-rouge">glass-easel</code>, an unregistered or missing component falls back to a bare <code class="language-plaintext highlighter-rouge">&lt;slot&gt;&lt;/slot&gt;</code>.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-en.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-en.png" width="1200" height="680" loading="lazy" alt="Side-by-side comparison of why custom-tab-bar rendered in the simulator yet became an empty slot on Android, and the three configuration fixes that restored it" />
+    </picture>
+  </div>
+  <figcaption>Left: why the simulator hid the bug until upload/remote debug. Right: the packaging and framework fix in PR #25.</figcaption>
+</figure>
+
+<p>Two configuration issues had stacked together:</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">ignoreUploadUnusedFiles: true</code> in <code class="language-plaintext highlighter-rouge">project.config.json</code>.</strong> Because <code class="language-plaintext highlighter-rouge">custom-tab-bar/index</code> is mounted implicitly by WeChat rather than listed in any page’s <code class="language-plaintext highlighter-rouge">usingComponents</code>, the uploader’s static dependency pass treated it as unused and stripped it out of the preview bundle. The local simulator reads files directly from disk and never runs that filter, so the bug was invisible until the code left my laptop.</li>
+  <li><strong>Missing app-level <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code> in <code class="language-plaintext highlighter-rouge">app.json</code>.</strong> I had added <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code> to all 24 page configs, but left it out of <code class="language-plaintext highlighter-rouge">app.json</code>, leaving the globally mounted <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> outside the <code class="language-plaintext highlighter-rouge">glass-easel</code> declaration.</li>
+</ol>
+
+<p>Setting <code class="language-plaintext highlighter-rouge">"ignoreUploadUnusedFiles": false</code> and <code class="language-plaintext highlighter-rouge">"ignoreDevUnusedFiles": false</code> in <code class="language-plaintext highlighter-rouge">project.config.json</code>, adding <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code> at the top level of <code class="language-plaintext highlighter-rouge">app.json</code>, and keeping renderer-aware positioning (<code class="language-plaintext highlighter-rouge">absolute</code> on Skyline, <code class="language-plaintext highlighter-rouge">fixed</code> on WebView) fixed it on the next scan. The floating frosted-glass tab bar appeared immediately on the OnePlus in dark mode.</p>
+
+<h2 id="4-what-i-still-check-manually">4. What I still check manually</h2>
+
+<p>DevTools automation covered all 24 pages in Skyline light mode and verified local storage compatibility, but two checks still need manual passes before every release: toggling dark mode on real hardware (DevTools CLI cannot flip the simulator’s dark toggle) and testing small-screen wrapping on real iOS and Android devices. In fact, looking at the real Android screenshot immediately showed that a leftover “try searching” chip block at the very bottom of Home felt disconnected from the top search bar, so I removed it in PR #26 since the search page already shows those same terms right at the top.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="WeChat Mini Program" /><category term="Skyline" /><category term="TypeScript" /><category term="CSS" /><category term="UI" /><summary type="html"><![CDATA[I moved all 24 pages of the MUMGuide WeChat Mini Program to Skyline without adding a UI library, keeping the whole bundle at 1.295 MB. Along the way I hit six concrete bugs: shadow-root box overflow, diagonal border chords on progress rings, zero-width flex components, WebView tab-bar CSS variable loss, card height jitter, and a real-device Android bug where tree-shaking turned custom-tab-bar into an empty slot.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages.png" /><media:content medium="image" url="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">退课截止日差了一天，修的时候又发现三个问题</title><link href="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one-zh/" rel="alternate" type="text/html" title="退课截止日差了一天，修的时候又发现三个问题" /><published>2026-12-24T01:55:00+08:00</published><updated>2026-12-24T01:55:00+08:00</updated><id>https://sxwen.com/2026/12/24/withdrawal-date-off-by-one-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one-zh/"><![CDATA[<p>Monash Hub 的重要日期里有一项是退课截止日。过了这天再退课，记录会从 Withdrawn 变成 Withdrawn Fail，算 WAM 时按 0 分计，学分还留在分母里。</p>
+
+<p>核对 2027 年校历时，我发现网站上 27S2 的截止日是 10 月 5 日，马来西亚校区校历写的是 10 月 4 日。有人照着网站卡在最后一天退课，就会多一个 Withdrawn Fail。</p>
+
+<p>修它的时候又牵出另外三个问题。改动分别在 <code class="language-plaintext highlighter-rouge">monash-hub</code> 的 #363、#365 和 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 的 #165、#166、#167。</p>
+
+<h2 id="1-27s1-的日期是对的所以没看出来">1. 27S1 的日期是对的，所以没看出来</h2>
+
+<p>退课日期取自 Monash 官网的 census dates 页，每个教学期一行，每行六列。10 月写的 <code class="language-plaintext highlighter-rouge">parse_census()</code> 只收到单元格，没收到表头。我在注释里把第五列记成了「Withdrawn Fail 之前的最后一天」，但表头写的是 <code class="language-plaintext highlighter-rouge">Withdrawn Fail starts</code>，是开始记 Withdrawn Fail 的第一天。</p>
+
+<p>那减一天不就好了？我把 2027 年三个教学期和马来西亚校历放在一起对了一下：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>教学期</th>
+      <th>官网第五列</th>
+      <th>减一天</th>
+      <th>马来西亚校历</th>
+      <th>Hub 原来显示</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>27S1</td>
+      <td>5 月 11 日</td>
+      <td>5 月 10 日</td>
+      <td><strong>5 月 11 日</strong></td>
+      <td>5 月 11 日</td>
+    </tr>
+    <tr>
+      <td>27S2</td>
+      <td>10 月 5 日</td>
+      <td>10 月 4 日</td>
+      <td><strong>10 月 4 日</strong></td>
+      <td>10 月 5 日</td>
+    </tr>
+    <tr>
+      <td>27 年十月入学</td>
+      <td>12 月 21 日</td>
+      <td>12 月 20 日</td>
+      <td><strong>12 月 20 日</strong></td>
+      <td>12 月 21 日</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>只减一天的话，后两行修好了，27S1 反而会错。澳洲校区 27S1 的最后一天是 5 月 10 日，马来西亚比它晚一天，正好和我读错列得到的日期一样。拿 27S1 去核对，这个 bug 是看不出来的。</p>
+
+<p>所以 #363 改了两处：</p>
+
+<ul>
+  <li>解析时把表头一起传进来，第五列确实叫 <code class="language-plaintext highlighter-rouge">Withdrawn Fail starts</code> 才减一天</li>
+  <li>马来西亚校历自己写了截止日的，以校历为准，官网那张表只用来补校历还没公布的年份</li>
+</ul>
+
+<p>澳洲校区的 27S1 也跟着从 5 月 11 日改成了 5 月 10 日，和澳洲校历一致。</p>
+
+<h2 id="2-迎新周用了澳洲的日期">2. 迎新周用了澳洲的日期</h2>
+
+<p>退课日会取错校区，别的日期也可能会。我把 2027 年马来西亚校历里的其他日期和解析结果逐项比了一遍，又找到一处：27S1 迎新周显示的是 2 月 18 日到 26 日，校历写的是 2 月 22 日到 26 日。</p>
+
+<p>2 月 18 日来自官网的学期日期汇总页，那是按澳洲校区写的。马来西亚校历里的日期其实也解析出来了，只是后面有一步去重：同一个月、同一学期的迎新周只留一条，按开始日期排序后留最早的，于是澳洲那条留了下来。</p>
+
+<p>现在马来西亚的迎新周只读校区自己的校历。2028 年的校历还没出，网站上就先不显示 2028 年的迎新周。汇总页上有一个 2 月 17 日，但我没法确认马来西亚是不是同一天。</p>
+
+<h2 id="3-27s2什么时候-中间没有单词边界">3. <code class="language-plaintext highlighter-rouge">27S2什么时候</code> 中间没有单词边界</h2>
+
+<p>网站修好后，机器人也要能回答「27S2 什么时候退课截止」。#165 让它先从问题里认出年份和学期，再去查对应的日期。第一版的正则用 <code class="language-plaintext highlighter-rouge">s2\b</code> 收尾，测试全过。</p>
+
+<p>测试过了，是因为我在测试里写的问题带了空格。微信里很少有人这样打字：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">re</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s">"s2\b"</span><span class="p">,</span> <span class="s">"27S2 什么时候退课"</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">)</span>
+<span class="o">&lt;</span><span class="n">re</span><span class="p">.</span><span class="n">Match</span> <span class="nb">object</span><span class="p">;</span> <span class="n">span</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">match</span><span class="o">=</span><span class="s">'S2'</span><span class="o">&gt;</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">re</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s">"s2\b"</span><span class="p">,</span> <span class="s">"27S2什么时候退课"</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">)</span> <span class="ow">is</span> <span class="bp">None</span>
+<span class="bp">True</span>
+</code></pre></div></div>
+
+<p>Python 处理 <code class="language-plaintext highlighter-rouge">str</code> 时，<code class="language-plaintext highlighter-rouge">\w</code> 包括中文字。<code class="language-plaintext highlighter-rouge">2</code> 和「什」都算单词字符，中间就没有 <code class="language-plaintext highlighter-rouge">\b</code>。JavaScript 的 <code class="language-plaintext highlighter-rouge">\w</code> 只认 ASCII，同一条正则放到前端是能匹配的，所以在浏览器控制台里试也发现不了。</p>
+
+<p>我改成了 <code class="language-plaintext highlighter-rouge">s2(?![0-9a-z])</code>，意思是后面不能紧跟字母或数字。加上 <code class="language-plaintext highlighter-rouge">re.ASCII</code> 也可以。</p>
+
+<p>改完我在两个仓库里搜了一遍 <code class="language-plaintext highlighter-rouge">\b</code>，结果在 Monash Hub 的 <code class="language-plaintext highlighter-rouge">keywords.py</code> 里看到自己 9 月 27 日写的一段注释，讲的就是<code class="language-plaintext highlighter-rouge">FIT2102有考试吗</code>因为 <code class="language-plaintext highlighter-rouge">\b</code> 认不出课号。当时只改了课号那一条。这次又找到几处：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>问法</th>
+      <th>原来的结果</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clayton怎么租房</code></td>
+      <td>Hub 搜索认不出校区，两个校区的页面混在一起。中间加个空格就正常</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">emgs怎么查进度</code>、<code class="language-plaintext highlighter-rouge">oshc怎么买</code></td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nottingham大学怎么申请</code></td>
+      <td>机器人没认出问的是别的大学，没有拦下来</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">最多可以选level 3吗</code></td>
+      <td>问答匹配时丢掉了 <code class="language-plaintext highlighter-rouge">level 3</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>这几处在 #167 和 #365 里一起改了，测试里加上了不打空格的问法。</p>
+
+<h2 id="4-只导入两条问答索引里-95-的向量被换掉">4. 只导入两条问答，索引里 95% 的向量被换掉</h2>
+
+<p>最后一步是把改过的两条问答导入线上。我照着自己写的运维手册跑了这条命令：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span> wxbot <span class="nv">WXBOT_HOME</span><span class="o">=</span>/opt/wechat-bot venv/bin/python <span class="nt">-m</span> wxbot <span class="se">\</span>
+  import-qa qa/mamo-topics.json <span class="nt">--replace</span>
+</code></pre></div></div>
+
+<p>终端很快显示换了 2 条答案，然后一直不结束。7 分钟后去看，进程占着将近 4 个核。机器人的日志里有这么一行：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>search: only 6396 of 12796 passages have BAAI/bge-m3 vectors,
+the rest were made with BAAI/bge-small-zh-v1.5
+</code></pre></div></div>
+
+<p>线上用的向量模型是 <code class="language-plaintext highlighter-rouge">bge-m3</code>，写在 <code class="language-plaintext highlighter-rouge">.env</code> 里，而 <code class="language-plaintext highlighter-rouge">.env</code> 只有 root 能读。用 <code class="language-plaintext highlighter-rouge">sudo -u wxbot</code> 跑命令读不到它，就用了默认的 <code class="language-plaintext highlighter-rouge">bge-small</code>。<code class="language-plaintext highlighter-rouge">import-qa</code> 导完会顺手补向量，条件是「没有向量，或者不是当前模型算的」。对这个进程来说，全库 12,796 段都不是当前模型算的，于是它从头开始重算。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/withdrawal-date-off-by-one/index-overwrite-zh.webp" type="image/webp" />
+      <img src="/assets/posts/withdrawal-date-off-by-one/index-overwrite-zh.png" width="1200" height="680" loading="lazy" alt="线上索引 12,796 段向量在四个时间点的模型构成：导入前全部是 bge-m3；机器人重启时剩 6,396 段；停止导入时剩 700 段，12,096 段变成 bge-small；从备份写回后 12,794 段恢复，另外 2 段是刚改过的问答，单独重算" />
+    </picture>
+  </div>
+  <figcaption>线上索引里两种模型的向量各有多少。蓝色是线上在用的 <code>bge-m3</code>，红色是被误写进去的 <code>bge-small</code>。</figcaption>
+</figure>
+
+<p>同样的原因 12 月 6 日就出过一次事，写在<a href="/2026/12/06/bot-speculative-retrieval-reranker-zh/">换 <code class="language-plaintext highlighter-rouge">bge-m3</code> 那篇</a>里。那次是评测命令没加载 <code class="language-plaintext highlighter-rouge">.env</code>，读错了模型，分数掉了几个点。我加了上面这条警告，又在手册里提醒跑 <code class="language-plaintext highlighter-rouge">ask</code>、<code class="language-plaintext highlighter-rouge">coverage</code> 和 <code class="language-plaintext highlighter-rouge">eval</code> 前要加载 <code class="language-plaintext highlighter-rouge">.env</code>。但手册里没提 <code class="language-plaintext highlighter-rouge">import-qa</code>，警告也只在读索引时打印，拦不住写。</p>
+
+<p>这条警告能出现还有点运气。它要超过一半的向量对不上才会打印，6,396 离一半只差 2 段。当时刚好有另一次部署重启了机器人，再早一点重启，日志里就什么都没有。</p>
+
+<p>恢复比较省事。导入前我备份过数据库，<code class="language-plaintext highlighter-rouge">chunk</code> 表每一行都有 <code class="language-plaintext highlighter-rouge">id</code> 和正文的 <code class="language-plaintext highlighter-rouge">sha1</code>，两个都对得上就把备份里的向量写回去，12,094 段用了 2.8 秒，写完逐条比对和备份一致。剩下 2 段是刚改过的问答，用 <code class="language-plaintext highlighter-rouge">bge-m3</code> 单独重算。全部重算一遍要 40 分钟左右。</p>
+
+<p>从开始导入到恢复大约 8 分钟，这段时间里没有 <code class="language-plaintext highlighter-rouge">bge-m3</code> 向量的段落只能靠关键词找到。已教问答和日期查询不走向量，没受影响。重启之后日志里没有第二条警告，说明到恢复为止没有人触发过检索。重启之前那 4 分钟有没有，日志里看不出来。</p>
+
+<p>#166 做了两件事：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">import-qa</code> 先看索引是用哪个模型建的，和当前配置不一样就不动向量，只打印提示</li>
+  <li>新增 <code class="language-plaintext highlighter-rouge">deploy/cli.sh</code>，用 <code class="language-plaintext highlighter-rouge">systemd-run</code> 以 <code class="language-plaintext highlighter-rouge">wxbot</code> 身份跑命令，由 systemd 读 <code class="language-plaintext highlighter-rouge">.env</code>。手册里的命令都换成了它</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">index</code> 命令没有加这个检查，因为换模型的时候就是靠它重算全库。不加载 <code class="language-plaintext highlighter-rouge">.env</code> 直接跑，它还是会用默认模型从头算一遍。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="Regex" /><category term="RAG" /><category term="Parsing" /><category term="WeChat Bot" /><summary type="html"><![CDATA[Monash Hub 把 27S2 的退课截止日显示晚了一天，因为解析时没读表头。修的过程中又发现迎新周取错校区、Python 的 \b 在中文旁边不算边界，还有一条导入命令把线上索引里 95% 的向量换成了另一个模型的]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/withdrawal-date-off-by-one-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/withdrawal-date-off-by-one-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</title><link href="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/" rel="alternate" type="text/html" title="An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It" /><published>2026-12-24T01:55:00+08:00</published><updated>2026-12-24T01:55:00+08:00</updated><id>https://sxwen.com/2026/12/24/withdrawal-date-off-by-one</id><content type="html" xml:base="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/"><![CDATA[<p>One of the key dates on Monash Hub is the last day to withdraw from a unit with a plain Withdrawn on your record. After that day it becomes a Withdrawn Fail, which counts as zero in your WAM while the credit points stay in the divisor.</p>
+
+<p>Checking the site against the 2027 calendar, I found that it gave 5 October for Semester 2. The Malaysia campus calendar says 4 October. Anyone who trusted the site and withdrew on the last day would have ended up with a Withdrawn Fail.</p>
+
+<p>Fixing that led me to three more bugs. The changes are in <code class="language-plaintext highlighter-rouge">monash-hub</code> #363 and #365, and <code class="language-plaintext highlighter-rouge">wechat-bot</code> #165, #166 and #167.</p>
+
+<h2 id="1-semester-1-was-right-so-the-bug-didnt-show">1. Semester 1 was right, so the bug didn’t show</h2>
+
+<p>The date comes from Monash’s census dates page, which has one row per teaching period and six columns. The <code class="language-plaintext highlighter-rouge">parse_census()</code> I wrote in October was given the cells and not the header. My comment described column five as the last day before Withdrawn Fail. The header says <code class="language-plaintext highlighter-rouge">Withdrawn Fail starts</code>, which is the first day of it.</p>
+
+<p>So subtract a day? Here are the three 2027 teaching periods next to the Malaysia calendar:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Teaching period</th>
+      <th>Column five</th>
+      <th>Minus one day</th>
+      <th>Malaysia calendar</th>
+      <th>What the Hub showed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Semester 1</td>
+      <td>11 May</td>
+      <td>10 May</td>
+      <td><strong>11 May</strong></td>
+      <td>11 May</td>
+    </tr>
+    <tr>
+      <td>Semester 2</td>
+      <td>5 Oct</td>
+      <td>4 Oct</td>
+      <td><strong>4 Oct</strong></td>
+      <td>5 Oct</td>
+    </tr>
+    <tr>
+      <td>October intake</td>
+      <td>21 Dec</td>
+      <td>20 Dec</td>
+      <td><strong>20 Dec</strong></td>
+      <td>21 Dec</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Subtracting a day fixes the last two rows and breaks the first. In Semester 1 the deadline at the Australian campuses is 10 May. Malaysia’s is a day later, which happens to be the date I got by misreading the column. Checking against Semester 1 would never have caught this.</p>
+
+<p>#363 changed two things:</p>
+
+<ul>
+  <li>The parser now gets the header too, and only subtracts a day when column five really is <code class="language-plaintext highlighter-rouge">Withdrawn Fail starts</code>.</li>
+  <li>If the Malaysia calendar prints its own deadline, that one is used. The census page only fills in years the calendar doesn’t cover yet.</li>
+</ul>
+
+<p>The Australian Semester 1 date also moved from 11 May to 10 May, which matches the Australian calendar.</p>
+
+<h2 id="2-orientation-week-came-from-australia">2. Orientation week came from Australia</h2>
+
+<p>If one date could come from the wrong campus, others could too. I compared the rest of the 2027 Malaysia calendar with what the parser produced and found one more. The Hub had Semester 1 orientation on 18 to 26 February, and the calendar has 22 to 26 February.</p>
+
+<p>18 February comes from Monash’s semester dates summary, which is written for the Australian campuses. The parser had read the Malaysia dates as well. A later step then removed duplicates by keeping one orientation per semester and month, sorted by start date, and the Australian one started first.</p>
+
+<p>Malaysia’s orientation is now read from the campus calendar and nowhere else. The 2028 calendar isn’t out, so the site shows no 2028 orientation for Malaysia. The summary page does give 17 February, but I can’t tell whether that holds for Malaysia.</p>
+
+<h2 id="3-no-word-boundary-in-27s2什么时候">3. No word boundary in <code class="language-plaintext highlighter-rouge">27S2什么时候</code></h2>
+
+<p>With the site fixed, the WeChat bot had to answer the same question: “27S2 什么时候退课截止” (when is the 27S2 withdrawal deadline). #165 made it pick the year and semester out of the question first. My first regex ended in <code class="language-plaintext highlighter-rouge">s2\b</code>, and every test passed.</p>
+
+<p>They passed because I had typed a space after <code class="language-plaintext highlighter-rouge">27S2</code> in the test. Hardly anyone does that in WeChat:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">re</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s">"s2\b"</span><span class="p">,</span> <span class="s">"27S2 什么时候退课"</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">)</span>
+<span class="o">&lt;</span><span class="n">re</span><span class="p">.</span><span class="n">Match</span> <span class="nb">object</span><span class="p">;</span> <span class="n">span</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">match</span><span class="o">=</span><span class="s">'S2'</span><span class="o">&gt;</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">re</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s">"s2\b"</span><span class="p">,</span> <span class="s">"27S2什么时候退课"</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">)</span> <span class="ow">is</span> <span class="bp">None</span>
+<span class="bp">True</span>
+</code></pre></div></div>
+
+<p>For a Python <code class="language-plaintext highlighter-rouge">str</code>, <code class="language-plaintext highlighter-rouge">\w</code> includes Chinese characters. Both <code class="language-plaintext highlighter-rouge">2</code> and <code class="language-plaintext highlighter-rouge">什</code> are word characters, so there is no <code class="language-plaintext highlighter-rouge">\b</code> between them. In JavaScript <code class="language-plaintext highlighter-rouge">\w</code> is ASCII only and the same regex matches, so trying it in the browser console doesn’t show the problem.</p>
+
+<p>I changed it to <code class="language-plaintext highlighter-rouge">s2(?![0-9a-z])</code>, which only says that no Latin letter or digit may follow. <code class="language-plaintext highlighter-rouge">re.ASCII</code> would also work.</p>
+
+<p>Then I searched both repos for <code class="language-plaintext highlighter-rouge">\b</code>. In Monash Hub’s <code class="language-plaintext highlighter-rouge">keywords.py</code> I found my own comment from 27 September, explaining that <code class="language-plaintext highlighter-rouge">FIT2102有考试吗</code> (does FIT2102 have an exam) found no unit code for exactly this reason. I had fixed the unit codes and nothing else. There were more:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>What happened</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clayton怎么租房</code> (renting near Clayton)</td>
+      <td>Hub search missed the campus and mixed pages from both. With a space it worked</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">emgs怎么查进度</code>, <code class="language-plaintext highlighter-rouge">oshc怎么买</code> (EMGS status, buying OSHC)</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nottingham大学怎么申请</code> (applying to Nottingham)</td>
+      <td>The bot didn’t notice it was about another university and let it through</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">最多可以选level 3吗</code> (is there a cap on level 3)</td>
+      <td>Q&amp;A matching lost the <code class="language-plaintext highlighter-rouge">level 3</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>#167 and #365 fix these, with test questions typed without the space.</p>
+
+<h2 id="4-importing-two-answers-replaced-95-of-the-index">4. Importing two answers replaced 95% of the index</h2>
+
+<p>The last step was to import two edited answers into the live bot. I ran the command from my own runbook:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span> wxbot <span class="nv">WXBOT_HOME</span><span class="o">=</span>/opt/wechat-bot venv/bin/python <span class="nt">-m</span> wxbot <span class="se">\</span>
+  import-qa qa/mamo-topics.json <span class="nt">--replace</span>
+</code></pre></div></div>
+
+<p>It said right away that 2 answers had been replaced, and then it didn’t exit. Seven minutes later it was still using almost four cores, and the bot’s log had this line:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>search: only 6396 of 12796 passages have BAAI/bge-m3 vectors,
+the rest were made with BAAI/bge-small-zh-v1.5
+</code></pre></div></div>
+
+<p>The live bot uses <code class="language-plaintext highlighter-rouge">bge-m3</code>. That setting is in <code class="language-plaintext highlighter-rouge">.env</code>, which only root can read, so a command run with <code class="language-plaintext highlighter-rouge">sudo -u wxbot</code> falls back to the default <code class="language-plaintext highlighter-rouge">bge-small</code>. After importing, <code class="language-plaintext highlighter-rouge">import-qa</code> fills in vectors for any passage that has none or has one from a different model. As far as this process could tell, that was all 12,796 of them, so it started again from the top.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/withdrawal-date-off-by-one/index-overwrite-en.webp" type="image/webp" />
+      <img src="/assets/posts/withdrawal-date-off-by-one/index-overwrite-en.png" width="1200" height="680" loading="lazy" alt="Which model made the 12,796 vectors in the live index at four points: all bge-m3 before the import, 6,396 left when the bot restarted, 700 left and 12,096 from bge-small when the import was stopped, and 12,794 back after restoring from the backup, with the 2 edited answers embedded again separately" />
+    </picture>
+  </div>
+  <figcaption>Vectors in the live index by model. Blue is <code>bge-m3</code>, which the bot uses. Red is <code>bge-small</code>, written by mistake.</figcaption>
+</figure>
+
+<p>The same cause had already bitten me on 6 December, in <a href="/2026/12/06/bot-speculative-retrieval-reranker/">the post about moving to <code class="language-plaintext highlighter-rouge">bge-m3</code></a>. That time an eval ran without <code class="language-plaintext highlighter-rouge">.env</code>, read the index with the wrong model and scored a few points lower. I added the warning above and a note in the runbook to load <code class="language-plaintext highlighter-rouge">.env</code> before <code class="language-plaintext highlighter-rouge">ask</code>, <code class="language-plaintext highlighter-rouge">coverage</code> and <code class="language-plaintext highlighter-rouge">eval</code>. The note didn’t mention <code class="language-plaintext highlighter-rouge">import-qa</code>, and a warning printed on reading does nothing to stop a write.</p>
+
+<p>I was also lucky to see the warning. It only prints when more than half the vectors don’t match, and 6,396 is 2 short of half. Another deploy happened to restart the bot at that moment. A little earlier and the log would have been empty.</p>
+
+<p>Restoring was easy. I had backed up the database just before the import, and every row in the <code class="language-plaintext highlighter-rouge">chunk</code> table has an <code class="language-plaintext highlighter-rouge">id</code> and a <code class="language-plaintext highlighter-rouge">sha1</code> of its text. Where both matched, I copied the vector back from the backup. That was 12,094 rows in 2.8 seconds, and afterwards they all matched the backup. The other 2 were the edited answers, which I embedded again with <code class="language-plaintext highlighter-rouge">bge-m3</code>. Embedding everything again takes about 40 minutes.</p>
+
+<p>It took about 8 minutes from the start of the import to the restore. During that time, passages without a <code class="language-plaintext highlighter-rouge">bge-m3</code> vector could only be found by keywords. Taught answers and date questions don’t use vectors, so they weren’t affected. The log has no second warning after the restart, which means nobody triggered a search between then and the restore. I can’t tell from the log about the 4 minutes before it.</p>
+
+<p>#166 does two things:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">import-qa</code> checks which model built the index. If the current setting is different, it leaves the vectors alone and prints a message.</li>
+  <li>A new <code class="language-plaintext highlighter-rouge">deploy/cli.sh</code> runs commands as <code class="language-plaintext highlighter-rouge">wxbot</code> through <code class="language-plaintext highlighter-rouge">systemd-run</code>, so systemd reads <code class="language-plaintext highlighter-rouge">.env</code>. The runbook now uses it everywhere.</li>
+</ul>
+
+<p>The <code class="language-plaintext highlighter-rouge">index</code> command doesn’t have this check, because it’s how I re-embed everything when I change models. Run without <code class="language-plaintext highlighter-rouge">.env</code>, it will still redo the whole index with the default one.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Python" /><category term="Regex" /><category term="RAG" /><category term="Parsing" /><category term="WeChat Bot" /><summary type="html"><![CDATA[Monash Hub showed the 2027 Semester 2 withdrawal deadline a day late because the parser never read the table header. Fixing it turned up orientation dates from the wrong campus, a Python \b that isn't a boundary next to Chinese, and an import command that replaced 95% of the live vector index.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/withdrawal-date-off-by-one.png" /><media:content medium="image" url="https://sxwen.com/assets/og/withdrawal-date-off-by-one.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障</title><link href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" rel="alternate" type="text/html" title="双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障" /><published>2026-12-23T22:25:00+08:00</published><updated>2026-12-23T22:25:00+08:00</updated><id>https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去所有公司名、产品与上游厂商名、真实域名、内网 IP、MAC 地址、自定义端口及访问口令，文中地址仅作通用局域网示意。</p>
+</blockquote>
+
+<p>会议室那台交互大屏装着两套系统：内置的 Android 14 主板，以及插在背槽里的 Windows OPS 电脑模块。我想把它接到网页上，方便外出演示时直接远程操控。先去看了厂商配套的云端 MDM 后台，查到远程控制总额度只有 10 小时（已经用掉了 0.79 小时），流量上限 22 GB，而且同一时间只能连一个人。高频演示肯定扛不住。</p>
+
+<p>好在那台大屏和办公室里现有的 Linux 主机接在同一个有线局域网上，ping 延迟约 0.94 ms。打开开发者选项后，Android 端开了 <code class="language-plaintext highlighter-rouge">5555</code> 网络 ADB，Windows OPS 也在同一网段。两间屋子不在一块，拉 HDMI 采集线既麻烦又只能单向看画面，不能回传鼠标点击。直接在这台 Linux 主机上跑一层零月费的局域网网关，算是最省事的做法。</p>
+
+<h2 id="1-网关结构一条-android-裸流配一条-html5-rdp">1. 网关结构：一条 Android 裸流配一条 HTML5 RDP</h2>
+
+<p>整套服务放在一个 Docker Compose 目录里，只有两个容器。<code class="language-plaintext highlighter-rouge">guacd</code> 只挂在内部 Docker 网络，负责把 RDP 或 VNC 转成 Guacamole 指令。另一个 Node.js 网关同时打包了 <code class="language-plaintext highlighter-rouge">adb</code>、<code class="language-plaintext highlighter-rouge">scrcpy-server</code> v3.1、<code class="language-plaintext highlighter-rouge">guacamole-lite</code> 和口令鉴权，把 ADB 密钥持久化挂载在宿主机目录里，容器重启后不用重新去大屏上点允许调试。</p>
+
+<p>前面用 Nginx 终结 HTTPS 并代理两条 WebSocket 路径（Android 二进制 H.264 帧和 Guacamole 文本帧）。浏览器这边，Android 画面优先交给 <code class="language-plaintext highlighter-rouge">WebCodecs VideoDecoder</code> 硬解，老浏览器回退到 <code class="language-plaintext highlighter-rouge">JMuxer</code>；Windows OPS 画面由自托管的 <code class="language-plaintext highlighter-rouge">guacamole-common.min.js</code> 渲染。页面顶部做了三个标签（Android 实时大屏、OPS Windows、双屏并排），同时加了单人控屏锁和 2 小时有效的只读围观二维码。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-zh.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-zh.png" width="1200" height="680" loading="lazy" alt="四列工程拓扑图：浏览器端包含 Android 画布和 Windows OPS 画布，经 Nginx WSS 反向代理接入 Docker Compose 内的 Node.js 网关和 guacd，再通过办公室内网分别连接 Android 14 大屏的 ADB 5555 端口和 Windows OPS 的 RDP 3389 端口。" />
+    </picture>
+  </div>
+  <figcaption>图 1：双系统真机远程演示网关结构。控制锁和只读围观口令在 Node.js 网关校验，guacd 不暴露到公网。</figcaption>
+</figure>
+
+<h2 id="2-联调-scrcpy-踩到的三个底层坑">2. 联调 scrcpy 踩到的三个底层坑</h2>
+
+<p>大屏首次授权 ADB 之后，我本以为拉起 <code class="language-plaintext highlighter-rouge">scrcpy-server</code> 就能看到画面，结果连着踩了三个协议层的坑。</p>
+
+<p>第一个坑是 <code class="language-plaintext highlighter-rouge">adb forward</code> 抢先建连导致的 EOF 竞态。刚连上公网 WebSocket 就反复报 <code class="language-plaintext highlighter-rouge">video socket closed</code>。原因是 <code class="language-plaintext highlighter-rouge">adb forward</code> 加上 <code class="language-plaintext highlighter-rouge">tunnel_forward=true</code> 之后，宿主机转发端口会在 <code class="language-plaintext highlighter-rouge">scrcpy-server</code> 绑定抽象 Socket 之前就先接受 TCP 连接，随即直接返回 EOF。旧逻辑只重试 <code class="language-plaintext highlighter-rouge">net.createConnection()</code>，没等服务端发出的 1 字节 <code class="language-plaintext highlighter-rouge">0x00</code> 占位字节。我改成了 <code class="language-plaintext highlighter-rouge">connectVideoWithDummyByte()</code> 循环重试，直到真正读出那个 <code class="language-plaintext highlighter-rouge">0x00</code> 再立刻去连 <code class="language-plaintext highlighter-rouge">control</code> Socket，同时合并捕获 <code class="language-plaintext highlighter-rouge">adb shell</code> 的 <code class="language-plaintext highlighter-rouge">stdout</code> 和 <code class="language-plaintext highlighter-rouge">stderr</code>。改完以后冷启动首帧约 1.38 s，5.5 s 内收到 104 个包（252 KB，SPS <code class="language-plaintext highlighter-rouge">avc1.42c020</code>），连续在 <code class="language-plaintext highlighter-rouge">1280×720</code> 和 <code class="language-plaintext highlighter-rouge">1920×1080</code> 之间切换三次都很稳。</p>
+
+<p>第二个坑是大约 50% 概率触发的 <code class="language-plaintext highlighter-rouge">scid</code> 符号溢出。有的时候一连上就会报下面这段 Java 异常，重启一次又好了：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.NumberFormatException: For input string: "acf9dedb"
+    at com.genymobile.scrcpy.Server.internalMain(Server.java:218)
+</code></pre></div></div>
+
+<p>罪魁祸首是 <code class="language-plaintext highlighter-rouge">crypto.randomBytes(4).toString('hex')</code> 生成了 32 位无符号十六进制数。最高位 bit 31 为 <code class="language-plaintext highlighter-rouge">1</code> 的时候（大概一半概率），Java 的有符号 <code class="language-plaintext highlighter-rouge">Integer.parseInt(scid, 16)</code> 会直接溢出。把最高位掩掉就行：</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">scid</span> <span class="o">=</span> <span class="p">((</span><span class="nx">crypto</span><span class="p">.</span><span class="nx">randomBytes</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="nx">readUInt32BE</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0x7fffffff</span><span class="p">)</span> <span class="o">||</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">padStart</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="dl">'</span><span class="s1">0</span><span class="dl">'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>第三个坑是中文输入。<code class="language-plaintext highlighter-rouge">scrcpy</code> 的 <code class="language-plaintext highlighter-rouge">INJECT_TEXT</code>（控制消息 <code class="language-plaintext highlighter-rouge">type=1</code>）只认 ASCII，打中文会被静默吞掉。我在网关里加了 <code class="language-plaintext highlighter-rouge">sendClipboardPaste()</code>，走 <code class="language-plaintext highlighter-rouge">scrcpy 3.1</code> 的 <code class="language-plaintext highlighter-rouge">SET_CLIPBOARD</code>（<code class="language-plaintext highlighter-rouge">type=9</code>，<code class="language-plaintext highlighter-rouge">paste=1</code>）直接塞 UTF-8 文本并触发粘贴。Windows 锁屏密码框不接受剪贴板粘贴，所以在 OPS 那边我保留了直发按键码的通道。</p>
+
+<h2 id="3-接通-ops-windows防崩溃双连互踢与任务栏点不到">3. 接通 OPS Windows：防崩溃、双连互踢与任务栏点不到</h2>
+
+<p>Windows 端用 <code class="language-plaintext highlighter-rouge">guacd</code> 1.5.5 搭配 <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code> 接通得挺快，真正花时间的是三个看起来毫无关联的异常。</p>
+
+<p>刚做安全测试时，随便发一个非法 Token 过去，整个 Node.js 网关容器直接崩掉退出。翻源码发现 <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code> 在 Token 解密失败时依然会往下调用 <code class="language-plaintext highlighter-rouge">ClientConnection.prototype.connect()</code>，而里面的 <code class="language-plaintext highlighter-rouge">this.connectionSettings</code> 是 <code class="language-plaintext highlighter-rouge">undefined</code>。我在启动时给原型包了一层守卫：缺少 <code class="language-plaintext highlighter-rouge">connectionSettings.connection</code> 就直接返回，不继续建连。再测非法 Token 会返回干净的 <code class="language-plaintext highlighter-rouge">INVALID_TOKEN</code> 错误帧，进程不再重启。</p>
+
+<p>接着在网页配置表单里点「保存并连接」，频繁出现 <code class="language-plaintext highlighter-rouge">[520] Aborted</code>，看 <code class="language-plaintext highlighter-rouge">guacd</code> 日志是 <code class="language-plaintext highlighter-rouge">Disconnected by other connection</code>。查下来是两件事叠在了一起：提交回调里连续调了 <code class="language-plaintext highlighter-rouge">switchTab('ops')</code> 和 <code class="language-plaintext highlighter-rouge">ensureOpsConnected(true)</code>，同时发起了两条 RDP 连接，在单会话 Windows Pro 上互相踢掉。我加了一个递增的 <code class="language-plaintext highlighter-rouge">opsConnectSeq</code> 序号锁，丢弃过期连接回调。另外，有人把会议室物理大屏切到 OPS 信号源进入桌面时，也会抢走同一控制台会话，把网页 RDP 挤下线。所以现场演示时最稳妥的做法是让物理大屏停留在 Android 画面，网页端开双屏并排。</p>
+
+<p>最后一个问题最隐蔽：OPS Windows 的桌面图标都能正常点开，偏偏底下的任务栏和开始菜单怎么点都没反应。排查发现三个原因叠加在一起：</p>
+
+<ol>
+  <li>全局样式写了 <code class="language-plaintext highlighter-rouge">.sb-viewport canvas { width: 100%; height: 100%; object-fit: contain; }</code>，误伤了 <code class="language-plaintext highlighter-rouge">#sb-ops-display</code> 里 Guacamole 的多层内部 <code class="language-plaintext highlighter-rouge">&lt;canvas&gt;</code> 和光标图层。</li>
+  <li><code class="language-plaintext highlighter-rouge">.sb-ops-display-wrap &gt; div</code> 上的 <code class="language-plaintext highlighter-rouge">transform-origin: center center</code> 和 Guacamole 内部计算的 <code class="language-plaintext highlighter-rouge">0 0</code> 原点冲突。</li>
+  <li><code class="language-plaintext highlighter-rouge">Guacamole.Mouse</code> 还是用老式 <code class="language-plaintext highlighter-rouge">offsetLeft</code> / <code class="language-plaintext highlighter-rouge">offsetTop</code> 递归算坐标，套在 flexbox 居中容器里会产生纵向偏移 <code class="language-plaintext highlighter-rouge">Δy</code>，点细长的底部任务栏就落到了下面。</li>
+</ol>
+
+<p>修复方式是把 <code class="language-plaintext highlighter-rouge">object-fit</code> 样式严格限定在 <code class="language-plaintext highlighter-rouge">#sb-android-vp</code> 里面，在 <code class="language-plaintext highlighter-rouge">#sb-ops-display canvas</code> 上设 <code class="language-plaintext highlighter-rouge">max-width: none</code>，移除冲突的 <code class="language-plaintext highlighter-rouge">transform-origin</code>，再改用 <code class="language-plaintext highlighter-rouge">getBoundingClientRect()</code> 直接映射鼠标、触屏、滚轮和右键坐标：</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">mapOpsPointer</span><span class="p">(</span><span class="nx">ev</span><span class="p">,</span> <span class="nx">dispEl</span><span class="p">,</span> <span class="nx">client</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">rect</span> <span class="o">=</span> <span class="nx">dispEl</span><span class="p">.</span><span class="nx">getBoundingClientRect</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">disp</span> <span class="o">=</span> <span class="nx">client</span><span class="p">.</span><span class="nx">getDisplay</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">dw</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getWidth</span><span class="p">(),</span> <span class="nx">dh</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getHeight</span><span class="p">();</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">dw</span> <span class="o">||</span> <span class="o">!</span><span class="nx">dh</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">width</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">)</span> <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+  <span class="k">return</span> <span class="p">{</span>
+    <span class="na">x</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dw</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientX</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">left</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dw</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">width</span><span class="p">))),</span>
+    <span class="na">y</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dh</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientY</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">top</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dh</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">))),</span>
+  <span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>顺便在后端把 RDP 分辨率按 <code class="language-plaintext highlighter-rouge">w &amp; ~3</code> 和 <code class="language-plaintext highlighter-rouge">h &amp; ~1</code> 对齐并固定 24-bit 色深，在前端底栏补了一个直接发送 <code class="language-plaintext highlighter-rouge">0xffeb</code> 的 Win 开始键。改完之后，任务栏和开始菜单都能精准点开。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-zh.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-zh.png" width="1200" height="680" loading="lazy" alt="左右分栏技术示意图：左侧展示 adb forward 抢先建连返回 EOF、重试读取 0x00 占位字节以及 32 位 scid 最高位符号溢出位图；右侧展示 flex 居中容器内 offsetParent 纵向偏移 Δy 导致任务栏点空，以及改用 getBoundingClientRect 直接映射的坐标公式。" />
+    </picture>
+  </div>
+  <figcaption>图 2：左为 scrcpy 握手竞态与 31 位 scid 掩码；右为 Guacamole 任务栏点击偏移原因与直接映射公式。</figcaption>
+</figure>
+
+<h2 id="4-删掉-91-kb-前端假模拟页与口令收紧">4. 删掉 91 KB 前端假模拟页与口令收紧</h2>
+
+<p>最开始我还保留了一个 91 KB 的纯前端假模拟大屏（假时钟、假应用网格、假白板），打算未登录时给访客点着玩。真机双系统跑通之后，发现那个假页面反而显得很鸡肋，干脆全删了，只留一个约 180 行的页面壳：未登录时直接居中显示口令解锁卡，带 <code class="language-plaintext highlighter-rouge">?spectator=</code> 参数打开时免口令直进只读围观画面。</p>
+
+<p>安全方面，我在重构时顺手把 <code class="language-plaintext highlighter-rouge">server.js</code> 里写死的默认回退口令删掉了，改成未配置环境变量时直接拒绝登录，然后轮换了生产 <code class="language-plaintext highlighter-rouge">.env</code> 里的演示口令。实测旧口令返回 <code class="language-plaintext highlighter-rouge">401</code>，新口令返回 <code class="language-plaintext highlighter-rouge">200</code>。</p>
+
+<h2 id="还没做完的事">还没做完的事</h2>
+
+<ul>
+  <li>还没把 Android 端系统声音转发接过来，目前只传 H.264 视频和反向触控。</li>
+  <li>两名演示人员同时打开控制台时，控屏锁还只能靠手动释放，准备加个更顺手的抢占确认流程。</li>
+  <li>手机热点弱网下的 WebSocket 重连目前是固定间隔，后续想改成带上限的指数退避。</li>
+  <li>会话日志里还没记每次登录与围观链接的进出审计，后面有空补到结构化日志里。</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="Node.js" /><category term="Docker" /><category term="scrcpy" /><category term="Guacamole" /><category term="WebCodecs" /><category term="Nginx" /><summary type="html"><![CDATA[给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs</title><link href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/" rel="alternate" type="text/html" title="Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs" /><published>2026-12-23T22:25:00+08:00</published><updated>2026-12-23T22:25:00+08:00</updated><id>https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway</id><content type="html" xml:base="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Company names, product and vendor names, real domains, internal IP addresses, MAC addresses, custom ports, and passcodes are omitted or replaced with RFC 5737 / placeholder LAN addresses.</p>
+</blockquote>
+
+<p>The interactive flat panel in the meeting room runs two operating systems: an Android 14 board inside the panel, and a plug-in Windows OPS PC module on the back. I wanted to demo both remotely in a browser without relying on the vendor cloud MDM portal. Checking the tenant quota first ruled out the MDM portal pretty quickly: remote control was capped at 10 hours total (<code class="language-plaintext highlighter-rouge">0.79</code> hours already used), 22 GB of traffic, and a single exclusive viewer at a time.</p>
+
+<p>The panel and an existing Linux box sit on the same wired office LAN, about 0.94 ms apart. Enabling developer options opened network ADB on port <code class="language-plaintext highlighter-rouge">5555</code>, and the Windows OPS module sits on the same subnet. Because the two rooms are separate, running an HDMI capture cable would have been messy and one-way only (no mouse or touch control back to the panel). Hosting a small LAN gateway on that Linux box turned out to be much simpler and costs nothing per month.</p>
+
+<h2 id="1-gateway-layout-raw-android-stream-alongside-html5-rdp">1. Gateway layout: raw Android stream alongside HTML5 RDP</h2>
+
+<p>The deployment is two containers under Docker Compose. <code class="language-plaintext highlighter-rouge">guacd</code> stays on the internal Docker network and translates RDP or VNC into the Guacamole protocol. A Node.js gateway bundles <code class="language-plaintext highlighter-rouge">adb</code>, <code class="language-plaintext highlighter-rouge">scrcpy-server</code> v3.1, <code class="language-plaintext highlighter-rouge">guacamole-lite</code>, and passcode auth, with ADB keys persisted on a host volume so container restarts do not force someone to walk over and tap Allow Debugging again.</p>
+
+<p>Nginx terminates HTTPS in front and proxies two WebSocket paths (binary H.264 frames for Android and Guacamole text instructions for Windows). In the browser, Android tries <code class="language-plaintext highlighter-rouge">WebCodecs VideoDecoder</code> first and falls back to <code class="language-plaintext highlighter-rouge">JMuxer</code>, while Windows renders through self-hosted <code class="language-plaintext highlighter-rouge">guacamole-common.min.js</code>. The UI switches between Android, OPS Windows, and a side-by-side dual-screen layout, backed by a single-presenter control lock and 2-hour read-only spectator QR links.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-en.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-en.png" width="1200" height="680" loading="lazy" alt="Four-column schematic: browser canvases for Android and Windows OPS connect through Nginx WSS to a Docker Compose host running a Node.js gateway and internal guacd sidecar, reaching the Android 14 panel over ADB 5555 and the plug-in Windows OPS module over RDP 3389 on the wired LAN." />
+    </picture>
+  </div>
+  <figcaption>Figure 1: Self-hosted dual-OS gateway over the office LAN. Control locks and spectator tokens are checked at the Node.js gateway, and guacd stays off the public network.</figcaption>
+</figure>
+
+<h2 id="2-three-low-level-snags-with-scrcpy">2. Three low-level snags with scrcpy</h2>
+
+<p>Once the panel accepted the ADB key, I expected <code class="language-plaintext highlighter-rouge">scrcpy-server</code> to stream right away. Three protocol details got in the way first.</p>
+
+<p>First, <code class="language-plaintext highlighter-rouge">adb forward</code> creates a startup EOF race. My initial browser WebSocket kept failing with <code class="language-plaintext highlighter-rouge">video socket closed</code>. With <code class="language-plaintext highlighter-rouge">tunnel_forward=true</code>, the host port opened by <code class="language-plaintext highlighter-rouge">adb forward</code> accepts a TCP connection immediately, even before <code class="language-plaintext highlighter-rouge">scrcpy-server</code> binds its abstract socket, then drops the socket with EOF. Retrying <code class="language-plaintext highlighter-rouge">net.createConnection()</code> alone kept hitting that empty socket. I replaced it with <code class="language-plaintext highlighter-rouge">connectVideoWithDummyByte()</code>, which loops until it actually reads the 1-byte <code class="language-plaintext highlighter-rouge">0x00</code> dummy byte, then immediately opens the control socket. I also merged <code class="language-plaintext highlighter-rouge">stdout</code> and <code class="language-plaintext highlighter-rouge">stderr</code> capture from <code class="language-plaintext highlighter-rouge">adb shell</code> so errors stopped disappearing. Cold start landed around 1.38 s to first frame, delivering 104 packets (252 KB, SPS <code class="language-plaintext highlighter-rouge">avc1.42c020</code>) in 5.5 s across three back-to-back switches between <code class="language-plaintext highlighter-rouge">1280×720</code> and <code class="language-plaintext highlighter-rouge">1920×1080</code>.</p>
+
+<p>Second, roughly half of all startups crashed inside Java with this exception, then worked again on retry:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.NumberFormatException: For input string: "acf9dedb"
+    at com.genymobile.scrcpy.Server.internalMain(Server.java:218)
+</code></pre></div></div>
+
+<p>I was generating <code class="language-plaintext highlighter-rouge">scid</code> with <code class="language-plaintext highlighter-rouge">crypto.randomBytes(4).toString('hex')</code>, which produces an unsigned 32-bit hex string. Whenever bit 31 is <code class="language-plaintext highlighter-rouge">1</code> (about 50% of runs), Java’s signed <code class="language-plaintext highlighter-rouge">Integer.parseInt(scid, 16)</code> overflows. Masking the top bit fixed it in one line:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">scid</span> <span class="o">=</span> <span class="p">((</span><span class="nx">crypto</span><span class="p">.</span><span class="nx">randomBytes</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="nx">readUInt32BE</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0x7fffffff</span><span class="p">)</span> <span class="o">||</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">padStart</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="dl">'</span><span class="s1">0</span><span class="dl">'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Third, Chinese text input fails with <code class="language-plaintext highlighter-rouge">INJECT_TEXT</code>. Control message <code class="language-plaintext highlighter-rouge">type=1</code> only handles ASCII and silently drops Unicode characters. I added <code class="language-plaintext highlighter-rouge">sendClipboardPaste()</code> using <code class="language-plaintext highlighter-rouge">scrcpy 3.1</code>’s <code class="language-plaintext highlighter-rouge">SET_CLIPBOARD</code> (<code class="language-plaintext highlighter-rouge">type=9</code>, <code class="language-plaintext highlighter-rouge">paste=1</code>) to push UTF-8 text and paste it in one message. Windows lock-screen password fields ignore clipboard paste, so the OPS panel keeps direct keysym forwarding for typing passwords.</p>
+
+<h2 id="3-ops-windows-an-upstream-crash-session-kicks-and-a-dead-taskbar">3. OPS Windows: an upstream crash, session kicks, and a dead taskbar</h2>
+
+<p>Getting Windows frames through <code class="language-plaintext highlighter-rouge">guacd</code> 1.5.5 and <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code> was fast. Debugging three unrelated glitches afterward took most of the afternoon.</p>
+
+<p>During auth testing, sending a bogus token crashed the entire Node.js gateway container. In <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code>, a failed token decode still falls through into <code class="language-plaintext highlighter-rouge">ClientConnection.prototype.connect()</code> with <code class="language-plaintext highlighter-rouge">this.connectionSettings</code> set to <code class="language-plaintext highlighter-rouge">undefined</code>. Wrapping the prototype method to return early when <code class="language-plaintext highlighter-rouge">connectionSettings.connection</code> is missing stopped the crash. Invalid tokens now return a clean <code class="language-plaintext highlighter-rouge">INVALID_TOKEN</code> frame while the server keeps running.</p>
+
+<p>Next, hitting Save and Connect in the OPS settings drawer kept triggering <code class="language-plaintext highlighter-rouge">[520] Aborted</code>, with <code class="language-plaintext highlighter-rouge">guacd</code> logging <code class="language-plaintext highlighter-rouge">Disconnected by other connection</code>. Two things were happening at once: the submit handler called <code class="language-plaintext highlighter-rouge">switchTab('ops')</code> and <code class="language-plaintext highlighter-rouge">ensureOpsConnected(true)</code> back to back, launching two parallel RDP sessions that kicked each other off single-session Windows Pro. Adding a monotonic <code class="language-plaintext highlighter-rouge">opsConnectSeq</code> guard dropped stale connection callbacks. Switching the physical flat panel to the OPS HDMI input also grabs the same console session and disconnects the browser, so during live demos I leave the physical panel on Android and use the browser’s side-by-side view.</p>
+
+<p>The trickiest symptom was a desktop where icons clicked normally, yet the bottom taskbar and Start menu ignored every click. Three CSS and geometry bugs stacked up:</p>
+
+<ol>
+  <li>A global <code class="language-plaintext highlighter-rouge">.sb-viewport canvas { width: 100%; height: 100%; object-fit: contain; }</code> rule stretched Guacamole’s layered internal <code class="language-plaintext highlighter-rouge">&lt;canvas&gt;</code> elements and cursor layer inside <code class="language-plaintext highlighter-rouge">#sb-ops-display</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">transform-origin: center center</code> on <code class="language-plaintext highlighter-rouge">.sb-ops-display-wrap &gt; div</code> conflicted with Guacamole’s internal <code class="language-plaintext highlighter-rouge">0 0</code> origin.</li>
+  <li><code class="language-plaintext highlighter-rouge">Guacamole.Mouse</code> relies on legacy <code class="language-plaintext highlighter-rouge">offsetLeft</code> / <code class="language-plaintext highlighter-rouge">offsetTop</code> walking, which drifted vertically by <code class="language-plaintext highlighter-rouge">Δy</code> inside a flex-centered container and sent bottom-edge clicks below the thin taskbar.</li>
+</ol>
+
+<p>Scoping the <code class="language-plaintext highlighter-rouge">object-fit</code> rule strictly to <code class="language-plaintext highlighter-rouge">#sb-android-vp</code>, setting <code class="language-plaintext highlighter-rouge">max-width: none</code> on <code class="language-plaintext highlighter-rouge">#sb-ops-display canvas</code>, removing the extra <code class="language-plaintext highlighter-rouge">transform-origin</code>, and mapping mouse, touch, wheel, and right-click coordinates directly through <code class="language-plaintext highlighter-rouge">getBoundingClientRect()</code> cleared it up:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">mapOpsPointer</span><span class="p">(</span><span class="nx">ev</span><span class="p">,</span> <span class="nx">dispEl</span><span class="p">,</span> <span class="nx">client</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">rect</span> <span class="o">=</span> <span class="nx">dispEl</span><span class="p">.</span><span class="nx">getBoundingClientRect</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">disp</span> <span class="o">=</span> <span class="nx">client</span><span class="p">.</span><span class="nx">getDisplay</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">dw</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getWidth</span><span class="p">(),</span> <span class="nx">dh</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getHeight</span><span class="p">();</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">dw</span> <span class="o">||</span> <span class="o">!</span><span class="nx">dh</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">width</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">)</span> <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+  <span class="k">return</span> <span class="p">{</span>
+    <span class="na">x</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dw</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientX</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">left</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dw</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">width</span><span class="p">))),</span>
+    <span class="na">y</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dh</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientY</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">top</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dh</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">))),</span>
+  <span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>I also aligned RDP dimensions with <code class="language-plaintext highlighter-rouge">w &amp; ~3</code> and <code class="language-plaintext highlighter-rouge">h &amp; ~1</code> at 24-bit color depth and added a toolbar button that sends the Windows key (<code class="language-plaintext highlighter-rouge">0xffeb</code>). After that, Start menu and taskbar clicks landed right where the cursor showed.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-en.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-en.png" width="1200" height="680" loading="lazy" alt="Two-panel debugging diagram: left shows the adb forward premature TCP EOF race, dummy-byte retry loop, and 32-bit scid sign-bit overflow mask; right shows flex container offsetParent vertical drift Δy missing the taskbar and the getBoundingClientRect direct mapping formula." />
+    </picture>
+  </div>
+  <figcaption>Figure 2: Left shows the scrcpy dummy-byte retry loop and 31-bit scid mask; right shows why legacy offsetParent math missed the Windows taskbar.</figcaption>
+</figure>
+
+<h2 id="4-deleting-the-91-kb-mock-board-and-hardening-auth">4. Deleting the 91 KB mock board and hardening auth</h2>
+
+<p>Early on I kept a 91 KB client-side fake simulator (mock clock, mock app icons, mock whiteboard) for visitors who had not entered a passcode. Once both live systems worked properly, the fake UI only got in the way. I deleted it and left a roughly 180-line shell: unauthenticated visitors see a centered passcode card, and anyone opening a <code class="language-plaintext highlighter-rouge">?spectator=</code> QR link goes straight into read-only view.</p>
+
+<p>While cleaning up <code class="language-plaintext highlighter-rouge">server.js</code>, I also stripped the hardcoded fallback passcode so missing configuration fails closed instead of silently accepting a default string. Rotating the production <code class="language-plaintext highlighter-rouge">.env</code> passcode turned the old one into <code class="language-plaintext highlighter-rouge">401</code> and the new one into <code class="language-plaintext highlighter-rouge">200</code>.</p>
+
+<h2 id="what-is-still-left-to-do">What is still left to do</h2>
+
+<ul>
+  <li>Android audio forwarding is not wired up yet; right now only H.264 video and touch/text input cross the gateway.</li>
+  <li>Presenter lock handoff between two demo staff is still manual; I want a clean takeover prompt instead of forcing one side to sign out.</li>
+  <li>Reconnect backoff on flaky mobile hotspots uses a fixed delay rather than capped exponential backoff.</li>
+  <li>Session access logs do not yet record structured join and leave audit events for spectator links.</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="Node.js" /><category term="Docker" /><category term="scrcpy" /><category term="Guacamole" /><category term="WebCodecs" /><category term="Nginx" /><summary type="html"><![CDATA[Building a self-hosted browser remote demo gateway for a dual-OS interactive flat panel with scrcpy 3.1 and Apache Guacamole, and debugging six live issues: adb forward dummy-byte EOF race, 32-bit scid sign overflow, guacamole-lite crash, RDP dual-session aborts, and taskbar click offsets.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway.png" /><media:content medium="image" url="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</title><link href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/" rel="alternate" type="text/html" title="用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审" /><published>2026-12-22T23:55:00+08:00</published><updated>2026-12-22T23:55:00+08:00</updated><id>https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去所有真实公司名、员工姓名、账号名、单据编号、具体金额及业务线，仅保留通用工程模型与抽象角色（<code class="language-plaintext highlighter-rouge">终审人</code>、<code class="language-plaintext highlighter-rouge">部门总监</code>、<code class="language-plaintext highlighter-rouge">运营经理</code>、<code class="language-plaintext highlighter-rouge">财务</code>、<code class="language-plaintext highlighter-rouge">直属主管</code>、<code class="language-plaintext highlighter-rouge">前台</code>、<code class="language-plaintext highlighter-rouge">实习生</code>、<code class="language-plaintext highlighter-rouge">普通员工</code>）。</p>
+</blockquote>
+
+<p>用 FastAPI、Vue 和 SQLite 搭出来的内部 ERP，功能往往是一个需求接一个需求叠上去的。最开始做报价单和销售单，后来加了报销、加班、请假、工作日志和外勤打卡。每个模块单独看都能跑通测试，真正容易出问题的反而是“同一个人身兼两个环节”或者“管理层自己发起单据”这些边角场景。</p>
+
+<p>最近有两件具体的事让我决定停下来做一次全账号审计。第一件是终审人刚批准完一笔报销，页面上紧接着还挂着财务审核和打款按钮，手快多点了一次，直接把单据推过了财务环节。第二件是一段原本用来省事的快捷逻辑：当加班单里的 <code class="language-plaintext highlighter-rouge">Request By</code> 和 <code class="language-plaintext highlighter-rouge">Check By</code> 是同一位非终审主管时，签一次名就直接把单据推给了财务，把终审人漏在了外面。</p>
+
+<h2 id="1-在-sqlite-隔离副本上重放全部-17-个账号">1. 在 SQLite 隔离副本上重放全部 17 个账号</h2>
+
+<p>直接在生产库测权限太危险，只用空测试库又复现不出真实的汇报链、待改密状态和历史脏数据。这次我先用 <code class="language-plaintext highlighter-rouge">sqlite3 .backup</code> 做了在线快照并通过 <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code>，把副本拉到本机 <code class="language-plaintext highlighter-rouge">/tmp</code>，再用 FastAPI <code class="language-plaintext highlighter-rouge">TestClient</code> 依次以全部 17 个启用账号的身份跑一遍。</p>
+
+<p>基线脚本覆盖每账号 20 个核心只读接口（共 340 次冒烟读取）、薪资保密隔离（仅 <code class="language-plaintext highlighter-rouge">Admin</code>、<code class="language-plaintext highlighter-rouge">终审人</code> 和 <code class="language-plaintext highlighter-rouge">财务</code> 可见，其余一律 <code class="language-plaintext highlighter-rouge">403</code>）、首次登录改密锁、管理层与普通员工的完整状态流转、反自审越权测试以及打印视图。</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>=== MODE=baseline | USERS=17 | MUST_CHANGE_PW=3 ===
+[FAIL] ot_mgmt (5 accounts): status=pending_check (expected pending_executive)
+[FAIL] ot_same_person_director: status=pending_finance (expected pending_executive)
+[FAIL] ot_frontdesk_checker: wrong first-level reviewer
+[FAIL] leave_intern_supervisor (2 accounts): director_id=None (expected assigned lead)
+[FAIL] comm_director_no_self_auto_approve: review_status=approved (expected pending)
+[FAIL] comm_director_no_self_review: status=200 (expected 403)
+[FAIL] so_director_no_self_settle: status=200 (expected 403)
+[FAIL] iam_director_cannot_edit_executive: status=200 (expected 403)
+=== SUMMARY (baseline): 13 issues found ===
+</code></pre></div></div>
+
+<p>13 个问题全部在隔离副本上复现出来，生产库一行没动。修完重跑同一份脚本降到 <code class="language-plaintext highlighter-rouge">0 issues found</code> 以后，再把 <code class="language-plaintext highlighter-rouge">/tmp</code> 里的临时副本删掉。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-zh.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-zh.png" width="1200" height="680" loading="lazy" alt="左图展示从 SQLite 在线快照、17 账号乘 20 接口基线压测、检出 13 处问题到修复复测与清理销毁的四步审计流程；右图展示终审人、管理员、部门总监、运营经理、财务、直属主管、前台和实习生的通用职责分离矩阵。" />
+    </picture>
+  </div>
+  <figcaption>左：不污染生产库的隔离快照审计流程；右：按通用角色整理后的职责分离 (SoD) 权限矩阵。</figcaption>
+</figure>
+
+<h2 id="2-重构四级审批状态机与按角色分叉的同人合并">2. 重构四级审批状态机与按角色分叉的同人合并</h2>
+
+<p>旧的加班流程只有 <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; 财务 -&gt; 打款</code>。普通员工由主管复核后推给财务看起来顺畅，但实际上管理层（部门总监、运营经理、行政、财务）自己的加班，以及普通员工的最终核准，都必须经过终审人拍板才能进入财务核算。</p>
+
+<p>我在模型里显式加上了 <code class="language-plaintext highlighter-rouge">pending_executive</code> 状态和 4 个终审留痕字段，并通过启动时的幂等 <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> 逻辑安全补列，上线时无需重建 SQLite 表。完整流转变成 <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; 终审人 -&gt; 财务 -&gt; 打款</code>。</p>
+
+<p>同人签名快捷逻辑也拆成了两条分支：</p>
+
+<ul>
+  <li>如果 <code class="language-plaintext highlighter-rouge">Request By == Check By</code> 是非终审人（比如 <code class="language-plaintext highlighter-rouge">部门总监</code> 或 <code class="language-plaintext highlighter-rouge">直属主管</code>），签字一次会自动补齐 <code class="language-plaintext highlighter-rouge">Check By</code>，避免重复点两下，但强制停在 <code class="language-plaintext highlighter-rouge">pending_executive</code> 等终审人批准。</li>
+  <li>如果 <code class="language-plaintext highlighter-rouge">Request By == Check By</code> 是 <code class="language-plaintext highlighter-rouge">终审人</code> 本人，签字一次会同时记录 <code class="language-plaintext highlighter-rouge">Check By</code> 与终审时间并直推 <code class="language-plaintext highlighter-rouge">pending_finance</code>，随后立刻收回该角色在这张单上的全部财务审批和打款权限。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-zh.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-zh.png" width="1200" height="680" loading="lazy" alt="对比图：左侧旧流程因同人快捷跳转绕过终审且终审人兼持财务权限导致误点；右侧新流程改为四级状态机，并按非终审人与终审人分叉处理同人合并。" />
+    </picture>
+  </div>
+  <figcaption>左：快捷跳转与权限重叠造成的三个漏洞；右：修复后的四级状态机与按身份分叉规则。</figcaption>
+</figure>
+
+<p>前端隐藏按钮只是减少误点，状态守卫还是得落在后端：未完成终审前，财务调 <code class="language-plaintext highlighter-rouge">approve-finance</code> 会收到 <code class="language-plaintext highlighter-rouge">400</code>；终审人调财务核销、打款或请假归档接口一律返回 <code class="language-plaintext highlighter-rouge">403</code>。同时我也顺手对齐了两个非标准岗位的汇报链：<code class="language-plaintext highlighter-rouge">前台</code> 的加班初审改为 <code class="language-plaintext highlighter-rouge">运营经理</code>，已配置带教主管（<code class="language-plaintext highlighter-rouge">supervisor_id</code>）的 <code class="language-plaintext highlighter-rouge">实习生</code> 在请假和加班两处都会先经直属主管初审，再呈报终审人。</p>
+
+<p>加班打印单补上了第 4 个签字框，加班与薪资 Excel 导出也同步增加了终审人列。</p>
+
+<h2 id="3-顺手堵住的自审自结与账号越权漏洞">3. 顺手堵住的自审、自结与账号越权漏洞</h2>
+
+<p>脚本往外多探了一步后，又抓出三个同源的问题：以前代码太信任宽泛的“主管/总监”标记，没有判断操作对象是不是本人或更高权限角色。</p>
+
+<ol>
+  <li><strong>提成自审与自动通过</strong>：<code class="language-plaintext highlighter-rouge">部门总监</code> 批量录入历史提成时带上 <code class="language-plaintext highlighter-rouge">auto_approve=true</code>，可以直接把自己或管理层的记录标成已通过，也能调审核接口批准自己的提成。修复后，非终审人提交本人或管理层记录一律强制落为 <code class="language-plaintext highlighter-rouge">pending</code>，自审或审核管理层提成返回 <code class="language-plaintext highlighter-rouge">403</code>。总监批准普通低于指导价报价时，还会给终审人发一条知会通知。</li>
+  <li><strong>销售单自确认结算</strong>：同一位总监原本可以对自己名下的销售单确认收款放行，而这会直接联动扣库存和计算可结算提成。现在本人确认自己订单的结算会返回 <code class="language-plaintext highlighter-rouge">403</code>。</li>
+  <li><strong>高权限账号改写</strong>：持有人员列表权限的主管原本可以调账号编辑接口改动 <code class="language-plaintext highlighter-rouge">终审人</code> 或 <code class="language-plaintext highlighter-rouge">Admin</code> 账号。现在非终审、非管理员无法创建或编辑这两类高权限账号（<code class="language-plaintext highlighter-rouge">403</code>）。</li>
+</ol>
+
+<p>借着把各模块路由都翻了一遍，我也把日常高频缺少的筛选和导出补齐了：覆盖加班、报销、请假、销售单、工作日志、考勤、提成工作台、库存、产品、报价和审计日志（接通后端字段筛选）；新增脱敏的团队休假日历（隐藏请假原因与附件路径）；工作日志加上一键全部已读；主管视角补充未提交和未打卡提醒；薪资表联动展示月度出勤、外勤与异常计数；并补上请假、考勤和销售单的 Excel 导出。</p>
+
+<p>最后把关键治理断言合进 <code class="language-plaintext highlighter-rouge">pytest</code> 回归套件（<code class="language-plaintext highlighter-rouge">85 passed, 0 failed</code>），前端 <code class="language-plaintext highlighter-rouge">npm run build</code> 也零错误通过。</p>
+
+<h2 id="还没做完的事">还没做完的事</h2>
+
+<p>剩下几项低优先级改进先记在待办里：</p>
+
+<ul>
+  <li>待审超过 24h / 48h 的 SLA 超时提醒，以及发给财务和终审人的每日待办汇总。</li>
+  <li>按部门或月份配置报销与加班预算上限及超额提醒。</li>
+  <li>提醒线上仍有 3 个处于 <code class="language-plaintext highlighter-rouge">must_change_password=1</code> 状态的账号尽快完成首次改密。</li>
+  <li>补上移动端 PWA 清单，方便外勤同事从手机桌面直接打开水印打卡。</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Vue" /><category term="SQLite" /><category term="RBAC" /><category term="Audit" /><category term="Testing" /><summary type="html"><![CDATA[记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards</title><link href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/" rel="alternate" type="text/html" title="Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards" /><published>2026-12-22T23:55:00+08:00</published><updated>2026-12-22T23:55:00+08:00</updated><id>https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance</id><content type="html" xml:base="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Organization names, staff names, account IDs, document numbers, amounts, and business lines in this post are generalized or omitted. Roles are written using generic labels (<code class="language-plaintext highlighter-rouge">Executive</code>, <code class="language-plaintext highlighter-rouge">Dept Director</code>, <code class="language-plaintext highlighter-rouge">Ops Manager</code>, <code class="language-plaintext highlighter-rouge">Finance</code>, <code class="language-plaintext highlighter-rouge">Team Lead</code>, <code class="language-plaintext highlighter-rouge">Front Desk</code>, <code class="language-plaintext highlighter-rouge">Intern</code>, <code class="language-plaintext highlighter-rouge">Staff</code>).</p>
+</blockquote>
+
+<p>Internal ERP apps built on FastAPI, Vue, and SQLite tend to grow one request at a time. First comes quoting, then sales orders, then expenses, overtime, leave, work logs, and field check-ins. Each feature passes its own unit test, yet permission gaps hide in the corners where two roles overlap on the same person.</p>
+
+<p>Two incidents pushed me to stop patching one endpoint at a time and audit every active account together. First, an executive approved a reimbursement claim and accidentally clicked straight through the Finance step right after, because the UI still rendered payout buttons for the executive role. Second, a convenience rule meant to avoid double-clicking when <code class="language-plaintext highlighter-rouge">Request By</code> and <code class="language-plaintext highlighter-rouge">Check By</code> pointed to the same person pushed a manager’s overtime request directly to Finance, skipping executive sign-off.</p>
+
+<h2 id="1-replaying-all-17-accounts-on-an-isolated-sqlite-clone">1. Replaying all 17 accounts on an isolated SQLite clone</h2>
+
+<p>Testing permissions against a live database is risky, and testing only against an empty fixture misses real reporting trees (<code class="language-plaintext highlighter-rouge">supervisor_id</code>, temporary-password flags, legacy rows, mixed departments). I took an online SQLite backup (<code class="language-plaintext highlighter-rouge">sqlite3 .backup</code> followed by <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code>), copied only the snapshot to <code class="language-plaintext highlighter-rouge">/tmp</code>, and drove the FastAPI app through <code class="language-plaintext highlighter-rouge">TestClient</code> as every one of the 17 active accounts.</p>
+
+<p>The baseline audit script checked 20 read endpoints per account (340 smoke checks), payroll confidentiality (<code class="language-plaintext highlighter-rouge">403</code> for everyone outside <code class="language-plaintext highlighter-rouge">Admin</code>, <code class="language-plaintext highlighter-rouge">Executive</code>, and <code class="language-plaintext highlighter-rouge">Finance</code>), first-login password locks, full approval transitions for every management and staff group, anti-self-approval checks, and printable views.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>=== MODE=baseline | USERS=17 | MUST_CHANGE_PW=3 ===
+[FAIL] ot_mgmt (5 accounts): status=pending_check (expected pending_executive)
+[FAIL] ot_same_person_director: status=pending_finance (expected pending_executive)
+[FAIL] ot_frontdesk_checker: wrong first-level reviewer
+[FAIL] leave_intern_supervisor (2 accounts): director_id=None (expected assigned lead)
+[FAIL] comm_director_no_self_auto_approve: review_status=approved (expected pending)
+[FAIL] comm_director_no_self_review: status=200 (expected 403)
+[FAIL] so_director_no_self_settle: status=200 (expected 403)
+[FAIL] iam_director_cannot_edit_executive: status=200 (expected 403)
+=== SUMMARY (baseline): 13 issues found ===
+</code></pre></div></div>
+
+<p>None of those 13 failures touched production data. Once I finished fixing them and reran the same script against the clone, the summary dropped to <code class="language-plaintext highlighter-rouge">0 issues found</code>, and I deleted the temporary copy.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-en.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-en.png" width="1200" height="680" loading="lazy" alt="Left: 4-step offline SQLite clone audit flow covering snapshot, 17-account by 20-endpoint checks, 13 baseline failures, and cleanup into pytest. Right: generic role separation-of-duties matrix across Executive, Admin, Dept Director, Ops Manager, Finance, Team Lead, Front Desk, and Intern." />
+    </picture>
+  </div>
+  <figcaption>Left: the offline snapshot audit loop used to find 13 gaps without writing to production. Right: the target separation-of-duties rules across generic roles.</figcaption>
+</figure>
+
+<h2 id="2-fixing-the-4-stage-approval-state-machine-and-same-person-merge">2. Fixing the 4-stage approval state machine and same-person merge</h2>
+
+<p>The original overtime flow had three active steps: <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; Finance -&gt; Paid</code>. That worked for junior staff only when a separate executive did not need to sign off. In practice, leadership requests (Director, Ops Manager, PR/Admin, Finance) and staff overtime both needed executive final approval before Finance could pay out.</p>
+
+<p>I inserted an explicit <code class="language-plaintext highlighter-rouge">pending_executive</code> stage into the model and added the four executive audit columns via an idempotent startup <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> check so SQLite migrates cleanly on deploy without rebuilding tables. The full flow is now <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; Executive -&gt; Finance -&gt; Paid</code>.</p>
+
+<p>The tricky case is when <code class="language-plaintext highlighter-rouge">Request By</code> and <code class="language-plaintext highlighter-rouge">Check By</code> point to the same person. Forcing them to click approve twice feels clumsy, yet skipping executive review is unsafe. Splitting the merge by role solved both:</p>
+
+<ul>
+  <li>If <code class="language-plaintext highlighter-rouge">Request By == Check By</code> is a non-executive (such as a <code class="language-plaintext highlighter-rouge">Dept Director</code> or <code class="language-plaintext highlighter-rouge">Team Lead</code>), one signature marks both <code class="language-plaintext highlighter-rouge">Request By</code> and <code class="language-plaintext highlighter-rouge">Check By</code> done, then stops at <code class="language-plaintext highlighter-rouge">pending_executive</code>.</li>
+  <li>If <code class="language-plaintext highlighter-rouge">Request By == Check By</code> is the <code class="language-plaintext highlighter-rouge">Executive</code>, one signature records both <code class="language-plaintext highlighter-rouge">Check By</code> and final executive approval straight into <code class="language-plaintext highlighter-rouge">pending_finance</code>, then immediately revokes every Finance and payout action flag for that caller.</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-en.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-en.png" width="1200" height="680" loading="lazy" alt="Comparison between the old shortcut flow that bypassed executive approval and exposed payout buttons versus the fixed 4-stage state machine with role-aware same-person merge and backend 403/400 guards." />
+    </picture>
+  </div>
+  <figcaption>Left: why same-person shortcuts and overlapping action flags broke governance. Right: the 4-stage state machine where non-executive merges still pause at pending_executive.</figcaption>
+</figure>
+
+<p>Hiding buttons in Vue only reduces misclicks. Every backend transition checks both state and role: calling <code class="language-plaintext highlighter-rouge">approve-finance</code> before executive approval returns <code class="language-plaintext highlighter-rouge">400</code>, and an executive calling <code class="language-plaintext highlighter-rouge">approve-finance</code>, <code class="language-plaintext highlighter-rouge">mark-paid</code>, or Finance leave-archiving returns <code class="language-plaintext highlighter-rouge">403</code>. In the same pass I aligned supervisor routing so <code class="language-plaintext highlighter-rouge">Front Desk</code> overtime checks route to <code class="language-plaintext highlighter-rouge">Ops Manager</code>, and interns with an assigned <code class="language-plaintext highlighter-rouge">supervisor_id</code> route both leave and overtime first-level review to their lead before reaching <code class="language-plaintext highlighter-rouge">pending_executive</code>.</p>
+
+<p>The printable overtime form gained a fourth signature box (<code class="language-plaintext highlighter-rouge">Executive Approval</code>), and both overtime and payroll Excel exports gained a matching approval column.</p>
+
+<h2 id="3-closing-the-quieter-self-approval-and-iam-holes">3. Closing the quieter self-approval and IAM holes</h2>
+
+<p>Once the audit script started probing beyond approvals, three other gaps stood out because they shared the same root assumption: trusting a broad manager flag for actions involving the manager themselves or higher roles.</p>
+
+<ol>
+  <li><strong>Commission self-approval</strong>: A <code class="language-plaintext highlighter-rouge">Dept Director</code> could batch-create a historical commission record with <code class="language-plaintext highlighter-rouge">auto_approve=true</code> for their own account and also call the review endpoint on it. I forced <code class="language-plaintext highlighter-rouge">review_status="pending"</code> whenever a non-executive tries to auto-approve their own row (or a leadership row) and returned <code class="language-plaintext highlighter-rouge">403</code> on self-review or reviewing leadership quotation commissions. Approving regular below-guidance discounts as a director also now sends a read-only FYI notification to the executive.</li>
+  <li><strong>Self-confirming order settlement</strong>: The same director role could confirm payment settlement on their own sales order, which directly affects stock locking and payable commission. That now returns <code class="language-plaintext highlighter-rouge">403</code> when the actor is also the salesperson on the order.</li>
+  <li><strong>IAM upward modification</strong>: A manager with user-list privileges could edit an <code class="language-plaintext highlighter-rouge">Executive</code> or <code class="language-plaintext highlighter-rouge">Admin</code> account through the user patch endpoint. Non-executive, non-admin callers are now blocked from creating or editing those higher-tier accounts (<code class="language-plaintext highlighter-rouge">403</code>).</li>
+</ol>
+
+<p>While touching every router, I also bundled the operational gaps users run into every week: server-side filters across overtime, reimbursements, leave, sales orders, work logs, attendance, commissions, inventory, products, quotations, and audit logs; a privacy-trimmed Team Leave Calendar endpoint that omits <code class="language-plaintext highlighter-rouge">reason</code> and <code class="language-plaintext highlighter-rouge">attachment_url</code>; one-click <code class="language-plaintext highlighter-rouge">mark-all-read</code> on work logs; missing-submission banners for team leads; monthly attendance counts in the payroll workbench; and Excel exports for leave, attendance, and sales orders.</p>
+
+<p>I folded the new governance assertions into <code class="language-plaintext highlighter-rouge">pytest</code> alongside the existing role simulation suite (<code class="language-plaintext highlighter-rouge">85 passed, 0 failed</code>), and rebuilt the frontend with <code class="language-plaintext highlighter-rouge">npm run build</code> (<code class="language-plaintext highlighter-rouge">0 errors</code>).</p>
+
+<h2 id="what-is-still-left-to-do">What is still left to do</h2>
+
+<p>A few practical items are still sitting on the backlog:</p>
+
+<ul>
+  <li>Adding 24-hour and 48-hour SLA reminders for approvals stuck in a queue, plus a daily digest for Finance and executives.</li>
+  <li>Setting monthly or department budget ceilings for expenses and overtime claims.</li>
+  <li>Rotating the remaining 3 accounts that still have <code class="language-plaintext highlighter-rouge">must_change_password=1</code> before wider rollout.</li>
+  <li>Adding a PWA manifest so field staff can launch watermark check-in straight from a phone home screen.</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Vue" /><category term="SQLite" /><category term="RBAC" /><category term="Audit" /><category term="Testing" /><summary type="html"><![CDATA[Notes from running a 17-account offline audit on an isolated SQLite clone of an internal FastAPI + Vue ERP: fixing a 4-stage approval state machine with role-aware same-person merges, enforcing Finance separation of duties, blocking self-approvals and IAM privilege drift, and shipping cross-module filters.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance.png" /><media:content medium="image" url="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践</title><link href="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" rel="alternate" type="text/html" title="多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践" /><published>2026-12-22T18:00:00+08:00</published><updated>2026-12-22T18:00:00+08:00</updated><id>https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文中的域名、网段、目录名、账号名与隧道编号均已替换为文档占位符（<code class="language-plaintext highlighter-rouge">corp.example</code>、<code class="language-plaintext highlighter-rouge">legacy.example</code>、<code class="language-plaintext highlighter-rouge">192.0.2.x</code>、<code class="language-plaintext highlighter-rouge">10.x.0.1</code>），不包含任何真实机构信息、口令或私钥。</p>
+</blockquote>
+
+<p>一台 Linux 服务器跑了几个月，访问地址就散得到处都是。有的挂在旧的个人域名下，有的已经换成了公司域名，还有一半只能靠 <code class="language-plaintext highlighter-rouge">192.0.2.x:&lt;端口&gt;</code> 打开，外出同事的 VPN 配置也还连着旧域名。</p>
+
+<p>今天我把剩下的网页服务都迁到了 <code class="language-plaintext highlighter-rouge">corp.example</code> 下面，给 Samba NAS 配了一个网页端，同时把 VPN 域名的平滑切换脚本也准备好了，避免影响正在国外出差的同事。</p>
+
+<h2 id="1-动旧隧道前先看一眼里面还挂着什么">1. 动旧隧道前先看一眼里面还挂着什么</h2>
+
+<p>服务器上有一个旧的 <code class="language-plaintext highlighter-rouge">cloudflared</code> 用户服务，里面还留着两条已经迁走的业务域名。我差点顺手把它停了，还好先查了 <code class="language-plaintext highlighter-rouge">journalctl</code> 里的隧道配置，发现同一条隧道还承载着 4 个完全无关的独立站点（<code class="language-plaintext highlighter-rouge">*.legacy.example</code>）。所以我没有停掉这个服务，只标出后面在旧 Cloudflare 后台删掉那两条已经迁走的域名就行。</p>
+
+<p>正式的 <code class="language-plaintext highlighter-rouge">corp.example</code> 隧道现在一共 21 条路由。其中 16 条要么是公开静态页，要么本身就有账号密码登录（官网、导航门户、展示站、ERP、CRM、AI 助手、PDF 工具、密码库、视频库、产品后台、画图、自动化、状态页和演示平台），直接走 HTTPS。另外 5 个工具（<code class="language-plaintext highlighter-rouge">nas</code>、<code class="language-plaintext highlighter-rouge">nas-pw</code>、<code class="language-plaintext highlighter-rouge">search</code>、<code class="language-plaintext highlighter-rouge">studio</code> 和 <code class="language-plaintext highlighter-rouge">pa.corp.example</code>）没有登录页面或者权限较高，我先在 Cloudflare Access 里建好自托管应用，绑上域名邮箱的一次性验证码策略（24 小时免重登），然后才添加对应的 Tunnel 公网路由。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/access-topology-zh.webp" type="image/webp" />
+      <img src="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/access-topology-zh.png" width="1200" height="680" loading="lazy" alt="脱敏访问拓扑图：16 条直连 HTTPS 路由、5 条 Cloudflare Access 邮箱 OTP 路由、保持隔离的旧隧道，以及单台 Linux 主机上的网页版 NAS 与仅内网 SMB 445。" />
+    </picture>
+  </div>
+  <figcaption>迁移后的访问布局：16 条直连 HTTPS、5 条 Access 邮箱 OTP、独立保留的旧隧道，以及仅限内网与 WireGuard 的 SMB 445。</figcaption>
+</figure>
+
+<p>每条加完我都用不带 Cookie 的 <code class="language-plaintext highlighter-rouge">curl</code> 测了一遍，确认全部返回 HTTP <code class="language-plaintext highlighter-rouge">302</code> 跳转到 <code class="language-plaintext highlighter-rouge">cloudflareaccess.com</code>。刚加完 <code class="language-plaintext highlighter-rouge">nas.corp.example</code> 时本机一度返回 <code class="language-plaintext highlighter-rouge">000</code>，其实只是几分钟前查过一次还没建好的域名，本地缓存了 NXDOMAIN。直接指定 <code class="language-plaintext highlighter-rouge">1.1.1.1</code> 测一下就通了：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ dig +short @1.1.1.1 nas.corp.example
+198.51.100.10
+$ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" \
+  --resolve nas.corp.example:443:198.51.100.10 https://nas.corp.example
+302 https://example.cloudflareaccess.com/cdn-cgi/access/login/nas.corp.example...
+</code></pre></div></div>
+
+<h2 id="2-在-samba-旁边加一个网页版-nas">2. 在 Samba 旁边加一个网页版 NAS</h2>
+
+<p>原生的 SMB（445 端口）过不了 Cloudflare 的 HTTP 隧道，同事在外面只下个 PDF 也得先开 WireGuard。我在 Samba 旁边起了一个 FileBrowser 容器挂到 <code class="language-plaintext highlighter-rouge">nas.corp.example</code>，外网直接用浏览器访问，办公室和开着 WireGuard 的电脑照旧挂载 SMB 盘符。</p>
+
+<p>容器里只挂了 7 个业务目录，<code class="language-plaintext highlighter-rouge">Backups</code> 和 <code class="language-plaintext highlighter-rouge">lost+found</code> 没挂进去。4 个公共资料库（产品资料、3D 归档、媒体素材、装机软件）用 <code class="language-plaintext highlighter-rouge">:ro</code> 只读挂载，就算网页端误操作或者程序有 Bug，写入也会被文件系统直接拒绝：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ docker exec web-nas touch /srv/Products/.ro_test
+touch: /srv/Products/.ro_test: Read-only file system
+</code></pre></div></div>
+
+<p>剩下 3 个可写目录（个人空间、部门目录、项目目录）用 <code class="language-plaintext highlighter-rouge">:rw</code> 挂载。我关掉了公开注册和普通账号的 <code class="language-plaintext highlighter-rouge">execute</code>、<code class="language-plaintext highlighter-rouge">share</code> 权限，再按人写正则拒绝规则，挡住别人的个人目录、没授权的部门目录和 <code class="language-plaintext highlighter-rouge">.RecycleBin</code>。TUS 分片大小调到 20 MB，这样大文件也能绕开 Cloudflare 的 100 MB 单请求限制。</p>
+
+<p>跑起来以后在终端输出里抓到两个小问题。一是 <code class="language-plaintext highlighter-rouge">filebrowser config set --dir-mode 2770</code> 把 <code class="language-plaintext highlighter-rouge">2770</code> 当成了十进制，实际写成了 <code class="language-plaintext highlighter-rouge">0o5322</code>：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Directory Creation Mode: 0o5322
+</code></pre></div></div>
+
+<p>停掉容器改成 <code class="language-plaintext highlighter-rouge">--dirMode 0770 --fileMode 0660</code>，确认输出变成 <code class="language-plaintext highlighter-rouge">0o770</code> 才重新启动。二是启动日志里提示原版项目已经归档：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NOTICE: File Browser is being wound down.
+NOTICE: The project is archived on 2026-09-01, after which there will be no
+NOTICE: further releases and no security fixes.
+</code></pre></div></div>
+
+<p>前面已经挡了 Cloudflare Access 邮箱验证，目前先这样用着，后面再抽空换一个还在维护的分支。</p>
+
+<p>NAS 自助改密门户（<code class="language-plaintext highlighter-rouge">nas-pw.corp.example</code>）本来只监听 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>、内网和 WireGuard。把隧道回源指向 <code class="language-plaintext highlighter-rouge">127.0.0.1</code> 并套上 Access 之后，不用改原有代码里的 IP 白名单，也不用动路由器端口转发。</p>
+
+<h2 id="3-用双-san-证书平滑迁移-vpn-域名">3. 用双 SAN 证书平滑迁移 VPN 域名</h2>
+
+<p>把 VPN 域名从 <code class="language-plaintext highlighter-rouge">vpn.legacy.example</code> 迁到 <code class="language-plaintext highlighter-rouge">vpn.corp.example</code> 最麻烦，因为有同事人在外面还靠旧配置上网。</p>
+
+<p>分开看其实简单一点。WireGuard（UDP 51820）和 VLESS+Reality（TCP 443）在服务端不校验自己的域名，只要两条 DDNS 记录指向同一个公网 IP，新旧地址就能同时连。Hysteria2（UDP 443）会校验 TLS SNI 和证书域名，如果直接改掉 sing-box 内联 ACME 里的域名，发着 <code class="language-plaintext highlighter-rouge">sni=vpn.legacy.example</code> 的存量客户端会立刻握手失败。而且两个域名分属两个不同的 Cloudflare 账号，内联 ACME 本来也快被新版本移除了。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/dual-san-vpn-migration-zh.webp" type="image/webp" />
+      <img src="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/dual-san-vpn-migration-zh.png" width="1200" height="680" loading="lazy" alt="对比图：左侧直接替换内联 ACME 会导致旧 Hysteria2 客户端立刻断线；右侧通过 Certbot 双区域 DNS-01 Hook 签发同时包含新旧域名的双 SAN 证书实现零停机切换。" />
+    </picture>
+  </div>
+  <figcaption>左：直接改内联 ACME 会让存量 Hysteria2 客户端断线；右：一张双 SAN 证书同时兼容新旧域名，新设备默认走 corp.example。</figcaption>
+</figure>
+
+<p>我写了一个小的 Certbot DNS-01 Hook，按 <code class="language-plaintext highlighter-rouge">CERTBOT_DOMAIN</code> 分别读取两份权限 <code class="language-plaintext highlighter-rouge">600</code> 的 Token 文件，在两个 Cloudflare 账号里自动加 <code class="language-plaintext highlighter-rouge">_acme-challenge</code> TXT 记录，等 25 秒验证签出同时含 <code class="language-plaintext highlighter-rouge">DNS:vpn.corp.example</code> 和 <code class="language-plaintext highlighter-rouge">DNS:vpn.legacy.example</code> 的 Let’s Encrypt 证书，再删掉 TXT 记录。续期后的 deploy hook 会把证书复制到 sing-box 目录（<code class="language-plaintext highlighter-rouge">root:sing-box 640</code>）并热重载。</p>
+
+<p>脚本切换时只把 <code class="language-plaintext highlighter-rouge">hy2-in.tls</code> 从内联 ACME 改成静态 <code class="language-plaintext highlighter-rouge">certificate_path</code> 和 <code class="language-plaintext highlighter-rouge">key_path</code>，不动任何用户的 UUID 和密码，同时把 <code class="language-plaintext highlighter-rouge">/etc/wireguard/endpoint</code> 和 <code class="language-plaintext highlighter-rouge">meta.env</code> 改到 <code class="language-plaintext highlighter-rouge">vpn.corp.example</code>，保证以后新发的配置默认走新域名。顺便检查旧 DDNS 定时器的 drop-in 时，看到里面还挂着一行防火墙同步脚本：</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[Service]</span>
+<span class="py">ExecStartPost</span><span class="p">=</span><span class="s">-/usr/local/sbin/proxy-guard-sync.sh</span>
+</code></pre></div></div>
+
+<p>它顺带负责刷新 <code class="language-plaintext highlighter-rouge">nftables</code> 的动态公网 IP 集合，所以旧定时器暂时也不能停。</p>
+
+<h2 id="还没做完的事">还没做完的事</h2>
+
+<p>双域名切换脚本已经加上了时间戳备份和 <code class="language-plaintext highlighter-rouge">ERR</code> 自动回滚，跑过 <code class="language-plaintext highlighter-rouge">bash -n</code> 语法检查，留着下班后再执行。跑完以后还要去旧 Cloudflare 账号里删掉那两条已经迁走的业务域名，等海外同事方便时慢慢换成新 VPN 配置，另外后续找时间把归档的 FileBrowser 换掉。</p>
+
+<p>给同事用的访问指南我也重新生成了一版 3 页 A4 的中英双语 PDF 和 Word 文档，写清楚哪些网址点开就能用、哪些会跳邮箱验证码，以及什么时候才需要开 WireGuard 挂盘符。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Cloudflare" /><category term="Zero-Trust" /><category term="VPN" /><category term="Docker" /><category term="Linux" /><category term="Self-Hosting" /><summary type="html"><![CDATA[记录我把 21 个自托管 Web 服务迁到同一个域名下、给 5 个无原生登录的内部工具加上 Cloudflare Access 邮箱 OTP、在 Samba 旁加网页版 NAS，以及准备双 SAN 证书平滑迁移 VPN 域名的过程。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Zero-Downtime Domain Migration, Access OTP, Web NAS &amp;amp; Dual-SAN VPN</title><link href="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" rel="alternate" type="text/html" title="Zero-Downtime Domain Migration, Access OTP, Web NAS &amp;amp; Dual-SAN VPN" /><published>2026-12-22T18:00:00+08:00</published><updated>2026-12-22T18:00:00+08:00</updated><id>https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn</id><content type="html" xml:base="https://sxwen.com/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Hostnames, domains, IP ranges, directory names, account names, and tunnel identifiers in this post are replaced with documentation examples (<code class="language-plaintext highlighter-rouge">corp.example</code>, <code class="language-plaintext highlighter-rouge">legacy.example</code>, <code class="language-plaintext highlighter-rouge">192.0.2.x</code>, <code class="language-plaintext highlighter-rouge">10.x.0.1</code>). No real organization details, credentials, or keys are disclosed.</p>
+</blockquote>
+
+<p>After a few months of adding services to one Linux server, the links ended up all over the place. Some ran on an old personal domain, some on the company domain, a bunch only worked as <code class="language-plaintext highlighter-rouge">192.0.2.x:&lt;port&gt;</code>, and colleagues travelling abroad still had VPN profiles pointing at the old hostname.</p>
+
+<p>Today I moved the remaining web apps onto <code class="language-plaintext highlighter-rouge">corp.example</code>, set up a browser frontend for the Samba NAS, and staged a VPN domain change so nobody currently connected gets kicked off.</p>
+
+<h2 id="1-checking-the-old-tunnel-before-touching-it">1. Checking the old tunnel before touching it</h2>
+
+<p>One legacy <code class="language-plaintext highlighter-rouge">cloudflared</code> user service was still serving two migrated hostnames on <code class="language-plaintext highlighter-rouge">legacy.example</code>. I almost disabled it, then checked its active ingress config in <code class="language-plaintext highlighter-rouge">journalctl</code> first. That same tunnel also carried four unrelated apps on <code class="language-plaintext highlighter-rouge">*.legacy.example</code>. I left the service running and marked only the two migrated hostnames to be removed in the old Cloudflare dashboard.</p>
+
+<p>On the <code class="language-plaintext highlighter-rouge">corp.example</code> tunnel, there are now 21 web routes split into two groups. Sixteen already have their own login or serve static pages (website, portal, showcase, ERP, CRM, AI chat, PDF tools, password vault, video library, CMS admin, draw.io, n8n, uptime status, and a demo site), so they go straight through HTTPS. Five internal tools either have no login screen at all or touch sensitive files: <code class="language-plaintext highlighter-rouge">nas</code>, <code class="language-plaintext highlighter-rouge">nas-pw</code>, <code class="language-plaintext highlighter-rouge">search</code>, <code class="language-plaintext highlighter-rouge">studio</code>, and <code class="language-plaintext highlighter-rouge">pa.corp.example</code>. For those five, I created the Cloudflare Access self-hosted app and attached an email domain One-Time PIN policy (24-hour session) before adding each Tunnel route.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/access-topology-en.webp" type="image/webp" />
+      <img src="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/access-topology-en.png" width="1200" height="680" loading="lazy" alt="Anonymized access topology showing 16 direct HTTPS routes, 5 Cloudflare Access email OTP routes, an isolated legacy tunnel, and a single Linux host running FileBrowser Web NAS alongside LAN-only SMB 445." />
+    </picture>
+  </div>
+  <figcaption>Access layout after moving to corp.example: 16 direct HTTPS apps, 5 Access email OTP apps, the untouched legacy tunnel, and LAN-only SMB 445.</figcaption>
+</figure>
+
+<p>Right after creating each route, I checked it with a cookieless <code class="language-plaintext highlighter-rouge">curl</code> request to confirm it returned HTTP <code class="language-plaintext highlighter-rouge">302</code> to <code class="language-plaintext highlighter-rouge">cloudflareaccess.com</code>. Right after adding <code class="language-plaintext highlighter-rouge">nas.corp.example</code>, my Mac returned status <code class="language-plaintext highlighter-rouge">000</code> only because I had queried that nonexistent name a few minutes earlier and cached the negative DNS lookup. Checking against <code class="language-plaintext highlighter-rouge">1.1.1.1</code> cleared up the confusion right away:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ dig +short @1.1.1.1 nas.corp.example
+198.51.100.10
+$ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" \
+  --resolve nas.corp.example:443:198.51.100.10 https://nas.corp.example
+302 https://example.cloudflareaccess.com/cdn-cgi/access/login/nas.corp.example...
+</code></pre></div></div>
+
+<h2 id="2-adding-a-web-ui-next-to-samba">2. Adding a web UI next to Samba</h2>
+
+<p>SMB on port 445 cannot go over an HTTP Cloudflare Tunnel, so staff outside the office had to turn on WireGuard just to pull a PDF. I put a FileBrowser container next to Samba on <code class="language-plaintext highlighter-rouge">nas.corp.example</code> so browsers can open it without VPN, while office laptops and WireGuard users keep mounting SMB directly.</p>
+
+<p>I only mounted the 7 active business folders into the container and left <code class="language-plaintext highlighter-rouge">Backups</code> and <code class="language-plaintext highlighter-rouge">lost+found</code> out completely. Four shared asset libraries (<code class="language-plaintext highlighter-rouge">Products</code>, <code class="language-plaintext highlighter-rouge">3D Archive</code>, <code class="language-plaintext highlighter-rouge">Media</code>, and <code class="language-plaintext highlighter-rouge">Software</code>) are mounted <code class="language-plaintext highlighter-rouge">:ro</code>, so even if something goes wrong in the web app, writes fail at the filesystem level:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ docker exec web-nas touch /srv/Products/.ro_test
+touch: /srv/Products/.ro_test: Read-only file system
+</code></pre></div></div>
+
+<p>The three writable folders (<code class="language-plaintext highlighter-rouge">Home</code>, <code class="language-plaintext highlighter-rouge">Departments</code>, and <code class="language-plaintext highlighter-rouge">Projects</code>) are mounted <code class="language-plaintext highlighter-rouge">:rw</code>. Public signup, <code class="language-plaintext highlighter-rouge">execute</code>, and <code class="language-plaintext highlighter-rouge">share</code> are turned off for normal accounts, and each user gets regex deny rules hiding other users’ <code class="language-plaintext highlighter-rouge">Home</code> directories, departments they do not belong to, and <code class="language-plaintext highlighter-rouge">.RecycleBin</code>. I set the TUS chunk size to 20 MB so uploads stay well under Cloudflare’s 100 MB request cap.</p>
+
+<p>Two small surprises popped up in the container output. First, passing <code class="language-plaintext highlighter-rouge">--dir-mode 2770</code> to <code class="language-plaintext highlighter-rouge">filebrowser config set</code> was parsed as decimal instead of octal:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Directory Creation Mode: 0o5322
+</code></pre></div></div>
+
+<p>I stopped the container, reset it with <code class="language-plaintext highlighter-rouge">--dirMode 0770 --fileMode 0660</code>, and checked that it printed <code class="language-plaintext highlighter-rouge">0o770</code>. Second, the startup log printed a deprecation notice:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NOTICE: File Browser is being wound down.
+NOTICE: The project is archived on 2026-09-01, after which there will be no
+NOTICE: further releases and no security fixes.
+</code></pre></div></div>
+
+<p>Since Cloudflare Access already sits in front of the login screen, I left it running for now and noted a future swap to a maintained fork on my to-do list.</p>
+
+<p>The NAS password change portal (<code class="language-plaintext highlighter-rouge">nas-pw.corp.example</code>) already bound only to <code class="language-plaintext highlighter-rouge">127.0.0.1</code>, LAN, and WireGuard. Pointing the Tunnel route at <code class="language-plaintext highlighter-rouge">127.0.0.1</code> behind Cloudflare Access put it online without touching its IP allowlist or opening a router port.</p>
+
+<h2 id="3-preparing-a-dual-san-cert-for-the-vpn-hostname-change">3. Preparing a dual-SAN cert for the VPN hostname change</h2>
+
+<p>Moving the VPN address from <code class="language-plaintext highlighter-rouge">vpn.legacy.example</code> to <code class="language-plaintext highlighter-rouge">vpn.corp.example</code> was the trickier part because colleagues travelling abroad were actively using the old config.</p>
+
+<p>WireGuard (UDP 51820) and VLESS+Reality (TCP 443) do not check the server’s own hostname, so pointing both DDNS records at the same WAN IP lets old and new clients work side by side. Hysteria2 (UDP 443) does check TLS SNI against the certificate. Replacing <code class="language-plaintext highlighter-rouge">vpn.legacy.example</code> inside sing-box’s inline ACME block would immediately fail handshakes for every client still sending the old SNI. On top of that, the two domains live in two different Cloudflare accounts, and sing-box is phasing out inline ACME config in future releases anyway.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/dual-san-vpn-migration-en.webp" type="image/webp" />
+      <img src="/assets/posts/zero-downtime-domain-migration-access-and-dual-san-vpn/dual-san-vpn-migration-en.png" width="1200" height="680" loading="lazy" alt="Comparison between breaking active Hysteria2 clients by replacing inline ACME in place versus issuing one Let's Encrypt dual-SAN certificate covering both vpn.corp.example and vpn.legacy.example via a Certbot dual-zone DNS-01 hook." />
+    </picture>
+  </div>
+  <figcaption>Left: swapping inline ACME drops existing Hysteria2 clients. Right: one dual-SAN certificate serves both hostnames while new configs default to corp.example.</figcaption>
+</figure>
+
+<p>I wrote a small Certbot DNS-01 hook that picks between two <code class="language-plaintext highlighter-rouge">chmod 600</code> token files depending on <code class="language-plaintext highlighter-rouge">CERTBOT_DOMAIN</code>. It creates <code class="language-plaintext highlighter-rouge">_acme-challenge</code> TXT records in both Cloudflare accounts, waits 25 seconds, issues one Let’s Encrypt certificate covering both <code class="language-plaintext highlighter-rouge">DNS:vpn.corp.example</code> and <code class="language-plaintext highlighter-rouge">DNS:vpn.legacy.example</code>, and cleans up the TXT records afterward. A deploy hook copies the renewed files to sing-box’s cert folder (<code class="language-plaintext highlighter-rouge">root:sing-box 640</code>) and reloads the service.</p>
+
+<p>Inside the script, <code class="language-plaintext highlighter-rouge">hy2-in.tls</code> switches from inline ACME to static <code class="language-plaintext highlighter-rouge">certificate_path</code> and <code class="language-plaintext highlighter-rouge">key_path</code> without modifying any UUIDs or passwords, while <code class="language-plaintext highlighter-rouge">/etc/wireguard/endpoint</code> and <code class="language-plaintext highlighter-rouge">meta.env</code> switch to <code class="language-plaintext highlighter-rouge">vpn.corp.example</code> so newly generated configs use the new domain. While checking the systemd drop-ins for the old DDNS timer, I noticed one more catch:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[Service]</span>
+<span class="py">ExecStartPost</span><span class="p">=</span><span class="s">-/usr/local/sbin/proxy-guard-sync.sh</span>
+</code></pre></div></div>
+
+<p>The old timer also triggers the script that updates <code class="language-plaintext highlighter-rouge">nftables</code> dynamic WAN IP sets. Stopping it blindly would have broken firewall syncing, so it stays enabled for now.</p>
+
+<h2 id="what-is-still-left-to-do">What is still left to do</h2>
+
+<p>I validated the migration script with <code class="language-plaintext highlighter-rouge">bash -n</code> and added timestamped backups plus an <code class="language-plaintext highlighter-rouge">ERR</code> rollback trap, then left it waiting for an off-hours maintenance window. After that runs, I still need to remove the two migrated hostnames from the legacy Cloudflare account, move active overseas devices over to <code class="language-plaintext highlighter-rouge">vpn.corp.example</code> when convenient, and eventually replace the archived FileBrowser container with an actively maintained fork.</p>
+
+<p>I also generated a 3-page bilingual PDF and Word guide so non-technical teammates know which links open directly, which ask for a 6-digit email code, and when they still need WireGuard to mount SMB drives.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="Cloudflare" /><category term="Zero-Trust" /><category term="VPN" /><category term="Docker" /><category term="Linux" /><category term="Self-Hosting" /><summary type="html"><![CDATA[Notes from moving 21 self-hosted web apps onto one domain with Cloudflare Tunnel, putting 5 zero-auth internal tools behind Access email OTP before routing, adding a browser NAS next to Samba, and preparing a dual-SAN cert so active VPN clients do not drop.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn.png" /><media:content medium="image" url="https://sxwen.com/assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

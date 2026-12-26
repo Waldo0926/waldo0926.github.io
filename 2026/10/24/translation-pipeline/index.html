@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Translating the Monash Handbook for free | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Translating the Monash Handbook for free" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Over five thousand units and hundreds of official pages translated into Chinese at no cost, with a glossary in front of the model and English as the fallback." />
+<meta property="og:description" content="Over five thousand units and hundreds of official pages translated into Chinese at no cost, with a glossary in front of the model and English as the fallback." />
+<link rel="canonical" href="https://sxwen.com/2026/10/24/translation-pipeline/" />
+<meta property="og:url" content="https://sxwen.com/2026/10/24/translation-pipeline/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/translation-pipeline.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-10-24T17:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/translation-pipeline.png" />
+<meta property="twitter:title" content="Translating the Monash Handbook for free" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-10-24T17:00:00+08:00","datePublished":"2026-10-24T17:00:00+08:00","description":"Over five thousand units and hundreds of official pages translated into Chinese at no cost, with a glossary in front of the model and English as the fallback.","headline":"Translating the Monash Handbook for free","image":"https://sxwen.com/assets/og/translation-pipeline.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/10/24/translation-pipeline/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/10/24/translation-pipeline/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/10/24/translation-pipeline/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/10/24/translation-pipeline-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/10/24/translation-pipeline-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Translating the Monash Handbook for free</h1>
+    <p class="lede">Over five thousand units and hundreds of official pages translated into Chinese at no cost, with a glossary in front of the model and English as the fallback.</p>
+    <p class="post-meta">
+      <time datetime="2026-10-24T17:00:00+08:00">2026-10-24</time>
+      <a href="/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>5 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#a-plain-translator-gets-the-key-terms-wrong">A plain translator gets the key terms wrong</a></li><li><a href="#the-pipeline">The pipeline</a></li><li><a href="#the-chat-model-gets-the-glossary-too">The chat model gets the glossary too</a></li><li><a href="#when-in-doubt-keep-the-english">When in doubt, keep the English</a></li><li><a href="#where-translations-live">Where translations live</a></li><li><a href="#japanese-and-korean">Japanese and Korean</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>Most people who read <a href="https://monashhub.secureview.tech">Monash Hub</a> are Chinese students. What they need to read is in English: about five thousand Handbook units, the degree structures, and several hundred official Monash pages. Monash keeps changing it, so the Handbook is crawled again every week. A paid translation API would cost more than a student project can spend, so the site uses free engines. This post covers what goes wrong when you do that, and what the pipeline does about it.</p>
+
+<h2 id="a-plain-translator-gets-the-key-terms-wrong">A plain translator gets the key terms wrong</h2>
+
+<p>The first engine was Argos Translate, an offline model that runs on the same VPS. It costs nothing and has no rate limit. On real Handbook pages it translated:</p>
+
+<ul>
+  <li><em>census date</em> as 人口普查日期 (a population census)</li>
+  <li><em>unit</em> as 单位 (an organisation, not a subject)</li>
+  <li><em>Exercise</em> as 锻炼 (physical exercise)</li>
+  <li><em>Breadth studies</em> as 面包研究 (bread studies)</li>
+</ul>
+
+<p>These are exactly the words a student acts on. Miss the census date and you pay for a unit you dropped. So the model is not allowed to decide them.</p>
+
+<h2 id="the-pipeline">The pipeline</h2>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/translation-pipeline/translation-glossary-flow-en.webp" type="image/webp" />
+      <img src="/assets/posts/translation-pipeline/translation-glossary-flow-en.png" width="1200" height="680" loading="lazy" alt="Flow diagram of Monash Hub's zero-cost translation pipeline: source_hash cache, glossary lookup, free glm-4-flash with faithful() check, five-mask fallback, and English fallback on failure" />
+    </picture>
+  </div>
+  <figcaption>Glossary-protected translation pipeline: closed lists bypass the model, <code>faithful()</code> checks numbers and codes, and failed outputs stay in English.</figcaption>
+</figure>
+
+<p>Every string goes through the same steps:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>agreed value?  -&gt;  protect the terms  -&gt;  translate  -&gt;  put the terms back
+</code></pre></div></div>
+
+<p><strong>Agreed values never reach the model.</strong> A campus, a teaching period, an assessment type or a faculty name comes from a closed list. <a href="https://github.com/Waldo0926/monash-hub/blob/main/backend/app/knowledge/glossary.py"><code class="language-plaintext highlighter-rouge">glossary.py</code></a> has a checked wording for each one in Chinese, Japanese and Korean, including all 120 faculty and school names. Degree names are built from parts rather than translated, because English names a degree front to back and Chinese back to front.</p>
+
+<p><strong>Terms inside a sentence are masked.</strong> Before a sentence goes to the model, every glossary term in it is swapped for a placeholder, and the agreed wording is put back afterwards. The placeholders are letters (<code class="language-plaintext highlighter-rouge">Zqa</code>, <code class="language-plaintext highlighter-rouge">Zqb</code>, …) because the model rewrote digits.</p>
+
+<p>Letters were not safe either. “What is Zqa?” came back as 什么是兹卡?, where the model had turned the placeholder into Chinese sounds. I tested other tokens on the 59 sentences that were failing on the live guides. Each token lost a different set of sentences, so the engine now tries five masks in turn until one comes back intact. That recovered 50 of the 59.</p>
+
+<h2 id="the-chat-model-gets-the-glossary-too">The chat model gets the glossary too</h2>
+
+<p>Argos was still weak on grammar. “WAM of 65” became 65 years old. So I added an engine for any OpenAI-compatible chat model (<a href="https://github.com/Waldo0926/monash-hub/pull/115">#115</a>), defaulting to Zhipu’s <code class="language-plaintext highlighter-rouge">glm-4-flash</code> because it is free. Most of the Chinese on the site now comes from it.</p>
+
+<p>A chat model does worse with placeholders. Asked to translate “Zqa units”, it writes 课程 for both. So it gets the agreed wordings in the prompt instead, and the reply is only accepted if nothing was lost (<a href="https://github.com/Waldo0926/monash-hub/pull/116">#116</a>):</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># simplified from crawler/translate/llm.py
+</span><span class="k">def</span> <span class="nf">faithful</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">reply</span><span class="p">,</span> <span class="n">terms</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">agreed</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">reply</span> <span class="k">for</span> <span class="n">_english</span><span class="p">,</span> <span class="n">agreed</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">False</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">code</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">reply</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">_CODE</span><span class="p">.</span><span class="n">findall</span><span class="p">(</span><span class="n">source</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="bp">False</span>
+    <span class="k">if</span> <span class="n">bullets</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="o">!=</span> <span class="n">bullets</span><span class="p">(</span><span class="n">reply</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">False</span>
+    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">n</span> <span class="ow">in</span> <span class="n">reply</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">_NUMBER</span><span class="p">.</span><span class="n">findall</span><span class="p">(</span><span class="n">source</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>If the reply fails this check, the same sentence goes through the masked path, which cannot drop a term.</p>
+
+<h2 id="when-in-doubt-keep-the-english">When in doubt, keep the English</h2>
+
+<p>A chat model can also answer the question instead of translating it, or start with “Here is the translation”. The engine throws a reply away when:</p>
+
+<ul>
+  <li>it is empty, or much longer than the source</li>
+  <li>it opens with a preface, or echoes the prompt back</li>
+  <li>it is in the wrong script, like Simplified Chinese inside a Japanese answer</li>
+  <li>it is identical to the English</li>
+</ul>
+
+<p>A string that fails stays in English. A reader can work with English, but a confident sentence that nobody wrote is worse.</p>
+
+<h2 id="where-translations-live">Where translations live</h2>
+
+<p>Translations are stored in one table, <code class="language-plaintext highlighter-rouge">content_translations</code>, next to the English rather than replacing it. Each row has two things that matter:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">source_hash</code></strong>: the hash of the English it was made from. When Monash edits the page, the hash changes and the page says the translation may be out of date. A rerun skips everything whose hash has not moved, so the weekly refresh only sends new sentences to the model.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">provenance</code></strong>: <code class="language-plaintext highlighter-rouge">machine</code>, <code class="language-plaintext highlighter-rouge">curated</code> (checked against the English) or <code class="language-plaintext highlighter-rouge">human</code>. The human row wins on read. A machine run can never overwrite somebody’s work, and the page tells the reader which kind they are looking at.</li>
+</ul>
+
+<p>The Handbook repeats the same paragraphs across thousands of units, so the engine caches by sentence. That cache is the difference between an hour and a week.</p>
+
+<h2 id="japanese-and-korean">Japanese and Korean</h2>
+
+<p>Japanese and Korean have very few readers, so they get machine output behind the same glossary with no routine review. The first sample still needed fixes (<a href="https://github.com/Waldo0926/monash-hub/pull/182">#182</a>, <a href="https://github.com/Waldo0926/monash-hub/pull/183">#183</a>):</p>
+
+<ul>
+  <li>Korean lost all its spaces, because a rule that joins Chinese words after a glossary term also ran over Korean.</li>
+  <li>Korean particles were chosen for the model’s own word, not the term put back (과목를 instead of 과목을).</li>
+  <li>Japanese doubled words around a term (マレーシアキャンパスキャンパス).</li>
+  <li>Dates came out as 12月2026年.</li>
+</ul>
+
+<p>At about ten seconds a string on the free model, a full Japanese and Korean fill takes a day or more. So it runs under its own lock after the crawl, and Chinese always goes first.</p>
+
+<p><em>Update, 29 October: Japanese and Korean are no longer offered (<a href="https://github.com/Waldo0926/monash-hub/pull/251">#251</a>). The readers are Chinese students, and keeping two more languages translated cost time and free quota that almost nobody used. The site is now English and Chinese.</em></p>
+
+<p>Code: <a href="https://github.com/Waldo0926/monash-hub/blob/main/crawler/translate/engine.py"><code class="language-plaintext highlighter-rouge">engine.py</code></a>, <a href="https://github.com/Waldo0926/monash-hub/blob/main/crawler/translate/llm.py"><code class="language-plaintext highlighter-rouge">llm.py</code></a>, <a href="https://github.com/Waldo0926/monash-hub/blob/main/backend/app/knowledge/glossary.py"><code class="language-plaintext highlighter-rouge">glossary.py</code></a>, and the decision record <a href="https://github.com/Waldo0926/monash-hub/blob/main/docs/adr/0004-glossary-before-machine-translation.md">ADR 0004</a>.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/24/withdrawal-date-off-by-one/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/hub-dual-flag-isolation-and-sync/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Decoupling security flags, whitelist sync, and full-width UI on Monash Hub&#39;s mainland node</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/10/24/deploy-rollback/"><small>Previous</small><span>Automatic deploys and rollback for Monash Hub</span></a>
+        <a class="post-nav-next" href="/2026/10/24/rating-abuse/"><small>Next</small><span>Unit ratings without sign-in, and limiting repeat votes</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#a-plain-translator-gets-the-key-terms-wrong">A plain translator gets the key terms wrong</a></li><li><a href="#the-pipeline">The pipeline</a></li><li><a href="#the-chat-model-gets-the-glossary-too">The chat model gets the glossary too</a></li><li><a href="#when-in-doubt-keep-the-english">When in doubt, keep the English</a></li><li><a href="#where-translations-live">Where translations live</a></li><li><a href="#japanese-and-korean">Japanese and Korean</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

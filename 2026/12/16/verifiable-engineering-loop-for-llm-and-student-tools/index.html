@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Building a Verifiable Engineering Loop Across LLM Guards and Student Tools | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Building a Verifiable Engineering Loop Across LLM Guards and Student Tools" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How five repositories were wired into a verifiable engineering loop: Hypothesis property and state-machine checks, 104 Python/TypeScript WAM parity vectors, fault injection that caught a real wxbot/llm.py crash, lightweight AST mutation checks, and reproducible PyPI builds." />
+<meta property="og:description" content="How five repositories were wired into a verifiable engineering loop: Hypothesis property and state-machine checks, 104 Python/TypeScript WAM parity vectors, fault injection that caught a real wxbot/llm.py crash, lightweight AST mutation checks, and reproducible PyPI builds." />
+<link rel="canonical" href="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/verifiable-engineering-loop-for-llm-and-student-tools.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-16T04:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/verifiable-engineering-loop-for-llm-and-student-tools.png" />
+<meta property="twitter:title" content="Building a Verifiable Engineering Loop Across LLM Guards and Student Tools" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-16T04:00:00+08:00","datePublished":"2026-12-16T04:00:00+08:00","description":"How five repositories were wired into a verifiable engineering loop: Hypothesis property and state-machine checks, 104 Python/TypeScript WAM parity vectors, fault injection that caught a real wxbot/llm.py crash, lightweight AST mutation checks, and reproducible PyPI builds.","headline":"Building a Verifiable Engineering Loop Across LLM Guards and Student Tools","image":"https://sxwen.com/assets/og/verifiable-engineering-loop-for-llm-and-student-tools.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Building a Verifiable Engineering Loop Across LLM Guards and Student Tools</h1>
+    <p class="lede">How five repositories were wired into a verifiable engineering loop: Hypothesis property and state-machine checks, 104 Python/TypeScript WAM parity vectors, fault injection that caught a real wxbot/llm.py crash, lightweight AST mutation checks, and reproducible PyPI builds.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+      <a href="/notes/?project=Q%26A+bot">Q&A bot</a>
+      <span>5 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-matching-verification-tools-to-actual-failure-risk">1. Matching verification tools to actual failure risk</a></li><li><a href="#2-why-an-executable-state-machine-beats-offline-tla-here">2. Why an executable state machine beats offline TLA+ here</a></li><li><a href="#3-cross-language-wam-parity-and-real-fault-catches">3. Cross-language WAM parity and real fault catches</a></li><li><a href="#4-ast-mutation-scores-as-honest-diagnostics">4. AST mutation scores as honest diagnostics</a></li><li><a href="#5-reproducible-packaging-and-next-research-steps">5. Reproducible packaging and next research steps</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>Passing a hand-written suite of happy-path unit tests mostly proves that examples you already thought about work as expected. It rarely exposes malformed HTTP JSON payloads, subtle frontend/backend arithmetic drift, or edge cases where an agent confirmation token gets replayed. Across five repositories (<code class="language-plaintext highlighter-rouge">quotegate</code>, <code class="language-plaintext highlighter-rouge">wechat-bot</code>, <code class="language-plaintext highlighter-rouge">monash-hub</code>, <code class="language-plaintext highlighter-rouge">monash-study-kit</code>, and <code class="language-plaintext highlighter-rouge">monash-content-pipeline</code>), I put together a five-layer verification loop matched to each system’s failure cost. Running that loop caught a real unhandled JSON crash in <code class="language-plaintext highlighter-rouge">wxbot/llm.py</code> and quantified exact blind spots across six core modules.</p>
+
+<h2 id="1-matching-verification-tools-to-actual-failure-risk">1. Matching verification tools to actual failure risk</h2>
+
+<p>Blindly copying every testing checklist item into every codebase creates maintenance weight without helping reliability. Instead, each layer targets a concrete failure mode across the five repositories:</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/five-layer-verification-loop-en.webp" type="image/webp" />
+      <img src="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/five-layer-verification-loop-en.png" width="1200" height="680" loading="lazy" alt="Five-layer verification architecture across five repositories: Hypothesis property and state-machine tests, 104 shared Python and TypeScript WAM parity vectors, HTTP and JSON-RPC fault injection, zero-dependency AST mutation checks, and reproducible SOURCE_DATE_EPOCH builds plus mirror consistency audits." />
+    </picture>
+  </div>
+  <figcaption>Five deterministic verification layers mapped to five repositories with zero new runtime dependencies.</figcaption>
+</figure>
+
+<p>All five pull requests passed CI and are merged cleanly into their default branches:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Repository &amp; PR</th>
+      <th>Key Verification Additions</th>
+      <th>Measured Results</th>
+      <th>Bugs Fixed or Extra Assurance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">quotegate</code> (#5)</td>
+      <td>Hypothesis PBT + 8 RAG attack families + AST mutation + repro build</td>
+      <td>23 pytest passed; 9/9 attacks blocked, 3/3 benign kept, P95 0.019 ms</td>
+      <td>79.1% mutation kill rate (87/110), PyPI build attestations</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wechat-bot</code> (#151)</td>
+      <td>Blind human eval CLI + cross-family <code class="language-plaintext highlighter-rouge">judge-audit</code> + 8 ablations + faults</td>
+      <td>1,051 pytest passed; <code class="language-plaintext highlighter-rouge">crosscheck</code> mutation 62.5% (20/32)</td>
+      <td>Fixed uncaught <code class="language-plaintext highlighter-rouge">wxbot/llm.py</code> crash on non-JSON or list payloads</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-hub</code> (#352)</td>
+      <td>104 Python/TS WAM vectors + DAG plan PBT + crawler/LLM faults</td>
+      <td>212 local Python + 130 Vitest passed; Postgres CI green</td>
+      <td><code class="language-plaintext highlighter-rouge">marks</code> mutation 88.9% (8/9), zero new frontend npm deps</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-study-kit</code> (#85)</td>
+      <td><code class="language-plaintext highlighter-rouge">RuleBasedStateMachine</code> + prompt-injection red-team + repro build</td>
+      <td>861 pytest passed (15 platform skips); 3-build SHA-256 identical</td>
+      <td><code class="language-plaintext highlighter-rouge">untrusted</code> 100.0% (1/1), <code class="language-plaintext highlighter-rouge">service_actions</code> 83.3% (5/6)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-content-pipeline</code> (#5)</td>
+      <td>HMAC webhook notifier + SQLite/HTTP mirror drift checker + faults</td>
+      <td>26/26 unittest passed with Pillow (0 skipped)</td>
+      <td>Gotenberg faults leave no partial PDF; <code class="language-plaintext highlighter-rouge">TODO.md</code> completed</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="2-why-an-executable-state-machine-beats-offline-tla-here">2. Why an executable state machine beats offline TLA+ here</h2>
+
+<p>For <code class="language-plaintext highlighter-rouge">monash-study-kit</code>, the highest-risk boundary is not text formatting. It is ensuring user confirmation for sensitive student actions (<code class="language-plaintext highlighter-rouge">service_actions.py</code>) cannot be bypassed by replaying tokens, mutating argument digests, or acting after TTL expiration.</p>
+
+<p>Writing a standalone <code class="language-plaintext highlighter-rouge">.tla</code> specification in a docs folder looks formal on paper, yet it quickly diverges from Python code as features evolve. Instead, <a href="https://github.com/Waldo0926/monash-study-kit/blob/main/tests/test_action_state_machine.py">test_action_state_machine.py</a> uses Hypothesis <code class="language-plaintext highlighter-rouge">RuleBasedStateMachine</code> directly against the live <code class="language-plaintext highlighter-rouge">service_actions.py</code> implementation. Every PR run fires randomized transition sequences verifying:</p>
+
+<ul>
+  <li>At-most-once execution for any issued confirmation token;</li>
+  <li>Fail-closed rejection when user confirmation is missing, ownership mismatches, or parameter digests change;</li>
+  <li>Terminal-state absorption once consumed, expired past TTL, or cancelled.</li>
+</ul>
+
+<p>Because the specification drives the real code directly, any refactor that violates an invariant fails CI immediately. In the same suite, <code class="language-plaintext highlighter-rouge">tests/test_security_properties.py</code> also fuzzes <code class="language-plaintext highlighter-rouge">untrusted.py</code>, <code class="language-plaintext highlighter-rouge">syncer.safe_name()</code>, and <code class="language-plaintext highlighter-rouge">context_pack.py</code> against mixed-case closing-tag breakouts, attribute escapes, RTL overrides, and <code class="language-plaintext highlighter-rouge">materials_only</code> isolation limits.</p>
+
+<h2 id="3-cross-language-wam-parity-and-real-fault-catches">3. Cross-language WAM parity and real fault catches</h2>
+
+<p>In <code class="language-plaintext highlighter-rouge">monash-hub</code>, course marks and WAM calculations exist in two languages: Python on the backend (<code class="language-plaintext highlighter-rouge">app/knowledge/marks.py</code>) and TypeScript on the frontend (<code class="language-plaintext highlighter-rouge">utils/marks.ts</code>). Left independent, subtle rounding or zero-credit edge cases drift silently. I generated 104 shared parity cases into <code class="language-plaintext highlighter-rouge">marks_parity_vectors.json</code> spanning weighted fails, retakes, and boundary scores, so both <code class="language-plaintext highlighter-rouge">pytest</code> and <code class="language-plaintext highlighter-rouge">vitest</code> assert exact parity on every commit without adding any frontend runtime dependency.</p>
+
+<p>Fault injection paid off immediately on <code class="language-plaintext highlighter-rouge">wechat-bot</code>. Sending HTTP 200 responses containing broken JSON (<code class="language-plaintext highlighter-rouge">ValueError</code>) or JSON arrays (<code class="language-plaintext highlighter-rouge">[...]</code> instead of an object) into <code class="language-plaintext highlighter-rouge">_post_chat()</code> in <code class="language-plaintext highlighter-rouge">wxbot/llm.py</code> triggered an unhandled crash. Wrapping both JSON decoding failures and non-dict payload checks into <code class="language-plaintext highlighter-rouge">LLMError</code> lets <code class="language-plaintext highlighter-rouge">retrieve.py</code> and <code class="language-plaintext highlighter-rouge">brain.py</code> degrade predictably rather than dropping requests.</p>
+
+<h2 id="4-ast-mutation-scores-as-honest-diagnostics">4. AST mutation scores as honest diagnostics</h2>
+
+<p>After confirming tests pass on intact code, <code class="language-plaintext highlighter-rouge">scripts/mutation_check.py</code> injects single-node AST mutations (<code class="language-plaintext highlighter-rouge">Compare</code>, <code class="language-plaintext highlighter-rouge">BoolOp</code>, and <code class="language-plaintext highlighter-rouge">UnaryOp</code> flips) and checks how often existing tests fail as expected:</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/mutation-and-coverage-chart-en.webp" type="image/webp" />
+      <img src="/assets/posts/verifiable-engineering-loop-for-llm-and-student-tools/mutation-and-coverage-chart-en.png" width="1200" height="680" loading="lazy" alt="AST mutation kill rates across six core modules and survivor diagnosis: untrusted.py 100.0% (1/1), marks.py 88.9% (8/9), service_actions.py 83.3% (5/6), quotegate core.py 79.1% (87/110), crosscheck.py 62.5% (20/32), and monash-hub plan.py without PostgreSQL 38.5% (20/52)." />
+    </picture>
+  </div>
+  <figcaption>Left: single-point AST mutation kill rates across six core modules. Right: why two modules scored lower and what fault injection exposed.</figcaption>
+</figure>
+
+<p>Breaking the mutation runs into concrete numbers shows where future test effort belongs:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Target Module</th>
+      <th style="text-align: right">Killed / Total</th>
+      <th style="text-align: right">Kill Rate</th>
+      <th>Survivor Diagnosis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-study-kit · untrusted.py</code></td>
+      <td style="text-align: right">1 / 1</td>
+      <td style="text-align: right">100.0%</td>
+      <td>No blind spots in tested tag escaping path</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-hub · marks.py</code></td>
+      <td style="text-align: right">8 / 9</td>
+      <td style="text-align: right">88.9%</td>
+      <td>Single boundary equality equivalent remaining</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-study-kit · service_actions.py</code></td>
+      <td style="text-align: right">5 / 6</td>
+      <td style="text-align: right">83.3%</td>
+      <td>Exact <code class="language-plaintext highlighter-rouge">now == expires_at</code> equality boundary at line 68</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">quotegate · core.py</code></td>
+      <td style="text-align: right">87 / 110</td>
+      <td style="text-align: right">79.1%</td>
+      <td>Remaining survivors sit mostly on whitespace normalization guards</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wechat-bot · crosscheck.py</code></td>
+      <td style="text-align: right">20 / 32</td>
+      <td style="text-align: right">62.5%</td>
+      <td>Decimal formatting tolerance &amp; composite boolean order need more edge inputs</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monash-hub · plan.py</code> (no DB)</td>
+      <td style="text-align: right">20 / 52</td>
+      <td style="text-align: right">38.5%</td>
+      <td>Over half of branches require PostgreSQL queries skipped in offline unit runs</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Treating low kill rates honestly is more useful than chasing a 95% headline metric. Seeing 62.5% on <code class="language-plaintext highlighter-rouge">crosscheck.py</code> points directly to decimal-precision combinations worth adding next, while 38.5% on offline <code class="language-plaintext highlighter-rouge">plan.py</code> simply reflects SQL-coupled paths exercised inside Postgres CI.</p>
+
+<h2 id="5-reproducible-packaging-and-next-research-steps">5. Reproducible packaging and next research steps</h2>
+
+<p>For PyPI distribution (<code class="language-plaintext highlighter-rouge">quotegate</code> and <code class="language-plaintext highlighter-rouge">monash-study-kit</code>), CI and release workflows pin <code class="language-plaintext highlighter-rouge">SOURCE_DATE_EPOCH</code> from the commit timestamp, run <code class="language-plaintext highlighter-rouge">scripts/check_dist.py --verify-reproducible</code> to confirm identical SHA-256 digests across independent <code class="language-plaintext highlighter-rouge">wheel</code> and <code class="language-plaintext highlighter-rouge">sdist</code> builds, enable PyPI Trusted Publishing attestations, and publish <code class="language-plaintext highlighter-rouge">SHA256SUMS.txt</code> on GitHub releases.</p>
+
+<p>With this deterministic engineering baseline in place, the next step shifts back to <code class="language-plaintext highlighter-rouge">wechat-bot</code> evaluation rigor for research work: running paired single-factor ablations (<code class="language-plaintext highlighter-rouge">eval-ablate</code> with exact McNemar p-values), blind human grading (<code class="language-plaintext highlighter-rouge">blind-export</code> and <code class="language-plaintext highlighter-rouge">blind-import</code>), and cross-family <code class="language-plaintext highlighter-rouge">eval-judge</code> bias calibration (<code class="language-plaintext highlighter-rouge">judge-audit</code>). Those empirical numbers will form Part 2.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/21/real-student-eval-and-narrow-finetuning/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Lifting RAG Abstention from 62% to 87% and Catching a Silent Reranker Fallback Trap</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/16/prompt-only-to-deterministic-llm-guards/"><small>Previous</small><span>From Prompt-Only Rules to Deterministic LLM Output Guards Across Two Live Systems</span></a>
+        <a class="post-nav-next" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/"><small>Next</small><span>Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-matching-verification-tools-to-actual-failure-risk">1. Matching verification tools to actual failure risk</a></li><li><a href="#2-why-an-executable-state-machine-beats-offline-tla-here">2. Why an executable state machine beats offline TLA+ here</a></li><li><a href="#3-cross-language-wam-parity-and-real-fault-catches">3. Cross-language WAM parity and real fault catches</a></li><li><a href="#4-ast-mutation-scores-as-honest-diagnostics">4. AST mutation scores as honest diagnostics</a></li><li><a href="#5-reproducible-packaging-and-next-research-steps">5. Reproducible packaging and next research steps</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

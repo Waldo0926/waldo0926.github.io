@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>MUMGuide Q&amp;A bot | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="MUMGuide Q&amp;A bot" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Answers Monash Malaysia students on WeChat, with a link to the source" />
+<meta property="og:description" content="Answers Monash Malaysia students on WeChat, with a link to the source" />
+<link rel="canonical" href="https://sxwen.com/projects/qa-bot/" />
+<meta property="og:url" content="https://sxwen.com/projects/qa-bot/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="twitter:title" content="MUMGuide Q&amp;A bot" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Shuoxun Wen"},"description":"Answers Monash Malaysia students on WeChat, with a link to the source","headline":"MUMGuide Q&amp;A bot","image":"https://sxwen.com/assets/og/site.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/projects/qa-bot/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/projects/qa-bot/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/zh/projects/qa-bot/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/">Writing</a>
+        <a href="/projects/" aria-current="true">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/zh/projects/qa-bot/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="page-head">
+    <a class="back" href="/projects/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Projects</a>
+
+    <h1>MUMGuide Q&A bot</h1>
+    <p class="lede">Answers Monash Malaysia students, with sources</p>
+    <div class="actions">
+      <a class="btn btn--dark" href="https://github.com/Waldo0926/wechat-bot">Source</a>
+      <a class="btn" href="https://github.com/Waldo0926/quotegate">quotegate package</a>
+    </div>
+  </header>
+
+  <span class="cover cover--bot cover--wide" style="view-transition-name: cover-bot">
+  <span class="cover-in"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Accuracy over five runs, 73.08% to 82.98%">
+      <g stroke="currentColor" stroke-opacity=".16">
+        <path d="M50 330H560"/>
+        <path d="M50 245H560"/>
+        <path d="M50 160H560"/>
+        <path d="M50 75H560"/>
+      </g>
+      <g fill="currentColor" fill-opacity=".72" font-size="15">
+        <text x="50" y="323">70%</text>
+        <text x="50" y="238">75%</text>
+        <text x="50" y="153">80%</text>
+        <text x="50" y="68">85%</text>
+        <text x="80" y="358" text-anchor="middle">r2</text>
+        <text x="190" y="358" text-anchor="middle">r3</text>
+        <text x="300" y="358" text-anchor="middle">r4</text>
+        <text x="410" y="358" text-anchor="middle">r5</text>
+        <text x="520" y="358" text-anchor="middle">r6</text>
+      </g>
+      <path class="cover-line" pathLength="1" stroke-dasharray="1" d="M80 277.6L190 200.6L300 145.6L410 129.7L520 109.3" fill="none" stroke="var(--chart)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="var(--chart)">
+        <circle cx="80" cy="277.6" r="6"/>
+        <circle cx="190" cy="200.6" r="6"/>
+        <circle cx="300" cy="145.6" r="6"/>
+        <circle cx="410" cy="129.7" r="6"/>
+        <circle cx="520" cy="109.3" r="6"/>
+      </g>
+      <g class="cover-score" fill="currentColor" font-size="26">
+        <text x="98" y="297.6">73.08%</text>
+        <text x="520" y="91.3" text-anchor="middle">82.98%</text>
+      </g>
+    </svg>
+  </span>
+</span>
+
+
+  <div class="facts">
+    <div>
+      <strong>82.98%</strong>
+      <p>accuracy on the test set, from 73.08%</p>
+      <a href="/2026/12/07/bot-quote-rag-73-to-83/">Source</a>
+    </div>
+    <div>
+      <strong>87%</strong>
+      <p>of unanswerable test questions declined</p>
+      <a href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/">Source</a>
+    </div>
+    <div>
+      <strong>66.2%</strong>
+      <p>accuracy on real student questions</p>
+      <a href="/2026/12/21/real-student-eval-and-narrow-finetuning/">Source</a>
+    </div>
+  </div>
+
+  <div class="story">
+    <section>
+      <h2>Problem</h2>
+      <p>Students ask about visas, exams and enrolment, where a made up step does more harm than no answer.</p>
+    </section>
+    <section>
+      <h2>Approach</h2>
+      <p>Rules come first, using answers I have taught it, Monash Hub and account articles. If they miss, a model may only pick sentences from official pages, and code checks each one word for word. The rest comes to me.</p>
+    </section>
+    <section>
+      <h2>Result</h2>
+      <p>Four rounds of changes raised accuracy on 1,081 mostly generated questions by about 10 points. On real student questions it was much lower, so I now test with those too.</p>
+    </section>
+  </div>
+
+  <ul class="tags"><li>Python</li><li>SQLite</li><li>bge-m3</li><li>Ollama</li>
+  </ul>
+
+  <section>
+    <div class="section-head">
+      <h2>Related posts</h2>
+      <a href="/notes/?project=Q%26A+bot">All 19</a>
+    </div>
+    <a class="post-row" href="/2026/12/21/real-student-eval-and-narrow-finetuning/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps</span>
+    <span class="post-row-desc">Re-evaluating my Monash student WeChat Q&amp;A bot on 127 real student questions: a 17 to 42 point gap from synthetic benchmarks, a CPU fallback that skewed my first results, a zero-shot 4B reranker latency trap, and real trade-offs from a 0.56B LoRA reranker (Hit@5 60.6%) and Qwen3.5-9B narrow fine-tuning.</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/real-student-eval-and-narrow-finetuning.webp" alt="" width="400" height="250" loading="lazy"></span>
+</a>
+
+    <a class="post-row" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Verifiable Engineering Loop Across LLM Guards and Student Tools</span>
+    <span class="post-row-desc">How five repositories were wired into a verifiable engineering loop: Hypothesis property and state-machine checks, 104 Python/TypeScript WAM parity vectors, fault injection that caught a real wxbot/llm.py crash, lightweight AST mutation checks, and reproducible PyPI builds.</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/verifiable-engineering-loop-for-llm-and-student-tools.webp" alt="" width="400" height="250" loading="lazy"></span>
+</a>
+
+    <a class="post-row" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Lifting RAG Abstention from 62% to 87% and Catching a Silent Reranker Fallback Trap</span>
+    <span class="post-row-desc">How a chunking ablation ruled out a false regression, deterministic guards lifted WeChat RAG abstention from 62% to 87% with zero false positives, HF_HUB_OFFLINE=1 fixed a silent CPU INT8 reranker fallback losing 56 hits, and why the 62% single-URL metric stays unpadded.</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/rag-eval-abstention-and-reranker-fallback-trap.webp" alt="" width="400" height="250" loading="lazy"></span>
+</a>
+
+    <a class="post-row" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers</span>
+    <span class="post-row-desc">How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&amp;A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG.</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/qa-bot-freshness-review-loop-and-mdx-rag.webp" alt="" width="400" height="250" loading="lazy"></span>
+</a>
+
+  </section>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

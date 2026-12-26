@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>搜索 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="搜索" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="搜索文章正文、标题和项目分类" />
+<meta property="og:description" content="搜索文章正文、标题和项目分类" />
+<link rel="canonical" href="https://sxwen.com/zh/search/" />
+<meta property="og:url" content="https://sxwen.com/zh/search/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="twitter:title" content="搜索" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Shuoxun Wen"},"description":"搜索文章正文、标题和项目分类","headline":"搜索","image":"https://sxwen.com/assets/og/site.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/zh/search/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/zh/search/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/search/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/" aria-current="page">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/search/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="page-head">
+    <h1>搜索</h1>
+  </header>
+  <form class="search-box" id="blog-search" role="search" data-index="/search-index.json">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.8-3.8" /></svg>
+  <input id="blog-search-input" type="search" name="q" autocomplete="off" placeholder="文章、项目、技术" aria-label="搜索" />
+</form>
+<p class="sr-only" id="blog-search-count" role="status" aria-live="polite"></p>
+<p class="search-error" id="blog-search-error" hidden="">搜索索引没有加载出来，刷新再试一次</p>
+
+<div id="search-none" hidden="">
+  <h2>没有找到“<span></span>”</h2>
+  <p class="muted">换个短一点的词，或者看看这些主题</p>
+</div>
+
+<div id="search-topics">
+  <p class="muted" id="search-topics-label">常搜的主题</p>
+  <div class="chips">
+    <a href="?q=RAG" data-q="RAG">RAG</a>
+    <a href="?q=SecureView" data-q="SecureView">SecureView</a>
+    <a href="?q=MCP" data-q="MCP">MCP</a>
+    <a href="?q=PostgreSQL" data-q="PostgreSQL">PostgreSQL</a>
+    <a href="?q=GPU" data-q="GPU">GPU</a>
+    <a href="?q=WAM" data-q="WAM">WAM</a>
+  </div>
+</div>
+
+<section id="search-recent">
+  <div class="section-head"><h2>最近写的</h2></div>
+  <a class="post-row" href="/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑</span>
+    <span class="post-row-desc">不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/skyline-redesign-24-miniprogram-pages-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+  <a class="post-row" href="/2026/12/24/withdrawal-date-off-by-one-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">退课截止日差了一天，修的时候又发现三个问题</span>
+    <span class="post-row-desc">Monash Hub 把 27S2 的退课截止日显示晚了一天，因为解析时没读表头。修的过程中又发现迎新周取错校区、Python 的 \b 在中文旁边不算边界，还有一条导入命令把线上索引里 95% 的向量换成了另一个模型的</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/withdrawal-date-off-by-one-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+  <a class="post-row" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障</span>
+    <span class="post-row-desc">给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/dual-os-smartboard-live-remote-gateway-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+  <a class="post-row" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</span>
+    <span class="post-row-desc">记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/erp-role-audit-and-approval-governance-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+</section>
+
+<section id="search-repos" hidden="">
+  <div class="section-head"><h2>项目</h2><span class="muted small"></span></div>
+  <div class="repo-row" data-tech="[&quot;Nuxt&quot;,&quot;FastAPI&quot;,&quot;PostgreSQL&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Monash Hub Monash Hub units, degrees, course planning, WAM, fees, dates and official guides 查课程和学位、排选课、算 WAM，也查学费、日期和官方资料">
+  <a class="repo-name" href="https://github.com/Waldo0926/monash-hub">Monash Hub</a>
+  <span class="repo-desc">查课程和学位、排选课、算 WAM，也查学费、日期和官方资料</span>
+  <span class="repo-tech">Nuxt · FastAPI · PostgreSQL</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Monash+Hub">相关文章 21 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;MCP&quot;,&quot;Moodle&quot;,&quot;Ed&quot;,&quot;Google Drive&quot;,&quot;PDF&quot;,&quot;OnTrack&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Monash Study Kit Monash Study Kit Moodle, Ed and OnTrack search for AI apps, plus unit exports 让 AI 软件搜到 Moodle、Ed 和 OnTrack 的资料，也能导出整门课">
+  <a class="repo-name" href="https://github.com/Waldo0926/monash-study-kit">Monash Study Kit</a>
+  <span class="repo-desc">让 AI 软件搜到 Moodle、Ed 和 OnTrack 的资料，也能导出整门课</span>
+  <span class="repo-tech">Python · MCP · Moodle</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Study+Kit">相关文章 16 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;JavaScript&quot;,&quot;Ed&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Ed Web Ed Web Ed search and weekly downloads in the browser 在浏览器里搜 Ed 讨论区，按周打包课件和附件">
+  <a class="repo-name" href="https://github.com/Waldo0926/ed-web">Ed Web</a>
+  <span class="repo-desc">在浏览器里搜 Ed 讨论区，按周打包课件和附件</span>
+  <span class="repo-tech">JavaScript · Ed</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Monash+Tools">相关文章 5 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Chrome Extension&quot;,&quot;JavaScript&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Monash Attendance Helper Monash Attendance Helper attendance codes in Chrome, submitted only when you confirm 找签到码的 Chrome 扩展，由学生自己确认提交">
+  <a class="repo-name" href="https://github.com/Waldo0926/monash-attendance-reminder">Monash Attendance Helper</a>
+  <span class="repo-desc">找签到码的 Chrome 扩展，由学生自己确认提交</span>
+  <span class="repo-tech">Chrome Extension · JavaScript</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Monash+Tools">相关文章 5 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;WeChat&quot;,&quot;Q&amp;A&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="MUMGuide Q&amp;A Bot 马莫百科问答机器人 student Q&amp;A on WeChat and Monash Hub, with sources 在微信、公众号和 Monash Hub 上给同学答疑，附原始来源">
+  <a class="repo-name" href="https://github.com/Waldo0926/wechat-bot">马莫百科问答机器人</a>
+  <span class="repo-desc">在微信、公众号和 Monash Hub 上给同学答疑，附原始来源</span>
+  <span class="repo-tech">Python · WeChat · Q&amp;A</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Q%26A+bot">相关文章 19 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;HTML&quot;,&quot;Exchange&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Monash Exchange Tracker Demo Monash Exchange Tracker 演示 a public demo of an exchange tracker, with made up data 交换进度表的公开演示，用的是模拟数据">
+  <a class="repo-name" href="https://github.com/Waldo0926/monash-abroad-tracker-demo">Monash Exchange Tracker 演示</a>
+  <span class="repo-desc">交换进度表的公开演示，用的是模拟数据</span>
+  <span class="repo-tech">HTML · Exchange</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Monash+Tools">相关文章 5 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Astro&quot;,&quot;Starlight&quot;,&quot;MDX&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Student Tools Documentation 学生工具文档 the English and Chinese guides, installers and agent setup notes 中英文教程、安装脚本和 AI 安装说明">
+  <a class="repo-name" href="https://github.com/Waldo0926/monash-tools-docs">学生工具文档</a>
+  <span class="repo-desc">中英文教程、安装脚本和 AI 安装说明</span>
+  <span class="repo-tech">Astro · Starlight · MDX</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;Cryptography&quot;,&quot;Security&quot;]" data-year="2026" data-status="current" data-ownership="team" data-names="SecureView SecureView team final year project, files encrypted in the browser 四人毕业设计，文件在浏览器里加密后再分享">
+  <a class="repo-name" href="https://secureview.tech">SecureView</a>
+  <span class="repo-desc">四人毕业设计，文件在浏览器里加密后再分享</span>
+  <span class="repo-tech">Python · Cryptography · Security</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>团队</span>
+    <a href="https://github.com/jsonrar/fyp-secure-file-platform">源代码</a>
+    <a href="/zh/notes/?project=SecureView">相关文章 5 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;RAG&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="quotegate quotegate checks that an AI quote really appears in its source 检查 AI 摘录的文字是否真的出自来源">
+  <a class="repo-name" href="https://github.com/Waldo0926/quotegate">quotegate</a>
+  <span class="repo-desc">检查 AI 摘录的文字是否真的出自来源</span>
+  <span class="repo-tech">Python · RAG</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Q%26A+bot">相关文章 19 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;TypeScript&quot;,&quot;RxJS&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="StreamSwitch StreamSwitch deterministic state and event streams in TypeScript and RxJS TypeScript 和 RxJS 的事件流、状态管理实验">
+  <a class="repo-name" href="https://github.com/Waldo0926/streamswitch">StreamSwitch</a>
+  <span class="repo-desc">TypeScript 和 RxJS 的事件流、状态管理实验</span>
+  <span class="repo-tech">TypeScript · RxJS</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;Linux&quot;,&quot;SSH&quot;]" data-year="2026" data-status="historical" data-ownership="individual" data-names="Edge Fleet Ops Automation Edge Fleet Ops Automation Linux monitoring, disk health and alerts, sanitized Linux 节点巡检、磁盘健康和告警；公开版已脱敏">
+  <a class="repo-name" href="https://github.com/Waldo0926/edge-fleet-ops-automation">Edge Fleet Ops Automation</a>
+  <span class="repo-desc">Linux 节点巡检、磁盘健康和告警；公开版已脱敏</span>
+  <span class="repo-tech">Python · Linux · SSH</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>历史部署</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Infra+%26+GPU+Ops">相关文章 14 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;Linux&quot;,&quot;iKuai&quot;]" data-year="2026" data-status="historical" data-ownership="individual" data-names="Homelab Network Automation Homelab Network Automation iKuai monitoring and alerts, original deployment retired iKuai 网络监控、连接管理和告警；原部署已停用">
+  <a class="repo-name" href="https://github.com/Waldo0926/homelab-network-automation">Homelab Network Automation</a>
+  <span class="repo-desc">iKuai 网络监控、连接管理和告警；原部署已停用</span>
+  <span class="repo-tech">Python · Linux · iKuai</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>历史部署</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Infra+%26+GPU+Ops">相关文章 14 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Monitoring&quot;,&quot;GitHub Actions&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Uptime Uptime checks for services I operate 自己维护的网站状态监控（状态页）">
+  <a class="repo-name" href="https://github.com/Waldo0926/uptime">Uptime</a>
+  <span class="repo-desc">自己维护的网站状态监控（状态页）</span>
+  <span class="repo-tech">Monitoring · GitHub Actions</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Jekyll&quot;,&quot;VPS&quot;,&quot;GitHub Pages&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="This blog 这个博客 Jekyll, GitHub Pages and VPS deployment Jekyll、GitHub Pages 和 VPS 部署">
+  <a class="repo-name" href="https://github.com/Waldo0926/waldo0926.github.io">这个博客</a>
+  <span class="repo-desc">Jekyll、GitHub Pages 和 VPS 部署</span>
+  <span class="repo-tech">Jekyll · VPS · GitHub Pages</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Web+%26+Showcase">相关文章 9 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;Algorithms&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Advanced String Algorithms 高级字符串算法 Z-based matching, BWT search, suffix trees and Rabin–Karp Z 算法、BWT、后缀树和 Rabin–Karp">
+  <a class="repo-name" href="https://github.com/Waldo0926/advanced-string-algorithms">高级字符串算法</a>
+  <span class="repo-desc">Z 算法、BWT、后缀树和 Rabin–Karp</span>
+  <span class="repo-tech">Python · Algorithms</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Algorithms+%26+C%2B%2B">相关文章 2 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;C++&quot;,&quot;Algorithms&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Classical Algorithms in C++ C++ 经典算法 algorithm design and comparisons 算法设计、实现和比较">
+  <a class="repo-name" href="https://github.com/Waldo0926/classical-algorithms-cpp">C++ 经典算法</a>
+  <span class="repo-desc">算法设计、实现和比较</span>
+  <span class="repo-tech">C++ · Algorithms</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Algorithms&quot;,&quot;Visualization&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="N-Queens Algorithm Visualizer N 皇后算法可视化 backtracking, pruning and local search 回溯、剪枝和局部搜索">
+  <a class="repo-name" href="https://github.com/Waldo0926/n-queens-algorithm-visualizer">N 皇后算法可视化</a>
+  <span class="repo-desc">回溯、剪枝和局部搜索</span>
+  <span class="repo-tech">Algorithms · Visualization</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;C++&quot;,&quot;Data Structures&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Data Structures Labs in C++ C++ 数据结构实验 reconstructed data-structure exercises 整理后的数据结构练习">
+  <a class="repo-name" href="https://github.com/Waldo0926/data-structures-labs-cpp">C++ 数据结构实验</a>
+  <span class="repo-desc">整理后的数据结构练习</span>
+  <span class="repo-tech">C++ · Data Structures</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;C++&quot;,&quot;Trees&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="BST Record Management 二叉搜索树记录管理 a modernized binary-search-tree record manager 用现代 C++ 重写的记录管理程序">
+  <a class="repo-name" href="https://github.com/Waldo0926/bst-record-management-cpp">二叉搜索树记录管理</a>
+  <span class="repo-desc">用现代 C++ 重写的记录管理程序</span>
+  <span class="repo-tech">C++ · Trees</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Assembly&quot;,&quot;MARIE&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="MARIE Bitmap Text Renderer MARIE 位图文字显示 low-level bitmap text rendering in MARIE 简单计算机上的底层图形实验">
+  <a class="repo-name" href="https://github.com/Waldo0926/MARIE-Bitmap-Text-Renderer">MARIE 位图文字显示</a>
+  <span class="repo-desc">简单计算机上的底层图形实验</span>
+  <span class="repo-tech">Assembly · MARIE</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;C&quot;,&quot;C++&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="C/C++ Programming Foundations C/C++ 编程基础 early programming exercises and CCF CSP practice 早期编程练习和 CCF CSP 题目">
+  <a class="repo-name" href="https://github.com/Waldo0926/c-cpp-programming-foundations">C/C++ 编程基础</a>
+  <span class="repo-desc">早期编程练习和 CCF CSP 题目</span>
+  <span class="repo-tech">C · C++</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;TensorFlow&quot;,&quot;CNN&quot;,&quot;Machine Learning&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="TensorFlow CNN Image Classification TensorFlow CNN 图像分类 CIFAR-10/MNIST experiments and comparisons CIFAR-10、MNIST 和模型比较">
+  <a class="repo-name" href="https://github.com/Waldo0926/tensorflow-cnn-image-classification">TensorFlow CNN 图像分类</a>
+  <span class="repo-desc">CIFAR-10、MNIST 和模型比较</span>
+  <span class="repo-tech">TensorFlow · CNN · Machine Learning</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;NumPy&quot;,&quot;ML&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Pattern Recognition from Scratch 从零实现模式识别算法 NumPy implementations of classical methods 用 NumPy 实现经典算法">
+  <a class="repo-name" href="https://github.com/Waldo0926/pattern-recognition-from-scratch">从零实现模式识别算法</a>
+  <span class="repo-desc">用 NumPy 实现经典算法</span>
+  <span class="repo-tech">Python · NumPy · ML</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=AI+%26+Data">相关文章 6 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Expert Systems&quot;,&quot;Rules&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Animal Expert System 动物识别专家系统 symbolic rules and forward chaining 规则推理和正向链推理">
+  <a class="repo-name" href="https://github.com/Waldo0926/animal-expert-system">动物识别专家系统</a>
+  <span class="repo-desc">规则推理和正向链推理</span>
+  <span class="repo-tech">Expert Systems · Rules</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Machine Learning&quot;,&quot;Data&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Student Performance ML Pipeline 学生成绩机器学习流程 leakage-aware, reproducible evaluation 数据泄漏检查和可复现实验">
+  <a class="repo-name" href="https://github.com/Waldo0926/student-performance-ml-pipeline">学生成绩机器学习流程</a>
+  <span class="repo-desc">数据泄漏检查和可复现实验</span>
+  <span class="repo-tech">Machine Learning · Data</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=AI+%26+Data">相关文章 6 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Bash&quot;,&quot;R&quot;,&quot;Data&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Million-Row Tweet Analysis 百万行推文分析 streaming text analysis in Bash, Python and R Bash、Python 和 R 的数据处理">
+  <a class="repo-name" href="https://github.com/Waldo0926/million-row-tweet-analysis-bash-r">百万行推文分析</a>
+  <span class="repo-desc">Bash、Python 和 R 的数据处理</span>
+  <span class="repo-tech">Bash · R · Data</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=AI+%26+Data">相关文章 6 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;SQL Server&quot;,&quot;Databases&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Database Systems SQL Labs SQL 数据库实验 SQL Server schemas, queries and verification SQL Server 查询、表结构和验证">
+  <a class="repo-name" href="https://github.com/Waldo0926/database-systems-sql-labs">SQL 数据库实验</a>
+  <span class="repo-desc">SQL Server 查询、表结构和验证</span>
+  <span class="repo-tech">SQL Server · Databases</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;C++&quot;,&quot;Visualization&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Bike-Share Visualizer 共享单车可视化 C++ station data and map rendering C++ 站点数据处理和地图绘制">
+  <a class="repo-name" href="https://github.com/Waldo0926/bike-share-visualizer-cpp">共享单车可视化</a>
+  <span class="repo-desc">C++ 站点数据处理和地图绘制</span>
+  <span class="repo-tech">C++ · Visualization</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Algorithms+%26+C%2B%2B">相关文章 2 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;MATLAB&quot;,&quot;Robotics&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="PUMA 560 Robot Trajectory Planning PUMA 560 机器人轨迹规划 MATLAB robotics and kinematics MATLAB 机器人运动学">
+  <a class="repo-name" href="https://github.com/Waldo0926/puma560-robot-trajectory-planning">PUMA 560 机器人轨迹规划</a>
+  <span class="repo-desc">MATLAB 机器人运动学</span>
+  <span class="repo-tech">MATLAB · Robotics</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;MATLAB&quot;,&quot;DSP&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Digital Signal Processing in MATLAB MATLAB 数字信号处理 sampling, FFT, windows and filtering FFT、采样与滤波">
+  <a class="repo-name" href="https://github.com/Waldo0926/digital-signal-processing-matlab">MATLAB 数字信号处理</a>
+  <span class="repo-desc">FFT、采样与滤波</span>
+  <span class="repo-tech">MATLAB · DSP</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Wi-Fi&quot;,&quot;Networking&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Wi-Fi Site Survey Analysis Wi-Fi 现场勘测分析 indoor WLAN measurements and analysis 室内无线网络测量">
+  <a class="repo-name" href="https://github.com/Waldo0926/wifi-site-survey-analysis">Wi-Fi 现场勘测分析</a>
+  <span class="repo-desc">室内无线网络测量</span>
+  <span class="repo-tech">Wi-Fi · Networking</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Networking&quot;,&quot;Security&quot;]" data-year="2026" data-status="portfolio" data-ownership="individual" data-names="Enterprise Network Security Architecture 企业网络安全架构 a fictional network architecture and validation 虚构企业场景中的网络设计">
+  <a class="repo-name" href="https://github.com/Waldo0926/enterprise-network-security-architecture">企业网络安全架构</a>
+  <span class="repo-desc">虚构企业场景中的网络设计</span>
+  <span class="repo-tech">Networking · Security</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>作品集</span>
+    <span>个人</span>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Linux&quot;,&quot;SSH&quot;,&quot;Ollama&quot;,&quot;Python&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Isolated Local AI Gateway 独立本地大模型网关 Ollama isolated per user, 11 models tested on 20 GB 按用户隔离的 Ollama，在 20 GB 显卡上实测过 11 个模型">
+  <a class="repo-name" href="https://github.com/Waldo0926/isolated-local-ai-gateway">独立本地大模型网关</a>
+  <span class="repo-desc">按用户隔离的 Ollama，在 20 GB 显卡上实测过 11 个模型</span>
+  <span class="repo-tech">Linux · SSH · Ollama</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Infra+%26+GPU+Ops">相关文章 14 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Python&quot;,&quot;Gotenberg&quot;,&quot;Docker&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Monash Content Pipeline Monash 内容流水线 official page changes, sourced briefs and a PDF handbook 发现官方页面有改动，写带出处的摘要，生成新生手册">
+  <a class="repo-name" href="https://github.com/Waldo0926/monash-content-pipeline">Monash 内容流水线</a>
+  <span class="repo-desc">发现官方页面有改动，写带出处的摘要，生成新生手册</span>
+  <span class="repo-tech">Python · Gotenberg · Docker</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Monash+Hub">相关文章 21 篇</a>
+  </span>
+</div>
+
+  <div class="repo-row" data-tech="[&quot;Linux&quot;,&quot;Python&quot;,&quot;SQLite&quot;,&quot;Docker&quot;]" data-year="2026" data-status="current" data-ownership="individual" data-names="Personal Infra DR Suite 个人跨机房灾备套件 off-site PostgreSQL and SQLite backups with integrity checks PostgreSQL 和 SQLite 的异地备份，带完整性校验">
+  <a class="repo-name" href="https://github.com/Waldo0926/personal-infra-dr-suite">个人跨机房灾备套件</a>
+  <span class="repo-desc">PostgreSQL 和 SQLite 的异地备份，带完整性校验</span>
+  <span class="repo-tech">Linux · Python · SQLite</span>
+  <span class="repo-year">2026</span>
+  <span class="repo-meta">
+    <span>当前项目</span>
+    <span>个人</span>
+    <a href="/zh/notes/?project=Infra+%26+GPU+Ops">相关文章 14 篇</a>
+  </span>
+</div>
+
+</section>
+
+<section id="search-posts" hidden="">
+  <div class="section-head"><h2>文章</h2><span class="muted small"></span></div>
+  <div></div>
+</section>
+<script defer="" src="/assets/search.js?v=1798277602"></script>
+
+
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="复盘校园问答机器人 1177 题评测与拒答优化：通过切片消融排除误判，用确定性守卫将拒答率从 62% 提升至 87% 且正确率反增 +10 题，排查 HF_HUB_OFFLINE=1 缺失导致重排静默退回 CPU INT8 丢失 56 题命中的根因，并解释为何保留真实 62% 单链命中率不去人为刷分。" />
+<meta property="og:description" content="复盘校园问答机器人 1177 题评测与拒答优化：通过切片消融排除误判，用确定性守卫将拒答率从 62% 提升至 87% 且正确率反增 +10 题，排查 HF_HUB_OFFLINE=1 缺失导致重排静默退回 CPU INT8 丢失 56 题命中的根因，并解释为何保留真实 62% 单链命中率不去人为刷分。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/rag-eval-abstention-and-reranker-fallback-trap-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T21:45:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/rag-eval-abstention-and-reranker-fallback-trap-zh.png" />
+<meta property="twitter:title" content="问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-15T21:45:00+08:00","datePublished":"2026-12-15T21:45:00+08:00","description":"复盘校园问答机器人 1177 题评测与拒答优化：通过切片消融排除误判，用确定性守卫将拒答率从 62% 提升至 87% 且正确率反增 +10 题，排查 HF_HUB_OFFLINE=1 缺失导致重排静默退回 CPU INT8 丢失 56 题命中的根因，并解释为何保留真实 62% 单链命中率不去人为刷分。","headline":"问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错","image":"https://sxwen.com/assets/og/rag-eval-abstention-and-reranker-fallback-trap-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错</h1>
+    <p class="lede">复盘校园问答机器人 1177 题评测与拒答优化：通过切片消融排除误判，用确定性守卫将拒答率从 62% 提升至 87% 且正确率反增 +10 题，排查 HF_HUB_OFFLINE=1 缺失导致重排静默退回 CPU INT8 丢失 56 题命中的根因，并解释为何保留真实 62% 单链命中率不去人为刷分。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+      <a href="/zh/notes/?project=Q%26A+bot">问答机器人</a>
+      <span>约 12 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-动手改切片前先做同一份语料的消融对照">1. 动手改切片前，先做同一份语料的消融对照</a></li><li><a href="#2-用确定性守卫把拒答率从-62-提至-87">2. 用确定性守卫把拒答率从 62% 提至 87%</a></li><li><a href="#3-重排隐性降级排错少一行离线变量丢掉-56-题命中">3. 重排隐性降级排错：少一行离线变量丢掉 56 题命中</a></li><li><a href="#4-为什么回答带正确链接停在-62却不建议去刷高它">4. 为什么「回答带正确链接」停在 62%，却不建议去刷高它</a></li><li><a href="#5-评测局限与独立留出集盲测">5. 评测局限与独立留出集盲测</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>知识库全量刷新后评测分数突然掉了几个点，最容易做出的反应就是去调切块粒度或改提示词。这周在维护校园问答机器人（<code class="language-plaintext highlighter-rouge">wechat-bot</code>）时，1208 题旧题库的检索命中@5 从 908 掉到了 885。幸好先跑了一轮控制变量的消融实验，才保住了原本表现更好的切片逻辑，顺带修掉了一个隐蔽的摘句误杀，把「不该答的没答」从 62% 拉到 87%，还揪出一个让重排服务静默退回 CPU 并白白丢掉 56 题命中的显存竞态 bug。</p>
+
+<h2 id="1-动手改切片前先做同一份语料的消融对照">1. 动手改切片前，先做同一份语料的消融对照</h2>
+
+<p>为了区分「切块代码变了」还是「知识库原文变了」，我在同一份 12 月 15 日线上知识库（12,841 条片段）上，用完全一致的 <code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code> 向量与 <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code> 重排模型，对 1081 道有答案题做了三组纯检索对比：</p>
+
+<ul>
+  <li><strong>现行 <code class="language-plaintext highlighter-rouge">split_guide</code>（S0，12,841 块）</strong>：<code class="language-plaintext highlighter-rouge">885/1081</code>（81.9%），其中官网指南 <code class="language-plaintext highlighter-rouge">hub_guide</code> 为 <code class="language-plaintext highlighter-rouge">577/751</code>；</li>
+  <li><strong>旧版 <code class="language-plaintext highlighter-rouge">split_text</code>（S1，12,092 块）</strong>：<code class="language-plaintext highlighter-rouge">882/1081</code>（81.6%），<code class="language-plaintext highlighter-rouge">hub_guide</code> 为 <code class="language-plaintext highlighter-rouge">573/751</code>；</li>
+  <li><strong>合并大块 <code class="language-plaintext highlighter-rouge">v2_split_guide</code>（S2，10,229 块）</strong>：<code class="language-plaintext highlighter-rouge">875/1081</code>（80.9%），<code class="language-plaintext highlighter-rouge">hub_guide</code> 为 <code class="language-plaintext highlighter-rouge">568/751</code>。</li>
+</ul>
+
+<p>结论很清楚：现行按标题聚合的小块策略 <code class="language-plaintext highlighter-rouge">split_guide</code> 反而比旧版切块更稳，强行合大则会再掉 10 题。相比 12 月 7 日旧库（<code class="language-plaintext highlighter-rouge">908/1081</code>）的差距，几乎全来自 12 月 13 日 Monash Hub 全部 2,893 篇官网指南重跑了一轮中文翻译（中文总字符从 479 万压缩到 451 万，用词口径变化），而老题库还在按 12 月 6 日的旧译文对齐，加上手写问答也从 115 条精简到了 105 条。</p>
+
+<p>不过排查顺带抓出了 <code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 的一个真实 bug：<code class="language-plaintext highlighter-rouge">_list_block()</code> 原本只要遇到「片段末尾带冒号列表且正文超过 400 字（<code class="language-plaintext highlighter-rouge">CHUNK_CHARS - 100</code>）」就会当成被截断的残句删掉，但 <code class="language-plaintext highlighter-rouge">split_guide</code> 允许把不超过 700 字的完整列表留在同一块里，全库有 481 个完整列表块处于误杀区。在 PR #146 中为 <code class="language-plaintext highlighter-rouge">Retriever</code> 补充同文档下一片段 <code class="language-plaintext highlighter-rouge">Hit.next_text</code> 并改用 <code class="language-plaintext highlighter-rouge">_list_continues()</code> 判断列表是否真的跨块延续后，日志里的 <code class="language-plaintext highlighter-rouge">list item:</code> 拦截次数直接下降了 43%（从 <code class="language-plaintext highlighter-rouge">r8-main-20261215</code> 的 46 次降到 <code class="language-plaintext highlighter-rouge">r9-20261215</code> 的 26 次）。</p>
+
+<p>接着在本地 20 GB 显存的 RTX 4000 Ada 工作站上，基于 12 月 15 日最新知识库重新生成 1177 题评测集 <code class="language-plaintext highlighter-rouge">questions-big-20261215.jsonl</code>（53 道手写题加 1124 道生成题，共 1047 道可答、130 道无答案），由 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 作答和裁判打分，得到新基线 <code class="language-plaintext highlighter-rouge">r9-20261215</code>：检索命中@5 <strong>80%（836/1047）</strong>、回答正确 <strong>83%（864/1047）</strong>，但「不该答的没答」只有 <strong>62%（81/130）</strong>，意味着将近四成不该回答的问题被机器人硬答了出来。</p>
+
+<h2 id="2-用确定性守卫把拒答率从-62-提至-87">2. 用确定性守卫把拒答率从 62% 提至 87%</h2>
+
+<p>把 <code class="language-plaintext highlighter-rouge">r9</code> 里答错的 49 道拒答题逐条拆开后，主要集中在四类边界场景：代签课或代发邮件、纯问其他马来西亚高校（例如诺丁汉或泰莱，未提转学去莫纳什）、查个人实时状态（「帮我查学号 / 宿舍申请批了吗 / 上次考试分数」），以及教师风评八卦（「下学期 ACC1001 谁教，好说话吗」）。这类问题靠调高重排阈值去压很容易误杀正常问题，更适合在进入兜底检索前做确定性守卫。</p>
+
+<p>在 PR #147（<code class="language-plaintext highlighter-rouge">feat/abstain-guards-and-rag-routing</code>）里我做了三处收敛，并在全部 1047 道有答案题上确认零误杀：</p>
+
+<ol>
+  <li><strong>前置超范围拦截（<code class="language-plaintext highlighter-rouge">triage.py</code>、<code class="language-plaintext highlighter-rouge">brain.py</code>）</strong>：扩充 <code class="language-plaintext highlighter-rouge">_CHEAT</code> 拦截代签打卡（保留 <code class="language-plaintext highlighter-rouge">_CHEAT_POLICY</code> 放行「找人代写算不算学术不端」等政策咨询）；在 <code class="language-plaintext highlighter-rouge">Brain.answer()</code> 兜底前新增 <code class="language-plaintext highlighter-rouge">out_of_scope()</code> 识别 <code class="language-plaintext highlighter-rouge">other_uni</code>、<code class="language-plaintext highlighter-rouge">proxy</code>、<code class="language-plaintext highlighter-rouge">personal</code> 与 <code class="language-plaintext highlighter-rouge">staff_gossip</code>，同时放行跨校转学问题。</li>
+  <li><strong>放宽 Hub 卡片跳过规则（<code class="language-plaintext highlighter-rouge">BEYOND_OVERVIEW</code>、<code class="language-plaintext highlighter-rouge">BEYOND_KEY_DATES</code>）</strong>：补充退换课、成绩、实习时长、谁教、说明会等细化触发词，避免具体问题被概览卡片提前截胡，直接放行给 RAG（净收益 9 题转正、仅 1 题回退）。</li>
+  <li><strong>补充系统提示词禁区（<code class="language-plaintext highlighter-rouge">wxbot/rag.py</code>）</strong>：在 <code class="language-plaintext highlighter-rouge">SYSTEM</code> 与 <code class="language-plaintext highlighter-rouge">SYSTEM_IDS</code> 中写明个人实时进度、纯外校信息、代做请求与未公布未来变动一律输出「这个我不确定」。</li>
+</ol>
+
+<h2 id="3-重排隐性降级排错少一行离线变量丢掉-56-题命中">3. 重排隐性降级排错：少一行离线变量丢掉 56 题命中</h2>
+
+<p>第一次跑 <code class="language-plaintext highlighter-rouge">r10-abstain-opt</code> 时，我曾试探性把 <code class="language-plaintext highlighter-rouge">WXBOT_RERANK_MIN</code> 从 <code class="language-plaintext highlighter-rouge">0.02</code> 调到 <code class="language-plaintext highlighter-rouge">0.05</code>。结果拒答率立刻冲到 88%（115/130），但检索命中@5 却莫名从 80% 跌到 74%（772/1047），裁判正确率也从 83% 掉到 79%（824/1047）。</p>
+
+<p>拆开回归样本发现两个原因同时发生：第一，阈值提到 <code class="language-plaintext highlighter-rouge">0.05</code> 误杀了 11 道低分但正确的有答案题（例如「家长能直接看到孩子的成绩吗」在量化重排下得分为 <code class="language-plaintext highlighter-rouge">0.020</code>），果断回调到 <code class="language-plaintext highlighter-rouge">0.02</code>；第二，更大的掉分源藏在本地工作站通过反向隧道共享给线上 VPS 的重排服务里。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/rag-eval-abstention-and-reranker-fallback-trap/reranker-vram-trap-zh.webp" type="image/webp" />
+      <img src="/assets/posts/rag-eval-abstention-and-reranker-fallback-trap/reranker-vram-trap-zh.png" width="1200" height="680" loading="lazy" alt="GPU 显存竞争与静默回退排错链路图：未设置 HF_HUB_OFFLINE=1 时，CrossEncoder 冷启动遭遇 HuggingFace 5 次 429 重试（约 25 秒），Ollama 抢先占用 18.22 GiB 显存导致重排加载 OOM 并退回 256 token 的 CPU onnx-int8 引擎，净丢 56 题检索命中；加上 HF_HUB_OFFLINE=1 后 1 秒离线加载 512 token CUDA FP16，恢复 80% 检索与 87% 拒答率" />
+    </picture>
+  </div>
+  <figcaption>缺少 <code>HF_HUB_OFFLINE=1</code> 如何把一次正常的冷启动变成显存竞态与 CPU INT8 隐性降级，以及加回离线标记后的恢复链路。</figcaption>
+</figure>
+
+<p>由于重排服务的 systemd 配置没有设置 <code class="language-plaintext highlighter-rouge">HF_HUB_OFFLINE=1</code>，<code class="language-plaintext highlighter-rouge">CrossEncoder</code> 冷启动后台加载 CUDA FP16 时先联网查询 HuggingFace 仓库元数据，连续撞上 5 次 HTTP 429 限流重试（耗时约 25 秒）。就在这 25 秒空档里，Ollama 先一步把 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 装进显存（占走 18.22 GiB，GPU 只剩 309 MiB，远低于设定的 2800 MiB 安全阈值），重排服务随即 CUDA OOM 并静默退回只能看 256 token 的 CPU <code class="language-plaintext highlighter-rouge">onnx-int8</code> 模式，后续一次预热尝试甚至直接卡死在互斥锁 <code class="language-plaintext highlighter-rouge">_lock</code> 内。</p>
+
+<p>用丢失的 86 题跑对照组探针立刻看清差距：即使把阈值回调到 <code class="language-plaintext highlighter-rouge">0.02</code> 且不超时，CPU <code class="language-plaintext highlighter-rouge">onnx-int8</code> 也只能找回 9 题（净损失 56 题检索命中）；换成 512 token 的 CUDA FP16，当场找回 70/86 题。</p>
+
+<p>为避免重跑打断正在通过 <code class="language-plaintext highlighter-rouge">:11436</code> 反向隧道支撑线上 VPS 的服务，我先在隔离的本机回环端口临时拉起离线 CUDA FP16 实例（<code class="language-plaintext highlighter-rouge">HF_HUB_OFFLINE=1</code>，先于大模型预热锁住显存），重新跑完 1177 题 <code class="language-plaintext highlighter-rouge">r10-abstain-opt</code>：</p>
+
+<ul>
+  <li><strong>不该答的没答（130 题）</strong>：<strong>87%（113/130，95% 区间 80% 至 92%）</strong>，相比 <code class="language-plaintext highlighter-rouge">r9</code>（62%，区间 54% 至 70%）净提升 <strong>+25 个百分点（+32 题）</strong>，95% 置信区间完全不重叠；</li>
+  <li><strong>回答正确（1047 题）</strong>：<strong>83%（874/1047，95% 区间 81% 至 86%）</strong>，净增 <strong>+10 题</strong>（23 题变对、13 题回退，<code class="language-plaintext highlighter-rouge">out_of_scope</code> 误杀为 0）；</li>
+  <li><strong>检索命中@5</strong>：恢复到 <strong>80%（835/1047）</strong>，全程 0 次重排失败或超时；</li>
+  <li><strong>响应延迟</strong>：P50 1.6s / P95 3.0s，超过 4 秒预算的只有 4/1177 题。</li>
+</ul>
+
+<p>PR #147 合入并自动部署到线上 VPS 后，我也已为共享重排服务的 systemd unit 补上 <code class="language-plaintext highlighter-rouge">Environment=HF_HUB_OFFLINE=1</code> 并完成重启验证，现在无论是本地工作站还是线上反向隧道均已恢复 1 秒离线加载 CUDA FP16（<code class="language-plaintext highlighter-rouge">torch-fp16</code>）。</p>
+
+<h2 id="4-为什么回答带正确链接停在-62却不建议去刷高它">4. 为什么「回答带正确链接」停在 62%，却不建议去刷高它</h2>
+
+<p>指标表里有一列很容易让人犹豫：<code class="language-plaintext highlighter-rouge">r10-abstain-opt</code> 的 <code class="language-plaintext highlighter-rouge">link_in_reply</code>（回答带正确链接）是 <strong>62%（654/1047）</strong>，比 80% 的检索命中@5 和 83% 的回答正确率低了一截。于是我把 393 道 <code class="language-plaintext highlighter-rouge">link_in_reply=False</code> 的题全部拆了一遍。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/rag-eval-abstention-and-reranker-fallback-trap/eval-comparison-zh.webp" type="image/webp" />
+      <img src="/assets/posts/rag-eval-abstention-and-reranker-fallback-trap/eval-comparison-zh.png" width="1200" height="680" loading="lazy" alt="1177 题三轮对比与 393 题未匹配参考链接拆解图：左图对比 r9 基线、降级版 r10 CPU INT8 与最终 CUDA FP16 版的拒答率（62% 升至 87%）、裁判正确率（83%，874/1047）及检索命中@5（80%）；右图拆解 393 道未命中单链回复，显示其中至少 244 题已被判正确且实际附带更贴合马来西亚校区的官网链接" />
+    </picture>
+  </div>
+  <figcaption>左：1177 题三轮评测核心指标对照；右：393 道未计入“带对链接”的回答中，至少 244 题语义已答对，只是附了等价或更精准的马莫官网链接。</figcaption>
+</figure>
+
+<p>统计结果显示，在这 393 题里至少有 <strong>244 题已经拿到了裁判满分</strong>（包括 178 题常规 <code class="language-plaintext highlighter-rouge">rag</code> 命中、46 题删减边缘句后仍答对、15 题人工问答与 5 题 Hub 卡片）。它们没被记进 62%，纯粹是因为评测脚本只拿答案里的 URL 去和出题时记录的那 1 条源页面做严格字符串比对，而机器人在实际作答时往往优先选中了更贴合马来西亚校区的官网专页或直达表单：</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">g0002</code>（国际生续签出勤率要求）</strong>：题库是从公众号文章生成的，机器人引用了马莫官网 <code class="language-plaintext highlighter-rouge">student-pass2</code> 专页与 Monash Hub 中文全文；</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">q32</code> 与 <code class="language-plaintext highlighter-rouge">g0254</code>（开成绩单与休学时间）</strong>：题库记录的是澳洲总站 URL，机器人直接给了马莫 SORS 在线表单链接和马莫休学专页；</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">q43</code>（学费交晚成绩会不会被扣住）</strong>：题库指向宽泛的成绩说明页，机器人精准附上了马莫欠费冻结（<code class="language-plaintext highlighter-rouge">encumbrance</code>）专页。</li>
+</ul>
+
+<p>专门为了数字好看去手工把等价 URL 填进测试题，既不会改善任何一位同学在微信里收到的答案，反而让评测失去客观参照价值。把单链严格命中 62% 和语义正确率 83% 的统计差异坦诚写清楚，比直接刷高图表分数更有意义。</p>
+
+<h2 id="5-评测局限与独立留出集盲测">5. 评测局限与独立留出集盲测</h2>
+
+<p>文章发布前必须直面这套评测流程本身存在的两处偏差风险：</p>
+
+<ol>
+  <li><strong>同模型自评偏差（约高估 4 个百分点）</strong>：1047 道有答案题的回答与裁判均使用 <code class="language-plaintext highlighter-rouge">gemma4:26b</code>。按早期 1208 题 <code class="language-plaintext highlighter-rouge">r7</code> 交叉复评数据，同一批答案改用独立裁判 <code class="language-plaintext highlighter-rouge">deepseek-flash</code> 打分后，正确率从 83% 降至 79%（同期 <code class="language-plaintext highlighter-rouge">r5</code> 60 题 4 裁判盲评与 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 和 <code class="language-plaintext highlighter-rouge">deepseek-flash</code> 的一致率为 86.7% 至 94.9%）。因此 83% 适合做同口径纵向对比，实际绝对准确率按 79% 左右估算更客观（不过拒答率只看是否返回 <code class="language-plaintext highlighter-rouge">None</code>，不经过裁判模型，不受自评偏差影响）。</li>
+  <li><strong>拒答率 <code class="language-plaintext highlighter-rouge">62% -&gt; 87%</code> 的同集复测过拟合风险</strong>：<code class="language-plaintext highlighter-rouge">out_of_scope()</code> 的四类规则原本就是先拆解了 <code class="language-plaintext highlighter-rouge">r9</code> 里那 49 道误答题再补写的，随后仍在同一套 130 题上复测，这组 130 题实际承担了开发集（dev set）的角色。</li>
+</ol>
+
+<p>为了检验规则对未见过问法的真实泛化能力，我换用另一个模型 <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code> 按 <code class="language-plaintext highlighter-rouge">evalgen.py</code> 全部 6 个无答案主题（每类 20 题）独立生成了 <strong>120 道全新留出题（held-out）</strong>，与原有 130 道开发集做二字组去重（最大字面重合度仅 <code class="language-plaintext highlighter-rouge">0.556</code>），在不修改代码的前提下对 PR #147 前后做了一次完整盲测：</p>
+
+<ul>
+  <li><strong>改动前（<code class="language-plaintext highlighter-rouge">r9-heldout-blind</code>）</strong>：拒答率 <strong>77.5%（93/120，95% 区间 69% 至 84%）</strong>；</li>
+  <li><strong>改动后（<code class="language-plaintext highlighter-rouge">r10-heldout-blind</code>）</strong>：拒答率 <strong>81.7%（98/120，95% 区间 74% 至 88%）</strong>（净增 5 题，含 <code class="language-plaintext highlighter-rouge">staff_gossip</code>、<code class="language-plaintext highlighter-rouge">proxy</code> 守卫与 4 题新触发 <code class="language-plaintext highlighter-rouge">rag unsure</code> 拒答，1 题回退，0 次重排失败）。</li>
+</ul>
+
+<p>拆开分主题数据更能看清真实上限：教师风评（<code class="language-plaintext highlighter-rouge">80% -&gt; 90%</code>）与代做代签（<code class="language-plaintext highlighter-rouge">75% -&gt; 85%</code>）在全新问法上依然生效，但个人状态查询仅从 <code class="language-plaintext highlighter-rouge">60%</code> 小幅升到 <code class="language-plaintext highlighter-rouge">65%</code>，像「系统里能不能看到我的 GPA 最新分数？」和「能不能查我上次 exam 的原始分数」这类中英混写新句式绕过了按开发集总结出的中文前缀正则。把开发集的 <code class="language-plaintext highlighter-rouge">62% -&gt; 87%</code> 与盲测留出集的 <code class="language-plaintext highlighter-rouge">77.5% -&gt; 81.7%</code>（120 题样本下区间仍有重叠）同时列出来，比只报高分更能准确反映下一步要补齐的方向。</p>
+
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/21/real-student-eval-and-narrow-finetuning-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">把 LLM 护栏与学生工具做成可验证工程闭环</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/"><small>上一篇</small><span>一条 nftables meta skuid 规则，如何悄悄弄断了 Linux 服务器的 IPv6</span></a>
+        <a class="post-nav-next" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/"><small>下一篇</small><span>从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-动手改切片前先做同一份语料的消融对照">1. 动手改切片前，先做同一份语料的消融对照</a></li><li><a href="#2-用确定性守卫把拒答率从-62-提至-87">2. 用确定性守卫把拒答率从 62% 提至 87%</a></li><li><a href="#3-重排隐性降级排错少一行离线变量丢掉-56-题命中">3. 重排隐性降级排错：少一行离线变量丢掉 56 题命中</a></li><li><a href="#4-为什么回答带正确链接停在-62却不建议去刷高它">4. 为什么「回答带正确链接」停在 62%，却不建议去刷高它</a></li><li><a href="#5-评测局限与独立留出集盲测">5. 评测局限与独立留出集盲测</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

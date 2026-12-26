@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Engineering notes from pairing a Mac M4 with a 20 GB RTX 4000 Ada Linux workstation to deliver three independent true 4K campus promo videos in Chinese, English and Bahasa Melayu: Wan 2.2 14B MoE image-to-video, GPU 2x SPAN upscaling, 17.6 s forward crossfade loops, Frame 0 cover fixes, stray-CJK checks, and ebur128 loudness gates." />
+<meta property="og:description" content="Engineering notes from pairing a Mac M4 with a 20 GB RTX 4000 Ada Linux workstation to deliver three independent true 4K campus promo videos in Chinese, English and Bahasa Melayu: Wan 2.2 14B MoE image-to-video, GPU 2x SPAN upscaling, 17.6 s forward crossfade loops, Frame 0 cover fixes, stray-CJK checks, and ebur128 loudness gates." />
+<link rel="canonical" href="https://sxwen.com/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-20T00:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu.png" />
+<meta property="twitter:title" content="Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-20T00:40:00+08:00","datePublished":"2026-12-20T00:40:00+08:00","description":"Engineering notes from pairing a Mac M4 with a 20 GB RTX 4000 Ada Linux workstation to deliver three independent true 4K campus promo videos in Chinese, English and Bahasa Melayu: Wan 2.2 14B MoE image-to-video, GPU 2x SPAN upscaling, 17.6 s forward crossfade loops, Frame 0 cover fixes, stray-CJK checks, and ebur128 loudness gates.","headline":"Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU","image":"https://sxwen.com/assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU</h1>
+    <p class="lede">Engineering notes from pairing a Mac M4 with a 20 GB RTX 4000 Ada Linux workstation to deliver three independent true 4K campus promo videos in Chinese, English and Bahasa Melayu: Wan 2.2 14B MoE image-to-video, GPU 2x SPAN upscaling, 17.6 s forward crossfade loops, Frame 0 cover fixes, stray-CJK checks, and ebur128 loudness gates.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+      <a href="/notes/?project=Infra+%26+GPU+Ops">Infra & GPU Ops</a>
+      <span>6 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-splitting-work-between-mac-m4-and-a-20-gb-linux-gpu">1. Splitting work between Mac M4 and a 20 GB Linux GPU</a></li><li><a href="#2-five-engineering-pitfalls-and-how-they-were-fixed">2. Five engineering pitfalls and how they were fixed</a></li><li><a href="#3-measured-4k-v2-deliverable-specs">3. Measured 4K v2 deliverable specs</a></li><li><a href="#4-what-i-would-automate-next">4. What I would automate next</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Redaction note</strong>: Product names, brand marks, internal storage paths, hostnames, and campus footage identifiers in this post are generalized for public reading. The sample frames shown below are unbranded AI-generated school scenes with no proprietary or client data.</p>
+</blockquote>
+
+<p>In <a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/">Single-GPU 20 GB Workstation Governance</a> and <a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/">Benchmarking 9 Local LLMs on a 20 GB GPU</a>, I covered how one RTX 4000 Ada (<code class="language-plaintext highlighter-rouge">20475 MiB</code> VRAM) shares space across team services and local inference experiments. This week I put the same card to a very different job: building a reproducible pipeline that turns one hardware kit spec into three fully independent true 4K (<code class="language-plaintext highlighter-rouge">3840×2160</code>, <code class="language-plaintext highlighter-rouge">30 fps</code>) campus promo videos in Chinese, English, and Bahasa Melayu.</p>
+
+<p>The goal was not a single master video with swapped audio tracks. Each language needed its own on-screen text, voiceover, subtitles (with Bahasa Melayu plus English dual captions on the Malay cut), and live-motion school scenes covering sports days, cultural performances, school anniversaries, fundraising concerts, graduation ceremonies, robotics competitions, and classroom recording.</p>
+
+<h2 id="1-splitting-work-between-mac-m4-and-a-20-gb-linux-gpu">1. Splitting work between Mac M4 and a 20 GB Linux GPU</h2>
+
+<p>Trying to run everything on one machine immediately creates bottlenecks. A 14B diffusion video model needs CUDA and <code class="language-plaintext highlighter-rouge">20 GB</code> VRAM, while HTML/CSS/GSAP timeline composition, neural TTS caching, FFmpeg audio mixing, and browser-based 4K frame capture are cleaner and faster to iterate on locally.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-en.webp" type="image/webp" />
+      <img src="/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-en.png" width="1200" height="680" loading="lazy" alt="Two-machine architecture diagram splitting heavy Wan 2.2 14B MoE image-to-video and 2xNomosUni SPAN GPU upscaling on a 20 GB RTX 4000 Ada Linux workstation from loop assembly, trilingual voiceover, HyperFrames builds, and true 4K 30 fps renders on a Mac M4." />
+    </picture>
+  </div>
+  <figcaption>Division of labour between the 20 GB Linux GPU node (left) and the Mac M4 orchestration and 4K render node (right), with measured v2 deliverable specs below.</figcaption>
+</figure>
+
+<p>The split settled into two clean stages:</p>
+
+<ol>
+  <li><strong>20 GB RTX 4000 Ada (Linux)</strong>: Generates 7 live-motion clips from unbranded <code class="language-plaintext highlighter-rouge">16:9</code> school reference stills using ComfyUI with <strong>Wan 2.2 14B MoE</strong> plus a 4-step <strong>LightX2V LoRA</strong> (<code class="language-plaintext highlighter-rouge">960×544</code>, <code class="language-plaintext highlighter-rouge">81</code> frames at <code class="language-plaintext highlighter-rouge">16 fps</code>), then runs <code class="language-plaintext highlighter-rouge">2xNomosUni_span_multijpg</code> GPU super-resolution to bring all 7 clips up to <code class="language-plaintext highlighter-rouge">1920×1080</code>.</li>
+  <li><strong>Mac M4 (local)</strong>: Assembles smooth <code class="language-plaintext highlighter-rouge">17.6 s</code> <code class="language-plaintext highlighter-rouge">30 fps</code> forward-crossfaded loops, generates cached trilingual <code class="language-plaintext highlighter-rouge">edge-tts</code> voiceovers with cue-level subtitles, builds three independent HyperFrames <code class="language-plaintext highlighter-rouge">16:9</code> projects, enforces <code class="language-plaintext highlighter-rouge">check --json</code> and stray-character checks, and renders three true 4K UHD MP4s plus standalone 4K cover posters.</li>
+</ol>
+
+<p>Because the Linux workstation also runs local LLM evaluations, unloading ComfyUI’s VRAM cache after each batch became mandatory. Once the upscale pass finished, freeing the cache returned VRAM straight back to <code class="language-plaintext highlighter-rouge">1,035 MiB</code> used (<code class="language-plaintext highlighter-rouge">18,975 MiB</code> free), letting other jobs resume immediately without touching resident services.</p>
+
+<h2 id="2-five-engineering-pitfalls-and-how-they-were-fixed">2. Five engineering pitfalls and how they were fixed</h2>
+
+<h3 id="pitfall-1-messaging-apps-grab-frame-0-and-expose-animated-fades">Pitfall 1: Messaging apps grab Frame 0 and expose animated fades</h3>
+
+<p>My first 4K renders opened with a clean fade-in title card. Played inside QuickTime they looked fine, but sent into WeChat or WhatsApp, or viewed inside Finder, all three videos showed a nearly empty dark gradient rectangle with a play button. Those clients do not pick a keyframe in the middle of the video; they snapshot <code class="language-plaintext highlighter-rouge">t = 0.00 s</code>.</p>
+
+<p>At the same time, the first draft headlines leaned too heavily on generic AI marketing phrasing. Rewriting the intro so the full poster is opaque on Frame 0 and replacing slogans with plain hardware facts fixed both issues at once.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/frame0-cover-comparison-en.webp" type="image/webp" />
+      <img src="/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/frame0-cover-comparison-en.png" width="1200" height="680" loading="lazy" alt="Before and after comparison showing an empty dark gradient video thumbnail at t = 0.00 s versus a complete redacted Frame 0 poster displaying plain hardware facts, spec badges, and five unbranded campus preview thumbnails." />
+    </picture>
+  </div>
+  <figcaption>Animated fade-in intro at t = 0.00 s (left) versus the complete Frame 0 poster using a generic label and unbranded stills (right).</figcaption>
+</figure>
+
+<p>Each language build also exports Frame 0 directly as a standalone 4K JPG poster for YouTube or deck thumbnails, keeping cover art and video startup frame strictly identical.</p>
+
+<h3 id="pitfall-2-fitting-wan-22-14b-moe-comfortably-inside-20-gb-vram">Pitfall 2: Fitting Wan 2.2 14B MoE comfortably inside 20 GB VRAM</h3>
+
+<p>Running a 14B video diffusion model alongside a large text encoder leaves very little headroom on a <code class="language-plaintext highlighter-rouge">20 GB</code> card. Offloading the <code class="language-plaintext highlighter-rouge">umt5_xxl</code> text encoder to the host’s <code class="language-plaintext highlighter-rouge">62 GB</code> system RAM while keeping the 4-step LightX2V LoRA active on the GPU kept generation predictable at <code class="language-plaintext highlighter-rouge">960×544</code>, <code class="language-plaintext highlighter-rouge">81</code> frames (<code class="language-plaintext highlighter-rouge">5.06 s</code>) in roughly 2.5 to 3.5 minutes per clip.</p>
+
+<p>A small Python script piped the decoded frames straight through <code class="language-plaintext highlighter-rouge">2xNomosUni_span_multijpg</code> inside the same ComfyUI container using <code class="language-plaintext highlighter-rouge">numpy</code>, <code class="language-plaintext highlighter-rouge">torch</code>, <code class="language-plaintext highlighter-rouge">spandrel</code>, and <code class="language-plaintext highlighter-rouge">ffmpeg</code> (avoiding an OpenCV dependency that was missing inside the container). All 7 clips upscaled to <code class="language-plaintext highlighter-rouge">1920×1080</code> in <code class="language-plaintext highlighter-rouge">42</code> seconds total, roughly <code class="language-plaintext highlighter-rouge">6</code> seconds per clip.</p>
+
+<h3 id="pitfall-3-ping-pong-loops-break-human-motion">Pitfall 3: Ping-pong loops break human motion</h3>
+
+<p>Voiceover beats run <code class="language-plaintext highlighter-rouge">12</code> to <code class="language-plaintext highlighter-rouge">18</code> seconds, while each raw Wan 2.2 clip runs <code class="language-plaintext highlighter-rouge">5.06</code> seconds. The tempting shortcut is a ping-pong loop (forward then reverse). That works for ocean waves or neon dust, but fails immediately on people: sprinters run backward on the track and stage dancers abruptly yank their fans back.</p>
+
+<p>Instead, every upscaled clip went through a 5-frame QA strip first, checking faces, hands, tripods, and background geometry, and was then assembled into a <code class="language-plaintext highlighter-rouge">17.6 s</code> <code class="language-plaintext highlighter-rouge">30 fps</code> <strong>forward crossfade loop</strong>: four forward passes joined with <code class="language-plaintext highlighter-rouge">0.8 s</code> dissolves. All motion stays strictly forward, and every beat covers its voiceover with room to spare.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/wan22-motion-and-loop-en.webp" type="image/webp" />
+      <img src="/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/wan22-motion-and-loop-en.png" width="1200" height="680" loading="lazy" alt="Two 5-frame Wan 2.2 14B progression strips for a school track sprint and cultural fan dance, paired with a timeline diagram contrasting ping-pong reverse looping against a 17.6 second forward crossfade loop." />
+    </picture>
+  </div>
+  <figcaption>Real 5-frame progression strips from two unbranded AI clips (top) and the forward crossfade loop layout used instead of ping-pong reversal (bottom).</figcaption>
+</figure>
+
+<h3 id="pitfall-4-edge-tts-rate-limits-and-stray-cjk-characters">Pitfall 4: <code class="language-plaintext highlighter-rouge">edge-tts</code> rate limits and stray CJK characters</h3>
+
+<p>Generating <code class="language-plaintext highlighter-rouge">60</code> neural voiceover cues across three languages in a tight loop quickly tripped <code class="language-plaintext highlighter-rouge">edge-tts</code> WebSocket <code class="language-plaintext highlighter-rouge">1006</code> disconnects. Adding a <code class="language-plaintext highlighter-rouge">1.1 s</code> inter-request pause, exponential backoff, per-cue local caching, and fallback voice IDs turned regeneration into a reliable incremental step: tweaking one sentence only re-synthesizes that single cue.</p>
+
+<p>Keeping the English and Bahasa Melayu editions visually isolated also needed an automated check rather than relying on eyeballing rendered video. Scanning the generated HTML and JSON payloads for any CJK Unicode range guarantees zero leftover Chinese labels on the EN and BM screens before a 7-minute 4K render starts.</p>
+
+<h3 id="pitfall-5-deterministic-render-gates-and-audio-loudness">Pitfall 5: Deterministic render gates and audio loudness</h3>
+
+<p>Before launching any 4K encode, every project had to pass <code class="language-plaintext highlighter-rouge">hyperframes check --json</code> (lint, runtime errors, layout overlap, contrast, and audio presence) with zero errors. One subtle catch was a fullscreen wipe curtain that initially defaulted to visible on Frame 0, which the checker caught immediately as <code class="language-plaintext highlighter-rouge">gsap_fullscreen_overlay_starts_visible</code>. Setting <code class="language-plaintext highlighter-rouge">opacity: 0</code> cleanly fixed it.</p>
+
+<p>Every output video was also audited with <code class="language-plaintext highlighter-rouge">ffprobe</code>, <code class="language-plaintext highlighter-rouge">ffmpeg ebur128</code> loudness measurement, and a 12-frame full-video contact sheet before calling the run done.</p>
+
+<h2 id="3-measured-4k-v2-deliverable-specs">3. Measured 4K v2 deliverable specs</h2>
+
+<p>All three editions rendered sequentially on the Mac M4 using delivery-quality <code class="language-plaintext highlighter-rouge">3840×2160</code> H.264 encoding at <code class="language-plaintext highlighter-rouge">30 fps</code>, roughly <code class="language-plaintext highlighter-rouge">7</code> to <code class="language-plaintext highlighter-rouge">8</code> minutes per language cut:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Edition</th>
+      <th style="text-align: left">On-screen &amp; subtitle scope</th>
+      <th style="text-align: right">Duration</th>
+      <th style="text-align: right">Size / bitrate</th>
+      <th style="text-align: right">Measured loudness</th>
+      <th style="text-align: right">True peak</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Chinese (<code class="language-plaintext highlighter-rouge">ZH</code>)</td>
+      <td style="text-align: left">Chinese UI, voiceover &amp; subtitles</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">2m 16.7s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">338 MB</code> / <code class="language-plaintext highlighter-rouge">20.7 Mbps</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">-16.5 LUFS</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">-1.0 dBFS</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">English (<code class="language-plaintext highlighter-rouge">EN</code>)</td>
+      <td style="text-align: left">Zero CJK chars, EN voiceover &amp; subtitles</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">2m 23.9s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">348 MB</code> / <code class="language-plaintext highlighter-rouge">20.3 Mbps</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">-15.4 LUFS</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">-1.1 dBFS</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Bahasa Melayu (<code class="language-plaintext highlighter-rouge">BM</code>)</td>
+      <td style="text-align: left">Zero CJK chars, BM voiceover, BM + EN dual subs</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">2m 29.6s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">355 MB</code> / <code class="language-plaintext highlighter-rouge">19.9 Mbps</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">-15.1 LUFS</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">-1.1 dBFS</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Every track sits cleanly near web-delivery loudness targets (<code class="language-plaintext highlighter-rouge">-16.5</code> to <code class="language-plaintext highlighter-rouge">-15.1 LUFS</code>) with zero clipping (<code class="language-plaintext highlighter-rouge">-1.1</code> to <code class="language-plaintext highlighter-rouge">-1.0 dBFS</code> true peak). Note that loudness and peaks were verified via <code class="language-plaintext highlighter-rouge">ebur128</code>, not speaker playback alone.</p>
+
+<h2 id="4-what-i-would-automate-next">4. What I would automate next</h2>
+
+<p>The pipeline already reuses all 7 upscaled <code class="language-plaintext highlighter-rouge">1080p</code> school clips across all three language builds and future decks. Two upgrades are still worth adding next time:</p>
+
+<ol>
+  <li><strong>Automated 1080p chat transcode</strong>: <code class="language-plaintext highlighter-rouge">340</code> to <code class="language-plaintext highlighter-rouge">355 MB</code> 4K masters are great for YouTube and auditorium displays, but heavy for messaging groups. Emitting a paired <code class="language-plaintext highlighter-rouge">1080p</code> CRF <code class="language-plaintext highlighter-rouge">24</code> share copy right after <code class="language-plaintext highlighter-rouge">ebur128</code> QA saves manual compression later.</li>
+  <li><strong>Unified scene manifest</strong>: Connecting the GPU generation script and the Mac loop builder via a single JSON manifest with content hashes would let a single re-run swap one bad AI clip without touching the other six.</li>
+</ol>
+
+<p>Keeping the heavy diffusion step isolated on the <code class="language-plaintext highlighter-rouge">20 GB</code> Linux box and treating the rest of the video like a tested static site build made the whole workflow predictable enough to iterate on copies and covers without waiting on GPUs every time.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/23/dual-os-smartboard-live-remote-gateway/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Zero-Downtime Domain Migration, Access OTP, Web NAS &amp; Dual-SAN VPN</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/"><small>Previous</small><span>Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU</span></a>
+        <a class="post-nav-next" href="/2026/12/21/real-student-eval-and-narrow-finetuning/"><small>Next</small><span>Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-splitting-work-between-mac-m4-and-a-20-gb-linux-gpu">1. Splitting work between Mac M4 and a 20 GB Linux GPU</a></li><li><a href="#2-five-engineering-pitfalls-and-how-they-were-fixed">2. Five engineering pitfalls and how they were fixed</a></li><li><a href="#3-measured-4k-v2-deliverable-specs">3. Measured 4K v2 deliverable specs</a></li><li><a href="#4-what-i-would-automate-next">4. What I would automate next</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

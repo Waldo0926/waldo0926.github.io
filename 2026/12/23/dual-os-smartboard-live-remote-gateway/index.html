@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Building a self-hosted browser remote demo gateway for a dual-OS interactive flat panel with scrcpy 3.1 and Apache Guacamole, and debugging six live issues: adb forward dummy-byte EOF race, 32-bit scid sign overflow, guacamole-lite crash, RDP dual-session aborts, and taskbar click offsets." />
+<meta property="og:description" content="Building a self-hosted browser remote demo gateway for a dual-OS interactive flat panel with scrcpy 3.1 and Apache Guacamole, and debugging six live issues: adb forward dummy-byte EOF race, 32-bit scid sign overflow, guacamole-lite crash, RDP dual-session aborts, and taskbar click offsets." />
+<link rel="canonical" href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-23T22:25:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway.png" />
+<meta property="twitter:title" content="Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-23T22:25:00+08:00","datePublished":"2026-12-23T22:25:00+08:00","description":"Building a self-hosted browser remote demo gateway for a dual-OS interactive flat panel with scrcpy 3.1 and Apache Guacamole, and debugging six live issues: adb forward dummy-byte EOF race, 32-bit scid sign overflow, guacamole-lite crash, RDP dual-session aborts, and taskbar click offsets.","headline":"Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs","image":"https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs</h1>
+    <p class="lede">Building a self-hosted browser remote demo gateway for a dual-OS interactive flat panel with scrcpy 3.1 and Apache Guacamole, and debugging six live issues: adb forward dummy-byte EOF race, 32-bit scid sign overflow, guacamole-lite crash, RDP dual-session aborts, and taskbar click offsets.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+      <a href="/notes/?project=Infra+%26+GPU+Ops">Infra & GPU Ops</a>
+      <span>6 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-gateway-layout-raw-android-stream-alongside-html5-rdp">1. Gateway layout: raw Android stream alongside HTML5 RDP</a></li><li><a href="#2-three-low-level-snags-with-scrcpy">2. Three low-level snags with scrcpy</a></li><li><a href="#3-ops-windows-an-upstream-crash-session-kicks-and-a-dead-taskbar">3. OPS Windows: an upstream crash, session kicks, and a dead taskbar</a></li><li><a href="#4-deleting-the-91-kb-mock-board-and-hardening-auth">4. Deleting the 91 KB mock board and hardening auth</a></li><li><a href="#what-is-still-left-to-do">What is still left to do</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, product and vendor names, real domains, internal IP addresses, MAC addresses, custom ports, and passcodes are omitted or replaced with RFC 5737 / placeholder LAN addresses.</p>
+</blockquote>
+
+<p>The interactive flat panel in the meeting room runs two operating systems: an Android 14 board inside the panel, and a plug-in Windows OPS PC module on the back. I wanted to demo both remotely in a browser without relying on the vendor cloud MDM portal. Checking the tenant quota first ruled out the MDM portal pretty quickly: remote control was capped at 10 hours total (<code class="language-plaintext highlighter-rouge">0.79</code> hours already used), 22 GB of traffic, and a single exclusive viewer at a time.</p>
+
+<p>The panel and an existing Linux box sit on the same wired office LAN, about 0.94 ms apart. Enabling developer options opened network ADB on port <code class="language-plaintext highlighter-rouge">5555</code>, and the Windows OPS module sits on the same subnet. Because the two rooms are separate, running an HDMI capture cable would have been messy and one-way only (no mouse or touch control back to the panel). Hosting a small LAN gateway on that Linux box turned out to be much simpler and costs nothing per month.</p>
+
+<h2 id="1-gateway-layout-raw-android-stream-alongside-html5-rdp">1. Gateway layout: raw Android stream alongside HTML5 RDP</h2>
+
+<p>The deployment is two containers under Docker Compose. <code class="language-plaintext highlighter-rouge">guacd</code> stays on the internal Docker network and translates RDP or VNC into the Guacamole protocol. A Node.js gateway bundles <code class="language-plaintext highlighter-rouge">adb</code>, <code class="language-plaintext highlighter-rouge">scrcpy-server</code> v3.1, <code class="language-plaintext highlighter-rouge">guacamole-lite</code>, and passcode auth, with ADB keys persisted on a host volume so container restarts do not force someone to walk over and tap Allow Debugging again.</p>
+
+<p>Nginx terminates HTTPS in front and proxies two WebSocket paths (binary H.264 frames for Android and Guacamole text instructions for Windows). In the browser, Android tries <code class="language-plaintext highlighter-rouge">WebCodecs VideoDecoder</code> first and falls back to <code class="language-plaintext highlighter-rouge">JMuxer</code>, while Windows renders through self-hosted <code class="language-plaintext highlighter-rouge">guacamole-common.min.js</code>. The UI switches between Android, OPS Windows, and a side-by-side dual-screen layout, backed by a single-presenter control lock and 2-hour read-only spectator QR links.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-en.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-en.png" width="1200" height="680" loading="lazy" alt="Four-column schematic: browser canvases for Android and Windows OPS connect through Nginx WSS to a Docker Compose host running a Node.js gateway and internal guacd sidecar, reaching the Android 14 panel over ADB 5555 and the plug-in Windows OPS module over RDP 3389 on the wired LAN." />
+    </picture>
+  </div>
+  <figcaption>Figure 1: Self-hosted dual-OS gateway over the office LAN. Control locks and spectator tokens are checked at the Node.js gateway, and guacd stays off the public network.</figcaption>
+</figure>
+
+<h2 id="2-three-low-level-snags-with-scrcpy">2. Three low-level snags with scrcpy</h2>
+
+<p>Once the panel accepted the ADB key, I expected <code class="language-plaintext highlighter-rouge">scrcpy-server</code> to stream right away. Three protocol details got in the way first.</p>
+
+<p>First, <code class="language-plaintext highlighter-rouge">adb forward</code> creates a startup EOF race. My initial browser WebSocket kept failing with <code class="language-plaintext highlighter-rouge">video socket closed</code>. With <code class="language-plaintext highlighter-rouge">tunnel_forward=true</code>, the host port opened by <code class="language-plaintext highlighter-rouge">adb forward</code> accepts a TCP connection immediately, even before <code class="language-plaintext highlighter-rouge">scrcpy-server</code> binds its abstract socket, then drops the socket with EOF. Retrying <code class="language-plaintext highlighter-rouge">net.createConnection()</code> alone kept hitting that empty socket. I replaced it with <code class="language-plaintext highlighter-rouge">connectVideoWithDummyByte()</code>, which loops until it actually reads the 1-byte <code class="language-plaintext highlighter-rouge">0x00</code> dummy byte, then immediately opens the control socket. I also merged <code class="language-plaintext highlighter-rouge">stdout</code> and <code class="language-plaintext highlighter-rouge">stderr</code> capture from <code class="language-plaintext highlighter-rouge">adb shell</code> so errors stopped disappearing. Cold start landed around 1.38 s to first frame, delivering 104 packets (252 KB, SPS <code class="language-plaintext highlighter-rouge">avc1.42c020</code>) in 5.5 s across three back-to-back switches between <code class="language-plaintext highlighter-rouge">1280×720</code> and <code class="language-plaintext highlighter-rouge">1920×1080</code>.</p>
+
+<p>Second, roughly half of all startups crashed inside Java with this exception, then worked again on retry:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.NumberFormatException: For input string: "acf9dedb"
+    at com.genymobile.scrcpy.Server.internalMain(Server.java:218)
+</code></pre></div></div>
+
+<p>I was generating <code class="language-plaintext highlighter-rouge">scid</code> with <code class="language-plaintext highlighter-rouge">crypto.randomBytes(4).toString('hex')</code>, which produces an unsigned 32-bit hex string. Whenever bit 31 is <code class="language-plaintext highlighter-rouge">1</code> (about 50% of runs), Java’s signed <code class="language-plaintext highlighter-rouge">Integer.parseInt(scid, 16)</code> overflows. Masking the top bit fixed it in one line:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">scid</span> <span class="o">=</span> <span class="p">((</span><span class="nx">crypto</span><span class="p">.</span><span class="nx">randomBytes</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="nx">readUInt32BE</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0x7fffffff</span><span class="p">)</span> <span class="o">||</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">padStart</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="dl">'</span><span class="s1">0</span><span class="dl">'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Third, Chinese text input fails with <code class="language-plaintext highlighter-rouge">INJECT_TEXT</code>. Control message <code class="language-plaintext highlighter-rouge">type=1</code> only handles ASCII and silently drops Unicode characters. I added <code class="language-plaintext highlighter-rouge">sendClipboardPaste()</code> using <code class="language-plaintext highlighter-rouge">scrcpy 3.1</code>’s <code class="language-plaintext highlighter-rouge">SET_CLIPBOARD</code> (<code class="language-plaintext highlighter-rouge">type=9</code>, <code class="language-plaintext highlighter-rouge">paste=1</code>) to push UTF-8 text and paste it in one message. Windows lock-screen password fields ignore clipboard paste, so the OPS panel keeps direct keysym forwarding for typing passwords.</p>
+
+<h2 id="3-ops-windows-an-upstream-crash-session-kicks-and-a-dead-taskbar">3. OPS Windows: an upstream crash, session kicks, and a dead taskbar</h2>
+
+<p>Getting Windows frames through <code class="language-plaintext highlighter-rouge">guacd</code> 1.5.5 and <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code> was fast. Debugging three unrelated glitches afterward took most of the afternoon.</p>
+
+<p>During auth testing, sending a bogus token crashed the entire Node.js gateway container. In <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code>, a failed token decode still falls through into <code class="language-plaintext highlighter-rouge">ClientConnection.prototype.connect()</code> with <code class="language-plaintext highlighter-rouge">this.connectionSettings</code> set to <code class="language-plaintext highlighter-rouge">undefined</code>. Wrapping the prototype method to return early when <code class="language-plaintext highlighter-rouge">connectionSettings.connection</code> is missing stopped the crash. Invalid tokens now return a clean <code class="language-plaintext highlighter-rouge">INVALID_TOKEN</code> frame while the server keeps running.</p>
+
+<p>Next, hitting Save and Connect in the OPS settings drawer kept triggering <code class="language-plaintext highlighter-rouge">[520] Aborted</code>, with <code class="language-plaintext highlighter-rouge">guacd</code> logging <code class="language-plaintext highlighter-rouge">Disconnected by other connection</code>. Two things were happening at once: the submit handler called <code class="language-plaintext highlighter-rouge">switchTab('ops')</code> and <code class="language-plaintext highlighter-rouge">ensureOpsConnected(true)</code> back to back, launching two parallel RDP sessions that kicked each other off single-session Windows Pro. Adding a monotonic <code class="language-plaintext highlighter-rouge">opsConnectSeq</code> guard dropped stale connection callbacks. Switching the physical flat panel to the OPS HDMI input also grabs the same console session and disconnects the browser, so during live demos I leave the physical panel on Android and use the browser’s side-by-side view.</p>
+
+<p>The trickiest symptom was a desktop where icons clicked normally, yet the bottom taskbar and Start menu ignored every click. Three CSS and geometry bugs stacked up:</p>
+
+<ol>
+  <li>A global <code class="language-plaintext highlighter-rouge">.sb-viewport canvas { width: 100%; height: 100%; object-fit: contain; }</code> rule stretched Guacamole’s layered internal <code class="language-plaintext highlighter-rouge">&lt;canvas&gt;</code> elements and cursor layer inside <code class="language-plaintext highlighter-rouge">#sb-ops-display</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">transform-origin: center center</code> on <code class="language-plaintext highlighter-rouge">.sb-ops-display-wrap &gt; div</code> conflicted with Guacamole’s internal <code class="language-plaintext highlighter-rouge">0 0</code> origin.</li>
+  <li><code class="language-plaintext highlighter-rouge">Guacamole.Mouse</code> relies on legacy <code class="language-plaintext highlighter-rouge">offsetLeft</code> / <code class="language-plaintext highlighter-rouge">offsetTop</code> walking, which drifted vertically by <code class="language-plaintext highlighter-rouge">Δy</code> inside a flex-centered container and sent bottom-edge clicks below the thin taskbar.</li>
+</ol>
+
+<p>Scoping the <code class="language-plaintext highlighter-rouge">object-fit</code> rule strictly to <code class="language-plaintext highlighter-rouge">#sb-android-vp</code>, setting <code class="language-plaintext highlighter-rouge">max-width: none</code> on <code class="language-plaintext highlighter-rouge">#sb-ops-display canvas</code>, removing the extra <code class="language-plaintext highlighter-rouge">transform-origin</code>, and mapping mouse, touch, wheel, and right-click coordinates directly through <code class="language-plaintext highlighter-rouge">getBoundingClientRect()</code> cleared it up:</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">mapOpsPointer</span><span class="p">(</span><span class="nx">ev</span><span class="p">,</span> <span class="nx">dispEl</span><span class="p">,</span> <span class="nx">client</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">rect</span> <span class="o">=</span> <span class="nx">dispEl</span><span class="p">.</span><span class="nx">getBoundingClientRect</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">disp</span> <span class="o">=</span> <span class="nx">client</span><span class="p">.</span><span class="nx">getDisplay</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">dw</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getWidth</span><span class="p">(),</span> <span class="nx">dh</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getHeight</span><span class="p">();</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">dw</span> <span class="o">||</span> <span class="o">!</span><span class="nx">dh</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">width</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">)</span> <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+  <span class="k">return</span> <span class="p">{</span>
+    <span class="na">x</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dw</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientX</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">left</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dw</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">width</span><span class="p">))),</span>
+    <span class="na">y</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dh</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientY</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">top</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dh</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">))),</span>
+  <span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>I also aligned RDP dimensions with <code class="language-plaintext highlighter-rouge">w &amp; ~3</code> and <code class="language-plaintext highlighter-rouge">h &amp; ~1</code> at 24-bit color depth and added a toolbar button that sends the Windows key (<code class="language-plaintext highlighter-rouge">0xffeb</code>). After that, Start menu and taskbar clicks landed right where the cursor showed.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-en.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-en.png" width="1200" height="680" loading="lazy" alt="Two-panel debugging diagram: left shows the adb forward premature TCP EOF race, dummy-byte retry loop, and 32-bit scid sign-bit overflow mask; right shows flex container offsetParent vertical drift Δy missing the taskbar and the getBoundingClientRect direct mapping formula." />
+    </picture>
+  </div>
+  <figcaption>Figure 2: Left shows the scrcpy dummy-byte retry loop and 31-bit scid mask; right shows why legacy offsetParent math missed the Windows taskbar.</figcaption>
+</figure>
+
+<h2 id="4-deleting-the-91-kb-mock-board-and-hardening-auth">4. Deleting the 91 KB mock board and hardening auth</h2>
+
+<p>Early on I kept a 91 KB client-side fake simulator (mock clock, mock app icons, mock whiteboard) for visitors who had not entered a passcode. Once both live systems worked properly, the fake UI only got in the way. I deleted it and left a roughly 180-line shell: unauthenticated visitors see a centered passcode card, and anyone opening a <code class="language-plaintext highlighter-rouge">?spectator=</code> QR link goes straight into read-only view.</p>
+
+<p>While cleaning up <code class="language-plaintext highlighter-rouge">server.js</code>, I also stripped the hardcoded fallback passcode so missing configuration fails closed instead of silently accepting a default string. Rotating the production <code class="language-plaintext highlighter-rouge">.env</code> passcode turned the old one into <code class="language-plaintext highlighter-rouge">401</code> and the new one into <code class="language-plaintext highlighter-rouge">200</code>.</p>
+
+<h2 id="what-is-still-left-to-do">What is still left to do</h2>
+
+<ul>
+  <li>Android audio forwarding is not wired up yet; right now only H.264 video and touch/text input cross the gateway.</li>
+  <li>Presenter lock handoff between two demo staff is still manual; I want a clean takeover prompt instead of forcing one side to sign out.</li>
+  <li>Reconnect backoff on flaky mobile hotspots uses a fixed delay rather than capped exponential backoff.</li>
+  <li>Session access logs do not yet record structured join and leave audit events for spectator links.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Zero-Downtime Domain Migration, Access OTP, Web NAS &amp; Dual-SAN VPN</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/22/erp-role-audit-and-approval-governance/"><small>Previous</small><span>Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards</span></a>
+        <a class="post-nav-next" href="/2026/12/24/withdrawal-date-off-by-one/"><small>Next</small><span>An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-gateway-layout-raw-android-stream-alongside-html5-rdp">1. Gateway layout: raw Android stream alongside HTML5 RDP</a></li><li><a href="#2-three-low-level-snags-with-scrcpy">2. Three low-level snags with scrcpy</a></li><li><a href="#3-ops-windows-an-upstream-crash-session-kicks-and-a-dead-taskbar">3. OPS Windows: an upstream crash, session kicks, and a dead taskbar</a></li><li><a href="#4-deleting-the-91-kb-mock-board-and-hardening-auth">4. Deleting the 91 KB mock board and hardening auth</a></li><li><a href="#what-is-still-left-to-do">What is still left to do</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

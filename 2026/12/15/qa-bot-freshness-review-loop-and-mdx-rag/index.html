@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&amp;A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG." />
+<meta property="og:description" content="How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&amp;A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG." />
+<link rel="canonical" href="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T00:45:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png" />
+<meta property="twitter:title" content="Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-15T00:45:00+08:00","datePublished":"2026-12-15T00:45:00+08:00","description":"How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&amp;A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG.","headline":"Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers","image":"https://sxwen.com/assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers</h1>
+    <p class="lede">How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&amp;A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+      <a href="/notes/?project=Q%26A+bot">Q&A bot</a>
+      <span>6 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-why-breakdown-tables-broke-automated-fact-checking">1. Why breakdown tables broke automated fact checking</a></li><li><a href="#2-turning-noisy-page-diffs-into-a-single-inbox-approval-loop">2. Turning noisy page diffs into a single-inbox approval loop</a></li><li><a href="#3-closing-the-packaging-loop-with-quotegate-020">3. Closing the packaging loop with quotegate 0.2.0</a></li><li><a href="#4-one-starlight-mdx-source-for-both-docs-site-and-wechat-rag">4. One Starlight MDX source for both docs site and WeChat RAG</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>Curated answers in a student Q&amp;A bot rot silently. Tuition estimates change, student visa links move, and handbook rules shift between semesters. The obvious fix is to let an automated check compare saved answers against freshly crawled university pages and propose edits.</p>
+
+<p>This week showed two ways that automation breaks in practice: naive number checks flag valid totals against itemized fee rows, and naive page hashing treats translated phrasing tweaks as urgent policy updates. Fixing both required tightening the checks, pushing upstream diffs into one owner review queue, closing my standalone <code class="language-plaintext highlighter-rouge">quotegate</code> dependency loop on PyPI, and reusing one Starlight MDX documentation repository across both the docs website and WeChat RAG.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-en.webp" type="image/webp" />
+      <img src="/assets/posts/qa-bot-freshness-review-loop-and-mdx-rag/freshness-loop-en.png" width="1200" height="680" loading="lazy" alt="Two-track architecture diagram showing Track A (upstream English SHA-256 diff, page-level fact merge, local gemma4:26b draft, and WeChat owner approval queue) and Track B (single-source Starlight MDX docs synced via clean_mdx into 160 RAG chunks), converging in kb.sqlite and quotegate 0.2.0" />
+    </picture>
+  </div>
+  <figcaption>How upstream page diffs, owner approval drafts, Starlight MDX docs, and <code>quotegate 0.2.0</code> connect without overwriting curated answers automatically.</figcaption>
+</figure>
+
+<h2 id="1-why-breakdown-tables-broke-automated-fact-checking">1. Why breakdown tables broke automated fact checking</h2>
+
+<p>My nightly checker (<code class="language-plaintext highlighter-rouge">wxbot/crosscheck.py</code>) compares numbers, durations, percentages, and years in an owner-curated Q&amp;A against retrieved chunks from the same official URL. That worked well for single-paragraph policies, until it met a Student Pass fee table.</p>
+
+<p>The curated answer quoted the official page total for a new international student pass (around RM 2,515). A retrieved chunk from that same page contained one itemized table row reading <code class="language-plaintext highlighter-rouge">Student pass fee | RM60</code>. Because the checker compared against that single chunk’s extracted numbers, it flagged the curated total as wrong and generated an <code class="language-plaintext highlighter-rouge">update_qa</code> proposal trying to overwrite the full multi-step visa explanation with the single pipe-delimited table row.</p>
+
+<p>Two structural rules fixed both halves of that failure:</p>
+
+<ol>
+  <li><strong>Page-level fact merging before flagging</strong>: For non-year numeric facts (<code class="language-plaintext highlighter-rouge">money</code>, <code class="language-plaintext highlighter-rouge">percent</code>, duration spans), <code class="language-plaintext highlighter-rouge">check_qa()</code> now merges fact sets across all retrieved chunks sharing the same official <code class="language-plaintext highlighter-rouge">url</code> before deciding a saved number disappeared from the page. An overall figure only alerts when no chunk from that page still carries it.</li>
+  <li><strong>No automatic replacements from raw table rows</strong>: <code class="language-plaintext highlighter-rouge">queue_proposals()</code> still alerts the owner in the nightly 22:00 digest when numbers diverge, so nothing goes unnoticed, but skips auto-generating <code class="language-plaintext highlighter-rouge">update_qa</code> text replacements whenever the candidate snippet contains <code class="language-plaintext highlighter-rouge">|</code> table delimiters. It also preserves existing curated reference links (<code class="language-plaintext highlighter-rouge">row["url"] or f.url</code>) instead of swapping them to whatever chunk came first, and deduplicates findings already queued as proposals from appearing a second time in the same digest’s stale-answer list.</li>
+</ol>
+
+<h2 id="2-turning-noisy-page-diffs-into-a-single-inbox-approval-loop">2. Turning noisy page diffs into a single-inbox approval loop</h2>
+
+<p>A separate monitor running on my personal GPU workstation compared daily snapshots of official university pages and pushed a morning summary to WeChat. One morning it reported 6 priority pages and 56 general updates, and cut the fifth bullet off mid-bold-marker (<code class="language-plaintext highlighter-rouge">*   **</code>). Checking the actual pages revealed no policy edits at all: the university hub had re-run Chinese translation phrasing (such as changing “艺术与社会科学” to “文科与社会科学”).</p>
+
+<p>Four concrete bugs caused that noise and truncation:</p>
+
+<ul>
+  <li><strong>Hashing translated output instead of upstream source</strong>: Computing SHA-256 digests over exported Chinese Markdown turned every translation adjustment into an alert. Switching the comparator to track the upstream English <code class="language-plaintext highlighter-rouge">official_pages</code> payload eliminated false diffs across untouched pages.</li>
+  <li><strong>Short prompts and <code class="language-plaintext highlighter-rouge">max_tokens: 500</code> caps</strong>: Summarizing up to six modified pages in one 500-token completion after a <code class="language-plaintext highlighter-rouge">[:500]</code> slice per page missed changes lower down the page (where fee tables sit) and clipped the tail in Markdown asterisks. Expanding per-page windows, lifting the token ceiling, and stripping Markdown syntax fixed readability inside plain-text WeChat messages.</li>
+  <li><strong>No action path from the notification</strong>: Knowing six pages changed still forced manual SQLite queries to check whether any curated Q&amp;A cited them.</li>
+</ul>
+
+<p>Instead of letting a cron script mutate SQLite directly, I built a bridge into the bot’s existing owner review queue (<code class="language-plaintext highlighter-rouge">python -m wxbot propose-update --json-stdin --mark-shown</code>). When an English diff hits a tracked URL matching <code class="language-plaintext highlighter-rouge">source='owner'</code> rows in <code class="language-plaintext highlighter-rouge">kb.sqlite</code>, a local <code class="language-plaintext highlighter-rouge">gemma4:26b</code> pass drafts a minimal update preserving the original structure and links, enforces WeChat’s byte budget and duplicate guards, marks it as already surfaced so the 22:00 digest will not repeat it, and sends the assigned proposal ID (<code class="language-plaintext highlighter-rouge">P编号</code>) in the morning alert. Sending <code class="language-plaintext highlighter-rouge">建议 P编号</code> shows the untruncated draft before <code class="language-plaintext highlighter-rouge">采纳 P编号</code> writes it live.</p>
+
+<p>To keep edits made directly via WeChat chat from drifting away from Git (<code class="language-plaintext highlighter-rouge">qa/*.json</code>), <code class="language-plaintext highlighter-rouge">Brain.qa_drift_summary()</code> now appends a Monday 09:00 diff summary into the weekly digest using <code class="language-plaintext highlighter-rouge">KB.diff_qa()</code>, reminding the owner when live answers need to be exported back to version control.</p>
+
+<h2 id="3-closing-the-packaging-loop-with-quotegate-020">3. Closing the packaging loop with <code class="language-plaintext highlighter-rouge">quotegate 0.2.0</code></h2>
+
+<p>Months earlier, I extracted the bot’s deterministic quote-checking logic into a standalone zero-dependency library called <a href="https://github.com/Waldo0926/quotegate">quotegate</a>. Over the past few weeks, <code class="language-plaintext highlighter-rouge">wechat-bot</code> accumulated practical fixes (<code class="language-plaintext highlighter-rouge">其他</code>/<code class="language-plaintext highlighter-rouge">其余</code> exceptions, semicolon clause boundaries, ignoring <code class="language-plaintext highlighter-rouge">?</code> inside URL query strings, excluding unit codes like <code class="language-plaintext highlighter-rouge">FIT2004</code> from past-year filtering) that were ported into <code class="language-plaintext highlighter-rouge">quotegate</code>’s <code class="language-plaintext highlighter-rouge">0.2.0</code> source tree, yet <code class="language-plaintext highlighter-rouge">wechat-bot</code> was still running its own internal copy while PyPI remained on <code class="language-plaintext highlighter-rouge">0.1.0</code>.</p>
+
+<p>Releasing <code class="language-plaintext highlighter-rouge">v0.2.0</code> to PyPI via Trusted Publishing hit one brief external snag: Sigstore’s Rekor transparency log returned a transient HTTP 502 Bad Gateway during attestation. Rerunning the failed job published <code class="language-plaintext highlighter-rouge">0.2.0</code> cleanly, after which <code class="language-plaintext highlighter-rouge">wechat-bot</code> added <code class="language-plaintext highlighter-rouge">quotegate&gt;=0.2.0</code> to <code class="language-plaintext highlighter-rouge">requirements.txt</code> and delegated <code class="language-plaintext highlighter-rouge">wxbot/rag.py</code>’s line parsing (<code class="language-plaintext highlighter-rouge">_parse()</code>) and sentence boundary expansion (<code class="language-plaintext highlighter-rouge">sentence()</code>) directly to <code class="language-plaintext highlighter-rouge">quotegate.parse()</code> and <code class="language-plaintext highlighter-rouge">quotegate.sentence()</code>. Domain-specific checks (table headers paired with rows, colon lists, campus headings, and retired service filters) stay cleanly in <code class="language-plaintext highlighter-rouge">_why_not()</code>, and all 1,026 tests in the suite continue passing.</p>
+
+<h2 id="4-one-starlight-mdx-source-for-both-docs-site-and-wechat-rag">4. One Starlight MDX source for both docs site and WeChat RAG</h2>
+
+<p>Students increasingly asked my WeChat bot about the free open-source study tools I maintain (<code class="language-plaintext highlighter-rouge">monash-study-kit</code>, Chrome Attendance Helper, Ed Web, and Monash Hub). Previously, the bot’s knowledge base had zero coverage of those tools even though a dedicated bilingual Starlight site (<code class="language-plaintext highlighter-rouge">monash-tools-docs</code>) already documented installs, ChatGPT/Codex/remote setup, and troubleshooting (<code class="language-plaintext highlighter-rouge">monash doctor</code>).</p>
+
+<p>Rather than maintaining two copies of installation steps, <code class="language-plaintext highlighter-rouge">wxbot/chunks.py</code> now defines <code class="language-plaintext highlighter-rouge">tools_docs</code> as a fifth chunk source alongside <code class="language-plaintext highlighter-rouge">qa</code>, <code class="language-plaintext highlighter-rouge">article</code>, <code class="language-plaintext highlighter-rouge">hub_guide</code>, and <code class="language-plaintext highlighter-rouge">hub_faq</code>, copied into place every 6 hours by <code class="language-plaintext highlighter-rouge">wechat-bot-mamo.service</code>. A lightweight cleaner (<code class="language-plaintext highlighter-rouge">clean_mdx()</code>) turns Starlight <code class="language-plaintext highlighter-rouge">.md</code> and <code class="language-plaintext highlighter-rouge">.mdx</code> files into plain text suitable for verbatim quoting in WeChat:</p>
+
+<ul>
+  <li>Extracts YAML <code class="language-plaintext highlighter-rouge">title</code> and <code class="language-plaintext highlighter-rouge">description</code> frontmatter;</li>
+  <li>Converts <code class="language-plaintext highlighter-rouge">&lt;TabItem label="macOS"&gt;</code> tags into readable <code class="language-plaintext highlighter-rouge">macOS：</code> section labels and preserves <code class="language-plaintext highlighter-rouge">&lt;LinkCard&gt;</code> URLs;</li>
+  <li>Unwraps Markdown code fences without breaking terminal install one-liners;</li>
+  <li>
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr>
+          <td>Formats Markdown tables cleanly with `</td>
+          <td>` row separators (converting <code class="language-plaintext highlighter-rouge">&lt;br /&gt;</code> inside cells to Chinese semicolons) so <code class="language-plaintext highlighter-rouge">rag.py</code> can still pair table rows with column headers;</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </li>
+  <li>Explicitly skips <code class="language-plaintext highlighter-rouge">private-tools.md</code> and any underscore-prefixed or private paths so internal-only notes never enter the public RAG index.</li>
+</ul>
+
+<p>Tested against the live <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> tree, this produces 160 clean chunks across 27 public Chinese pages. Paired with 7 curated high-frequency tool cards in <code class="language-plaintext highlighter-rouge">qa/tools-topics.json</code> (which give deterministic millisecond replies without spending LLM tokens) and one-line tool hints added to the high-traffic Moodle and Attendance answers, documentation updates published to <code class="language-plaintext highlighter-rouge">docs.sxwen.com</code> now flow automatically into student WeChat answers on the next sync cycle.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/21/real-student-eval-and-narrow-finetuning/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Verifiable Engineering Loop Across LLM Guards and Student Tools</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Lifting RAG Abstention from 62% to 87% and Catching a Silent Reranker Fallback Trap</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/"><small>Previous</small><span>From 9.7 MB Remote Covers to 1.1 MB Local WebP and Playwright Visual CI Gates</span></a>
+        <a class="post-nav-next" href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/"><small>Next</small><span>Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-why-breakdown-tables-broke-automated-fact-checking">1. Why breakdown tables broke automated fact checking</a></li><li><a href="#2-turning-noisy-page-diffs-into-a-single-inbox-approval-loop">2. Turning noisy page diffs into a single-inbox approval loop</a></li><li><a href="#3-closing-the-packaging-loop-with-quotegate-020">3. Closing the packaging loop with quotegate 0.2.0</a></li><li><a href="#4-one-starlight-mdx-source-for-both-docs-site-and-wechat-rag">4. One Starlight MDX source for both docs site and WeChat RAG</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

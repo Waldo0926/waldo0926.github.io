@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="I moved all 24 pages of the MUMGuide WeChat Mini Program to Skyline without adding a UI library, keeping the whole bundle at 1.295 MB. Along the way I hit six concrete bugs: shadow-root box overflow, diagonal border chords on progress rings, zero-width flex components, WebView tab-bar CSS variable loss, card height jitter, and a real-device Android bug where tree-shaking turned custom-tab-bar into an empty slot." />
+<meta property="og:description" content="I moved all 24 pages of the MUMGuide WeChat Mini Program to Skyline without adding a UI library, keeping the whole bundle at 1.295 MB. Along the way I hit six concrete bugs: shadow-root box overflow, diagonal border chords on progress rings, zero-width flex components, WebView tab-bar CSS variable loss, card height jitter, and a real-device Android bug where tree-shaking turned custom-tab-bar into an empty slot." />
+<link rel="canonical" href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-26T00:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages.png" />
+<meta property="twitter:title" content="Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-26T00:40:00+08:00","datePublished":"2026-12-26T00:40:00+08:00","description":"I moved all 24 pages of the MUMGuide WeChat Mini Program to Skyline without adding a UI library, keeping the whole bundle at 1.295 MB. Along the way I hit six concrete bugs: shadow-root box overflow, diagonal border chords on progress rings, zero-width flex components, WebView tab-bar CSS variable loss, card height jitter, and a real-device Android bug where tree-shaking turned custom-tab-bar into an empty slot.","headline":"Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs","image":"https://sxwen.com/assets/og/skyline-redesign-24-miniprogram-pages.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs</h1>
+    <p class="lede">I moved all 24 pages of the MUMGuide WeChat Mini Program to Skyline without adding a UI library, keeping the whole bundle at 1.295 MB. Along the way I hit six concrete bugs: shadow-root box overflow, diagonal border chords on progress rings, zero-width flex components, WebView tab-bar CSS variable loss, card height jitter, and a real-device Android bug where tree-shaking turned custom-tab-bar into an empty slot.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+      <a href="/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>6 min read</span>
+      <span>Source reviewed 2026-12-26</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-visual-hierarchy-before-adding-animations">1. Visual hierarchy before adding animations</a></li><li><a href="#2-five-skyline-layout-bugs-caught-in-devtools">2. Five Skyline layout bugs caught in DevTools</a></li><li><a href="#3-the-sixth-bug-only-happened-on-a-real-android-phone">3. The sixth bug only happened on a real Android phone</a></li><li><a href="#4-what-i-still-check-manually">4. What I still check manually</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>When I first built the WeChat Mini Program for Monash Hub (MUMGuide), I cared about getting the data working: key dates, 2025 to 2027 handbook search, local course planning, WAM and GPA calculation, tuition lookup, and official guides. Twenty-four pages later, every screen still looked like a generic grey form stacked with hairline borders. It worked, but reading a long policy page or scanning a semester plan on a phone felt cramped.</p>
+
+<p>This week I redesigned all 24 pages on WeChat’s Skyline renderer with <code class="language-plaintext highlighter-rouge">glass-easel</code>, added a floating frosted-glass tab bar and <code class="language-plaintext highlighter-rouge">open-container</code> card transitions, and kept WebView fallback intact. I did not pull in Vant, TDesign, or any third-party UI kit. The entire <code class="language-plaintext highlighter-rouge">miniprogram/</code> directory sits at <strong>1.295 MB</strong> (under WeChat’s 2 MB main package cap, so no subpackages were needed), every API response and local storage key (<code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code>, <code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code>) stayed unchanged, and all 44 unit tests across 14 files continued to pass.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/showcase-light-dark-en.png" width="1200" height="680" loading="lazy" alt="Four screenshots of MUMGuide Mini Program v2: Home, Course Plan, and WAM/GPA in Skyline light mode, plus the lower Home view on a real Android phone showing the floating frosted-glass tab bar" />
+    </picture>
+  </div>
+  <figcaption>Left to right: Home, Course Plan, and WAM/GPA in Skyline light mode; rightmost is a real Android phone capture showing the floating frosted-glass tab bar after PR #26.</figcaption>
+</figure>
+
+<h2 id="1-visual-hierarchy-before-adding-animations">1. Visual hierarchy before adding animations</h2>
+
+<p>Most of the redesign came from cutting noise rather than adding decoration.</p>
+
+<ul>
+  <li><strong>Five soft pastel tones, reserved for summary cards.</strong> Lime marks key dates and completion, sky marks course planning and degrees, peach marks WAM and cost totals, pink marks guides and articles, and butter marks tuition tools and course headers. Long reading surfaces (official policy details, unit overviews, and the parent handbook) stay plain white in light mode and dark slate in dark mode so body text remains easy to read.</li>
+  <li><strong>One shell and 13 lightweight components.</strong> Instead of copying navigation bars, empty states, and modals across 24 pages, I built a single <code class="language-plaintext highlighter-rouge">page-shell</code> (custom status-bar and capsule-aligned header, <code class="language-plaintext highlighter-rouge">&lt;scroll-view type="list"&gt;</code>, and an overlay slot for sheets and fixed action bars) plus 12 focused components (<code class="language-plaintext highlighter-rouge">hero-card</code>, <code class="language-plaintext highlighter-rouge">stat-card</code>, <code class="language-plaintext highlighter-rouge">list-row</code>, <code class="language-plaintext highlighter-rouge">chip-row</code>, <code class="language-plaintext highlighter-rouge">segment</code>, <code class="language-plaintext highlighter-rouge">rolling-number</code>, <code class="language-plaintext highlighter-rouge">progress-ring</code>, <code class="language-plaintext highlighter-rouge">bar-chart</code>, <code class="language-plaintext highlighter-rouge">check-item</code>, <code class="language-plaintext highlighter-rouge">empty-state</code>, <code class="language-plaintext highlighter-rouge">error-state</code>, and <code class="language-plaintext highlighter-rouge">bottom-sheet</code>).</li>
+  <li><strong>Keep old user data untouched.</strong> Existing students already have plans saved under <code class="language-plaintext highlighter-rouge">mamo_course_plan_v1</code> and grades under <code class="language-plaintext highlighter-rouge">mamo_marks_entries_v1</code>. I added two separate optional keys (<code class="language-plaintext highlighter-rouge">mamo_plan_degree_v1</code> for the chosen degree and <code class="language-plaintext highlighter-rouge">mamo_plan_credits_v1</code> for server-verified credit totals) so the Home page only draws a degree progress ring when a real degree target and verified credit count exist. Before a check completes, it shows the unit count instead of guessing <code class="language-plaintext highlighter-rouge">units * 6</code>.</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-en.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/skyline-architecture-en.png" width="1200" height="680" loading="lazy" alt="Layered architecture of the 24-page Mini Program (app tokens, 13 custom components, 24 pages, unchanged local storage) alongside four Skyline rendering fixes" />
+    </picture>
+  </div>
+  <figcaption>Left: the four layers holding all 24 pages in 1.295 MB. Right: the four Skyline rendering fixes found during visual testing.</figcaption>
+</figure>
+
+<h2 id="2-five-skyline-layout-bugs-caught-in-devtools">2. Five Skyline layout bugs caught in DevTools</h2>
+
+<p>Switching pages to <code class="language-plaintext highlighter-rouge">"renderer": "skyline"</code> with <code class="language-plaintext highlighter-rouge">"defaultDisplayBlock": true</code> and <code class="language-plaintext highlighter-rouge">"defaultContentBox": true</code> surfaced differences that never show up in WebView.</p>
+
+<h3 id="1-shadow-roots-ignore-global-tag-selectors">1. Shadow roots ignore global tag selectors</h3>
+<p>In <code class="language-plaintext highlighter-rouge">app.wxss</code>, writing <code class="language-plaintext highlighter-rouge">view, text { box-sizing: border-box; }</code> works on WebView pages, yet under <code class="language-plaintext highlighter-rouge">glass-easel</code> those tag rules do not apply cleanly inside custom component shadow roots. Every full-width card with horizontal padding overflowed the right edge of the viewport on the first Skyline run. Putting explicit <code class="language-plaintext highlighter-rouge">box-sizing: border-box</code> on each padded class fixed it everywhere.</p>
+
+<h3 id="2-rounded-partial-borders-draw-straight-chords-in-skyline">2. Rounded partial borders draw straight chords in Skyline</h3>
+<p>My first <code class="language-plaintext highlighter-rouge">progress-ring</code> used the classic CSS trick of a circular element with two transparent borders and two colored borders rotated by percentage. WebView renders smooth arcs; Skyline mitered the color boundary into a diagonal straight line cutting across the ring. Rewriting the ring with two solid rotating half-wedges clipped inside circular halves, topped by a solid inner mask circle matching the card background, rendered crisp arcs in both Skyline and WebView.</p>
+
+<h3 id="3-flex-children-collapse-and-unbounded-scroll-view-flattens-sheets">3. Flex children collapse and unbounded <code class="language-plaintext highlighter-rouge">scroll-view</code> flattens sheets</h3>
+<p>Two more component bugs showed up as soon as real data loaded:</p>
+
+<ul>
+  <li>Placing <code class="language-plaintext highlighter-rouge">&lt;bar-chart&gt;</code> directly inside a flex container collapsed it to zero width in Skyline until its stylesheet declared <code class="language-plaintext highlighter-rouge">:host { display: block; width: 100%; }</code>.</li>
+  <li>Inside <code class="language-plaintext highlighter-rouge">bottom-sheet</code>, wrapping short options in a <code class="language-plaintext highlighter-rouge">&lt;scroll-view&gt;</code> with <code class="language-plaintext highlighter-rouge">max-height</code> caused Skyline to collapse the scroll region to zero, leaving only the sheet title bar at the bottom of the screen. Defaulting to a normal <code class="language-plaintext highlighter-rouge">&lt;view&gt;</code> and switching to an explicit <code class="language-plaintext highlighter-rouge">height: 56vh</code> <code class="language-plaintext highlighter-rouge">&lt;scroll-view&gt;</code> only when <code class="language-plaintext highlighter-rouge">scrollable</code> is true fixed both short sheets and searchable degree pickers.</li>
+</ul>
+
+<h3 id="4-custom-tab-bar-does-not-inherit-page-css-variables-in-webview">4. <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> does not inherit <code class="language-plaintext highlighter-rouge">page</code> CSS variables in WebView</h3>
+<p>When I flipped DevTools back to WebView mode to verify the fallback path, the floating glass tab bar turned completely transparent. In WebView, <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> lives outside the <code class="language-plaintext highlighter-rouge">page</code> element, so CSS custom properties declared on <code class="language-plaintext highlighter-rouge">page</code> never reach it. Defining self-contained light and dark variables directly on <code class="language-plaintext highlighter-rouge">.ctb-shell</code> made the bar match in both engines.</p>
+
+<h3 id="5-card-height-jump-and-double-tap-duplicate-routes">5. Card height jump and double-tap duplicate routes</h3>
+<p>On Home, the top key-date card shifted vertically between loading, offline, and loaded states. Setting a matching <code class="language-plaintext highlighter-rouge">min-height</code> held the card at <code class="language-plaintext highlighter-rouge">255.2px</code> across loaded and offline states. Separately, tapping an <code class="language-plaintext highlighter-rouge">open-container</code> card twice quickly pushed two copies of the same page onto the stack, so I added a short route lock in <code class="language-plaintext highlighter-rouge">utils/nav.ts</code> and a home fallback in <code class="language-plaintext highlighter-rouge">safeNavigateBack</code> when a page is opened directly from a shared link.</p>
+
+<h2 id="3-the-sixth-bug-only-happened-on-a-real-android-phone">3. The sixth bug only happened on a real Android phone</h2>
+
+<p>Everything looked clean across all 24 pages in the simulator, so I merged the redesign and scanned the preview code on an Android phone (OnePlus, WeChat <code class="language-plaintext highlighter-rouge">8.0.76</code>, base library <code class="language-plaintext highlighter-rouge">3.18.3</code>, dark mode).</p>
+
+<p>The dark palette and cards rendered cleanly, yet the bottom tab bar was completely gone. Scrolling up and down showed nothing at the bottom.</p>
+
+<p>My first guess was Skyline positioning: the official Skyline docs require <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> to use <code class="language-plaintext highlighter-rouge">position: absolute</code> with <code class="language-plaintext highlighter-rouge">pointer-events: auto</code> instead of <code class="language-plaintext highlighter-rouge">position: fixed</code>, and <code class="language-plaintext highlighter-rouge">this.getTabBar()</code> uses an async callback under Skyline. I shipped that fix in PR #24, scanned again, and the tab bar was still missing.</p>
+
+<p>Opening Remote Debugging (<code class="language-plaintext highlighter-rouge">真机调试</code>) and expanding <code class="language-plaintext highlighter-rouge">&lt;custom-tab-bar/index&gt;</code> in the WXML tree gave the answer in two seconds:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;custom-tab-bar</span><span class="err">/</span><span class="na">index</span><span class="nt">&gt;</span>
+  #shadow-root
+    <span class="nt">&lt;slot&gt;&lt;/slot&gt;</span>
+<span class="nt">&lt;/custom-tab-bar</span><span class="err">/index</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p>There was no <code class="language-plaintext highlighter-rouge">.ctb-shell</code>, no <code class="language-plaintext highlighter-rouge">.ctb-dock</code>, and no icons inside the shadow root at all. Under <code class="language-plaintext highlighter-rouge">glass-easel</code>, an unregistered or missing component falls back to a bare <code class="language-plaintext highlighter-rouge">&lt;slot&gt;&lt;/slot&gt;</code>.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-en.webp" type="image/webp" />
+      <img src="/assets/posts/skyline-redesign-24-miniprogram-pages/tabbar-real-device-bug-en.png" width="1200" height="680" loading="lazy" alt="Side-by-side comparison of why custom-tab-bar rendered in the simulator yet became an empty slot on Android, and the three configuration fixes that restored it" />
+    </picture>
+  </div>
+  <figcaption>Left: why the simulator hid the bug until upload/remote debug. Right: the packaging and framework fix in PR #25.</figcaption>
+</figure>
+
+<p>Two configuration issues had stacked together:</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">ignoreUploadUnusedFiles: true</code> in <code class="language-plaintext highlighter-rouge">project.config.json</code>.</strong> Because <code class="language-plaintext highlighter-rouge">custom-tab-bar/index</code> is mounted implicitly by WeChat rather than listed in any page’s <code class="language-plaintext highlighter-rouge">usingComponents</code>, the uploader’s static dependency pass treated it as unused and stripped it out of the preview bundle. The local simulator reads files directly from disk and never runs that filter, so the bug was invisible until the code left my laptop.</li>
+  <li><strong>Missing app-level <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code> in <code class="language-plaintext highlighter-rouge">app.json</code>.</strong> I had added <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code> to all 24 page configs, but left it out of <code class="language-plaintext highlighter-rouge">app.json</code>, leaving the globally mounted <code class="language-plaintext highlighter-rouge">custom-tab-bar</code> outside the <code class="language-plaintext highlighter-rouge">glass-easel</code> declaration.</li>
+</ol>
+
+<p>Setting <code class="language-plaintext highlighter-rouge">"ignoreUploadUnusedFiles": false</code> and <code class="language-plaintext highlighter-rouge">"ignoreDevUnusedFiles": false</code> in <code class="language-plaintext highlighter-rouge">project.config.json</code>, adding <code class="language-plaintext highlighter-rouge">"componentFramework": "glass-easel"</code> at the top level of <code class="language-plaintext highlighter-rouge">app.json</code>, and keeping renderer-aware positioning (<code class="language-plaintext highlighter-rouge">absolute</code> on Skyline, <code class="language-plaintext highlighter-rouge">fixed</code> on WebView) fixed it on the next scan. The floating frosted-glass tab bar appeared immediately on the OnePlus in dark mode.</p>
+
+<h2 id="4-what-i-still-check-manually">4. What I still check manually</h2>
+
+<p>DevTools automation covered all 24 pages in Skyline light mode and verified local storage compatibility, but two checks still need manual passes before every release: toggling dark mode on real hardware (DevTools CLI cannot flip the simulator’s dark toggle) and testing small-screen wrapping on real iOS and Android devices. In fact, looking at the real Android screenshot immediately showed that a leftover “try searching” chip block at the very bottom of Home felt disconnected from the top search bar, so I removed it in PR #26 since the search page already shows those same terms right at the top.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/24/withdrawal-date-off-by-one/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/hub-dual-flag-isolation-and-sync/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Decoupling security flags, whitelist sync, and full-width UI on Monash Hub&#39;s mainland node</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/13/monash-hub-100x-scale-design-note/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Scaling Monash Hub 100x: a capacity and architecture design note</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/24/withdrawal-date-off-by-one/"><small>Previous</small><span>An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-visual-hierarchy-before-adding-animations">1. Visual hierarchy before adding animations</a></li><li><a href="#2-five-skyline-layout-bugs-caught-in-devtools">2. Five Skyline layout bugs caught in DevTools</a></li><li><a href="#3-the-sixth-bug-only-happened-on-a-real-android-phone">3. The sixth bug only happened on a real Android phone</a></li><li><a href="#4-what-i-still-check-manually">4. What I still check manually</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

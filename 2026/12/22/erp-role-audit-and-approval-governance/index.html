@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Notes from running a 17-account offline audit on an isolated SQLite clone of an internal FastAPI + Vue ERP: fixing a 4-stage approval state machine with role-aware same-person merges, enforcing Finance separation of duties, blocking self-approvals and IAM privilege drift, and shipping cross-module filters." />
+<meta property="og:description" content="Notes from running a 17-account offline audit on an isolated SQLite clone of an internal FastAPI + Vue ERP: fixing a 4-stage approval state machine with role-aware same-person merges, enforcing Finance separation of duties, blocking self-approvals and IAM privilege drift, and shipping cross-module filters." />
+<link rel="canonical" href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-22T23:55:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance.png" />
+<meta property="twitter:title" content="Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-22T23:55:00+08:00","datePublished":"2026-12-22T23:55:00+08:00","description":"Notes from running a 17-account offline audit on an isolated SQLite clone of an internal FastAPI + Vue ERP: fixing a 4-stage approval state machine with role-aware same-person merges, enforcing Finance separation of duties, blocking self-approvals and IAM privilege drift, and shipping cross-module filters.","headline":"Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards","image":"https://sxwen.com/assets/og/erp-role-audit-and-approval-governance.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards</h1>
+    <p class="lede">Notes from running a 17-account offline audit on an isolated SQLite clone of an internal FastAPI + Vue ERP: fixing a 4-stage approval state machine with role-aware same-person merges, enforcing Finance separation of duties, blocking self-approvals and IAM privilege drift, and shipping cross-module filters.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>5 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-replaying-all-17-accounts-on-an-isolated-sqlite-clone">1. Replaying all 17 accounts on an isolated SQLite clone</a></li><li><a href="#2-fixing-the-4-stage-approval-state-machine-and-same-person-merge">2. Fixing the 4-stage approval state machine and same-person merge</a></li><li><a href="#3-closing-the-quieter-self-approval-and-iam-holes">3. Closing the quieter self-approval and IAM holes</a></li><li><a href="#what-is-still-left-to-do">What is still left to do</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Organization names, staff names, account IDs, document numbers, amounts, and business lines in this post are generalized or omitted. Roles are written using generic labels (<code class="language-plaintext highlighter-rouge">Executive</code>, <code class="language-plaintext highlighter-rouge">Dept Director</code>, <code class="language-plaintext highlighter-rouge">Ops Manager</code>, <code class="language-plaintext highlighter-rouge">Finance</code>, <code class="language-plaintext highlighter-rouge">Team Lead</code>, <code class="language-plaintext highlighter-rouge">Front Desk</code>, <code class="language-plaintext highlighter-rouge">Intern</code>, <code class="language-plaintext highlighter-rouge">Staff</code>).</p>
+</blockquote>
+
+<p>Internal ERP apps built on FastAPI, Vue, and SQLite tend to grow one request at a time. First comes quoting, then sales orders, then expenses, overtime, leave, work logs, and field check-ins. Each feature passes its own unit test, yet permission gaps hide in the corners where two roles overlap on the same person.</p>
+
+<p>Two incidents pushed me to stop patching one endpoint at a time and audit every active account together. First, an executive approved a reimbursement claim and accidentally clicked straight through the Finance step right after, because the UI still rendered payout buttons for the executive role. Second, a convenience rule meant to avoid double-clicking when <code class="language-plaintext highlighter-rouge">Request By</code> and <code class="language-plaintext highlighter-rouge">Check By</code> pointed to the same person pushed a manager’s overtime request directly to Finance, skipping executive sign-off.</p>
+
+<h2 id="1-replaying-all-17-accounts-on-an-isolated-sqlite-clone">1. Replaying all 17 accounts on an isolated SQLite clone</h2>
+
+<p>Testing permissions against a live database is risky, and testing only against an empty fixture misses real reporting trees (<code class="language-plaintext highlighter-rouge">supervisor_id</code>, temporary-password flags, legacy rows, mixed departments). I took an online SQLite backup (<code class="language-plaintext highlighter-rouge">sqlite3 .backup</code> followed by <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code>), copied only the snapshot to <code class="language-plaintext highlighter-rouge">/tmp</code>, and drove the FastAPI app through <code class="language-plaintext highlighter-rouge">TestClient</code> as every one of the 17 active accounts.</p>
+
+<p>The baseline audit script checked 20 read endpoints per account (340 smoke checks), payroll confidentiality (<code class="language-plaintext highlighter-rouge">403</code> for everyone outside <code class="language-plaintext highlighter-rouge">Admin</code>, <code class="language-plaintext highlighter-rouge">Executive</code>, and <code class="language-plaintext highlighter-rouge">Finance</code>), first-login password locks, full approval transitions for every management and staff group, anti-self-approval checks, and printable views.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>=== MODE=baseline | USERS=17 | MUST_CHANGE_PW=3 ===
+[FAIL] ot_mgmt (5 accounts): status=pending_check (expected pending_executive)
+[FAIL] ot_same_person_director: status=pending_finance (expected pending_executive)
+[FAIL] ot_frontdesk_checker: wrong first-level reviewer
+[FAIL] leave_intern_supervisor (2 accounts): director_id=None (expected assigned lead)
+[FAIL] comm_director_no_self_auto_approve: review_status=approved (expected pending)
+[FAIL] comm_director_no_self_review: status=200 (expected 403)
+[FAIL] so_director_no_self_settle: status=200 (expected 403)
+[FAIL] iam_director_cannot_edit_executive: status=200 (expected 403)
+=== SUMMARY (baseline): 13 issues found ===
+</code></pre></div></div>
+
+<p>None of those 13 failures touched production data. Once I finished fixing them and reran the same script against the clone, the summary dropped to <code class="language-plaintext highlighter-rouge">0 issues found</code>, and I deleted the temporary copy.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-en.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-en.png" width="1200" height="680" loading="lazy" alt="Left: 4-step offline SQLite clone audit flow covering snapshot, 17-account by 20-endpoint checks, 13 baseline failures, and cleanup into pytest. Right: generic role separation-of-duties matrix across Executive, Admin, Dept Director, Ops Manager, Finance, Team Lead, Front Desk, and Intern." />
+    </picture>
+  </div>
+  <figcaption>Left: the offline snapshot audit loop used to find 13 gaps without writing to production. Right: the target separation-of-duties rules across generic roles.</figcaption>
+</figure>
+
+<h2 id="2-fixing-the-4-stage-approval-state-machine-and-same-person-merge">2. Fixing the 4-stage approval state machine and same-person merge</h2>
+
+<p>The original overtime flow had three active steps: <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; Finance -&gt; Paid</code>. That worked for junior staff only when a separate executive did not need to sign off. In practice, leadership requests (Director, Ops Manager, PR/Admin, Finance) and staff overtime both needed executive final approval before Finance could pay out.</p>
+
+<p>I inserted an explicit <code class="language-plaintext highlighter-rouge">pending_executive</code> stage into the model and added the four executive audit columns via an idempotent startup <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> check so SQLite migrates cleanly on deploy without rebuilding tables. The full flow is now <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; Executive -&gt; Finance -&gt; Paid</code>.</p>
+
+<p>The tricky case is when <code class="language-plaintext highlighter-rouge">Request By</code> and <code class="language-plaintext highlighter-rouge">Check By</code> point to the same person. Forcing them to click approve twice feels clumsy, yet skipping executive review is unsafe. Splitting the merge by role solved both:</p>
+
+<ul>
+  <li>If <code class="language-plaintext highlighter-rouge">Request By == Check By</code> is a non-executive (such as a <code class="language-plaintext highlighter-rouge">Dept Director</code> or <code class="language-plaintext highlighter-rouge">Team Lead</code>), one signature marks both <code class="language-plaintext highlighter-rouge">Request By</code> and <code class="language-plaintext highlighter-rouge">Check By</code> done, then stops at <code class="language-plaintext highlighter-rouge">pending_executive</code>.</li>
+  <li>If <code class="language-plaintext highlighter-rouge">Request By == Check By</code> is the <code class="language-plaintext highlighter-rouge">Executive</code>, one signature records both <code class="language-plaintext highlighter-rouge">Check By</code> and final executive approval straight into <code class="language-plaintext highlighter-rouge">pending_finance</code>, then immediately revokes every Finance and payout action flag for that caller.</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-en.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-en.png" width="1200" height="680" loading="lazy" alt="Comparison between the old shortcut flow that bypassed executive approval and exposed payout buttons versus the fixed 4-stage state machine with role-aware same-person merge and backend 403/400 guards." />
+    </picture>
+  </div>
+  <figcaption>Left: why same-person shortcuts and overlapping action flags broke governance. Right: the 4-stage state machine where non-executive merges still pause at pending_executive.</figcaption>
+</figure>
+
+<p>Hiding buttons in Vue only reduces misclicks. Every backend transition checks both state and role: calling <code class="language-plaintext highlighter-rouge">approve-finance</code> before executive approval returns <code class="language-plaintext highlighter-rouge">400</code>, and an executive calling <code class="language-plaintext highlighter-rouge">approve-finance</code>, <code class="language-plaintext highlighter-rouge">mark-paid</code>, or Finance leave-archiving returns <code class="language-plaintext highlighter-rouge">403</code>. In the same pass I aligned supervisor routing so <code class="language-plaintext highlighter-rouge">Front Desk</code> overtime checks route to <code class="language-plaintext highlighter-rouge">Ops Manager</code>, and interns with an assigned <code class="language-plaintext highlighter-rouge">supervisor_id</code> route both leave and overtime first-level review to their lead before reaching <code class="language-plaintext highlighter-rouge">pending_executive</code>.</p>
+
+<p>The printable overtime form gained a fourth signature box (<code class="language-plaintext highlighter-rouge">Executive Approval</code>), and both overtime and payroll Excel exports gained a matching approval column.</p>
+
+<h2 id="3-closing-the-quieter-self-approval-and-iam-holes">3. Closing the quieter self-approval and IAM holes</h2>
+
+<p>Once the audit script started probing beyond approvals, three other gaps stood out because they shared the same root assumption: trusting a broad manager flag for actions involving the manager themselves or higher roles.</p>
+
+<ol>
+  <li><strong>Commission self-approval</strong>: A <code class="language-plaintext highlighter-rouge">Dept Director</code> could batch-create a historical commission record with <code class="language-plaintext highlighter-rouge">auto_approve=true</code> for their own account and also call the review endpoint on it. I forced <code class="language-plaintext highlighter-rouge">review_status="pending"</code> whenever a non-executive tries to auto-approve their own row (or a leadership row) and returned <code class="language-plaintext highlighter-rouge">403</code> on self-review or reviewing leadership quotation commissions. Approving regular below-guidance discounts as a director also now sends a read-only FYI notification to the executive.</li>
+  <li><strong>Self-confirming order settlement</strong>: The same director role could confirm payment settlement on their own sales order, which directly affects stock locking and payable commission. That now returns <code class="language-plaintext highlighter-rouge">403</code> when the actor is also the salesperson on the order.</li>
+  <li><strong>IAM upward modification</strong>: A manager with user-list privileges could edit an <code class="language-plaintext highlighter-rouge">Executive</code> or <code class="language-plaintext highlighter-rouge">Admin</code> account through the user patch endpoint. Non-executive, non-admin callers are now blocked from creating or editing those higher-tier accounts (<code class="language-plaintext highlighter-rouge">403</code>).</li>
+</ol>
+
+<p>While touching every router, I also bundled the operational gaps users run into every week: server-side filters across overtime, reimbursements, leave, sales orders, work logs, attendance, commissions, inventory, products, quotations, and audit logs; a privacy-trimmed Team Leave Calendar endpoint that omits <code class="language-plaintext highlighter-rouge">reason</code> and <code class="language-plaintext highlighter-rouge">attachment_url</code>; one-click <code class="language-plaintext highlighter-rouge">mark-all-read</code> on work logs; missing-submission banners for team leads; monthly attendance counts in the payroll workbench; and Excel exports for leave, attendance, and sales orders.</p>
+
+<p>I folded the new governance assertions into <code class="language-plaintext highlighter-rouge">pytest</code> alongside the existing role simulation suite (<code class="language-plaintext highlighter-rouge">85 passed, 0 failed</code>), and rebuilt the frontend with <code class="language-plaintext highlighter-rouge">npm run build</code> (<code class="language-plaintext highlighter-rouge">0 errors</code>).</p>
+
+<h2 id="what-is-still-left-to-do">What is still left to do</h2>
+
+<p>A few practical items are still sitting on the backlog:</p>
+
+<ul>
+  <li>Adding 24-hour and 48-hour SLA reminders for approvals stuck in a queue, plus a daily digest for Finance and executives.</li>
+  <li>Setting monthly or department budget ceilings for expenses and overtime claims.</li>
+  <li>Rotating the remaining 3 accounts that still have <code class="language-plaintext highlighter-rouge">must_change_password=1</code> before wider rollout.</li>
+  <li>Adding a PWA manifest so field staff can launch watermark check-in straight from a phone home screen.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/16/prompt-only-to-deterministic-llm-guards/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">From Prompt-Only Rules to Deterministic LLM Output Guards Across Two Live Systems</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">From 9.7 MB Remote Covers to 1.1 MB Local WebP and Playwright Visual CI Gates</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:25:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/"><small>Previous</small><span>Zero-Downtime Domain Migration, Access OTP, Web NAS &amp; Dual-SAN VPN</span></a>
+        <a class="post-nav-next" href="/2026/12/23/dual-os-smartboard-live-remote-gateway/"><small>Next</small><span>Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-replaying-all-17-accounts-on-an-isolated-sqlite-clone">1. Replaying all 17 accounts on an isolated SQLite clone</a></li><li><a href="#2-fixing-the-4-stage-approval-state-machine-and-same-person-merge">2. Fixing the 4-stage approval state machine and same-person merge</a></li><li><a href="#3-closing-the-quieter-self-approval-and-iam-holes">3. Closing the quieter self-approval and IAM holes</a></li><li><a href="#what-is-still-left-to-do">What is still left to do</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

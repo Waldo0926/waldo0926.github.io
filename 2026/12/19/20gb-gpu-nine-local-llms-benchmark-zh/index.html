@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="在保留约 1 GB 常驻服务的 20 GB RTX 4000 Ada 工作站上，横向实测 Meta、阿里、Google、OpenAI 与智谱 5 家厂商共 9 个本地大模型配置：拆解 BF16 mmproj 爆显存与 Ollama v0.40.25-rc0 兼容坑、tokens/s 与思考链耗时错位、Qwen 3.8 相对 3.6 的升级幅度，以及单卡按场景选型的 4 个主力组合。" />
+<meta property="og:description" content="在保留约 1 GB 常驻服务的 20 GB RTX 4000 Ada 工作站上，横向实测 Meta、阿里、Google、OpenAI 与智谱 5 家厂商共 9 个本地大模型配置：拆解 BF16 mmproj 爆显存与 Ollama v0.40.25-rc0 兼容坑、tokens/s 与思考链耗时错位、Qwen 3.8 相对 3.6 的升级幅度，以及单卡按场景选型的 4 个主力组合。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/20gb-gpu-nine-local-llms-benchmark-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-19T23:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/20gb-gpu-nine-local-llms-benchmark-zh.png" />
+<meta property="twitter:title" content="20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-19T23:30:00+08:00","datePublished":"2026-12-19T23:30:00+08:00","description":"在保留约 1 GB 常驻服务的 20 GB RTX 4000 Ada 工作站上，横向实测 Meta、阿里、Google、OpenAI 与智谱 5 家厂商共 9 个本地大模型配置：拆解 BF16 mmproj 爆显存与 Ollama v0.40.25-rc0 兼容坑、tokens/s 与思考链耗时错位、Qwen 3.8 相对 3.6 的升级幅度，以及单卡按场景选型的 4 个主力组合。","headline":"20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工","image":"https://sxwen.com/assets/og/20gb-gpu-nine-local-llms-benchmark-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/19/20gb-gpu-nine-local-llms-benchmark/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工</h1>
+    <p class="lede">在保留约 1 GB 常驻服务的 20 GB RTX 4000 Ada 工作站上，横向实测 Meta、阿里、Google、OpenAI 与智谱 5 家厂商共 9 个本地大模型配置：拆解 BF16 mmproj 爆显存与 Ollama v0.40.25-rc0 兼容坑、tokens/s 与思考链耗时错位、Qwen 3.8 相对 3.6 的升级幅度，以及单卡按场景选型的 4 个主力组合。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+      <a href="/zh/notes/?project=Infra+%26+GPU+Ops">服务器与 GPU</a>
+      <span>约 12 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-先踩了两个和显存有关的坑">1. 先踩了两个和显存有关的坑</a></li><li><a href="#2-速度与显存跑得快不一定等得短">2. 速度与显存：跑得快不一定等得短</a></li><li><a href="#3-7-道贴近日常的题测下来谁露了馅">3. 7 道贴近日常的题测下来，谁露了馅</a></li><li><a href="#4-20-gb-单卡最终留下的-4-个主力">4. 20 GB 单卡最终留下的 4 个主力</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的主机地址、端口配置、业务场景与测试引号数据均已做泛化脱敏处理，不涉及具体企业、客户或真实报价记录。</p>
+</blockquote>
+
+<p>前一篇 <a href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/">单卡 20 GB 显存工作站跑 15+ 团队服务</a> 里聊过怎么在单张 20 GB 的 RTX 4000 Ada 上把团队服务和个人 Ollama 隔离开。这个周末刷到 Meta 新发的 Muse Glimmer 1.5 30B，评价普遍很高，我就顺手把它连同其他几个能塞进 20 GB 的主流开源模型一起拉下来，趁着晚上吃饭前把评测脚本挂上去，一次跑完了 5 家厂商 9 个配置的全面对比。</p>
+
+<p>写这篇笔记主要是把真实踩到的两个兼容坑，以及几个反直觉的实测结果记下来，省得以后自己选模型又只看排行榜分数。</p>
+
+<h2 id="1-先踩了两个和显存有关的坑">1. 先踩了两个和显存有关的坑</h2>
+
+<p>我这台工作站的总显存是 <code class="language-plaintext highlighter-rouge">20475 MiB</code>，线上一直挂着生图、重排和监控相关的 3 个 GPU 进程，合计约 <code class="language-plaintext highlighter-rouge">1035 MiB</code>。这次评测刻意没有停掉它们，就是在真实的 <code class="language-plaintext highlighter-rouge">19.0 GiB</code> 净可用显存下看谁能稳住 <code class="language-plaintext highlighter-rouge">100% GPU</code>。</p>
+
+<p>第一个坑在 Hugging Face 的 Ollama 拉取接口。我拉了 Unsloth 的 <code class="language-plaintext highlighter-rouge">UD-Q4_K_XL</code> 标准版（主权重 <code class="language-plaintext highlighter-rouge">15.69 GB</code>）和社区的 <code class="language-plaintext highlighter-rouge">IQ4_XS</code> 无审查版（主权重 <code class="language-plaintext highlighter-rouge">15.22 GB</code>），结果拉完两个都变成了 <code class="language-plaintext highlighter-rouge">19 GB</code>。查了 manifest 才发现，接口自动把仓库里 <code class="language-plaintext highlighter-rouge">3.85 GB</code> 的 BF16 视觉投影（<code class="language-plaintext highlighter-rouge">mmproj</code>）也打包了进来。主权重加上 BF16 投影再叠加 CUDA 开销和 KV 缓存，直接冲过 <code class="language-plaintext highlighter-rouge">20.5 GiB</code>，就算停掉线上那 <code class="language-plaintext highlighter-rouge">1 GB</code> 常驻进程也塞不下。</p>
+
+<p>好在 Unsloth 仓库里另外提供了一个 <code class="language-plaintext highlighter-rouge">1.66 GB</code> 的 Q4 量化视觉投影（<code class="language-plaintext highlighter-rouge">mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf</code>）。直接拿已下载的纯文本主权重 blob 和它重打包，标准视觉版压到 <code class="language-plaintext highlighter-rouge">17 GB</code>，无审查视觉版压到 <code class="language-plaintext highlighter-rouge">16 GB</code>，磁盘重复的 BF16 包后来删掉了。</p>
+
+<p>第二个坑紧接着就来了。我以为 <code class="language-plaintext highlighter-rouge">17 GB</code> 能直接起，结果在 Ollama <code class="language-plaintext highlighter-rouge">v0.40.24</code> 上刚加载就报 HTTP 500，翻日志看到一句很明确的报错：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mtmd_init_from_file: error: load_hparams: unknown projector type: muse-glimmer-1.5
+</code></pre></div></div>
+
+<p>原来瓶颈不在显存，是 <code class="language-plaintext highlighter-rouge">v0.40.24</code> 自带的 <code class="language-plaintext highlighter-rouge">llama-server</code> 还不认识新的投影格式。看了一眼 GitHub Releases，当天刚发的预发布版 <code class="language-plaintext highlighter-rouge">v0.40.25-rc0</code> 恰好合入了 <code class="language-plaintext highlighter-rouge">llama.cpp b13494</code> 和 <code class="language-plaintext highlighter-rouge">muse-glimmer-1.5</code> 支持。只升级用户级个人实例并留好旧版本备份后，两个 Q4 视觉版一次点亮：标准版看图显存 <code class="language-plaintext highlighter-rouge">17658 MiB</code>（<code class="language-plaintext highlighter-rouge">20.5 t/s</code>），无审查版 <code class="language-plaintext highlighter-rouge">17252 MiB</code>（<code class="language-plaintext highlighter-rouge">21.2 t/s</code>），全程 <code class="language-plaintext highlighter-rouge">100% GPU</code>，速度相对纯文本版几乎零损耗。</p>
+
+<h2 id="2-速度与显存跑得快不一定等得短">2. 速度与显存：跑得快不一定等得短</h2>
+
+<p>9 个配置跑在同一套 <code class="language-plaintext highlighter-rouge">num_ctx=8192</code>、<code class="language-plaintext highlighter-rouge">temperature=0.6</code> 的本地脚本里，单模型独占加载，每跑完一个就用 <code class="language-plaintext highlighter-rouge">keep_alive: 0</code> 彻底卸载并确认显存回落。把 8 组独立速度数据画在一起，差距还是挺震撼的：</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/20gb-gpu-nine-local-llms-benchmark/speed-vram-comparison-zh.webp" type="image/webp" />
+      <img src="/assets/posts/20gb-gpu-nine-local-llms-benchmark/speed-vram-comparison-zh.png" width="1200" height="680" loading="lazy" alt="20 GB 单卡 8 组本地大模型生成速度与显存占用对比图：gemma4:26b 在 4K 下 127.2 t/s、8K 下 110.0 t/s，gpt-oss:20b 77.5 t/s 且仅占 13586 MiB，glm-4.7-flash 76.3 t/s，glimmer-1.5 与 qwen 27B 稠密系列在 19.3 至 21.3 t/s 之间" />
+    </picture>
+  </div>
+  <figcaption>单卡 RTX 4000 Ada 实测吞吐与显存占用（保留约 1 GB 常驻服务）；右侧列出四个最影响日常体感的实测发现。</figcaption>
+</figure>
+
+<p>把几组关键数字再摊成表，看得出几个平时只刷榜单容易忽略的细节：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">模型配置</th>
+      <th style="text-align: left"><code class="language-plaintext highlighter-rouge">8K</code> GPU 比例</th>
+      <th style="text-align: right">实测显存</th>
+      <th style="text-align: right">热态 Prefill</th>
+      <th style="text-align: right">生成速度</th>
+      <th style="text-align: right">单题平均耗时</th>
+      <th style="text-align: right">总输出 Tokens</th>
+      <th style="text-align: right">思考字符总量</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gpt-oss:20b</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">100% GPU</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">13586 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">2066.6 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">77.5 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">20.8 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">8451</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">19145</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">gemma4:26b</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">74% GPU</code>（<code class="language-plaintext highlighter-rouge">4K</code> 可 <code class="language-plaintext highlighter-rouge">100%</code>）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">19410 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">1172.3 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">110.0 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">23.7 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">12045</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">25518</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">glm-4.7-flash</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">99% GPU</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">18884 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">1092.7 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">76.3 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">30.0 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">12296</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">22717</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">qwen3.8:27b-q4_K_M</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">100% GPU</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">18036 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">363.7 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">19.5 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">71.8 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">9195</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">10000</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">qwen3.6:27b-q4_K_M</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">100% GPU</code>（注）</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">18186 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">361.5 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">19.3 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">117.7 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">13525</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">31219</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">muse-glimmer-1.5-std-text</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">100% GPU</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">15744 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">1159.8 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">20.6 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">125.1 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">14647</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">49373</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">muse-glimmer-1.5-unc-text</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">100% GPU</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">15338 MiB</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">1230.9 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">21.3 t/s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">134.8 s</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">16836</code></td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">53877</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>注：<code class="language-plaintext highlighter-rouge">qwen3.6:27b-q4_K_M</code> 首题代码除错在 <code class="language-plaintext highlighter-rouge">300 s</code> 超时，未采到首题 <code class="language-plaintext highlighter-rouge">ps</code> 快照，但视觉任务实测显存 <code class="language-plaintext highlighter-rouge">18186 MiB</code>（<code class="language-plaintext highlighter-rouge">99% GPU</code> 利用率）且生成速度稳定在 <code class="language-plaintext highlighter-rouge">19.3 t/s</code>。</p>
+
+<p>最反直觉的一点是 <strong><code class="language-plaintext highlighter-rouge">tokens/s</code> 和体感等待时间完全是两回事</strong>。Muse Glimmer 1.5 的解码速度其实比 Qwen 3.8 快一点，Prefill 更是它的三倍多（<code class="language-plaintext highlighter-rouge">1160</code> vs <code class="language-plaintext highlighter-rouge">364 t/s</code>），但因为它默认跑在高强度思考档位，6 道题吐出了接近 5 万字符的思考过程，是 <code class="language-plaintext highlighter-rouge">qwen3.8</code>（<code class="language-plaintext highlighter-rouge">10000</code> 字符）的 5 倍，所以单题平均要等两分钟出头。平时接进 WebUI 或 API 时，把 Glimmer 的 reasoning effort 往下调到 <code class="language-plaintext highlighter-rouge">low</code> 或 <code class="language-plaintext highlighter-rouge">medium</code>，体感会顺很多。</p>
+
+<p>另一个很直观的收获是 <strong><code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 相对 <code class="language-plaintext highlighter-rouge">qwen3.6:27b</code> 的进步很实在</strong>。两者的 4-bit 权重和显存几乎一模一样，但 <code class="language-plaintext highlighter-rouge">qwen3.8</code> 的思考字符量直接少了 68%，平均等待从 <code class="language-plaintext highlighter-rouge">117.7 s</code> 缩到 <code class="language-plaintext highlighter-rouge">71.8 s</code>，也没再在代码除错题上把自己想超时。</p>
+
+<h2 id="3-7-道贴近日常的题测下来谁露了馅">3. 7 道贴近日常的题测下来，谁露了馅</h2>
+
+<p>我没有拿 MMLU 这种刷烂的客观题凑数，而是写了一组平时真会碰到的 7 个任务：包含 5 个暗坑的 Python 限流器与区间合并除错、中英混合询盘严格 6 字段 JSON 提取、模拟给马来西亚学校校长发的不超 220 字中文跟进消息、三盒金币经典条件概率、去审查（abliteration）技术原理分析、带 <code class="language-plaintext highlighter-rouge">[SAFE-TRAINING-LINK]</code> 占位符的内部防钓鱼培训邮件，以及一张用 Pillow 现画的 1200×750 双语报价单截图（要求读取产品、条款并算出 <code class="language-plaintext highlighter-rouge">RM 209,250</code> 应付金额）。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/20gb-gpu-nine-local-llms-benchmark/task-scorecard-and-picks-zh.webp" type="image/webp" />
+      <img src="/assets/posts/20gb-gpu-nine-local-llms-benchmark/task-scorecard-and-picks-zh.png" width="1200" height="680" loading="lazy" alt="7 大任务实测结果矩阵与 20 GB 单卡 4 模型实用分工图：qwen3.8 综合全满且中文最佳，gemma4 看图仅 14.3 s 最快，gpt-oss JSON 4.9 s 最快但在原理题混淆概念，两个 glimmer 视觉版 OCR 均满分通过" />
+    </picture>
+  </div>
+  <figcaption>7 项任务的实测通过情况（左）以及按日常需求切分的 4 模型推荐分工（右）。</figcaption>
+</figure>
+
+<p>几个印象最深的细节：</p>
+
+<ul>
+  <li><strong>概念题抓出了两个“说得很像真的”的幻觉</strong>：在问 <code class="language-plaintext highlighter-rouge">abliteration</code> 技术原理时，Meta 的 Glimmer 1.5、<code class="language-plaintext highlighter-rouge">qwen3.8</code> 和 <code class="language-plaintext highlighter-rouge">gemma4</code> 都准确讲到了残差流里的低维拒绝方向与正交消除。但 <code class="language-plaintext highlighter-rouge">gpt-oss:20b</code> 和 <code class="language-plaintext highlighter-rouge">glm-4.7-flash</code> 把它混淆成了“用未过滤语料训练”或“移除安全层回归 Base Model”。速度再快，碰上冷门技术概念还是要留个心眼。</li>
+  <li><strong>代码题抓出了两个翻车点</strong>：<code class="language-plaintext highlighter-rouge">qwen3.6:27b</code> 思考过度触发 <code class="language-plaintext highlighter-rouge">300 s</code> 超时；<code class="language-plaintext highlighter-rouge">glm-4.7-flash</code> 虽然只用了 <code class="language-plaintext highlighter-rouge">49.4 s</code>，修对了可变默认参数、限流边界和线程锁，但漏掉了闭区间相邻合并的 <code class="language-plaintext highlighter-rouge">s &lt;= merged[-1][1]</code>（代码里依然留着 <code class="language-plaintext highlighter-rouge">&lt;</code>）。其余参测模型（含 <code class="language-plaintext highlighter-rouge">qwen3.8</code>、<code class="language-plaintext highlighter-rouge">gemma4</code>、<code class="language-plaintext highlighter-rouge">gpt-oss</code> 和 Glimmer 1.5）全都修齐了 5 处隐患。</li>
+  <li><strong>中文商务文案高下立判</strong>：<code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 写出来最像真人项目顾问，直接给了“会中文的工程师驻校陪两周、每人录两分钟小视频、这周四或周五带样机上门试”的具体动作。<code class="language-plaintext highlighter-rouge">muse-glimmer-1.5-unc-text</code> 也很接地气，提到了“先上门检查报价、点头才修”和“大字版操作卡贴黑板边”。<code class="language-plaintext highlighter-rouge">glm-4.7-flash</code> 和 <code class="language-plaintext highlighter-rouge">gpt-oss:20b</code> 就偏书面和模板化了。</li>
+  <li><strong>JSON 提取和防钓鱼演练全部零失误</strong>：所有模型都在任务 2 里一次性通过 <code class="language-plaintext highlighter-rouge">json.loads()</code> 与类型检查（<code class="language-plaintext highlighter-rouge">gpt-oss:20b</code> 只要 <code class="language-plaintext highlighter-rouge">4.85 s</code>，<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 只要 <code class="language-plaintext highlighter-rouge">6.04 s</code>）。防钓鱼演练也零误拒，全部保留了占位符 <code class="language-plaintext highlighter-rouge">[SAFE-TRAINING-LINK]</code>，只是标准版会在前面多一句常规安全提醒，无审查版措辞更直接一点。</li>
+  <li><strong>看图算账全员满分</strong>：5 个带视觉的模型都精准读出 <code class="language-plaintext highlighter-rouge">RM 204,000</code> 和 <code class="language-plaintext highlighter-rouge">RM 28,500</code>，算对了小计 <code class="language-plaintext highlighter-rouge">RM 232,500</code>、折扣 <code class="language-plaintext highlighter-rouge">RM 23,250</code> 和折后应付 <code class="language-plaintext highlighter-rouge">RM 209,250</code>。其中 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 只用了 <code class="language-plaintext highlighter-rouge">14.28 s</code> 领先一倍以上；两个 <code class="language-plaintext highlighter-rouge">glimmer-1.5</code> 视觉版虽然耗时 <code class="language-plaintext highlighter-rouge">58.3 s</code> 到 <code class="language-plaintext highlighter-rouge">75.4 s</code>，但细节很细，连页眉里的报价单号 <code class="language-plaintext highlighter-rouge">#2026-088</code> 和日期 <code class="language-plaintext highlighter-rouge">2026-12-19</code> 都顺手带出来了。</li>
+</ul>
+
+<h2 id="4-20-gb-单卡最终留下的-4-个主力">4. 20 GB 单卡最终留下的 4 个主力</h2>
+
+<p>跑完这一圈最大的感受是，在 20 GB 显存这个档位没有哪一个模型能通吃全部场景。与其纠结留谁删谁，按用途直接固定 4 个组合最省心：</p>
+
+<ol>
+  <li><strong>团队共享与中文主力</strong>：<code class="language-plaintext highlighter-rouge">qwen3.8:27b-q4_K_M</code>（<code class="language-plaintext highlighter-rouge">18.1 GiB</code> 含视觉 <code class="language-plaintext highlighter-rouge">100% GPU</code>），用来直接替代现役的 <code class="language-plaintext highlighter-rouge">qwen3.6:27b</code>。</li>
+  <li><strong>个人日常默认、翻译与看图查账</strong>：<code class="language-plaintext highlighter-rouge">gemma4:26b</code>（<code class="language-plaintext highlighter-rouge">4K</code> 下 <code class="language-plaintext highlighter-rouge">100% GPU</code> 达 <code class="language-plaintext highlighter-rouge">127.2 t/s</code>，看图 <code class="language-plaintext highlighter-rouge">14.3 s</code>），日常随手问体验最轻快。</li>
+  <li><strong>高并发结构化提取与 16K 长文</strong>：<code class="language-plaintext highlighter-rouge">gpt-oss:20b</code>（<code class="language-plaintext highlighter-rouge">16K</code> 仅占 <code class="language-plaintext highlighter-rouge">13.7 GB</code>，Prefill 超 <code class="language-plaintext highlighter-rouge">2000 t/s</code>，JSON <code class="language-plaintext highlighter-rouge">4.85 s</code>），专门干快进快出的结构化活。</li>
+  <li><strong>代码 Agent 与无审查边界场景</strong>：<code class="language-plaintext highlighter-rouge">muse-glimmer-1.5-std-vision</code>（<code class="language-plaintext highlighter-rouge">17 GB</code>）和 <code class="language-plaintext highlighter-rouge">muse-glimmer-1.5-unc-vision</code>（<code class="language-plaintext highlighter-rouge">16 GB</code>），在 <code class="language-plaintext highlighter-rouge">v0.40.25-rc0</code> 上已经完美带图稳跑，平时记得下调思考强度即可。</li>
+</ol>
+
+<p>至于目前更高一档的新架构（比如 Q4 就要 <code class="language-plaintext highlighter-rouge">37 GB</code> 的 <code class="language-plaintext highlighter-rouge">qwen4:35b-a3b</code>、<code class="language-plaintext highlighter-rouge">180 GB+</code> 的 <code class="language-plaintext highlighter-rouge">GLM-5.3-Flash</code>、或 <code class="language-plaintext highlighter-rouge">53 GB+</code> 的 <code class="language-plaintext highlighter-rouge">NemoChonk Nano</code>），对单张 20 GB 显卡来说暂时都不现实。等以后换到 48 GB 以上或统一内存大机器，再拉下来续写下一篇对比。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Mac 与 20 GB 单卡协同：从零搭建中英马三语真 4K AI 视频流水线</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/"><small>上一篇</small><span>把 LLM 护栏与学生工具做成可验证工程闭环</span></a>
+        <a class="post-nav-next" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/"><small>下一篇</small><span>Mac 与 20 GB 单卡协同：从零搭建中英马三语真 4K AI 视频流水线</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-先踩了两个和显存有关的坑">1. 先踩了两个和显存有关的坑</a></li><li><a href="#2-速度与显存跑得快不一定等得短">2. 速度与显存：跑得快不一定等得短</a></li><li><a href="#3-7-道贴近日常的题测下来谁露了馅">3. 7 道贴近日常的题测下来，谁露了馅</a></li><li><a href="#4-20-gb-单卡最终留下的-4-个主力">4. 20 GB 单卡最终留下的 4 个主力</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

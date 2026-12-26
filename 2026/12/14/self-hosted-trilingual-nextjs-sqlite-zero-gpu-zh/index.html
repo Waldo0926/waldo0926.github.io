@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="用 Next.js 15、Node 内置 node:sqlite、零 GPU 三语产品检索与 Cloudflare Tunnel 重建自托管三语官网的架构取舍与切域排障。" />
+<meta property="og:description" content="用 Next.js 15、Node 内置 node:sqlite、零 GPU 三语产品检索与 Cloudflare Tunnel 重建自托管三语官网的架构取舍与切域排障。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-14T21:25:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh.png" />
+<meta property="twitter:title" content="用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-14T21:25:00+08:00","datePublished":"2026-12-14T21:25:00+08:00","description":"用 Next.js 15、Node 内置 node:sqlite、零 GPU 三语产品检索与 Cloudflare Tunnel 重建自托管三语官网的架构取舍与切域排障。","headline":"用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网","image":"https://sxwen.com/assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网</h1>
+    <p class="lede">用 Next.js 15、Node 内置 node:sqlite、零 GPU 三语产品检索与 Cloudflare Tunnel 重建自托管三语官网的架构取舍与切域排障。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-14T21:25:00+08:00">2026-12-14</time>
+      <a href="/zh/notes/?project=Web+%26+Showcase">网站工程</a>
+      <span>约 6 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-用-nodesqlite-实现零原生编译的防丢单后端">1. 用 node:sqlite 实现零原生编译的防丢单后端</a></li><li><a href="#2-保护共享单卡工作站公网问答绝不直连本机-gpu">2. 保护共享单卡工作站：公网问答绝不直连本机 GPU</a></li><li><a href="#3-构建期防价格泄漏与预览域-noindex-隔离">3. 构建期防价格泄漏与预览域 noindex 隔离</a></li><li><a href="#4-无凭据发版与-dns-缓存分叉排障">4. 无凭据发版与 DNS 缓存分叉排障</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文中的主机地址、域名、目录名、产品型号与场景名称均已做泛化脱敏处理，不涉及具体企业、客户或内部业务数据。</p>
+</blockquote>
+
+<p>上一篇记录了<a href="/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/">如何把共享 NAS 目录自动建成 55 个三语静态产品页</a>。资料页打通了，但公网主域名当时还挂着一条 301 跳转指向外包旧站，而且旧站存在四处硬伤：全站返回 <code class="language-plaintext highlighter-rouge">noindex</code> 且 <code class="language-plaintext highlighter-rouge">robots.txt</code> 写着 <code class="language-plaintext highlighter-rouge">Disallow: /</code>、<code class="language-plaintext highlighter-rouge">sitemap.xml</code> 为空、联系表单只会拉起 <code class="language-plaintext highlighter-rouge">mailto:</code> 邮件客户端、公开产品只有实际目录的四分之一。</p>
+
+<p>与其在没有源码的打包产物上打补丁，不如直接用 Next.js 15 App Router 从零重写一套完整掌握源码的三语官网（<code class="language-plaintext highlighter-rouge">en</code>、<code class="language-plaintext highlighter-rouge">zh</code>、<code class="language-plaintext highlighter-rouge">ms</code>），以仅监听本机回环端口的 Docker 容器跑在办公服务器上。</p>
+
+<h2 id="1-用-nodesqlite-实现零原生编译的防丢单后端">1. 用 <code class="language-plaintext highlighter-rouge">node:sqlite</code> 实现零原生编译的防丢单后端</h2>
+
+<p>小团队官网的咨询表单最常丢单在两个环节：纯 <code class="language-plaintext highlighter-rouge">mailto:</code> 在手机端没配邮箱客户端时直接失效；而只调外部 Webhook 一旦遇到 <code class="language-plaintext highlighter-rouge">n8n</code> 或内部 CRM 重启，线索就会直接丢失。</p>
+
+<p>为了在不额外拉起数据库容器的前提下做到可靠落库，<code class="language-plaintext highlighter-rouge">POST /api/inquiries</code> 接口采用两段式处理：先通过 Zod 校验、滑动窗口 IP 限流与隐形蜜罐检查，写入本地 SQLite 并生成 <code class="language-plaintext highlighter-rouge">REQ-YYYYMMDD-XXXX</code> 咨询编号，再带着 5 秒超时异步推送 JSON 给内网 <code class="language-plaintext highlighter-rouge">n8n</code> Webhook。即使下游流程暂时未启用或超时，记录仍保存在本地数据库里，状态标记为 <code class="language-plaintext highlighter-rouge">failed</code> 或 <code class="language-plaintext highlighter-rouge">skipped</code>。</p>
+
+<p>在 Node 22 环境下直接调用内置 <code class="language-plaintext highlighter-rouge">node:sqlite</code>（<code class="language-plaintext highlighter-rouge">DatabaseSync</code>），省去了 <code class="language-plaintext highlighter-rouge">better-sqlite3</code> 在 macOS（Node 26）与 <code class="language-plaintext highlighter-rouge">node:22-alpine</code> 容器之间交叉编译 C++ 插件的麻烦。不过实际打包时踩到一个细节：Next.js 默认会尝试打包 <code class="language-plaintext highlighter-rouge">node:</code> 内置协议模块，必须在 <code class="language-plaintext highlighter-rouge">next.config.ts</code> 中显式声明外部包：</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">nextConfig</span><span class="p">:</span> <span class="nx">NextConfig</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">output</span><span class="p">:</span> <span class="dl">"</span><span class="s2">standalone</span><span class="dl">"</span><span class="p">,</span>
+  <span class="na">serverExternalPackages</span><span class="p">:</span> <span class="p">[</span><span class="dl">"</span><span class="s2">node:sqlite</span><span class="dl">"</span><span class="p">],</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>加上这一行之后，容器镜像保持极简体积，同时拥有完整的事务级本地持久化能力。</p>
+
+<h2 id="2-保护共享单卡工作站公网问答绝不直连本机-gpu">2. 保护共享单卡工作站：公网问答绝不直连本机 GPU</h2>
+
+<p>托管官网的办公服务器只有一张 20 GB 显存显卡，平时需要留给三维渲染、视频处理与内网知识库。如果把官网右下角的智能助手直接连到本机 Ollama，公网并发请求或长对话随时可能把显存打满，拖垮内部业务。</p>
+
+<p>因此 <code class="language-plaintext highlighter-rouge">POST /api/assistant</code> 默认采用完全脱离 GPU 的三语检索推荐引擎：将用户输入按中英马同义词词典展开（打通大屏、录播、无人机、机器人、3D 展厅等跨语言关键词），在 55 款产品参数、4 大方案与 3D 展厅入口中加权排序，返回带直达链接的卡片，并固定附带「正式报价、库存与质保条款需由团队书面确认」的声明。代码里只预留了带每日调用上限（<code class="language-plaintext highlighter-rouge">ASSISTANT_DAILY_LLM_CAP</code>）的外部 API 开关，默认零费用、零显存占用、零幻觉乱报价。</p>
+
+<h2 id="3-构建期防价格泄漏与预览域-noindex-隔离">3. 构建期防价格泄漏与预览域 <code class="language-plaintext highlighter-rouge">noindex</code> 隔离</h2>
+
+<p>从内部目录同步 55 款产品数据时，最大的安全边界是销售报价表往往和宣传画册放在同一层级。同步脚本 <code class="language-plaintext highlighter-rouge">scripts/sync-catalog.mjs</code> 在构建期用 Zod 强制过滤所有 <code class="language-plaintext highlighter-rouge">price_flag === true</code> 或 <code class="language-plaintext highlighter-rouge">tier &gt; 0</code> 的文档（首轮同步直接剔除了 194 份内部文件），并由单元测试直接扫描生成的 JSON 产物，确保内部报价文字绝不进入版本库。</p>
+
+<p>上线前还要解决另一个 SEO 隔离问题：预发布域名 <code class="language-plaintext highlighter-rouge">preview.example.com</code> 与正式主域指向同一个容器，如果都在页面里写死可收录，搜索引擎就会把预览站当成重复内容抓取。最终选择通过轻量级 <code class="language-plaintext highlighter-rouge">src/middleware.ts</code> 按请求头里的 <code class="language-plaintext highlighter-rouge">Host</code> 动态决定是否下发 <code class="language-plaintext highlighter-rouge">X-Robots-Tag</code>：</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">function</span> <span class="nx">middleware</span><span class="p">(</span><span class="nx">request</span><span class="p">:</span> <span class="nx">NextRequest</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">response</span> <span class="o">=</span> <span class="nx">NextResponse</span><span class="p">.</span><span class="nx">next</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">host</span> <span class="o">=</span> <span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">headers</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="dl">"</span><span class="s2">host</span><span class="dl">"</span><span class="p">)</span> <span class="o">||</span> <span class="dl">""</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">();</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">host</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="dl">"</span><span class="s2">preview.</span><span class="dl">"</span><span class="p">))</span> <span class="p">{</span>
+    <span class="nx">response</span><span class="p">.</span><span class="nx">headers</span><span class="p">.</span><span class="kd">set</span><span class="p">(</span><span class="dl">"</span><span class="s2">X-Robots-Tag</span><span class="dl">"</span><span class="p">,</span> <span class="dl">"</span><span class="s2">noindex, nofollow</span><span class="dl">"</span><span class="p">);</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="nx">response</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>这样主站保持全量 <code class="language-plaintext highlighter-rouge">index, follow</code> 与 237 条三语 <code class="language-plaintext highlighter-rouge">sitemap.xml</code>（带 <code class="language-plaintext highlighter-rouge">hreflang</code> 及结构化数据），而任何 <code class="language-plaintext highlighter-rouge">preview.</code> 开头的访问都会在响应头层面被禁止收录。此外，字体加载避开了编译期联网拉取的 <code class="language-plaintext highlighter-rouge">next/font/google</code>，改用标准字体样式表链接，保证在断网沙箱与 Docker 构建环境里也能 100% 稳定通过编译。</p>
+
+<h2 id="4-无凭据发版与-dns-缓存分叉排障">4. 无凭据发版与 DNS 缓存分叉排障</h2>
+
+<p>为了不在办公服务器上存放个人 GitHub 凭据，发版全部在开发机通过 <code class="language-plaintext highlighter-rouge">git archive</code> 打包指定分支，经 SSH 上传到 <code class="language-plaintext highlighter-rouge">/tmp</code> 解压重建容器，端口仅绑定在 <code class="language-plaintext highlighter-rouge">127.0.0.1</code> 上由 Cloudflare Zero Trust Tunnel 对外暴露。</p>
+
+<p>正式切换主域时遇到一个典型排障现象：在控制台删掉旧 301 跳转并把根域名与 <code class="language-plaintext highlighter-rouge">www</code> 指向隧道后，本地 Chrome 打开却显示白屏并报证书不匹配（404）。分别向公共 DNS 查询后立刻定位出根因：<code class="language-plaintext highlighter-rouge">8.8.8.8</code> 已经返回 Cloudflare 边缘节点 IP 并稳定吐出 HTTP 200，而 <code class="language-plaintext highlighter-rouge">1.1.1.1</code> 和本机 Tailscale DNS 缓存里仍残留着旧托管商的 IP（<code class="language-plaintext highlighter-rouge">203.0.113.22</code>）。直接用 <code class="language-plaintext highlighter-rouge">curl --resolve</code> 绑定边缘 IP 验通所有路由与健康接口，再刷新本机 DNS 缓存，不到两分钟就确认服务端完全正常，避免了误判配置回滚。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/13/frameworkless-multi-site-static-navigation-zh/"><small>上一篇</small><span>无框架整合多个静态展示站：统一顶栏、跨站三语同步与 ?solo=1 单客模式</span></a>
+        <a class="post-nav-next" href="/2026/12/14/hub-dual-flag-isolation-and-sync-zh/"><small>下一篇</small><span>同一套代码跑双端：只读隔离解耦、白名单同步与全宽排版实践</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-用-nodesqlite-实现零原生编译的防丢单后端">1. 用 node:sqlite 实现零原生编译的防丢单后端</a></li><li><a href="#2-保护共享单卡工作站公网问答绝不直连本机-gpu">2. 保护共享单卡工作站：公网问答绝不直连本机 GPU</a></li><li><a href="#3-构建期防价格泄漏与预览域-noindex-隔离">3. 构建期防价格泄漏与预览域 noindex 隔离</a></li><li><a href="#4-无凭据发版与-dns-缓存分叉排障">4. 无凭据发版与 DNS 缓存分叉排障</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

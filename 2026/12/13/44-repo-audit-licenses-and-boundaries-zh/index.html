@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="一次覆盖 44 个 GitHub 仓库与本地工作区的全量体检复盘：公开 Demo 与私有数据的脱敏隔离、MIT / All Rights Reserved / NOTICE 许可边界、轻量静态检查 CI 与跨编译器兼容。" />
+<meta property="og:description" content="一次覆盖 44 个 GitHub 仓库与本地工作区的全量体检复盘：公开 Demo 与私有数据的脱敏隔离、MIT / All Rights Reserved / NOTICE 许可边界、轻量静态检查 CI 与跨编译器兼容。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/44-repo-audit-licenses-and-boundaries-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-13T21:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/44-repo-audit-licenses-and-boundaries-zh.png" />
+<meta property="twitter:title" content="44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-13T21:40:00+08:00","datePublished":"2026-12-13T21:40:00+08:00","description":"一次覆盖 44 个 GitHub 仓库与本地工作区的全量体检复盘：公开 Demo 与私有数据的脱敏隔离、MIT / All Rights Reserved / NOTICE 许可边界、轻量静态检查 CI 与跨编译器兼容。","headline":"44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI","image":"https://sxwen.com/assets/og/44-repo-audit-licenses-and-boundaries-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/13/44-repo-audit-licenses-and-boundaries/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/13/44-repo-audit-licenses-and-boundaries/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI</h1>
+    <p class="lede">一次覆盖 44 个 GitHub 仓库与本地工作区的全量体检复盘：公开 Demo 与私有数据的脱敏隔离、MIT / All Rights Reserved / NOTICE 许可边界、轻量静态检查 CI 与跨编译器兼容。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-13T21:40:00+08:00">2026-12-13</time>
+      <a href="/zh/notes/?project=Web+%26+Showcase">网站工程</a>
+      <span>约 7 分钟</span>
+      <a href="https://github.com/Waldo0926/waldo0926.github.io">对应源码</a>
+      <span>资料核对 2026-12-13</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#公开演示与私有业务先划清边界">公开演示与私有业务先划清边界</a></li><li><a href="#不是所有仓库都要直接加-mit">不是所有仓库都要直接加 MIT</a></li><li><a href="#给没有运行时引擎的课程仓配轻量静态检查-ci">给没有运行时引擎的课程仓配轻量静态检查 CI</a></li><li><a href="#解决-linux-gcc-与-apple-clang-的可移植差异">解决 Linux GCC 与 Apple Clang 的可移植差异</a></li><li><a href="#本地重复目录与过期-worktree-清理">本地重复目录与过期 worktree 清理</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>项目攒过几个学期之后，课程重构仓、工具包、线上服务和基础设施模板会散落成几十个仓库，单个项目都能跑通，整体却很容易出现几种积累问题：老仓库缺 <code class="language-plaintext highlighter-rouge">LICENSE</code> 或说明占位符没改、公开演示仓落后于私有主仓、本地目录留下嵌套文件夹和过期 worktree。</p>
+
+<p>这次把名下 44 个 GitHub 仓库和本地目录集中梳理了一遍，顺手把公开私有边界、协议分工、轻量静态检查 CI 和跨编译器兼容性一起补齐了。</p>
+
+<h2 id="公开演示与私有业务先划清边界">公开演示与私有业务先划清边界</h2>
+
+<p>在同步任何代码之前，先按仓库属性核对脱敏与可见性边界：</p>
+
+<ul>
+  <li><strong>纯合成 Demo 与私有主仓分离</strong>：<a href="https://github.com/Waldo0926/monash-abroad-tracker-demo"><code class="language-plaintext highlighter-rouge">monash-abroad-tracker-demo</code></a> 在 <a href="https://github.com/Waldo0926/monash-abroad-tracker-demo/pull/5">PR #5</a> 中从私有仓同步了 12 月的前端交互改进（双行变化卡片、长条件点击展开、统计格下方变化明细、手机端前后对比，以及跨 <code class="language-plaintext highlighter-rouge">signin.html</code> 保留 <code class="language-plaintext highlighter-rouge">/#changes</code> 锚点）。提交前逐项核验了 162 条演示数据，确保 100% 保持合成院校，零真实数据泄露。</li>
+  <li><strong>内部仓补齐入口说明</strong>：私有仓 <code class="language-plaintext highlighter-rouge">Lama-Company-System</code> 原本已有后端 48 项 pytest 和前端 Vite 构建 CI，但根目录缺少说明文件，通过 <a href="https://github.com/Waldo0926/Lama-Company-System/pull/10">PR #10</a> 补上内部根目录 <code class="language-plaintext highlighter-rouge">README.md</code>，不向公开仓混合任何公司业务细节。</li>
+  <li><strong>下线多余的旧镜像仓</strong>：确认毕业设计仓库已在 <code class="language-plaintext highlighter-rouge">jsonrar/fyp-secure-file-platform</code> 与 <code class="language-plaintext highlighter-rouge">Waldo0926/SecureView</code> 公开对齐后，标记删除历史红灯的私有镜像 <code class="language-plaintext highlighter-rouge">secureview-team-mirror</code>。</li>
+</ul>
+
+<h2 id="不是所有仓库都要直接加-mit">不是所有仓库都要直接加 MIT</h2>
+
+<p>批量整理仓库时最容易踩的坑，是给所有没带 <code class="language-plaintext highlighter-rouge">LICENSE</code> 的仓库一律塞一份 <code class="language-plaintext highlighter-rouge">MIT</code>。逐个翻看既有 README 与 <code class="language-plaintext highlighter-rouge">NOTICE.md</code> 后，这次严格区分了三种授权边界：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th style="text-align: left">仓库类型</th>
+      <th style="text-align: left">采用声明</th>
+      <th style="text-align: left">原因</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">课程重构与公开小工具（<code class="language-plaintext highlighter-rouge">n-queens</code>、<code class="language-plaintext highlighter-rouge">c-cpp</code>、<code class="language-plaintext highlighter-rouge">wifi-survey</code>、<code class="language-plaintext highlighter-rouge">ed-web</code>、<code class="language-plaintext highlighter-rouge">abroad-demo</code>）</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">MIT</code></td>
+      <td style="text-align: left">定位就是可复现的公开作品集与社区工具，补齐 <code class="language-plaintext highlighter-rouge">LICENSE</code> 文件和 README 章节</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><a href="https://github.com/Waldo0926/monash-attendance-reminder"><code class="language-plaintext highlighter-rouge">monash-attendance-reminder</code></a></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">All Rights Reserved</code></td>
+      <td style="text-align: left">源码公开方便审查安全性（扩展 178 项测试通过），但明确保留版权，防止他人删去人工确认步骤后重新分发</td>
+    </tr>
+    <tr>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">edge-fleet-ops-automation</code> 与 <code class="language-plaintext highlighter-rouge">homelab-network-automation</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">NOTICE.md</code>（未授予开源许可）</td>
+      <td style="text-align: left">原有 <code class="language-plaintext highlighter-rouge">NOTICE.md</code> 已明确禁止未授权衍生，保留原声明不变，只复核 9 项和 5 项 pytest 均通过</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>按仓分类处理之后，不会因为追求“规范格式”而把原本刻意设置的版权和合规护栏冲掉。</p>
+
+<h2 id="给没有运行时引擎的课程仓配轻量静态检查-ci">给没有运行时引擎的课程仓配轻量静态检查 CI</h2>
+
+<p>像 SQL 实验这样的仓库，如果只是为了校验脚本规范就在 GitHub Actions 里拉一个完整的 SQL Server 容器未免太重，但完全没有检查又很容易留下脚本漏引或方言混用。</p>
+
+<p>在 <a href="https://github.com/Waldo0926/database-systems-sql-labs"><code class="language-plaintext highlighter-rouge">database-systems-sql-labs</code></a>（<a href="https://github.com/Waldo0926/database-systems-sql-labs/pull/2">PR #2</a>）中，仓库使用 T-SQL 并通过 <code class="language-plaintext highlighter-rouge">run_all.sql</code> 中的 <code class="language-plaintext highlighter-rouge">:r</code> 语句串联 <code class="language-plaintext highlighter-rouge">sql/</code> 和 <code class="language-plaintext highlighter-rouge">tests/</code>。我用 51 行 Python 脚本 <code class="language-plaintext highlighter-rouge">scripts/check_sql.py</code> 配合 <code class="language-plaintext highlighter-rouge">.github/workflows/check.yml</code> 守住两条最容易出错的不变量：</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">sql/*.sql</code> 与 <code class="language-plaintext highlighter-rouge">tests/*.sql</code> 中的每个脚本都存在于磁盘且被 <code class="language-plaintext highlighter-rouge">run_all.sql</code> 引用，不允许出现孤立脚本。</li>
+  <li>剔除注释后的 SQL 正文里不出现 <code class="language-plaintext highlighter-rouge">SHOW CREATE DATABASE</code>、<code class="language-plaintext highlighter-rouge">FOR EACH ROW</code> 等非 T-SQL 写法。</li>
+</ol>
+
+<p>同一轮体检还修复了 <code class="language-plaintext highlighter-rouge">n-queens-algorithm-visualizer</code>（<a href="https://github.com/Waldo0926/n-queens-algorithm-visualizer/pull/2">PR #2</a>）里的占位符克隆地址 <code class="language-plaintext highlighter-rouge">&lt;your-repository-url&gt;</code>，补齐 <code class="language-plaintext highlighter-rouge">wifi-site-survey-analysis</code>（<a href="https://github.com/Waldo0926/wifi-site-survey-analysis/pull/1">PR #1</a>）中文文档顶部的语言切换器，并清理了文档里的破折号和连接号混用。</p>
+
+<h2 id="解决-linux-gcc-与-apple-clang-的可移植差异">解决 Linux GCC 与 Apple Clang 的可移植差异</h2>
+
+<p><code class="language-plaintext highlighter-rouge">c-cpp-programming-foundations</code> 在 GitHub Actions 的 Linux GCC CI 上一直是绿灯，但在 macOS 本地用 Apple <code class="language-plaintext highlighter-rouge">clang++ -std=c++17</code> 全量编译时暴露出了历史 GNU 扩展依赖：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">ccf-csp/2021/202104-2.cpp</code> 与 <code class="language-plaintext highlighter-rouge">202109-2.cpp</code> 引入了非标准头文件 <code class="language-plaintext highlighter-rouge">&lt;bits/stdc++.h&gt;</code>，在 Apple Clang 下直接报错。</li>
+  <li><code class="language-plaintext highlighter-rouge">ccf-csp/2019/201912-2.cpp</code> 使用了 <code class="language-plaintext highlighter-rouge">int bin[n + 1][2] = {0};</code> 变长数组初始化扩展，在 Clang C++17 下无法编译；另有 4 道旧题触发了 <code class="language-plaintext highlighter-rouge">-Wvla-cxx-extension</code> 警告。</li>
+</ul>
+
+<p>在 <a href="https://github.com/Waldo0926/c-cpp-programming-foundations/pull/3">PR #3</a> 中，我按标准头文件 <code class="language-plaintext highlighter-rouge">&lt;algorithm&gt;</code>、<code class="language-plaintext highlighter-rouge">&lt;cstdio&gt;</code>、<code class="language-plaintext highlighter-rouge">&lt;cstring&gt;</code> 替换了 <code class="language-plaintext highlighter-rouge">&lt;bits/stdc++.h&gt;</code>，并将变长数组统一替换为 <code class="language-plaintext highlighter-rouge">std::vector</code> 与 <code class="language-plaintext highlighter-rouge">std::array</code>，在完全保留原算法逻辑的前提下，同时通过了本地 Apple Clang <code class="language-plaintext highlighter-rouge">-Wall -Wextra</code> 编译与 Linux CMake CI。</p>
+
+<h2 id="本地重复目录与过期-worktree-清理">本地重复目录与过期 worktree 清理</h2>
+
+<p>代码全部通过 PR 归档后，最后一步是收口本地磁盘上的历史副产物：双层嵌套的 <code class="language-plaintext highlighter-rouge">monash-study-kit</code>、旧目录里的 <code class="language-plaintext highlighter-rouge">monash-abroad-tracker</code> 副本、10 月遗留的三个 <code class="language-plaintext highlighter-rouge">monash-hub</code> 已合并 worktree、散落在其他文件夹的旧仓库拷贝以及早期发布快照。逐一确认工作区干净且无未推送提交后再清理，就能在不误删 <code class="language-plaintext highlighter-rouge">store/</code> 发布压缩包等本地素材的前提下，把所有活跃项目重新归拢到同一个根目录。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/13/evolution-chain-anti-divergence-zh/"><small>上一篇</small><span>单向演进链的防分叉实践：边角 Bug 回流与测试契约对齐</span></a>
+        <a class="post-nav-next" href="/2026/12/13/splitting-large-modules-without-breaking-tests-zh/"><small>下一篇</small><span>拆解近两千行大文件而不破坏 Monkeypatch 与测试契约</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#公开演示与私有业务先划清边界">公开演示与私有业务先划清边界</a></li><li><a href="#不是所有仓库都要直接加-mit">不是所有仓库都要直接加 MIT</a></li><li><a href="#给没有运行时引擎的课程仓配轻量静态检查-ci">给没有运行时引擎的课程仓配轻量静态检查 CI</a></li><li><a href="#解决-linux-gcc-与-apple-clang-的可移植差异">解决 Linux GCC 与 Apple Clang 的可移植差异</a></li><li><a href="#本地重复目录与过期-worktree-清理">本地重复目录与过期 worktree 清理</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

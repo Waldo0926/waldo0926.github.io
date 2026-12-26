@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。" />
+<meta property="og:description" content="给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-23T22:25:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway-zh.png" />
+<meta property="twitter:title" content="双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-23T22:25:00+08:00","datePublished":"2026-12-23T22:25:00+08:00","description":"给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。","headline":"双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障","image":"https://sxwen.com/assets/og/dual-os-smartboard-live-remote-gateway-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/23/dual-os-smartboard-live-remote-gateway/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/23/dual-os-smartboard-live-remote-gateway/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障</h1>
+    <p class="lede">给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+      <a href="/zh/notes/?project=Infra+%26+GPU+Ops">服务器与 GPU</a>
+      <span>约 11 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-网关结构一条-android-裸流配一条-html5-rdp">1. 网关结构：一条 Android 裸流配一条 HTML5 RDP</a></li><li><a href="#2-联调-scrcpy-踩到的三个底层坑">2. 联调 scrcpy 踩到的三个底层坑</a></li><li><a href="#3-接通-ops-windows防崩溃双连互踢与任务栏点不到">3. 接通 OPS Windows：防崩溃、双连互踢与任务栏点不到</a></li><li><a href="#4-删掉-91-kb-前端假模拟页与口令收紧">4. 删掉 91 KB 前端假模拟页与口令收紧</a></li><li><a href="#还没做完的事">还没做完的事</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去所有公司名、产品与上游厂商名、真实域名、内网 IP、MAC 地址、自定义端口及访问口令，文中地址仅作通用局域网示意。</p>
+</blockquote>
+
+<p>会议室那台交互大屏装着两套系统：内置的 Android 14 主板，以及插在背槽里的 Windows OPS 电脑模块。我想把它接到网页上，方便外出演示时直接远程操控。先去看了厂商配套的云端 MDM 后台，查到远程控制总额度只有 10 小时（已经用掉了 0.79 小时），流量上限 22 GB，而且同一时间只能连一个人。高频演示肯定扛不住。</p>
+
+<p>好在那台大屏和办公室里现有的 Linux 主机接在同一个有线局域网上，ping 延迟约 0.94 ms。打开开发者选项后，Android 端开了 <code class="language-plaintext highlighter-rouge">5555</code> 网络 ADB，Windows OPS 也在同一网段。两间屋子不在一块，拉 HDMI 采集线既麻烦又只能单向看画面，不能回传鼠标点击。直接在这台 Linux 主机上跑一层零月费的局域网网关，算是最省事的做法。</p>
+
+<h2 id="1-网关结构一条-android-裸流配一条-html5-rdp">1. 网关结构：一条 Android 裸流配一条 HTML5 RDP</h2>
+
+<p>整套服务放在一个 Docker Compose 目录里，只有两个容器。<code class="language-plaintext highlighter-rouge">guacd</code> 只挂在内部 Docker 网络，负责把 RDP 或 VNC 转成 Guacamole 指令。另一个 Node.js 网关同时打包了 <code class="language-plaintext highlighter-rouge">adb</code>、<code class="language-plaintext highlighter-rouge">scrcpy-server</code> v3.1、<code class="language-plaintext highlighter-rouge">guacamole-lite</code> 和口令鉴权，把 ADB 密钥持久化挂载在宿主机目录里，容器重启后不用重新去大屏上点允许调试。</p>
+
+<p>前面用 Nginx 终结 HTTPS 并代理两条 WebSocket 路径（Android 二进制 H.264 帧和 Guacamole 文本帧）。浏览器这边，Android 画面优先交给 <code class="language-plaintext highlighter-rouge">WebCodecs VideoDecoder</code> 硬解，老浏览器回退到 <code class="language-plaintext highlighter-rouge">JMuxer</code>；Windows OPS 画面由自托管的 <code class="language-plaintext highlighter-rouge">guacamole-common.min.js</code> 渲染。页面顶部做了三个标签（Android 实时大屏、OPS Windows、双屏并排），同时加了单人控屏锁和 2 小时有效的只读围观二维码。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-zh.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/dual-os-gateway-topology-zh.png" width="1200" height="680" loading="lazy" alt="四列工程拓扑图：浏览器端包含 Android 画布和 Windows OPS 画布，经 Nginx WSS 反向代理接入 Docker Compose 内的 Node.js 网关和 guacd，再通过办公室内网分别连接 Android 14 大屏的 ADB 5555 端口和 Windows OPS 的 RDP 3389 端口。" />
+    </picture>
+  </div>
+  <figcaption>图 1：双系统真机远程演示网关结构。控制锁和只读围观口令在 Node.js 网关校验，guacd 不暴露到公网。</figcaption>
+</figure>
+
+<h2 id="2-联调-scrcpy-踩到的三个底层坑">2. 联调 scrcpy 踩到的三个底层坑</h2>
+
+<p>大屏首次授权 ADB 之后，我本以为拉起 <code class="language-plaintext highlighter-rouge">scrcpy-server</code> 就能看到画面，结果连着踩了三个协议层的坑。</p>
+
+<p>第一个坑是 <code class="language-plaintext highlighter-rouge">adb forward</code> 抢先建连导致的 EOF 竞态。刚连上公网 WebSocket 就反复报 <code class="language-plaintext highlighter-rouge">video socket closed</code>。原因是 <code class="language-plaintext highlighter-rouge">adb forward</code> 加上 <code class="language-plaintext highlighter-rouge">tunnel_forward=true</code> 之后，宿主机转发端口会在 <code class="language-plaintext highlighter-rouge">scrcpy-server</code> 绑定抽象 Socket 之前就先接受 TCP 连接，随即直接返回 EOF。旧逻辑只重试 <code class="language-plaintext highlighter-rouge">net.createConnection()</code>，没等服务端发出的 1 字节 <code class="language-plaintext highlighter-rouge">0x00</code> 占位字节。我改成了 <code class="language-plaintext highlighter-rouge">connectVideoWithDummyByte()</code> 循环重试，直到真正读出那个 <code class="language-plaintext highlighter-rouge">0x00</code> 再立刻去连 <code class="language-plaintext highlighter-rouge">control</code> Socket，同时合并捕获 <code class="language-plaintext highlighter-rouge">adb shell</code> 的 <code class="language-plaintext highlighter-rouge">stdout</code> 和 <code class="language-plaintext highlighter-rouge">stderr</code>。改完以后冷启动首帧约 1.38 s，5.5 s 内收到 104 个包（252 KB，SPS <code class="language-plaintext highlighter-rouge">avc1.42c020</code>），连续在 <code class="language-plaintext highlighter-rouge">1280×720</code> 和 <code class="language-plaintext highlighter-rouge">1920×1080</code> 之间切换三次都很稳。</p>
+
+<p>第二个坑是大约 50% 概率触发的 <code class="language-plaintext highlighter-rouge">scid</code> 符号溢出。有的时候一连上就会报下面这段 Java 异常，重启一次又好了：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>java.lang.NumberFormatException: For input string: "acf9dedb"
+    at com.genymobile.scrcpy.Server.internalMain(Server.java:218)
+</code></pre></div></div>
+
+<p>罪魁祸首是 <code class="language-plaintext highlighter-rouge">crypto.randomBytes(4).toString('hex')</code> 生成了 32 位无符号十六进制数。最高位 bit 31 为 <code class="language-plaintext highlighter-rouge">1</code> 的时候（大概一半概率），Java 的有符号 <code class="language-plaintext highlighter-rouge">Integer.parseInt(scid, 16)</code> 会直接溢出。把最高位掩掉就行：</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">scid</span> <span class="o">=</span> <span class="p">((</span><span class="nx">crypto</span><span class="p">.</span><span class="nx">randomBytes</span><span class="p">(</span><span class="mi">4</span><span class="p">).</span><span class="nx">readUInt32BE</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0x7fffffff</span><span class="p">)</span> <span class="o">||</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">toString</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+  <span class="p">.</span><span class="nx">padStart</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="dl">'</span><span class="s1">0</span><span class="dl">'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>第三个坑是中文输入。<code class="language-plaintext highlighter-rouge">scrcpy</code> 的 <code class="language-plaintext highlighter-rouge">INJECT_TEXT</code>（控制消息 <code class="language-plaintext highlighter-rouge">type=1</code>）只认 ASCII，打中文会被静默吞掉。我在网关里加了 <code class="language-plaintext highlighter-rouge">sendClipboardPaste()</code>，走 <code class="language-plaintext highlighter-rouge">scrcpy 3.1</code> 的 <code class="language-plaintext highlighter-rouge">SET_CLIPBOARD</code>（<code class="language-plaintext highlighter-rouge">type=9</code>，<code class="language-plaintext highlighter-rouge">paste=1</code>）直接塞 UTF-8 文本并触发粘贴。Windows 锁屏密码框不接受剪贴板粘贴，所以在 OPS 那边我保留了直发按键码的通道。</p>
+
+<h2 id="3-接通-ops-windows防崩溃双连互踢与任务栏点不到">3. 接通 OPS Windows：防崩溃、双连互踢与任务栏点不到</h2>
+
+<p>Windows 端用 <code class="language-plaintext highlighter-rouge">guacd</code> 1.5.5 搭配 <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code> 接通得挺快，真正花时间的是三个看起来毫无关联的异常。</p>
+
+<p>刚做安全测试时，随便发一个非法 Token 过去，整个 Node.js 网关容器直接崩掉退出。翻源码发现 <code class="language-plaintext highlighter-rouge">guacamole-lite@1.2.0</code> 在 Token 解密失败时依然会往下调用 <code class="language-plaintext highlighter-rouge">ClientConnection.prototype.connect()</code>，而里面的 <code class="language-plaintext highlighter-rouge">this.connectionSettings</code> 是 <code class="language-plaintext highlighter-rouge">undefined</code>。我在启动时给原型包了一层守卫：缺少 <code class="language-plaintext highlighter-rouge">connectionSettings.connection</code> 就直接返回，不继续建连。再测非法 Token 会返回干净的 <code class="language-plaintext highlighter-rouge">INVALID_TOKEN</code> 错误帧，进程不再重启。</p>
+
+<p>接着在网页配置表单里点「保存并连接」，频繁出现 <code class="language-plaintext highlighter-rouge">[520] Aborted</code>，看 <code class="language-plaintext highlighter-rouge">guacd</code> 日志是 <code class="language-plaintext highlighter-rouge">Disconnected by other connection</code>。查下来是两件事叠在了一起：提交回调里连续调了 <code class="language-plaintext highlighter-rouge">switchTab('ops')</code> 和 <code class="language-plaintext highlighter-rouge">ensureOpsConnected(true)</code>，同时发起了两条 RDP 连接，在单会话 Windows Pro 上互相踢掉。我加了一个递增的 <code class="language-plaintext highlighter-rouge">opsConnectSeq</code> 序号锁，丢弃过期连接回调。另外，有人把会议室物理大屏切到 OPS 信号源进入桌面时，也会抢走同一控制台会话，把网页 RDP 挤下线。所以现场演示时最稳妥的做法是让物理大屏停留在 Android 画面，网页端开双屏并排。</p>
+
+<p>最后一个问题最隐蔽：OPS Windows 的桌面图标都能正常点开，偏偏底下的任务栏和开始菜单怎么点都没反应。排查发现三个原因叠加在一起：</p>
+
+<ol>
+  <li>全局样式写了 <code class="language-plaintext highlighter-rouge">.sb-viewport canvas { width: 100%; height: 100%; object-fit: contain; }</code>，误伤了 <code class="language-plaintext highlighter-rouge">#sb-ops-display</code> 里 Guacamole 的多层内部 <code class="language-plaintext highlighter-rouge">&lt;canvas&gt;</code> 和光标图层。</li>
+  <li><code class="language-plaintext highlighter-rouge">.sb-ops-display-wrap &gt; div</code> 上的 <code class="language-plaintext highlighter-rouge">transform-origin: center center</code> 和 Guacamole 内部计算的 <code class="language-plaintext highlighter-rouge">0 0</code> 原点冲突。</li>
+  <li><code class="language-plaintext highlighter-rouge">Guacamole.Mouse</code> 还是用老式 <code class="language-plaintext highlighter-rouge">offsetLeft</code> / <code class="language-plaintext highlighter-rouge">offsetTop</code> 递归算坐标，套在 flexbox 居中容器里会产生纵向偏移 <code class="language-plaintext highlighter-rouge">Δy</code>，点细长的底部任务栏就落到了下面。</li>
+</ol>
+
+<p>修复方式是把 <code class="language-plaintext highlighter-rouge">object-fit</code> 样式严格限定在 <code class="language-plaintext highlighter-rouge">#sb-android-vp</code> 里面，在 <code class="language-plaintext highlighter-rouge">#sb-ops-display canvas</code> 上设 <code class="language-plaintext highlighter-rouge">max-width: none</code>，移除冲突的 <code class="language-plaintext highlighter-rouge">transform-origin</code>，再改用 <code class="language-plaintext highlighter-rouge">getBoundingClientRect()</code> 直接映射鼠标、触屏、滚轮和右键坐标：</p>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">mapOpsPointer</span><span class="p">(</span><span class="nx">ev</span><span class="p">,</span> <span class="nx">dispEl</span><span class="p">,</span> <span class="nx">client</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">rect</span> <span class="o">=</span> <span class="nx">dispEl</span><span class="p">.</span><span class="nx">getBoundingClientRect</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">disp</span> <span class="o">=</span> <span class="nx">client</span><span class="p">.</span><span class="nx">getDisplay</span><span class="p">();</span>
+  <span class="kd">const</span> <span class="nx">dw</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getWidth</span><span class="p">(),</span> <span class="nx">dh</span> <span class="o">=</span> <span class="nx">disp</span><span class="p">.</span><span class="nx">getHeight</span><span class="p">();</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">dw</span> <span class="o">||</span> <span class="o">!</span><span class="nx">dh</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">width</span> <span class="o">||</span> <span class="o">!</span><span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">)</span> <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+  <span class="k">return</span> <span class="p">{</span>
+    <span class="na">x</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dw</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientX</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">left</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dw</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">width</span><span class="p">))),</span>
+    <span class="na">y</span><span class="p">:</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">dh</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">ev</span><span class="p">.</span><span class="nx">clientY</span> <span class="o">-</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">top</span><span class="p">)</span> <span class="o">*</span> <span class="nx">dh</span> <span class="o">/</span> <span class="nx">rect</span><span class="p">.</span><span class="nx">height</span><span class="p">))),</span>
+  <span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>顺便在后端把 RDP 分辨率按 <code class="language-plaintext highlighter-rouge">w &amp; ~3</code> 和 <code class="language-plaintext highlighter-rouge">h &amp; ~1</code> 对齐并固定 24-bit 色深，在前端底栏补了一个直接发送 <code class="language-plaintext highlighter-rouge">0xffeb</code> 的 Win 开始键。改完之后，任务栏和开始菜单都能精准点开。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-zh.webp" type="image/webp" />
+      <img src="/assets/posts/dual-os-smartboard-live-remote-gateway/scrcpy-handshake-and-ops-coords-zh.png" width="1200" height="680" loading="lazy" alt="左右分栏技术示意图：左侧展示 adb forward 抢先建连返回 EOF、重试读取 0x00 占位字节以及 32 位 scid 最高位符号溢出位图；右侧展示 flex 居中容器内 offsetParent 纵向偏移 Δy 导致任务栏点空，以及改用 getBoundingClientRect 直接映射的坐标公式。" />
+    </picture>
+  </div>
+  <figcaption>图 2：左为 scrcpy 握手竞态与 31 位 scid 掩码；右为 Guacamole 任务栏点击偏移原因与直接映射公式。</figcaption>
+</figure>
+
+<h2 id="4-删掉-91-kb-前端假模拟页与口令收紧">4. 删掉 91 KB 前端假模拟页与口令收紧</h2>
+
+<p>最开始我还保留了一个 91 KB 的纯前端假模拟大屏（假时钟、假应用网格、假白板），打算未登录时给访客点着玩。真机双系统跑通之后，发现那个假页面反而显得很鸡肋，干脆全删了，只留一个约 180 行的页面壳：未登录时直接居中显示口令解锁卡，带 <code class="language-plaintext highlighter-rouge">?spectator=</code> 参数打开时免口令直进只读围观画面。</p>
+
+<p>安全方面，我在重构时顺手把 <code class="language-plaintext highlighter-rouge">server.js</code> 里写死的默认回退口令删掉了，改成未配置环境变量时直接拒绝登录，然后轮换了生产 <code class="language-plaintext highlighter-rouge">.env</code> 里的演示口令。实测旧口令返回 <code class="language-plaintext highlighter-rouge">401</code>，新口令返回 <code class="language-plaintext highlighter-rouge">200</code>。</p>
+
+<h2 id="还没做完的事">还没做完的事</h2>
+
+<ul>
+  <li>还没把 Android 端系统声音转发接过来，目前只传 H.264 视频和反向触控。</li>
+  <li>两名演示人员同时打开控制台时，控屏锁还只能靠手动释放，准备加个更顺手的抢占确认流程。</li>
+  <li>手机热点弱网下的 WebSocket 重连目前是固定间隔，后续想改成带上限的指数退避。</li>
+  <li>会话日志里还没记每次登录与围观链接的进出审计，后面有空补到结构化日志里。</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Mac 与 20 GB 单卡协同：从零搭建中英马三语真 4K AI 视频流水线</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">20 GB 单卡横评 5 家厂商 9 个本地大模型：从爆显存踩坑到按场景分工</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/22/erp-role-audit-and-approval-governance-zh/"><small>上一篇</small><span>用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</span></a>
+        <a class="post-nav-next" href="/2026/12/24/withdrawal-date-off-by-one-zh/"><small>下一篇</small><span>退课截止日差了一天，修的时候又发现三个问题</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-网关结构一条-android-裸流配一条-html5-rdp">1. 网关结构：一条 Android 裸流配一条 HTML5 RDP</a></li><li><a href="#2-联调-scrcpy-踩到的三个底层坑">2. 联调 scrcpy 踩到的三个底层坑</a></li><li><a href="#3-接通-ops-windows防崩溃双连互踢与任务栏点不到">3. 接通 OPS Windows：防崩溃、双连互踢与任务栏点不到</a></li><li><a href="#4-删掉-91-kb-前端假模拟页与口令收紧">4. 删掉 91 KB 前端假模拟页与口令收紧</a></li><li><a href="#还没做完的事">还没做完的事</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

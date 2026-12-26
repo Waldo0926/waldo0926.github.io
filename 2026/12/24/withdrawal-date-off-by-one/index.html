@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Monash Hub showed the 2027 Semester 2 withdrawal deadline a day late because the parser never read the table header. Fixing it turned up orientation dates from the wrong campus, a Python \b that isn’t a boundary next to Chinese, and an import command that replaced 95% of the live vector index." />
+<meta property="og:description" content="Monash Hub showed the 2027 Semester 2 withdrawal deadline a day late because the parser never read the table header. Fixing it turned up orientation dates from the wrong campus, a Python \b that isn’t a boundary next to Chinese, and an import command that replaced 95% of the live vector index." />
+<link rel="canonical" href="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/withdrawal-date-off-by-one.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-24T01:55:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/withdrawal-date-off-by-one.png" />
+<meta property="twitter:title" content="An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-24T01:55:00+08:00","datePublished":"2026-12-24T01:55:00+08:00","description":"Monash Hub showed the 2027 Semester 2 withdrawal deadline a day late because the parser never read the table header. Fixing it turned up orientation dates from the wrong campus, a Python \\b that isn’t a boundary next to Chinese, and an import command that replaced 95% of the live vector index.","headline":"An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It","image":"https://sxwen.com/assets/og/withdrawal-date-off-by-one.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/24/withdrawal-date-off-by-one-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/24/withdrawal-date-off-by-one-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It</h1>
+    <p class="lede">Monash Hub showed the 2027 Semester 2 withdrawal deadline a day late because the parser never read the table header. Fixing it turned up orientation dates from the wrong campus, a Python \b that isn&#39;t a boundary next to Chinese, and an import command that replaced 95% of the live vector index.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+      <a href="/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>6 min read</span>
+      <span>Source reviewed 2026-12-24</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-semester-1-was-right-so-the-bug-didnt-show">1. Semester 1 was right, so the bug didn’t show</a></li><li><a href="#2-orientation-week-came-from-australia">2. Orientation week came from Australia</a></li><li><a href="#3-no-word-boundary-in-27s2什么时候">3. No word boundary in 27S2什么时候</a></li><li><a href="#4-importing-two-answers-replaced-95-of-the-index">4. Importing two answers replaced 95% of the index</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>One of the key dates on Monash Hub is the last day to withdraw from a unit with a plain Withdrawn on your record. After that day it becomes a Withdrawn Fail, which counts as zero in your WAM while the credit points stay in the divisor.</p>
+
+<p>Checking the site against the 2027 calendar, I found that it gave 5 October for Semester 2. The Malaysia campus calendar says 4 October. Anyone who trusted the site and withdrew on the last day would have ended up with a Withdrawn Fail.</p>
+
+<p>Fixing that led me to three more bugs. The changes are in <code class="language-plaintext highlighter-rouge">monash-hub</code> #363 and #365, and <code class="language-plaintext highlighter-rouge">wechat-bot</code> #165, #166 and #167.</p>
+
+<h2 id="1-semester-1-was-right-so-the-bug-didnt-show">1. Semester 1 was right, so the bug didn’t show</h2>
+
+<p>The date comes from Monash’s census dates page, which has one row per teaching period and six columns. The <code class="language-plaintext highlighter-rouge">parse_census()</code> I wrote in October was given the cells and not the header. My comment described column five as the last day before Withdrawn Fail. The header says <code class="language-plaintext highlighter-rouge">Withdrawn Fail starts</code>, which is the first day of it.</p>
+
+<p>So subtract a day? Here are the three 2027 teaching periods next to the Malaysia calendar:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Teaching period</th>
+      <th>Column five</th>
+      <th>Minus one day</th>
+      <th>Malaysia calendar</th>
+      <th>What the Hub showed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Semester 1</td>
+      <td>11 May</td>
+      <td>10 May</td>
+      <td><strong>11 May</strong></td>
+      <td>11 May</td>
+    </tr>
+    <tr>
+      <td>Semester 2</td>
+      <td>5 Oct</td>
+      <td>4 Oct</td>
+      <td><strong>4 Oct</strong></td>
+      <td>5 Oct</td>
+    </tr>
+    <tr>
+      <td>October intake</td>
+      <td>21 Dec</td>
+      <td>20 Dec</td>
+      <td><strong>20 Dec</strong></td>
+      <td>21 Dec</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Subtracting a day fixes the last two rows and breaks the first. In Semester 1 the deadline at the Australian campuses is 10 May. Malaysia’s is a day later, which happens to be the date I got by misreading the column. Checking against Semester 1 would never have caught this.</p>
+
+<p>#363 changed two things:</p>
+
+<ul>
+  <li>The parser now gets the header too, and only subtracts a day when column five really is <code class="language-plaintext highlighter-rouge">Withdrawn Fail starts</code>.</li>
+  <li>If the Malaysia calendar prints its own deadline, that one is used. The census page only fills in years the calendar doesn’t cover yet.</li>
+</ul>
+
+<p>The Australian Semester 1 date also moved from 11 May to 10 May, which matches the Australian calendar.</p>
+
+<h2 id="2-orientation-week-came-from-australia">2. Orientation week came from Australia</h2>
+
+<p>If one date could come from the wrong campus, others could too. I compared the rest of the 2027 Malaysia calendar with what the parser produced and found one more. The Hub had Semester 1 orientation on 18 to 26 February, and the calendar has 22 to 26 February.</p>
+
+<p>18 February comes from Monash’s semester dates summary, which is written for the Australian campuses. The parser had read the Malaysia dates as well. A later step then removed duplicates by keeping one orientation per semester and month, sorted by start date, and the Australian one started first.</p>
+
+<p>Malaysia’s orientation is now read from the campus calendar and nowhere else. The 2028 calendar isn’t out, so the site shows no 2028 orientation for Malaysia. The summary page does give 17 February, but I can’t tell whether that holds for Malaysia.</p>
+
+<h2 id="3-no-word-boundary-in-27s2什么时候">3. No word boundary in <code class="language-plaintext highlighter-rouge">27S2什么时候</code></h2>
+
+<p>With the site fixed, the WeChat bot had to answer the same question: “27S2 什么时候退课截止” (when is the 27S2 withdrawal deadline). #165 made it pick the year and semester out of the question first. My first regex ended in <code class="language-plaintext highlighter-rouge">s2\b</code>, and every test passed.</p>
+
+<p>They passed because I had typed a space after <code class="language-plaintext highlighter-rouge">27S2</code> in the test. Hardly anyone does that in WeChat:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">re</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s">"s2\b"</span><span class="p">,</span> <span class="s">"27S2 什么时候退课"</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">)</span>
+<span class="o">&lt;</span><span class="n">re</span><span class="p">.</span><span class="n">Match</span> <span class="nb">object</span><span class="p">;</span> <span class="n">span</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">match</span><span class="o">=</span><span class="s">'S2'</span><span class="o">&gt;</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">re</span><span class="p">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s">"s2\b"</span><span class="p">,</span> <span class="s">"27S2什么时候退课"</span><span class="p">,</span> <span class="n">re</span><span class="p">.</span><span class="n">I</span><span class="p">)</span> <span class="ow">is</span> <span class="bp">None</span>
+<span class="bp">True</span>
+</code></pre></div></div>
+
+<p>For a Python <code class="language-plaintext highlighter-rouge">str</code>, <code class="language-plaintext highlighter-rouge">\w</code> includes Chinese characters. Both <code class="language-plaintext highlighter-rouge">2</code> and <code class="language-plaintext highlighter-rouge">什</code> are word characters, so there is no <code class="language-plaintext highlighter-rouge">\b</code> between them. In JavaScript <code class="language-plaintext highlighter-rouge">\w</code> is ASCII only and the same regex matches, so trying it in the browser console doesn’t show the problem.</p>
+
+<p>I changed it to <code class="language-plaintext highlighter-rouge">s2(?![0-9a-z])</code>, which only says that no Latin letter or digit may follow. <code class="language-plaintext highlighter-rouge">re.ASCII</code> would also work.</p>
+
+<p>Then I searched both repos for <code class="language-plaintext highlighter-rouge">\b</code>. In Monash Hub’s <code class="language-plaintext highlighter-rouge">keywords.py</code> I found my own comment from 27 September, explaining that <code class="language-plaintext highlighter-rouge">FIT2102有考试吗</code> (does FIT2102 have an exam) found no unit code for exactly this reason. I had fixed the unit codes and nothing else. There were more:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>What happened</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clayton怎么租房</code> (renting near Clayton)</td>
+      <td>Hub search missed the campus and mixed pages from both. With a space it worked</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">emgs怎么查进度</code>, <code class="language-plaintext highlighter-rouge">oshc怎么买</code> (EMGS status, buying OSHC)</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nottingham大学怎么申请</code> (applying to Nottingham)</td>
+      <td>The bot didn’t notice it was about another university and let it through</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">最多可以选level 3吗</code> (is there a cap on level 3)</td>
+      <td>Q&amp;A matching lost the <code class="language-plaintext highlighter-rouge">level 3</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>#167 and #365 fix these, with test questions typed without the space.</p>
+
+<h2 id="4-importing-two-answers-replaced-95-of-the-index">4. Importing two answers replaced 95% of the index</h2>
+
+<p>The last step was to import two edited answers into the live bot. I ran the command from my own runbook:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-u</span> wxbot <span class="nv">WXBOT_HOME</span><span class="o">=</span>/opt/wechat-bot venv/bin/python <span class="nt">-m</span> wxbot <span class="se">\</span>
+  import-qa qa/mamo-topics.json <span class="nt">--replace</span>
+</code></pre></div></div>
+
+<p>It said right away that 2 answers had been replaced, and then it didn’t exit. Seven minutes later it was still using almost four cores, and the bot’s log had this line:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>search: only 6396 of 12796 passages have BAAI/bge-m3 vectors,
+the rest were made with BAAI/bge-small-zh-v1.5
+</code></pre></div></div>
+
+<p>The live bot uses <code class="language-plaintext highlighter-rouge">bge-m3</code>. That setting is in <code class="language-plaintext highlighter-rouge">.env</code>, which only root can read, so a command run with <code class="language-plaintext highlighter-rouge">sudo -u wxbot</code> falls back to the default <code class="language-plaintext highlighter-rouge">bge-small</code>. After importing, <code class="language-plaintext highlighter-rouge">import-qa</code> fills in vectors for any passage that has none or has one from a different model. As far as this process could tell, that was all 12,796 of them, so it started again from the top.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/withdrawal-date-off-by-one/index-overwrite-en.webp" type="image/webp" />
+      <img src="/assets/posts/withdrawal-date-off-by-one/index-overwrite-en.png" width="1200" height="680" loading="lazy" alt="Which model made the 12,796 vectors in the live index at four points: all bge-m3 before the import, 6,396 left when the bot restarted, 700 left and 12,096 from bge-small when the import was stopped, and 12,794 back after restoring from the backup, with the 2 edited answers embedded again separately" />
+    </picture>
+  </div>
+  <figcaption>Vectors in the live index by model. Blue is <code>bge-m3</code>, which the bot uses. Red is <code>bge-small</code>, written by mistake.</figcaption>
+</figure>
+
+<p>The same cause had already bitten me on 6 December, in <a href="/2026/12/06/bot-speculative-retrieval-reranker/">the post about moving to <code class="language-plaintext highlighter-rouge">bge-m3</code></a>. That time an eval ran without <code class="language-plaintext highlighter-rouge">.env</code>, read the index with the wrong model and scored a few points lower. I added the warning above and a note in the runbook to load <code class="language-plaintext highlighter-rouge">.env</code> before <code class="language-plaintext highlighter-rouge">ask</code>, <code class="language-plaintext highlighter-rouge">coverage</code> and <code class="language-plaintext highlighter-rouge">eval</code>. The note didn’t mention <code class="language-plaintext highlighter-rouge">import-qa</code>, and a warning printed on reading does nothing to stop a write.</p>
+
+<p>I was also lucky to see the warning. It only prints when more than half the vectors don’t match, and 6,396 is 2 short of half. Another deploy happened to restart the bot at that moment. A little earlier and the log would have been empty.</p>
+
+<p>Restoring was easy. I had backed up the database just before the import, and every row in the <code class="language-plaintext highlighter-rouge">chunk</code> table has an <code class="language-plaintext highlighter-rouge">id</code> and a <code class="language-plaintext highlighter-rouge">sha1</code> of its text. Where both matched, I copied the vector back from the backup. That was 12,094 rows in 2.8 seconds, and afterwards they all matched the backup. The other 2 were the edited answers, which I embedded again with <code class="language-plaintext highlighter-rouge">bge-m3</code>. Embedding everything again takes about 40 minutes.</p>
+
+<p>It took about 8 minutes from the start of the import to the restore. During that time, passages without a <code class="language-plaintext highlighter-rouge">bge-m3</code> vector could only be found by keywords. Taught answers and date questions don’t use vectors, so they weren’t affected. The log has no second warning after the restart, which means nobody triggered a search between then and the restore. I can’t tell from the log about the 4 minutes before it.</p>
+
+<p>#166 does two things:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">import-qa</code> checks which model built the index. If the current setting is different, it leaves the vectors alone and prints a message.</li>
+  <li>A new <code class="language-plaintext highlighter-rouge">deploy/cli.sh</code> runs commands as <code class="language-plaintext highlighter-rouge">wxbot</code> through <code class="language-plaintext highlighter-rouge">systemd-run</code>, so systemd reads <code class="language-plaintext highlighter-rouge">.env</code>. The runbook now uses it everywhere.</li>
+</ul>
+
+<p>The <code class="language-plaintext highlighter-rouge">index</code> command doesn’t have this check, because it’s how I re-embed everything when I change models. Run without <code class="language-plaintext highlighter-rouge">.env</code>, it will still redo the whole index with the default one.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/hub-dual-flag-isolation-and-sync/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Decoupling security flags, whitelist sync, and full-width UI on Monash Hub&#39;s mainland node</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/13/monash-hub-100x-scale-design-note/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Scaling Monash Hub 100x: a capacity and architecture design note</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/23/dual-os-smartboard-live-remote-gateway/"><small>Previous</small><span>Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs</span></a>
+        <a class="post-nav-next" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/"><small>Next</small><span>Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-semester-1-was-right-so-the-bug-didnt-show">1. Semester 1 was right, so the bug didn’t show</a></li><li><a href="#2-orientation-week-came-from-australia">2. Orientation week came from Australia</a></li><li><a href="#3-no-word-boundary-in-27s2什么时候">3. No word boundary in 27S2什么时候</a></li><li><a href="#4-importing-two-answers-replaced-95-of-the-index">4. Importing two answers replaced 95% of the index</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

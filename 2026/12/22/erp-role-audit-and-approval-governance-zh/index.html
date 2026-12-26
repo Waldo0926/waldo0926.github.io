@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。" />
+<meta property="og:description" content="记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-22T23:55:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/erp-role-audit-and-approval-governance-zh.png" />
+<meta property="twitter:title" content="用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-22T23:55:00+08:00","datePublished":"2026-12-22T23:55:00+08:00","description":"记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。","headline":"用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审","image":"https://sxwen.com/assets/og/erp-role-audit-and-approval-governance-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/22/erp-role-audit-and-approval-governance/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/22/erp-role-audit-and-approval-governance/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审</h1>
+    <p class="lede">记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+      <a href="/zh/notes/?project=Web+%26+Showcase">网站工程</a>
+      <span>约 8 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-在-sqlite-隔离副本上重放全部-17-个账号">1. 在 SQLite 隔离副本上重放全部 17 个账号</a></li><li><a href="#2-重构四级审批状态机与按角色分叉的同人合并">2. 重构四级审批状态机与按角色分叉的同人合并</a></li><li><a href="#3-顺手堵住的自审自结与账号越权漏洞">3. 顺手堵住的自审、自结与账号越权漏洞</a></li><li><a href="#还没做完的事">还没做完的事</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去所有真实公司名、员工姓名、账号名、单据编号、具体金额及业务线，仅保留通用工程模型与抽象角色（<code class="language-plaintext highlighter-rouge">终审人</code>、<code class="language-plaintext highlighter-rouge">部门总监</code>、<code class="language-plaintext highlighter-rouge">运营经理</code>、<code class="language-plaintext highlighter-rouge">财务</code>、<code class="language-plaintext highlighter-rouge">直属主管</code>、<code class="language-plaintext highlighter-rouge">前台</code>、<code class="language-plaintext highlighter-rouge">实习生</code>、<code class="language-plaintext highlighter-rouge">普通员工</code>）。</p>
+</blockquote>
+
+<p>用 FastAPI、Vue 和 SQLite 搭出来的内部 ERP，功能往往是一个需求接一个需求叠上去的。最开始做报价单和销售单，后来加了报销、加班、请假、工作日志和外勤打卡。每个模块单独看都能跑通测试，真正容易出问题的反而是“同一个人身兼两个环节”或者“管理层自己发起单据”这些边角场景。</p>
+
+<p>最近有两件具体的事让我决定停下来做一次全账号审计。第一件是终审人刚批准完一笔报销，页面上紧接着还挂着财务审核和打款按钮，手快多点了一次，直接把单据推过了财务环节。第二件是一段原本用来省事的快捷逻辑：当加班单里的 <code class="language-plaintext highlighter-rouge">Request By</code> 和 <code class="language-plaintext highlighter-rouge">Check By</code> 是同一位非终审主管时，签一次名就直接把单据推给了财务，把终审人漏在了外面。</p>
+
+<h2 id="1-在-sqlite-隔离副本上重放全部-17-个账号">1. 在 SQLite 隔离副本上重放全部 17 个账号</h2>
+
+<p>直接在生产库测权限太危险，只用空测试库又复现不出真实的汇报链、待改密状态和历史脏数据。这次我先用 <code class="language-plaintext highlighter-rouge">sqlite3 .backup</code> 做了在线快照并通过 <code class="language-plaintext highlighter-rouge">PRAGMA integrity_check</code>，把副本拉到本机 <code class="language-plaintext highlighter-rouge">/tmp</code>，再用 FastAPI <code class="language-plaintext highlighter-rouge">TestClient</code> 依次以全部 17 个启用账号的身份跑一遍。</p>
+
+<p>基线脚本覆盖每账号 20 个核心只读接口（共 340 次冒烟读取）、薪资保密隔离（仅 <code class="language-plaintext highlighter-rouge">Admin</code>、<code class="language-plaintext highlighter-rouge">终审人</code> 和 <code class="language-plaintext highlighter-rouge">财务</code> 可见，其余一律 <code class="language-plaintext highlighter-rouge">403</code>）、首次登录改密锁、管理层与普通员工的完整状态流转、反自审越权测试以及打印视图。</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>=== MODE=baseline | USERS=17 | MUST_CHANGE_PW=3 ===
+[FAIL] ot_mgmt (5 accounts): status=pending_check (expected pending_executive)
+[FAIL] ot_same_person_director: status=pending_finance (expected pending_executive)
+[FAIL] ot_frontdesk_checker: wrong first-level reviewer
+[FAIL] leave_intern_supervisor (2 accounts): director_id=None (expected assigned lead)
+[FAIL] comm_director_no_self_auto_approve: review_status=approved (expected pending)
+[FAIL] comm_director_no_self_review: status=200 (expected 403)
+[FAIL] so_director_no_self_settle: status=200 (expected 403)
+[FAIL] iam_director_cannot_edit_executive: status=200 (expected 403)
+=== SUMMARY (baseline): 13 issues found ===
+</code></pre></div></div>
+
+<p>13 个问题全部在隔离副本上复现出来，生产库一行没动。修完重跑同一份脚本降到 <code class="language-plaintext highlighter-rouge">0 issues found</code> 以后，再把 <code class="language-plaintext highlighter-rouge">/tmp</code> 里的临时副本删掉。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-zh.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/clone-audit-and-sod-matrix-zh.png" width="1200" height="680" loading="lazy" alt="左图展示从 SQLite 在线快照、17 账号乘 20 接口基线压测、检出 13 处问题到修复复测与清理销毁的四步审计流程；右图展示终审人、管理员、部门总监、运营经理、财务、直属主管、前台和实习生的通用职责分离矩阵。" />
+    </picture>
+  </div>
+  <figcaption>左：不污染生产库的隔离快照审计流程；右：按通用角色整理后的职责分离 (SoD) 权限矩阵。</figcaption>
+</figure>
+
+<h2 id="2-重构四级审批状态机与按角色分叉的同人合并">2. 重构四级审批状态机与按角色分叉的同人合并</h2>
+
+<p>旧的加班流程只有 <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; 财务 -&gt; 打款</code>。普通员工由主管复核后推给财务看起来顺畅，但实际上管理层（部门总监、运营经理、行政、财务）自己的加班，以及普通员工的最终核准，都必须经过终审人拍板才能进入财务核算。</p>
+
+<p>我在模型里显式加上了 <code class="language-plaintext highlighter-rouge">pending_executive</code> 状态和 4 个终审留痕字段，并通过启动时的幂等 <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> 逻辑安全补列，上线时无需重建 SQLite 表。完整流转变成 <code class="language-plaintext highlighter-rouge">Request By -&gt; Check By -&gt; 终审人 -&gt; 财务 -&gt; 打款</code>。</p>
+
+<p>同人签名快捷逻辑也拆成了两条分支：</p>
+
+<ul>
+  <li>如果 <code class="language-plaintext highlighter-rouge">Request By == Check By</code> 是非终审人（比如 <code class="language-plaintext highlighter-rouge">部门总监</code> 或 <code class="language-plaintext highlighter-rouge">直属主管</code>），签字一次会自动补齐 <code class="language-plaintext highlighter-rouge">Check By</code>，避免重复点两下，但强制停在 <code class="language-plaintext highlighter-rouge">pending_executive</code> 等终审人批准。</li>
+  <li>如果 <code class="language-plaintext highlighter-rouge">Request By == Check By</code> 是 <code class="language-plaintext highlighter-rouge">终审人</code> 本人，签字一次会同时记录 <code class="language-plaintext highlighter-rouge">Check By</code> 与终审时间并直推 <code class="language-plaintext highlighter-rouge">pending_finance</code>，随后立刻收回该角色在这张单上的全部财务审批和打款权限。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-zh.webp" type="image/webp" />
+      <img src="/assets/posts/erp-role-audit-and-approval-governance/approval-state-machine-zh.png" width="1200" height="680" loading="lazy" alt="对比图：左侧旧流程因同人快捷跳转绕过终审且终审人兼持财务权限导致误点；右侧新流程改为四级状态机，并按非终审人与终审人分叉处理同人合并。" />
+    </picture>
+  </div>
+  <figcaption>左：快捷跳转与权限重叠造成的三个漏洞；右：修复后的四级状态机与按身份分叉规则。</figcaption>
+</figure>
+
+<p>前端隐藏按钮只是减少误点，状态守卫还是得落在后端：未完成终审前，财务调 <code class="language-plaintext highlighter-rouge">approve-finance</code> 会收到 <code class="language-plaintext highlighter-rouge">400</code>；终审人调财务核销、打款或请假归档接口一律返回 <code class="language-plaintext highlighter-rouge">403</code>。同时我也顺手对齐了两个非标准岗位的汇报链：<code class="language-plaintext highlighter-rouge">前台</code> 的加班初审改为 <code class="language-plaintext highlighter-rouge">运营经理</code>，已配置带教主管（<code class="language-plaintext highlighter-rouge">supervisor_id</code>）的 <code class="language-plaintext highlighter-rouge">实习生</code> 在请假和加班两处都会先经直属主管初审，再呈报终审人。</p>
+
+<p>加班打印单补上了第 4 个签字框，加班与薪资 Excel 导出也同步增加了终审人列。</p>
+
+<h2 id="3-顺手堵住的自审自结与账号越权漏洞">3. 顺手堵住的自审、自结与账号越权漏洞</h2>
+
+<p>脚本往外多探了一步后，又抓出三个同源的问题：以前代码太信任宽泛的“主管/总监”标记，没有判断操作对象是不是本人或更高权限角色。</p>
+
+<ol>
+  <li><strong>提成自审与自动通过</strong>：<code class="language-plaintext highlighter-rouge">部门总监</code> 批量录入历史提成时带上 <code class="language-plaintext highlighter-rouge">auto_approve=true</code>，可以直接把自己或管理层的记录标成已通过，也能调审核接口批准自己的提成。修复后，非终审人提交本人或管理层记录一律强制落为 <code class="language-plaintext highlighter-rouge">pending</code>，自审或审核管理层提成返回 <code class="language-plaintext highlighter-rouge">403</code>。总监批准普通低于指导价报价时，还会给终审人发一条知会通知。</li>
+  <li><strong>销售单自确认结算</strong>：同一位总监原本可以对自己名下的销售单确认收款放行，而这会直接联动扣库存和计算可结算提成。现在本人确认自己订单的结算会返回 <code class="language-plaintext highlighter-rouge">403</code>。</li>
+  <li><strong>高权限账号改写</strong>：持有人员列表权限的主管原本可以调账号编辑接口改动 <code class="language-plaintext highlighter-rouge">终审人</code> 或 <code class="language-plaintext highlighter-rouge">Admin</code> 账号。现在非终审、非管理员无法创建或编辑这两类高权限账号（<code class="language-plaintext highlighter-rouge">403</code>）。</li>
+</ol>
+
+<p>借着把各模块路由都翻了一遍，我也把日常高频缺少的筛选和导出补齐了：覆盖加班、报销、请假、销售单、工作日志、考勤、提成工作台、库存、产品、报价和审计日志（接通后端字段筛选）；新增脱敏的团队休假日历（隐藏请假原因与附件路径）；工作日志加上一键全部已读；主管视角补充未提交和未打卡提醒；薪资表联动展示月度出勤、外勤与异常计数；并补上请假、考勤和销售单的 Excel 导出。</p>
+
+<p>最后把关键治理断言合进 <code class="language-plaintext highlighter-rouge">pytest</code> 回归套件（<code class="language-plaintext highlighter-rouge">85 passed, 0 failed</code>），前端 <code class="language-plaintext highlighter-rouge">npm run build</code> 也零错误通过。</p>
+
+<h2 id="还没做完的事">还没做完的事</h2>
+
+<p>剩下几项低优先级改进先记在待办里：</p>
+
+<ul>
+  <li>待审超过 24h / 48h 的 SLA 超时提醒，以及发给财务和终审人的每日待办汇总。</li>
+  <li>按部门或月份配置报销与加班预算上限及超额提醒。</li>
+  <li>提醒线上仍有 3 个处于 <code class="language-plaintext highlighter-rouge">must_change_password=1</code> 状态的账号尽快完成首次改密。</li>
+  <li>补上移动端 PWA 清单，方便外勤同事从手机桌面直接打开水印打卡。</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从纯提示词约束到代码层确定性门禁：两套线上系统的 LLM 防护对比</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:25:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/"><small>上一篇</small><span>多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践</span></a>
+        <a class="post-nav-next" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/"><small>下一篇</small><span>双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-在-sqlite-隔离副本上重放全部-17-个账号">1. 在 SQLite 隔离副本上重放全部 17 个账号</a></li><li><a href="#2-重构四级审批状态机与按角色分叉的同人合并">2. 重构四级审批状态机与按角色分叉的同人合并</a></li><li><a href="#3-顺手堵住的自审自结与账号越权漏洞">3. 顺手堵住的自审、自结与账号越权漏洞</a></li><li><a href="#还没做完的事">还没做完的事</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

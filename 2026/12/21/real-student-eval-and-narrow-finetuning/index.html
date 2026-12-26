@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Re-evaluating my Monash student WeChat Q&amp;A bot on 127 real student questions: a 17 to 42 point gap from synthetic benchmarks, a CPU fallback that skewed my first results, a zero-shot 4B reranker latency trap, and real trade-offs from a 0.56B LoRA reranker (Hit@5 60.6%) and Qwen3.5-9B narrow fine-tuning." />
+<meta property="og:description" content="Re-evaluating my Monash student WeChat Q&amp;A bot on 127 real student questions: a 17 to 42 point gap from synthetic benchmarks, a CPU fallback that skewed my first results, a zero-shot 4B reranker latency trap, and real trade-offs from a 0.56B LoRA reranker (Hit@5 60.6%) and Qwen3.5-9B narrow fine-tuning." />
+<link rel="canonical" href="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/real-student-eval-and-narrow-finetuning.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-21T08:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/real-student-eval-and-narrow-finetuning.png" />
+<meta property="twitter:title" content="Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-21T08:00:00+08:00","datePublished":"2026-12-21T08:00:00+08:00","description":"Re-evaluating my Monash student WeChat Q&amp;A bot on 127 real student questions: a 17 to 42 point gap from synthetic benchmarks, a CPU fallback that skewed my first results, a zero-shot 4B reranker latency trap, and real trade-offs from a 0.56B LoRA reranker (Hit@5 60.6%) and Qwen3.5-9B narrow fine-tuning.","headline":"Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps","image":"https://sxwen.com/assets/og/real-student-eval-and-narrow-finetuning.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/21/real-student-eval-and-narrow-finetuning-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Re-evaluating My Q&amp;A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps</h1>
+    <p class="lede">Re-evaluating my Monash student WeChat Q&amp;A bot on 127 real student questions: a 17 to 42 point gap from synthetic benchmarks, a CPU fallback that skewed my first results, a zero-shot 4B reranker latency trap, and real trade-offs from a 0.56B LoRA reranker (Hit@5 60.6%) and Qwen3.5-9B narrow fine-tuning.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+      <a href="/notes/?project=Q%26A+bot">Q&A bot</a>
+      <span>9 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-a-17-to-42-point-synthetic-gap-and-a-cpu-fallback-that-skewed-my-runs">1. A 17 to 42 point synthetic gap, and a CPU fallback that skewed my runs</a></li><li><a href="#2-a-056b-lora-reranker-beat-zero-shot-4b-at-10x-speed-and-18th-vram">2. A 0.56B LoRA reranker beat zero-shot 4B at 10x speed and 1/8th VRAM</a></li><li><a href="#3-eight-configurations-and-qwen35-9b-narrow-fine-tuning">3. Eight configurations and Qwen3.5-9B narrow fine-tuning</a></li><li><a href="#4-the-fourth-trap-silent-systemd-run-env-override">4. The fourth trap: silent systemd-run env override</a></li><li><a href="#5-what-comes-next">5. What comes next</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Privacy note</strong>: All real student queries used in this evaluation stay strictly inside a git-ignored directory and are never committed to any repository. This post reports only aggregate metrics and engineering lessons, with no raw student text or personal identifiers.</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>Correction (22 Dec 2026)</strong>: The first version of this post blamed two stale score cutoffs for the flat end-to-end accuracy after the reranker fine-tune. A reader question sent me back to the per-question logs, and they don’t support that for the 0.02 cutoff. Sections 2 and 5 and the reranker figure are updated.</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>Correction (24 Dec 2026)</strong>: Several of my 20 Dec runs were partly or fully scored by the reranker’s int8 CPU fallback, because the GPU model hadn’t loaded yet. I reran the affected ones with GPU scores. Baseline accuracy goes up from 62.0% to 66.2%, the damage I blamed on synonyms mostly disappears, and the reranker comparison for <code class="language-plaintext highlighter-rouge">gemma4:26b</code> changes from 41 vs 40 to 47 vs 43. Sections 1, 2, 3 and 5 and all three figures use the new numbers.</p>
+</blockquote>
+
+<p>In my previous post on <a href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/">lifting RAG abstention from 62% to 87%</a>, every score came from a 1,177-question synthetic benchmark generated from the knowledge base: 80% Retrieval@5, 83% judge accuracy, and 87% abstention. Synthetic questions are handy for quick regression checks, but I didn’t know how much they overstated the bot’s performance with real students.</p>
+
+<p>Before the 90-day log purge caught up with late-September records, I exported 460 distinct real student queries (the current <code class="language-plaintext highlighter-rouge">screen_miss</code> filter removed 35 small-talk and statement rows as noise), sampled 150 randomly, and labeled every row strictly against official Monash pages and course APIs. That yielded <strong>71 answerable questions, 56 that should abstain or escalate to a human</strong> (7 of which are WeChat group-join admin requests), and 23 non-questions: a <strong>127-question real test set</strong>.</p>
+
+<p>The live bot did much worse on those 127 questions, and I ran into four traps while trying to improve it.</p>
+
+<h2 id="1-a-17-to-42-point-synthetic-gap-and-a-cpu-fallback-that-skewed-my-runs">1. A 17 to 42 point synthetic gap, and a CPU fallback that skewed my runs</h2>
+
+<p>Here is my unmodified baseline (<code class="language-plaintext highlighter-rouge">gemma4:26b</code> answering and judging, <code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code> retrieval, <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code> reranking, 1.54s P50) against the 1,177-question synthetic <code class="language-plaintext highlighter-rouge">r10-abstain-opt</code> run:</p>
+
+<ul>
+  <li><strong>Retrieval Hit@5</strong>: dropped from <strong>80% (835/1047)</strong> to <strong>54.9% (39/71)</strong> (-25.1 points);</li>
+  <li><strong>Correct (all 71 answerable)</strong>: dropped from <strong>83% (874/1047)</strong> to <strong>66.2% (47/71, 95% CI 55% to 76%)</strong> (-16.8 points);</li>
+  <li><strong>Abstain (all 56 unanswerable)</strong>: dropped from <strong>87% (113/130)</strong> to <strong>44.6% (25/56, 95% CI 32% to 58%)</strong> (-42.4 points; <strong>51.0%, 25/49</strong> when excluding the 7 WeChat group-join requests).</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/real-student-eval-and-narrow-finetuning/synthetic-vs-real-gap-en.webp" type="image/webp" />
+      <img src="/assets/posts/real-student-eval-and-narrow-finetuning/synthetic-vs-real-gap-en.png" width="1200" height="680" loading="lazy" alt="Synthetic 1,177-question benchmark vs 127 real student questions across Retrieval Hit@5, normalized Correct/71, and Abstain/56, showing Hit@5 at 54.9%, 52.1% and 54.9% across the three versions and non-group abstention rising to 65.3%" />
+    </picture>
+  </div>
+  <figcaption>Left: synthetic benchmark vs three real-set iterations. Right: v3 broken down by historical era, plus what the rerun changed.</figcaption>
+</figure>
+
+<p>Two things drove the drop. Real student messages omit subjects, chain multiple sub-questions together, or send bare follow-ups without naming the course or portal, whereas synthetic questions usually contain full nouns. And 11 of the 71 answerable questions pointed to information living in course APIs or external pages rather than the chunk table (60/71 URLs were indexed).</p>
+
+<p>In PR #161, I added 11 broad bilingual synonym groups alongside longer follow-up detection and language-class date warnings. My first rerun showed Hit@5 falling from 38/71 to 33/71 (paired +2/-7), and I blamed the synonyms for diluting the lexical IDF weights.</p>
+
+<p>That was mostly wrong. My reranker service starts on an int8 CPU model and switches to the GPU one when it can. Its log shows the GPU model never loaded during my first baseline, and only loaded about three minutes into the next two <code class="language-plaintext highlighter-rouge">gemma4:26b</code> runs. With GPU scores throughout, the synonyms cost <strong>2 questions, 39/71 to 37/71 (+0/-2, <code class="language-plaintext highlighter-rouge">p=0.5</code>)</strong>.</p>
+
+<p>In PR #162, I reverted all 11 broad synonym groups, kept contextless follow-up matching up to 36 chars, flagged MEB/orientation <code class="language-plaintext highlighter-rouge">key_dates</code> cards as guesses, and fixed a live <code class="language-plaintext highlighter-rouge">IndexError</code> crash in <code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> (<code class="language-plaintext highlighter-rouge">_list_block()</code> calling <code class="language-plaintext highlighter-rouge">_list_continues()</code> with <code class="language-plaintext highlighter-rouge">items[-1]</code> on a zero-item colon-ending chunk, triggered independently by both <code class="language-plaintext highlighter-rouge">gemma4:12b</code> and <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>).</p>
+
+<p>With GPU scores, that version (v3) is back at <strong>39/71</strong> on Hit@5, and abstention goes from 44.6% to <strong>57.1% (32/56, +7/-0, exact McNemar <code class="language-plaintext highlighter-rouge">p=0.016</code>)</strong>, or <strong>65.3% (32/49)</strong> excluding group-join requests. Accuracy stays the same at 47/71. I ran every <code class="language-plaintext highlighter-rouge">gemma4:26b</code> version twice, and accuracy and abstention never differed by more than one question between the two runs. Across historical eras, queries logged before RAG existed (pre-Oct 24) only hit 20.0% abstention (2/10), whereas the Rules+RAG era (Oct 24 to Nov 27) reached <strong>68.3% (28/41)</strong>.</p>
+
+<h2 id="2-a-056b-lora-reranker-beat-zero-shot-4b-at-10x-speed-and-18th-vram">2. A 0.56B LoRA reranker beat zero-shot 4B at 10x speed and 1/8th VRAM</h2>
+
+<p>Even on v3, 16 of 24 missed answerable questions (67%) lacked a relevant passage in the top 5. Yet checking the candidate pool showed <code class="language-plaintext highlighter-rouge">bge-m3</code> <strong>Recall@50 already reached 53/71 (74.6%, or 88.3% of the 60 indexed URLs)</strong>. The bottleneck was the 0.56B reranker (<code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code>) picking 5 passages out of 50.</p>
+
+<p>My first thought was swapping in a much bigger zero-shot reranker, <code class="language-plaintext highlighter-rouge">Qwen/Qwen3-Reranker-4B</code>. On the 71 real answerable top-50 pools on my 20 GB RTX 4000 Ada, it hit <strong>12.5 GB peak VRAM</strong> and <strong>3.33s mean / 4.17s P95 latency</strong> (P95 is over the 4-second WeChat passive-reply budget) while scoring just <strong>38/71 (53.5%)</strong>, tying the 0.56B BGE baseline (+4/-4). Even trimming to top-20 only nudged it to 40/71 (56.3%).</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-en.webp" type="image/webp" />
+      <img src="/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-en.png" width="1200" height="680" loading="lazy" alt="Reranker ablation on 71 real answerable top-50 pools comparing no-rerank RRF@5 (45.1%), base 0.56B BGE (54.9%), zero-shot Qwen3-4B (53.5% at 12.5 GB and 3.33s), full FT BGE (56.3%), and LoRA r=16 BGE (60.6%, Hit@1 19 to 25, MRR@5 0.3641 to 0.4371) plus the median top score on answerable questions dropping to 0.166" />
+    </picture>
+  </div>
+  <figcaption>Left: Hit@5 across the 71 real answerable pools. Right: blind ranking gains and the score shift after BCE fine-tuning.</figcaption>
+</figure>
+
+<p>So I fine-tuned the 0.56B <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code> on hard negatives instead:</p>
+
+<ul>
+  <li>Took <code class="language-plaintext highlighter-rouge">questions-big.jsonl</code> (1,208 synthetic items), dropped the 3 questions with character-bigram Jaccard ≥ 0.40 against the real set (max kept <code class="language-plaintext highlighter-rouge">0.387</code>);</li>
+  <li>Mined hard negatives that fooled the live <code class="language-plaintext highlighter-rouge">11436</code> reranker into <strong>11,707 training pairs and 1,311 validation pairs</strong> (including all-negative pairs for unanswerable questions);</li>
+  <li>Compared full fine-tuning (<code class="language-plaintext highlighter-rouge">pos_weight=3.0</code>) against a gentler LoRA <code class="language-plaintext highlighter-rouge">r=16</code> run (<code class="language-plaintext highlighter-rouge">pos_weight=1.5</code>), evaluating strictly over stdin on the GPU box so <strong>no raw student text was written to the GPU disk</strong>.</li>
+</ul>
+
+<p>The <strong>LoRA <code class="language-plaintext highlighter-rouge">r=16</code> checkpoint (<code class="language-plaintext highlighter-rouge">ft-lora-r16-ep2</code>) lifted Hit@1 from 19/71 to 25/71, Hit@5 from 39/71 (54.9%) to 43/71 (60.6%, +8/-4 paired), and MRR@5 from 0.3641 to 0.4371</strong>. It outperformed the zero-shot 4B reranker at <strong>336ms mean latency (10x faster)</strong> and <strong>1.58 GB peak VRAM (8x smaller)</strong>.</p>
+
+<p>Then the third trap showed up end to end: all three generators moved from 39/71 to <strong>59.2% (42/71) Retrieval@5</strong> (and the newest post-Nov-28 era went from <strong>56% to 83%, 15/18</strong>), yet judged accuracy didn’t follow. <code class="language-plaintext highlighter-rouge">gemma4:26b</code> went from 47/71 to 43/71 (+2/-6, <code class="language-plaintext highlighter-rouge">p=0.289</code>), and <code class="language-plaintext highlighter-rouge">gemma4:12b</code> from 48/71 to 44/71 (+2/-6, <code class="language-plaintext highlighter-rouge">p=0.289</code>). Neither change is significant with 71 questions, and neither is the offline Hit@5 gain (<code class="language-plaintext highlighter-rouge">p=0.388</code>), but both accuracy numbers lean the wrong way.</p>
+
+<p>The score scale had moved as well. The median top score per answerable question went from <strong><code class="language-plaintext highlighter-rouge">0.773</code> to <code class="language-plaintext highlighter-rouge">0.166</code></strong>, and my two hardcoded cutoffs were set for the old model. I first blamed them for the lost accuracy, so I checked both:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">RERANK_MIN=0.02</code>: 3 answerable questions fell below it offline. End to end it added 2 empty retrievals, and the bot had already failed both with the old reranker.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">0.50</code> check in <code class="language-plaintext highlighter-rouge">curated_wins</code>: I added logging and reran <code class="language-plaintext highlighter-rouge">gemma4:26b</code>. It decided 4 questions on its own with the old reranker and 5 with the new one, and none of them lost a correct answer.</li>
+</ul>
+
+<p>The same 6 answers were lost in both reruns, and neither cutoff was involved. In 3 of them the model said it wasn’t sure, 2 were answered wrongly even though the right page was retrieved, and 1 no longer had the right page in the top 5. Both cutoffs still need resetting before this reranker goes live.</p>
+
+<h2 id="3-eight-configurations-and-qwen35-9b-narrow-fine-tuning">3. Eight configurations and Qwen3.5-9B narrow fine-tuning</h2>
+
+<p>University policies keep changing, so I didn’t want them in the model weights. I fine-tuned the generator for one job: <strong>pick clean <code class="language-plaintext highlighter-rouge">[passage.sentence]</code> IDs that survive <code class="language-plaintext highlighter-rouge">quotegate</code>, and say <code class="language-plaintext highlighter-rouge">"这个我不确定"</code> when the retrieved passages do not answer the question</strong>.</p>
+
+<p>Why <code class="language-plaintext highlighter-rouge">Qwen/Qwen3.5-9B</code> instead of a 27B model? Checking Hugging Face showed no open 8B or 9B release for Qwen 3.6 to 3.8, and <code class="language-plaintext highlighter-rouge">qwen3.8:27b-q4_K_M</code> <strong>timed out on 63.6% of RAG calls (56/88)</strong> under the 3.5s budget (5.54s P95, 17% over 4s), leaving only <strong>45.1% (32/71)</strong> normalized accuracy. (One metric trap worth noting: <code class="language-plaintext highlighter-rouge">eval-judge</code> leaves unanswered answerable items blank and prints 80% over the 40 answered rows, masking timeouts unless normalized over all 71.)</p>
+
+<p>Using <code class="language-plaintext highlighter-rouge">gemma4:26b</code> filtered strictly through production <code class="language-plaintext highlighter-rouge">wxbot.rag.quotes()</code> (max Jaccard <code class="language-plaintext highlighter-rouge">0.387</code> against the real set), I built <code class="language-plaintext highlighter-rouge">466</code> training and <code class="language-plaintext highlighter-rouge">51</code> validation examples: 70% zero-cut clean <code class="language-plaintext highlighter-rouge">[p.s]</code> selections and 30% hard abstentions (unanswerable synthetic items, near-miss pools with expected URLs stripped, and 52 freshly written generic abstention prompts). Training 4-bit NF4 QLoRA on the 20 GB card took 70 minutes (best <code class="language-plaintext highlighter-rouge">eval_loss=0.1247</code> at epoch 2), then merged and quantized to a <code class="language-plaintext highlighter-rouge">5.3 GiB</code> <code class="language-plaintext highlighter-rouge">Q4_K_M</code> Ollama model (<code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code>).</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/real-student-eval-and-narrow-finetuning/model-and-ft-ablation-en.webp" type="image/webp" />
+      <img src="/assets/posts/real-student-eval-and-narrow-finetuning/model-and-ft-ablation-en.png" width="1200" height="680" loading="lazy" alt="End-to-end 127-question comparison of 8 configurations: gemma4:12b (67.6% Correct/71) and gemma4:26b (66.2%) are level, qwen3.8:27b times out on 63.6%, and qwen3.5-9b-wxbot cuts quotegate deletions from 23/88 to 5/88 while lifting abstention to 76.8% (81.6% non-group, p=0.0002) at the cost of over-refusal (Correct/71 down to 45.1%)" />
+    </picture>
+  </div>
+  <figcaption>End-to-end comparison across 8 configurations on the 127 real student questions (unified <code>gemma4:26b</code> judge, unanswered answerable rows counted as 0).</figcaption>
+</figure>
+
+<p>After running all 8 configurations end to end (using a hash-only loopback replay server on <code class="language-plaintext highlighter-rouge">127.0.0.1:11439</code> for the 3 FT-rerank runs with <strong>399 calls, 19,467 document lookups, and 0 misses</strong>), three findings stood out. The <code class="language-plaintext highlighter-rouge">gemma4:26b</code> and <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> rows are the 23 to 24 December reruns:</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code> made far fewer bad quotes and abstained more often</strong>: against base <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>, <code class="language-plaintext highlighter-rouge">quotegate</code> cuts fell from <strong>23/88 to 5/88 (down 78%; 4/86 with the LoRA reranker)</strong> with zero <code class="language-plaintext highlighter-rouge">uncited</code> or <code class="language-plaintext highlighter-rouge">unsupported</code> replies; abstention rose from <strong>48.2% (27/56) to 76.8% (43/56, +16/-0, <code class="language-plaintext highlighter-rouge">p &lt; 0.0001</code>)</strong> and <strong>81.6% (40/49, +13/-0, <code class="language-plaintext highlighter-rouge">p=0.0002</code>)</strong> excluding group-join requests; non-group RAG false answers dropped from <strong>17 down to 2</strong> (7 of the remaining 9 came from pre-RAG <code class="language-plaintext highlighter-rouge">qa</code>/<code class="language-plaintext highlighter-rouge">hub</code> rules); P50 fell to <strong>1.19s (0/127 over 4s)</strong>.</li>
+  <li><strong>A 30% abstention mix made the model refuse too much</strong>: <code class="language-plaintext highlighter-rouge">unsure</code> rose from 31% to 68%, dropping <code class="language-plaintext highlighter-rouge">Correct/71</code> from <strong>62.0% (44/71) to 45.1% (32/71, +2/-14, <code class="language-plaintext highlighter-rouge">p=0.0042</code>)</strong>, even as <strong>answered precision edged up (74.6% to 76.2%)</strong>. It suits a strict setup that hands off to a human when unsure, but it’s too timid to be the default until I lower the abstention ratio.</li>
+  <li><strong>The 8 GB <code class="language-plaintext highlighter-rouge">gemma4:12b</code> base matched the 18 GB <code class="language-plaintext highlighter-rouge">gemma4:26b</code></strong>: 67.6% (48/71) against 66.2% (47/71). Its high <code class="language-plaintext highlighter-rouge">cut</code> rate (30/88) and 7 missed contextless follow-ups still need work. I want to try a gentler fine-tune on it next.</li>
+</ol>
+
+<h2 id="4-the-fourth-trap-silent-systemd-run-env-override">4. The fourth trap: silent <code class="language-plaintext highlighter-rouge">systemd-run</code> env override</h2>
+
+<p>During the first isolated FT-rerank pass, I passed <code class="language-plaintext highlighter-rouge">-p Environment=WXBOT_RERANK_URL=http://127.0.0.1:11439/v1/rerank</code> to <code class="language-plaintext highlighter-rouge">systemd-run</code>. Checking the replay server’s <code class="language-plaintext highlighter-rouge">/health</code> endpoint afterward showed <strong><code class="language-plaintext highlighter-rouge">calls: 0</code></strong>. In <code class="language-plaintext highlighter-rouge">systemd</code>, a later <code class="language-plaintext highlighter-rouge">-p EnvironmentFile=/opt/wechat-bot/.env</code> overwrites an earlier <code class="language-plaintext highlighter-rouge">-p Environment=</code> assignment for the same key, so all three runs had hit the live <code class="language-plaintext highlighter-rouge">11436</code> reranker instead.</p>
+
+<p>I reran all three with an override env file as the <strong>last</strong> <code class="language-plaintext highlighter-rouge">-p EnvironmentFile=</code> argument, plus hard assertions (<code class="language-plaintext highlighter-rouge">calls &gt;= 80/160/240</code> and <code class="language-plaintext highlighter-rouge">misses == 0</code>).</p>
+
+<h2 id="5-what-comes-next">5. What comes next</h2>
+
+<p>No single change improved every metric this round. Next I plan to:</p>
+
+<ol>
+  <li><strong>Reset the score cutoffs for <code class="language-plaintext highlighter-rouge">ft-lora-r16</code></strong> on real questions the bot hasn’t been tested on. A reader pointed out that the reranker was trained on the synthetic ones, so its scores there won’t look like its scores on real students. I’ll label 150 more from the export for tuning and keep the 127 for testing.</li>
+  <li><strong>Dial hard abstentions down to 10 to 15%</strong> (or run DPO on top of <code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code>, and test the same gentle mix on <code class="language-plaintext highlighter-rouge">gemma4:12b</code>) to keep <code class="language-plaintext highlighter-rouge">cut=5%</code> and strong non-group abstention without sacrificing recall.</li>
+  <li><strong>Audit pre-RAG rule false positives</strong>, since 7 of the 9 remaining non-group false answers under <code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code> happened inside <code class="language-plaintext highlighter-rouge">qa</code>/<code class="language-plaintext highlighter-rouge">hub</code> routing before RAG ever ran.</li>
+</ol>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Verifiable Engineering Loop Across LLM Guards and Student Tools</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Lifting RAG Abstention from 62% to 87% and Catching a Silent Reranker Fallback Trap</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Keeping a Student Q&amp;A Bot Fresh Without Letting Automation Overwrite Curated Answers</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/"><small>Previous</small><span>Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU</span></a>
+        <a class="post-nav-next" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora/"><small>Next</small><span>Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-a-17-to-42-point-synthetic-gap-and-a-cpu-fallback-that-skewed-my-runs">1. A 17 to 42 point synthetic gap, and a CPU fallback that skewed my runs</a></li><li><a href="#2-a-056b-lora-reranker-beat-zero-shot-4b-at-10x-speed-and-18th-vram">2. A 0.56B LoRA reranker beat zero-shot 4B at 10x speed and 1/8th VRAM</a></li><li><a href="#3-eight-configurations-and-qwen35-9b-narrow-fine-tuning">3. Eight configurations and Qwen3.5-9B narrow fine-tuning</a></li><li><a href="#4-the-fourth-trap-silent-systemd-run-env-override">4. The fourth trap: silent systemd-run env override</a></li><li><a href="#5-what-comes-next">5. What comes next</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

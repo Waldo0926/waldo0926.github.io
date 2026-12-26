@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="用 127 道真实学生提问重评 Monash 校园问答机器人：拆解合成题库 17 至 42 个百分点的虚高落差、让第一批结果跑偏的 CPU 备用重排器、零样本 4B 重排器超时陷阱，以及 LoRA 重排器（Hit@5 升至 60.6%）与 Qwen3.5-9B 窄微调（删句从 23 降至 5、非群聊拒答升至 81.6%）的真实权衡。" />
+<meta property="og:description" content="用 127 道真实学生提问重评 Monash 校园问答机器人：拆解合成题库 17 至 42 个百分点的虚高落差、让第一批结果跑偏的 CPU 备用重排器、零样本 4B 重排器超时陷阱，以及 LoRA 重排器（Hit@5 升至 60.6%）与 Qwen3.5-9B 窄微调（删句从 23 降至 5、非群聊拒答升至 81.6%）的真实权衡。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/real-student-eval-and-narrow-finetuning-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-21T08:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/real-student-eval-and-narrow-finetuning-zh.png" />
+<meta property="twitter:title" content="真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-21T08:00:00+08:00","datePublished":"2026-12-21T08:00:00+08:00","description":"用 127 道真实学生提问重评 Monash 校园问答机器人：拆解合成题库 17 至 42 个百分点的虚高落差、让第一批结果跑偏的 CPU 备用重排器、零样本 4B 重排器超时陷阱，以及 LoRA 重排器（Hit@5 升至 60.6%）与 Qwen3.5-9B 窄微调（删句从 23 降至 5、非群聊拒答升至 81.6%）的真实权衡。","headline":"真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑","image":"https://sxwen.com/assets/og/real-student-eval-and-narrow-finetuning-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/21/real-student-eval-and-narrow-finetuning/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/21/real-student-eval-and-narrow-finetuning/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑</h1>
+    <p class="lede">用 127 道真实学生提问重评 Monash 校园问答机器人：拆解合成题库 17 至 42 个百分点的虚高落差、让第一批结果跑偏的 CPU 备用重排器、零样本 4B 重排器超时陷阱，以及 LoRA 重排器（Hit@5 升至 60.6%）与 Qwen3.5-9B 窄微调（删句从 23 降至 5、非群聊拒答升至 81.6%）的真实权衡。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+      <a href="/zh/notes/?project=Q%26A+bot">问答机器人</a>
+      <span>约 14 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-合成题虚高-17-至-42-个百分点还有一个让评测跑偏的-cpu-备用重排器">1. 合成题虚高 17 至 42 个百分点，还有一个让评测跑偏的 CPU 备用重排器</a></li><li><a href="#2-零样本-4b-重排器太慢056b-lora-微调反而反超">2. 零样本 4B 重排器太慢，0.56B LoRA 微调反而反超</a></li><li><a href="#3-多模型横评与-qwen35-9b-窄微调46-倍少删句的代价">3. 多模型横评与 Qwen3.5-9B 窄微调：4.6 倍少删句的代价</a></li><li><a href="#4-评测过程中顺手踩出的第四个坑">4. 评测过程中顺手踩出的第四个坑</a></li><li><a href="#5-下一步计划">5. 下一步计划</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>隐私说明</strong>：本文使用的全部真实学生提问均保存在仓库忽略目录中，未提交到任何公开代码库；文中只汇总统计指标与工程结论，不包含任何原始提问文本或个人信息。</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>更正（2026 年 12 月 22 日）</strong>：初版把重排器微调后端到端正确率没涨归因于两个没更新的分数阈值。有读者问起后，我重新查了逐题记录，0.02 这个阈值并不支持这个说法。第 2 节、第 5 节和重排器配图已经改过。</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>更正（2026 年 12 月 24 日）</strong>：12 月 20 日有几轮评测，重排服务的 GPU 模型还没加载，部分或全部题目用的是 int8 CPU 备用版。我用 GPU 分数把受影响的几轮重跑了一遍：基线正确率从 62.0% 变成 66.2%，原来算在同义词头上的跌幅大半消失，<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 换重排器前后的对比从 41 对 40 变成 47 对 43。第 1、2、3、5 节和三张配图都换成了新数字。</p>
+</blockquote>
+
+<p>前一篇 <a href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/">问答机器人拒答率从 62% 升至 87%</a> 里，我用的是按资料库生成的 1177 道合成题：检索命中@5 有 80%，裁判正确率 83%，不该答的没答有 87%。合成题做回归对比很方便，但它比真实使用高估了多少，我一直不知道。</p>
+
+<p>趁着线上 90 天日志自动清理前，我从 2026 年 9 月底到 12 月中旬的记录里导出了 460 条去重真实学生提问（新过滤规则顺手筛掉了 35 条陈述、空泛和闲聊噪音），随机抽样 150 条逐条对照官网和课程 API 标注，得到 <strong>71 道可答、56 道应拒答转人工</strong>（另剔除 23 条非问题），合计 <strong>127 道真实题</strong>。</p>
+
+<p>把同一套线上系统放进这 127 题重跑后，差距比我预想的大得多。后面做了两轮调优和两次窄微调，又踩了四个坑。</p>
+
+<h2 id="1-合成题虚高-17-至-42-个百分点还有一个让评测跑偏的-cpu-备用重排器">1. 合成题虚高 17 至 42 个百分点，还有一个让评测跑偏的 CPU 备用重排器</h2>
+
+<p>第一轮基线（<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 作答和裁判，<code class="language-plaintext highlighter-rouge">BAAI/bge-m3</code> 检索，<code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code> 重排，P50 为 1.54s）和 1177 道合成题 <code class="language-plaintext highlighter-rouge">r10-abstain-opt</code> 放在一起看，差距如下：</p>
+
+<ul>
+  <li><strong>检索命中@5</strong>：从 <strong>80%（835/1047）</strong> 掉到 <strong>54.9%（39/71）</strong>（低 25.1 个百分点）；</li>
+  <li><strong>回答正确（全集 71 题口径）</strong>：从 <strong>83%（874/1047）</strong> 掉到 <strong>66.2%（47/71，95% 区间 55% 至 76%）</strong>（低 16.8 个百分点）；</li>
+  <li><strong>不该答的没答（56 题口径）</strong>：从 <strong>87%（113/130）</strong> 掉到 <strong>44.6%（25/56，95% 区间 32% 至 58%）</strong>（低 42.4 个百分点；剔除 7 条微信加群请求后为 <strong>51.0%，25/49</strong>）。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/real-student-eval-and-narrow-finetuning/synthetic-vs-real-gap-zh.webp" type="image/webp" />
+      <img src="/assets/posts/real-student-eval-and-narrow-finetuning/synthetic-vs-real-gap-zh.png" width="1200" height="680" loading="lazy" alt="1177 道合成题与 127 道真实学生提问的核心指标落差对比，三个版本的 Hit@5 依次为 54.9%、52.1%、54.9%，非群聊拒答率升至 65.3%，右侧按历史时期拆解" />
+    </picture>
+  </div>
+  <figcaption>左：1177 合成题与真实集三轮迭代对照；右：v3 按历史时期拆解，以及重跑后改变的结论。</figcaption>
+</figure>
+
+<p>掉这么多，主要有两个原因：</p>
+
+<ol>
+  <li><strong>真实提问缺主语、口语化、多问合一</strong>：例如连续追问不写课号或系统名，或者一条消息里同时问语言班次日教室和个人签证进度；合成题库往往自带完整主语和标准名词。</li>
+  <li><strong>知识库覆盖盲区</strong>：71 道可答题里，目标 URL 实际已切片入库的只有 60 题（其余在课程 API、外部页面或尚未同步）。</li>
+</ol>
+
+<p>于是我在 PR #161 里凭直觉补了 11 组宽泛同义词，同时加了缺上下文追问拦截和语言班日期提示。第一次复测显示检索命中@5 从 38/71 掉到 33/71（配对 +2/-7），我当时认为是同义词摊薄了关键词检索的 IDF 权重。</p>
+
+<p>这个判断大半是错的。我的重排服务启动时先用 int8 CPU 版，条件允许才切到 GPU 版。查服务日志发现，第一轮基线期间 GPU 模型一直没加载，后面两轮 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 也是跑了三分钟左右才加载。全程改用 GPU 分数重跑后，同义词只让检索少命中 <strong>2 题，从 39/71 到 37/71（+0/-2，<code class="language-plaintext highlighter-rouge">p=0.5</code>）</strong>。</p>
+
+<p>在 PR #162 里我撤回了那 11 组宽泛同义词，保留无主题长追问拦截（上限放宽到 36 字）和语言班/开学典礼 <code class="language-plaintext highlighter-rouge">key_dates</code> 降级，另外修了评测时 <code class="language-plaintext highlighter-rouge">gemma4:12b</code> 和 <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code> 都触发过的一个线上崩溃（<code class="language-plaintext highlighter-rouge">wxbot/rag.py</code> 里 <code class="language-plaintext highlighter-rouge">_list_block()</code> 遇到冒号结尾且零列表项的切片时访问 <code class="language-plaintext highlighter-rouge">items[-1]</code> 触发 <code class="language-plaintext highlighter-rouge">IndexError</code>）。</p>
+
+<p>用 GPU 分数重跑，这一版（v3）的检索命中@5 回到 <strong>39/71</strong>，拒答率（56 题）从 44.6% 升到 <strong>57.1%（32/56，+7/-0，精确 McNemar <code class="language-plaintext highlighter-rouge">p=0.016</code>）</strong>，非群聊口径为 <strong>65.3%（32/49）</strong>，正确率还是 47/71。<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 的每个版本我都跑了两遍，两遍的正确数和拒答数最多差 1 题。按历史时期看，机器人早期“只有规则”（10 月 24 日前）拒答只有 20.0%（2/10），而“规则+RAG”时期（10 月 24 日至 11 月 27 日）拒答已达 <strong>68.3%（28/41）</strong>。</p>
+
+<h2 id="2-零样本-4b-重排器太慢056b-lora-微调反而反超">2. 零样本 4B 重排器太慢，0.56B LoRA 微调反而反超</h2>
+
+<p>v3 剩下的 24 道可答错漏里，仍有 16 道（67%）伴随检索未命中。但我查了一下 <code class="language-plaintext highlighter-rouge">bge-m3</code> 召回池，其实 <strong>Recall@50 已经高达 53/71（74.6%，占已入库 60 题的 88.3%）</strong>。问题不在找不到，而在从 50 个候选里挑出前 5 个的 0.56B 重排器 <code class="language-plaintext highlighter-rouge">BAAI/bge-reranker-v2-m3</code>。</p>
+
+<p>我的第一反应是试试更大的重排模型 <code class="language-plaintext highlighter-rouge">Qwen/Qwen3-Reranker-4B</code>。在 20 GB RTX 4000 Ada 上用同一批 71 道真实可答题的 top-50 候选池跑完离线对比，结论是不值得换：零样本 4B 重排器峰值显存 <strong>12.5 GB</strong>，平均耗时 <strong>3.33s / P95 4.17s</strong>（P95 超过了微信个人订阅号 4 秒的回复预算），而 top-50 命中率却只有 <strong>38/71（53.5%）</strong>，和现役 0.56B <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code>（39/71，54.9%）基本打平；即使把候选池砍到 top-20 也只到 40/71（56.3%）。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-zh.webp" type="image/webp" />
+      <img src="/assets/posts/real-student-eval-and-narrow-finetuning/reranker-ablation-zh.png" width="1200" height="680" loading="lazy" alt="71 道真实可答题 top-50 候选池重排消融：无重排 45.1%、原版 0.56B BGE 54.9%、零样本 4B Qwen3 53.5%（12.5 GB 与 3.33s 爆预算）、全量微调 BGE 56.3%、LoRA r=16 微调 BGE 达 60.6%（Hit@1 从 19 升至 25、MRR@5 从 0.3641 升至 0.4371）以及可答题最高分中位数降到 0.166" />
+    </picture>
+  </div>
+  <figcaption>左：71 道真实可答题 top-50 候选池的 Hit@5 对比；右：盲测排序提升与 BCE 微调后的分数偏移。</figcaption>
+</figure>
+
+<p>既然零样本换大重排器不划算，我改用 <strong>困难负样本微调 0.56B 的 <code class="language-plaintext highlighter-rouge">bge-reranker-v2-m3</code></strong>：</p>
+
+<ul>
+  <li>从 <code class="language-plaintext highlighter-rouge">questions-big.jsonl</code>（1208 题）剔除与 127 道真实题字面双字组 Jaccard ≥ 0.40 的 3 题（保留样本最大重合度 <code class="language-plaintext highlighter-rouge">0.387</code>）；</li>
+  <li>用线上 <code class="language-plaintext highlighter-rouge">11436</code> 重排器专门挖掘“骗过原版 BGE 的错误高分片段”，构建 <code class="language-plaintext highlighter-rouge">11,707</code> 条训练对与 <code class="language-plaintext highlighter-rouge">1,311</code> 条验证对（含不可答题全负样本）；</li>
+  <li>对比全量微调（<code class="language-plaintext highlighter-rouge">pos_weight=3.0</code>）和更温和的 LoRA <code class="language-plaintext highlighter-rouge">r=16</code>（<code class="language-plaintext highlighter-rouge">pos_weight=1.5</code>），全程通过标准输入流式盲测真实候选池，<strong>学生原文没有写入 GPU 服务器磁盘</strong>。</li>
+</ul>
+
+<p><strong>LoRA <code class="language-plaintext highlighter-rouge">r=16</code> 版本（<code class="language-plaintext highlighter-rouge">ft-lora-r16-ep2</code>）把 Hit@1 从 19/71 拉到 25/71，Hit@5 从 39/71（54.9%）升到 43/71（60.6%，配对 +8/-4），MRR@5 从 0.3641 升到 0.4371</strong>，超过了零样本 4B，GPU 平均耗时也只要 <strong>336ms（快约 10 倍）</strong>、峰值显存 <strong>1.58 GB（小 8 倍）</strong>。</p>
+
+<p>不过端到端接进机器人后，又出现了第三个坑：三组生成模型的 Retrieval@5 都从 39/71 升到了 <strong>59.2%（42/71）</strong>（11 月 28 日后的新时期从 <strong>56% 升到 83%，15/18</strong>），但裁判正确率没跟着涨。<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 从 47/71 到 43/71（+2/-6，<code class="language-plaintext highlighter-rouge">p=0.289</code>），<code class="language-plaintext highlighter-rouge">gemma4:12b</code> 从 48/71 到 44/71（+2/-6，<code class="language-plaintext highlighter-rouge">p=0.289</code>）。只有 71 题，这两个变化都不显著，离线 Hit@5 的提升同样不显著（<code class="language-plaintext highlighter-rouge">p=0.388</code>），但两组正确率都在往下走。</p>
+
+<p>分数的尺度也变了。每道可答题最高分的中位数从 <strong><code class="language-plaintext highlighter-rouge">0.773</code> 降到了 <code class="language-plaintext highlighter-rouge">0.166</code></strong>，而线上写死的两个阈值都是按旧模型定的。我一开始以为是它们拖累了正确率，于是逐个查了：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">RERANK_MIN=0.02</code>：离线有 3 道可答题跌破。端到端只多了 2 道检索为空的题，而这 2 题用旧重排器时本来就没答出来。</li>
+  <li><code class="language-plaintext highlighter-rouge">curated_wins</code> 里的 <code class="language-plaintext highlighter-rouge">0.50</code>：我加上记录后重跑了 <code class="language-plaintext highlighter-rouge">gemma4:26b</code>。旧重排器下由它单独决定的有 4 题，新重排器下有 5 题，都没有让机器人少答对任何一题。</li>
+</ul>
+
+<p>两次重跑丢掉的是同样 6 题，跟这两个阈值都无关：3 题是模型说不确定，2 题检索到了正确页面却答错，1 题没再检索到正确页面。新重排器上线前，这两个阈值还是要重设。</p>
+
+<h2 id="3-多模型横评与-qwen35-9b-窄微调46-倍少删句的代价">3. 多模型横评与 Qwen3.5-9B 窄微调：4.6 倍少删句的代价</h2>
+
+<p>校规年年变，我不想把这类知识写进模型权重，所以生成端微调只练一件事：<strong>让 5.3 GB 的小模型学会按编号 <code class="language-plaintext highlighter-rouge">[资料.句]</code> 干净挑句，并在证据不足时老实说「这个我不确定」</strong>。</p>
+
+<p>为什么选 <code class="language-plaintext highlighter-rouge">Qwen/Qwen3.5-9B</code> 而不是更大的 27B？一是我查了开源权重，<code class="language-plaintext highlighter-rouge">Qwen3.6</code> 至 <code class="language-plaintext highlighter-rouge">3.8</code> 没有 8B 或 9B 档位；二是在 127 题实测里，<code class="language-plaintext highlighter-rouge">qwen3.8:27b-q4_K_M</code> 在 3.5s 预算下 <strong>RAG 超时率高达 63.6%（56/88）</strong>，P95 达到 5.54s（超 4 秒占 17%），按全部 71 道可答题折算实际只有 <strong>45.1%（32/71）</strong>，不适合实时公众号（另外，<code class="language-plaintext highlighter-rouge">eval-judge</code> 默认只给已答的 40 题打分并打印 80%，不把未答可答题归零很容易看走眼）。</p>
+
+<p>我用 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 配合线上 <code class="language-plaintext highlighter-rouge">wxbot.rag.quotes()</code> 核查器做教师过滤，剔除 3 道与真实集 Jaccard ≥ 0.40 的题目（<code class="language-plaintext highlighter-rouge">max_j=0.387</code>），产出 <code class="language-plaintext highlighter-rouge">466</code> 条训练样本与 <code class="language-plaintext highlighter-rouge">51</code> 条验证样本：70% 是<strong>零删句的干净 <code class="language-plaintext highlighter-rouge">[p.s]</code> 引用</strong>，30% 是<strong>硬拒答样本</strong>（含 <code class="language-plaintext highlighter-rouge">questions-big</code> 不可答题、剔除正确链接后的近失干扰池、以及 52 条原创通用拒答题）。在 20 GB 单卡上跑完 4-bit NF4 QLoRA（70 分钟，最佳 <code class="language-plaintext highlighter-rouge">eval_loss=0.1247</code> 出现在 epoch 2），合并量化为 <code class="language-plaintext highlighter-rouge">5.3 GiB</code> 的 <code class="language-plaintext highlighter-rouge">Q4_K_M</code> 导入 Ollama 为 <code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code>。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/real-student-eval-and-narrow-finetuning/model-and-ft-ablation-zh.webp" type="image/webp" />
+      <img src="/assets/posts/real-student-eval-and-narrow-finetuning/model-and-ft-ablation-zh.png" width="1200" height="680" loading="lazy" alt="127 道真实学生提问全 8 组配置端到端对比表：gemma4:12b（67.6%）与 gemma4:26b（66.2%）持平，qwen3.8:27b 超时 63.6%，qwen3.5-9b-wxbot 把 quotegate cut 删句从 23/88 降至 5/88、拒答率从 48.2% 升至 76.8%（非群聊 81.6%，p=0.0002），但 30% 硬拒答带来 unsure 升至 68% 与全集 Correct/71 回落至 45.1%" />
+    </picture>
+  </div>
+  <figcaption>127 道真实学生提问全 8 组配置端到端对比（统一由 <code>gemma4:26b</code> 裁判，未答可答题记 0 分）。</figcaption>
+</figure>
+
+<p>全部 8 组配置同口径跑完后（其中 3 组重排消融通过本机 <code class="language-plaintext highlighter-rouge">127.0.0.1:11439</code> 纯哈希分数表严格回放，<strong>399 次调用、19,467 条文档打分、0 次 miss</strong>），结果如下。其中 <code class="language-plaintext highlighter-rouge">gemma4:26b</code> 和 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 两个模型用的是 12 月 23 至 24 日重跑的数字：</p>
+
+<ol>
+  <li><strong><code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code> 乱摘句少了很多，也更会拒答</strong>：对比基座 <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>，触发 <code class="language-plaintext highlighter-rouge">quotegate</code> 删句（<code class="language-plaintext highlighter-rouge">cut</code>）从 <strong>23/88 降到 5/88（降幅 78%，叠加 LoRA 重排后为 4/86）</strong>，零 <code class="language-plaintext highlighter-rouge">uncited</code>、零 <code class="language-plaintext highlighter-rouge">unsupported</code>；拒答率（56 题）从 <strong>48.2%（27/56）升到 76.8%（43/56，配对 +16/-0，<code class="language-plaintext highlighter-rouge">p &lt; 0.0001</code>）</strong>，非群聊口径升至 <strong>81.6%（40/49，+13/-0，<code class="language-plaintext highlighter-rouge">p=0.0002</code>）</strong>；非群聊 RAG 误答从 <strong>17 条降到 2 条</strong>（剩下 9 条误答里有 7 条来自进入 RAG 之前的 <code class="language-plaintext highlighter-rouge">qa</code>/<code class="language-plaintext highlighter-rouge">hub</code> 规则）；P50 快至 <strong>1.19s（超过 4 秒预算为 0/127）</strong>。</li>
+  <li><strong>30% 硬拒答配比带来了明显的过度拒答</strong>：<code class="language-plaintext highlighter-rouge">unsure</code> 比例从 31% 翻倍到了 68%，导致 <code class="language-plaintext highlighter-rouge">Correct/71</code> 从 <strong>62.0%（44/71）掉到 45.1%（32/71，+2/-14，<code class="language-plaintext highlighter-rouge">p=0.0042</code>）</strong>，尽管<strong>已答精确率反而微升（74.6% → 76.2%）</strong>。它适合宁可转人工也不乱答的高风险场景，要做默认回复，还得把硬拒答配比降下来。</li>
+  <li><strong>目前最适合做默认的是 8 GB 的 <code class="language-plaintext highlighter-rouge">gemma4:12b</code></strong>：正确率 67.6%（48/71），跟 18 GB 的 <code class="language-plaintext highlighter-rouge">gemma4:26b</code>（66.2%，47/71）持平，显存不到一半。只是 <code class="language-plaintext highlighter-rouge">cut</code>（30/88）和缺上下文追问误答（7 条）还偏多，下一轮想拿它做温和微调的基座。</li>
+</ol>
+
+<h2 id="4-评测过程中顺手踩出的第四个坑">4. 评测过程中顺手踩出的第四个坑</h2>
+
+<p>在 VPS 上跑 <code class="language-plaintext highlighter-rouge">ft-rerank</code> 隔离消融时，第一次 <code class="language-plaintext highlighter-rouge">systemd-run</code> 传 <code class="language-plaintext highlighter-rouge">-p Environment=WXBOT_RERANK_URL=http://127.0.0.1:11439/v1/rerank</code>，结果跑完看回放服务的 <code class="language-plaintext highlighter-rouge">/health</code>，居然显示 <strong><code class="language-plaintext highlighter-rouge">calls: 0</code></strong>。原因是 <code class="language-plaintext highlighter-rouge">systemd</code> 会按顺序加载并覆盖同名变量，排在后面的 <code class="language-plaintext highlighter-rouge">-p EnvironmentFile=/opt/wechat-bot/.env</code> 把 <code class="language-plaintext highlighter-rouge">-p Environment=</code> 盖回了线上 <code class="language-plaintext highlighter-rouge">11436</code>。</p>
+
+<p>幸好我在回放服务里加了调用计数和 miss 校验，发现异常后立刻改用排在最后的临时 override env 文件并加上每轮 <code class="language-plaintext highlighter-rouge">calls &gt;= 80/160/240</code> 硬断言重跑，才拿到真正生效的 399 次零 miss 回放数据。</p>
+
+<h2 id="5-下一步计划">5. 下一步计划</h2>
+
+<p>这一轮没有哪个改动能让所有指标一起变好。接下来打算做三件事：</p>
+
+<ol>
+  <li><strong>给 <code class="language-plaintext highlighter-rouge">ft-lora-r16</code> 重设分数阈值</strong>：要在没测过的真实提问上调。有读者提醒，重排器是用合成题训练的，它在合成题上的分数跟真实提问上的不会一样。我会从导出的提问里再标 150 条用来调参，原来的 127 题只用来测试。</li>
+  <li><strong>下调拒答配比做二轮温和微调</strong>：把硬拒答样本从 30% 调至 10% 至 15%（或在其上接 DPO 偏好对齐），同时也在 8 GB 的 <code class="language-plaintext highlighter-rouge">gemma4:12b</code> 上试一版同等配比，目标是在不掉召回的前提下留住 <code class="language-plaintext highlighter-rouge">cut=5%</code> 和高拒答优势。</li>
+  <li><strong>补齐 RAG 之前的规则误答</strong>：<code class="language-plaintext highlighter-rouge">qwen3.5-9b-wxbot</code> 压掉 15 条 RAG 误答后，剩余 9 条非群聊误答里有 7 条其实来自前置的 <code class="language-plaintext highlighter-rouge">qa</code>/<code class="language-plaintext highlighter-rouge">hub</code> 规则路由，后续单独排查这些高频误触发词。</li>
+</ol>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">把 LLM 护栏与学生工具做成可验证工程闭环</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">问答机器人拒答率从 62% 升至 87%：一次切片消融与重排隐性降级排错</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">问答机器人如何保鲜不误杀：审核闭环、PyPI 包回流与 MDX 直连 RAG</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/"><small>上一篇</small><span>Mac 与 20 GB 单卡协同：从零搭建中英马三语真 4K AI 视频流水线</span></a>
+        <a class="post-nav-next" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/"><small>下一篇</small><span>中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-合成题虚高-17-至-42-个百分点还有一个让评测跑偏的-cpu-备用重排器">1. 合成题虚高 17 至 42 个百分点，还有一个让评测跑偏的 CPU 备用重排器</a></li><li><a href="#2-零样本-4b-重排器太慢056b-lora-微调反而反超">2. 零样本 4B 重排器太慢，0.56B LoRA 微调反而反超</a></li><li><a href="#3-多模型横评与-qwen35-9b-窄微调46-倍少删句的代价">3. 多模型横评与 Qwen3.5-9B 窄微调：4.6 倍少删句的代价</a></li><li><a href="#4-评测过程中顺手踩出的第四个坑">4. 评测过程中顺手踩出的第四个坑</a></li><li><a href="#5-下一步计划">5. 下一步计划</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

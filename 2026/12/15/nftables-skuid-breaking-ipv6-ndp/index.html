@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How an nftables meta skuid != rule silently dropped kernel-generated IPv6 Neighbor Advertisements, causing 100% packet loss every few seconds, and how I fixed it with a positive jump rule and dynamic prefix sets." />
+<meta property="og:description" content="How an nftables meta skuid != rule silently dropped kernel-generated IPv6 Neighbor Advertisements, causing 100% packet loss every few seconds, and how I fixed it with a positive jump rule and dynamic prefix sets." />
+<link rel="canonical" href="https://sxwen.com/2026/12/15/nftables-skuid-breaking-ipv6-ndp/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/15/nftables-skuid-breaking-ipv6-ndp/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/nftables-skuid-breaking-ipv6-ndp.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-15T17:45:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/nftables-skuid-breaking-ipv6-ndp.png" />
+<meta property="twitter:title" content="How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-15T17:45:00+08:00","datePublished":"2026-12-15T17:45:00+08:00","description":"How an nftables meta skuid != rule silently dropped kernel-generated IPv6 Neighbor Advertisements, causing 100% packet loss every few seconds, and how I fixed it with a positive jump rule and dynamic prefix sets.","headline":"How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server","image":"https://sxwen.com/assets/og/nftables-skuid-breaking-ipv6-ndp.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/15/nftables-skuid-breaking-ipv6-ndp/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/15/nftables-skuid-breaking-ipv6-ndp/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/15/nftables-skuid-breaking-ipv6-ndp/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server</h1>
+    <p class="lede">How an nftables meta skuid != rule silently dropped kernel-generated IPv6 Neighbor Advertisements, causing 100% packet loss every few seconds, and how I fixed it with a positive jump rule and dynamic prefix sets.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-15T17:45:00+08:00">2026-12-15</time>
+      <a href="/notes/?project=Infra+%26+GPU+Ops">Infra & GPU Ops</a>
+      <span>6 min read</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#1-ruling-out-hardware-and-catching-two-early-diagnostic-traps">1. Ruling out hardware and catching two early diagnostic traps</a></li><li><a href="#2-why-meta-skuid--sing-box-leaked-kernel-packets">2. Why meta skuid != "sing-box" leaked kernel packets</a></li><li><a href="#3-fixing-the-rule-dynamic-56-isolation-and-inbound-filtering">3. Fixing the rule, dynamic /56 isolation, and inbound filtering</a></li><li><a href="#4-verification-after-the-fix">4. Verification after the fix</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Hostnames, interface names, public/internal addresses, MAC addresses, and domains in this post are anonymized or replaced with documentation examples (<code class="language-plaintext highlighter-rouge">2001:db8::/32</code>, <code class="language-plaintext highlighter-rouge">192.0.2.0/24</code>); no specific organization or infrastructure secret is disclosed.</p>
+</blockquote>
+
+<p>Earlier I disabled IPv6 on a Linux workstation (<code class="language-plaintext highlighter-rouge">eth0</code>) because outbound IPv6 kept timing out while IPv4 stayed completely solid. Today I needed to verify whether the upstream fiber link actually worked over IPv6, so I re-enabled it and watched a strange symptom: IPv6 worked for about ten seconds right after getting a SLAAC address, dropped 100% of packets for half a minute, recovered briefly, and dropped again.</p>
+
+<p>IPv4 on the exact same cable had zero packet loss, and a laptop on the same router’s Wi-Fi held a steady 9 ms IPv6 ping. The culprit turned out not to be the ISP, the router, or the Intel NIC, but one line in my own <code class="language-plaintext highlighter-rouge">nftables</code> egress guard for <code class="language-plaintext highlighter-rouge">sing-box</code>.</p>
+
+<h2 id="1-ruling-out-hardware-and-catching-two-early-diagnostic-traps">1. Ruling out hardware and catching two early diagnostic traps</h2>
+
+<p>Before blaming the kernel firewall, two misleading signals nearly sent me down the wrong path:</p>
+
+<ol>
+  <li><strong>A 12-second passive capture false negative</strong>: While IPv6 was still disabled on <code class="language-plaintext highlighter-rouge">eth0</code>, a 12-second passive <code class="language-plaintext highlighter-rouge">tcpdump icmp6</code> capture saw zero packets. That almost convinced me the 2.5G switch between the server and the router was dropping IPv6 multicasts, and I nearly moved the server back to a 1G router port. Checking the router’s admin UI showed its IPv6 Router Advertisement (<code class="language-plaintext highlighter-rouge">RA</code>) interval was <code class="language-plaintext highlighter-rouge">60</code> to <code class="language-plaintext highlighter-rouge">180</code> seconds, so a short passive capture without sending a Router Solicitation (<code class="language-plaintext highlighter-rouge">RS</code>) cannot prove the switch blocks IPv6. Once I re-enabled <code class="language-plaintext highlighter-rouge">accept_ra</code> and waited for an RA, <code class="language-plaintext highlighter-rouge">eth0</code> obtained a global address right through the existing switch.</li>
+  <li><strong>A single <code class="language-plaintext highlighter-rouge">curl -6</code> false positive</strong>: Moments after SLAAC configured the address, an external HTTPS test timed out after 5 seconds and the first gateway <code class="language-plaintext highlighter-rouge">ping6</code> took over <code class="language-plaintext highlighter-rouge">1000 ms</code>, yet a quick single <code class="language-plaintext highlighter-rouge">curl -6</code> check against another endpoint returned <code class="language-plaintext highlighter-rouge">HTTP 200</code>. It looked fixed for a few seconds, until re-testing half a minute later hit 100% packet loss again.</li>
+</ol>
+
+<p><code class="language-plaintext highlighter-rouge">ethtool -S eth0</code> showed zero <code class="language-plaintext highlighter-rouge">rx_errors</code>, <code class="language-plaintext highlighter-rouge">tx_errors</code>, <code class="language-plaintext highlighter-rouge">rx_crc_errors</code>, or <code class="language-plaintext highlighter-rouge">rx_missed_errors</code>, and Energy Efficient Ethernet (<code class="language-plaintext highlighter-rouge">EEE</code>) was inactive. That ruled out a bad cable or power-saving link flap.</p>
+
+<p>Next I ran two short <code class="language-plaintext highlighter-rouge">tcpdump</code> captures on <code class="language-plaintext highlighter-rouge">eth0</code> while pinging <code class="language-plaintext highlighter-rouge">2606:4700:4700::1111</code> (first with <code class="language-plaintext highlighter-rouge">-p</code> to avoid promiscuous mode, then in default promiscuous mode so hardware multicast filtering would not hide Neighbor Discovery frames):</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># Router -&gt; server (solicited-node multicast)
+fe80::1 &gt; ff02::1:ff00:14d0: ICMP6, neighbor solicitation, who has 2001:db8:abcd:1200::14d0
+fe80::1 &gt; ff02::1:ff00:14d0: ICMP6, neighbor solicitation, who has 2001:db8:abcd:1200::14d0
+# Echo requests leave eth0, zero replies come back, and zero NA packets leave eth0
+</code></pre></div></div>
+
+<p>Even when the router sent unicast Neighbor Solicitations directly to the server’s MAC address during a working window, <code class="language-plaintext highlighter-rouge">eth0</code> received every solicitation and never transmitted a single Neighbor Advertisement back. As soon as the router’s neighbor cache entry expired a few seconds later, return traffic stopped cold.</p>
+
+<p><code class="language-plaintext highlighter-rouge">nstat -az</code> confirmed it in two lines:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Icmp6InNeighborSolicits         712
+Icmp6OutNeighborAdvertisements  0
+</code></pre></div></div>
+
+<p>Since boot, the kernel had received 712 Neighbor Solicitations and sent exactly zero Neighbor Advertisements.</p>
+
+<h2 id="2-why-meta-skuid--sing-box-leaked-kernel-packets">2. Why <code class="language-plaintext highlighter-rouge">meta skuid != "sing-box"</code> leaked kernel packets</h2>
+
+<p>My <code class="language-plaintext highlighter-rouge">sing-box</code> service runs under a dedicated <code class="language-plaintext highlighter-rouge">sing-box</code> user and loads an <code class="language-plaintext highlighter-rouge">nftables</code> output guard so proxy clients cannot reach the LAN, Docker bridges, or link-local ranges. The original table looked like this:</p>
+
+<pre><code class="language-nft">table inet proxy_guard {
+    chain output {
+        type filter hook output priority 0; policy accept;
+        meta skuid != "sing-box" accept
+        ct direction reply accept
+        ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } reject
+        ip6 daddr { ::1, fc00::/7, fe80::/10, 2001:db8:old:100::/56 } reject
+    }
+}
+</code></pre>
+
+<p>At first glance, <code class="language-plaintext highlighter-rouge">meta skuid != "sing-box" accept</code> looks like it lets every non-<code class="language-plaintext highlighter-rouge">sing-box</code> packet pass immediately. In Linux <code class="language-plaintext highlighter-rouge">nftables</code>, that assumption breaks on kernel-originated packets.</p>
+
+<p>When the kernel’s IPv6 neighbor discovery code (<code class="language-plaintext highlighter-rouge">ndisc_send_na</code>) builds a Neighbor Advertisement, it sends the frame through a kernel-internal socket (<code class="language-plaintext highlighter-rouge">ndisc_sk</code>) that has no user-space <code class="language-plaintext highlighter-rouge">sk_uid</code>. Evaluating <code class="language-plaintext highlighter-rouge">meta skuid</code> on a packet with no socket UID returns <code class="language-plaintext highlighter-rouge">NFT_BREAK</code> rather than a numeric UID, so the <code class="language-plaintext highlighter-rouge">!= "sing-box"</code> rule does not match. The packet falls right through into the next rules and hits <code class="language-plaintext highlighter-rouge">ip6 daddr { ..., fe80::/10, ... } reject</code>, which silently drops every Neighbor Advertisement addressed to <code class="language-plaintext highlighter-rouge">fe80::1</code>.</p>
+
+<p>The same bug had also broken SLAAC/NDP back when <code class="language-plaintext highlighter-rouge">sing-box</code> was first installed, which is why IPv6 appeared dead shortly after deployment.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/nftables-skuid-breaking-ipv6-ndp/skuid-ndp-flow-en.webp" type="image/webp" />
+      <img src="/assets/posts/nftables-skuid-breaking-ipv6-ndp/skuid-ndp-flow-en.png" width="1200" height="680" loading="lazy" alt="Three-lane packet flow comparison showing how meta skuid != sing-box dropped UID-less kernel ndisc_sk Neighbor Advertisements on fe80::/10 before the fix, and how meta skuid sing-box jump sing_box_out lets kernel NDP pass while keeping dynamic /56 proxy isolation intact" />
+    </picture>
+  </div>
+  <figcaption>Before and after packet paths: reversing the negative <code>meta skuid !=</code> rule into a positive jump stops dropping kernel Neighbor Advertisements while keeping proxy isolation.</figcaption>
+</figure>
+
+<h2 id="3-fixing-the-rule-dynamic-56-isolation-and-inbound-filtering">3. Fixing the rule, dynamic <code class="language-plaintext highlighter-rouge">/56</code> isolation, and inbound filtering</h2>
+
+<p>Reversing the match logic into a positive jump solves the kernel-socket leak completely:</p>
+
+<pre><code class="language-nft">table inet proxy_guard {
+    set dynamic_lan6 {
+        type ipv6_addr
+        flags interval
+    }
+
+    set dynamic_wan4 {
+        type ipv4_addr
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+        meta skuid "sing-box" jump sing_box_out
+    }
+
+    chain sing_box_out {
+        ct direction reply accept
+        ip daddr { 127.0.0.53, 127.0.0.54 } meta l4proto { tcp, udp } th dport 53 accept
+        ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4 } reject
+        ip daddr @dynamic_wan4 reject
+        ip6 daddr { ::1, fc00::/7, fe80::/10, ff00::/8 } reject
+        ip6 daddr @dynamic_lan6 reject
+    }
+}
+</code></pre>
+
+<p>Only packets actually owned by the <code class="language-plaintext highlighter-rouge">sing-box</code> UID enter <code class="language-plaintext highlighter-rouge">sing_box_out</code>; kernel NDP/MLD frames never match <code class="language-plaintext highlighter-rouge">meta skuid "sing-box"</code> and pass untouched.</p>
+
+<p>While re-enabling IPv6 cleanly, I fixed three companion issues on the same host:</p>
+
+<ol>
+  <li><strong>Dynamic prefix tracking instead of hardcoded residential CIDRs</strong>: The ISP delegates a new <code class="language-plaintext highlighter-rouge">/56</code> prefix whenever PPPoE reconnects, so the old hardcoded <code class="language-plaintext highlighter-rouge">Guard</code> prefix was already stale. A lightweight sync script reads global addresses on <code class="language-plaintext highlighter-rouge">eth0</code>, collapses their <code class="language-plaintext highlighter-rouge">/64</code> and <code class="language-plaintext highlighter-rouge">/56</code> blocks in Python (<code class="language-plaintext highlighter-rouge">ipaddress.collapse_addresses</code> avoids <code class="language-plaintext highlighter-rouge">nftables</code> overlapping-interval errors), and atomically refreshes <code class="language-plaintext highlighter-rouge">dynamic_lan6</code> and <code class="language-plaintext highlighter-rouge">dynamic_wan4</code> via <code class="language-plaintext highlighter-rouge">nft -f -</code> on <code class="language-plaintext highlighter-rouge">sing-box</code> start, NetworkManager events, and the 2-minute DDNS timer.</li>
+  <li><strong>Kernel SLAAC with NetworkManager set to <code class="language-plaintext highlighter-rouge">ignore</code></strong>: Calling <code class="language-plaintext highlighter-rouge">nmcli device reapply eth0</code> with <code class="language-plaintext highlighter-rouge">ipv6.method auto</code> reset <code class="language-plaintext highlighter-rouge">accept_ra</code> to <code class="language-plaintext highlighter-rouge">0</code> and failed to receive RAs through NetworkManager’s userspace client, whereas setting <code class="language-plaintext highlighter-rouge">ipv6.method ignore</code> and persisting <code class="language-plaintext highlighter-rouge">disable_ipv6 = 0</code>, <code class="language-plaintext highlighter-rouge">accept_ra = 2</code>, and <code class="language-plaintext highlighter-rouge">autoconf = 1</code> in <code class="language-plaintext highlighter-rouge">/etc/sysctl.d/</code> lets the Linux kernel manage SLAAC without importing unreachable IPv6 DNS servers from the router.</li>
+  <li><strong>Host IPv6 inbound guard before enabling global IPv6</strong>: Because internal Docker containers listen on <code class="language-plaintext highlighter-rouge">[::]:PORT</code>, enabling global IPv6 without an inbound filter would expose them directly. A standalone <code class="language-plaintext highlighter-rouge">ip6 ipv6_in_guard</code> table loaded at boot allows <code class="language-plaintext highlighter-rouge">ct state established,related</code>, <code class="language-plaintext highlighter-rouge">meta l4proto ipv6-icmp</code> (important instead of <code class="language-plaintext highlighter-rouge">ip6 nexthdr icmpv6</code>, because MLDv2 packets carry a Hop-by-Hop extension header), and <code class="language-plaintext highlighter-rouge">fe80::/10</code>, and drops all other unsolicited inbound traffic on <code class="language-plaintext highlighter-rouge">eth0</code>.</li>
+</ol>
+
+<h2 id="4-verification-after-the-fix">4. Verification after the fix</h2>
+
+<p>After applying the new <code class="language-plaintext highlighter-rouge">proxy_guard</code> table, reloading <code class="language-plaintext highlighter-rouge">sing-box</code> with <code class="language-plaintext highlighter-rouge">prefer_ipv4</code> dual-stack routing, and waiting a few minutes past multiple router NDP cycles:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Icmp6OutNeighborAdvertisements</code> climbed immediately from <code class="language-plaintext highlighter-rouge">0</code> to <code class="language-plaintext highlighter-rouge">2</code> and then <code class="language-plaintext highlighter-rouge">5</code> in step with incoming solicitations, and <code class="language-plaintext highlighter-rouge">ip -6 neigh show dev eth0</code> stayed <code class="language-plaintext highlighter-rouge">REACHABLE</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">ping -6 -c 5 2606:4700:4700::1111</code> passed with 0% loss (<code class="language-plaintext highlighter-rouge">4.18 ms</code> average), and <code class="language-plaintext highlighter-rouge">curl -6 https://www.google.com/</code> returned HTTP 200 in <code class="language-plaintext highlighter-rouge">88 ms</code>.</li>
+  <li>Running <code class="language-plaintext highlighter-rouge">curl -6 https://www.google.com/</code> as user <code class="language-plaintext highlighter-rouge">sing-box</code> returned HTTP 200 while <code class="language-plaintext highlighter-rouge">curl -4 http://192.168.x.1/</code> remained rejected, confirming both dual-stack proxy egress and LAN isolation worked together.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/23/dual-os-smartboard-live-remote-gateway/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Zero-Downtime Domain Migration, Access OTP, Web NAS &amp; Dual-SAN VPN</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/"><small>Previous</small><span>Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover</span></a>
+        <a class="post-nav-next" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/"><small>Next</small><span>Lifting RAG Abstention from 62% to 87% and Catching a Silent Reranker Fallback Trap</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#1-ruling-out-hardware-and-catching-two-early-diagnostic-traps">1. Ruling out hardware and catching two early diagnostic traps</a></li><li><a href="#2-why-meta-skuid--sing-box-leaked-kernel-packets">2. Why meta skuid != "sing-box" leaked kernel packets</a></li><li><a href="#3-fixing-the-rule-dynamic-56-isolation-and-inbound-filtering">3. Fixing the rule, dynamic /56 isolation, and inbound filtering</a></li><li><a href="#4-verification-after-the-fix">4. Verification after the fix</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

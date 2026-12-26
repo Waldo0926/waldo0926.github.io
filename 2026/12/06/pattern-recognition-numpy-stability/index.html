@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Numerical stability notes from rewriting six pattern recognition algorithms in NumPy | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Numerical stability notes from rewriting six pattern recognition algorithms in NumPy" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Numerical stability details from rewriting six pattern recognition algorithms in NumPy and checking each one against scikit-learn." />
+<meta property="og:description" content="Numerical stability details from rewriting six pattern recognition algorithms in NumPy and checking each one against scikit-learn." />
+<link rel="canonical" href="https://sxwen.com/2026/12/06/pattern-recognition-numpy-stability/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/06/pattern-recognition-numpy-stability/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/pattern-recognition-numpy-stability.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-06T10:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/pattern-recognition-numpy-stability.png" />
+<meta property="twitter:title" content="Numerical stability notes from rewriting six pattern recognition algorithms in NumPy" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-06T10:00:00+08:00","datePublished":"2026-12-06T10:00:00+08:00","description":"Numerical stability details from rewriting six pattern recognition algorithms in NumPy and checking each one against scikit-learn.","headline":"Numerical stability notes from rewriting six pattern recognition algorithms in NumPy","image":"https://sxwen.com/assets/og/pattern-recognition-numpy-stability.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/06/pattern-recognition-numpy-stability/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/06/pattern-recognition-numpy-stability/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/06/pattern-recognition-numpy-stability/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/06/pattern-recognition-numpy-stability-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/06/pattern-recognition-numpy-stability-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Numerical stability notes from rewriting six pattern recognition algorithms in NumPy</h1>
+    <p class="lede">Numerical stability details from rewriting six pattern recognition algorithms in NumPy and checking each one against scikit-learn.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-06T10:00:00+08:00">2026-12-06</time>
+      <a href="/notes/?project=AI+%26+Data">AI & Data</a>
+      <span>4 min read</span>
+      <a href="https://github.com/Waldo0926/pattern-recognition-from-scratch">Source repository</a>
+      <span>Source reviewed 2026-12-06</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#log-domain-naive-bayes-and-variance-smoothing">Log-domain Naive Bayes and variance smoothing</a></li><li><a href="#argmax-perceptron-vs-one-vs-rest">Argmax Perceptron vs one-vs-rest</a></li><li><a href="#clustering-distance-floors-and-label-matching">Clustering: distance floors and label matching</a></li><li><a href="#regularized-fisher-lda">Regularized Fisher LDA</a></li><li><a href="#scaling-the-hmm-forward-backward-pass">Scaling the HMM forward-backward pass</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>When I rebuilt my undergraduate pattern recognition coursework into <a href="https://github.com/Waldo0926/pattern-recognition-from-scratch">pattern-recognition-from-scratch</a>, the math formulas were the easy part. Almost every bug that showed up on real datasets came from floating-point underflow, singular matrices, or evaluating clusters the wrong way.</p>
+
+<p>The repo implements six models in NumPy under <code class="language-plaintext highlighter-rouge">prlib/</code>: Gaussian Naive Bayes, Multiclass Perceptron, K-Means, Fuzzy C-Means, Fisher LDA, and a discrete Hidden Markov Model. Each script compares against <code class="language-plaintext highlighter-rouge">scikit-learn</code> (or a known generating model for the HMM) using fixed splits and <code class="language-plaintext highlighter-rouge">random_state=42</code>.</p>
+
+<h2 id="log-domain-naive-bayes-and-variance-smoothing">Log-domain Naive Bayes and variance smoothing</h2>
+
+<p>In the original classroom script, Gaussian Naive Bayes multiplied 64 feature densities together on the Digits dataset. Multiplying 64 small numbers underflows to <code class="language-plaintext highlighter-rouge">0.0</code> in float64, so posteriors turn into <code class="language-plaintext highlighter-rouge">0 / 0 = NaN</code>.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">prlib/naive_bayes.py</code>, everything stays in log space. Every class variance gets a small floor (<code class="language-plaintext highlighter-rouge">var_smoothing=1e-9</code> multiplied by <code class="language-plaintext highlighter-rouge">max(global_variance.max(), 1.0)</code>) so zero-variance border pixels do not cause division by zero. <code class="language-plaintext highlighter-rouge">predict_log_proba</code> normalizes rows with log-sum-exp:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">max_joint</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">joint</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">log_evidence</span> <span class="o">=</span> <span class="n">max_joint</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">exp</span><span class="p">(</span><span class="n">joint</span> <span class="o">-</span> <span class="n">max_joint</span><span class="p">).</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+<span class="k">return</span> <span class="n">joint</span> <span class="o">-</span> <span class="n">log_evidence</span>
+</code></pre></div></div>
+
+<p>On the stratified 75/25 Digits split, this matches <code class="language-plaintext highlighter-rouge">sklearn.naive_bayes.GaussianNB</code> to four decimal places: <code class="language-plaintext highlighter-rouge">0.8289</code> vs <code class="language-plaintext highlighter-rouge">0.8289</code>.</p>
+
+<h2 id="argmax-perceptron-vs-one-vs-rest">Argmax Perceptron vs one-vs-rest</h2>
+
+<p><code class="language-plaintext highlighter-rouge">prlib/perceptron.py</code> keeps one weight vector per class and updates both classes whenever the highest score is wrong: add <code class="language-plaintext highlighter-rouge">lr * x</code> to the true class and subtract <code class="language-plaintext highlighter-rouge">lr * x</code> from the predicted class. On standardized Digits (<code class="language-plaintext highlighter-rouge">learning_rate=0.1</code>, <code class="language-plaintext highlighter-rouge">max_epochs=60</code>), it reaches <code class="language-plaintext highlighter-rouge">0.9467</code> accuracy, compared to <code class="language-plaintext highlighter-rouge">0.9311</code> for <code class="language-plaintext highlighter-rouge">sklearn.linear_model.Perceptron</code>, which trains ten independent one-vs-rest binary classifiers.</p>
+
+<h2 id="clustering-distance-floors-and-label-matching">Clustering: distance floors and label matching</h2>
+
+<p>K-Means (<code class="language-plaintext highlighter-rouge">prlib/kmeans.py</code>) uses k-means++ initialization and replaces any empty cluster with the sample farthest from its current center. Fuzzy C-Means (<code class="language-plaintext highlighter-rouge">prlib/fuzzy_cmeans.py</code>) updates memberships from pairwise distance ratios:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">distances</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="bp">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">centers</span><span class="p">[</span><span class="bp">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">distances</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">)</span>
+<span class="n">ratios</span> <span class="o">=</span> <span class="n">distances</span><span class="p">[:,</span> <span class="p">:,</span> <span class="bp">None</span><span class="p">]</span> <span class="o">/</span> <span class="n">distances</span><span class="p">[:,</span> <span class="bp">None</span><span class="p">,</span> <span class="p">:]</span>
+<span class="n">new_membership</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">np</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">ratios</span><span class="o">**</span><span class="n">exponent</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Without that <code class="language-plaintext highlighter-rouge">1e-12</code> clamp, a point landing directly on a cluster center produces <code class="language-plaintext highlighter-rouge">0 / 0</code> in <code class="language-plaintext highlighter-rouge">ratios</code>.</p>
+
+<p>Another easy mistake is computing clustering accuracy directly against class IDs. Cluster <code class="language-plaintext highlighter-rouge">0</code> has no reason to correspond to class <code class="language-plaintext highlighter-rouge">0</code>. <code class="language-plaintext highlighter-rouge">prlib/metrics.py</code> implements Adjusted Rand Index from the contingency table and uses SciPy’s <code class="language-plaintext highlighter-rouge">linear_sum_assignment</code> (the Hungarian algorithm) to find the optimal label mapping. On Wine, both K-Means and Fuzzy C-Means reach <code class="language-plaintext highlighter-rouge">0.8975</code> ARI and <code class="language-plaintext highlighter-rouge">0.9663</code> matched accuracy, matching <code class="language-plaintext highlighter-rouge">sklearn</code> K-Means (<code class="language-plaintext highlighter-rouge">0.8975</code> ARI).</p>
+
+<h2 id="regularized-fisher-lda">Regularized Fisher LDA</h2>
+
+<p>Direct inversion of the within-class scatter matrix <code class="language-plaintext highlighter-rouge">Sw</code> breaks whenever features are collinear or a class has few samples. <code class="language-plaintext highlighter-rouge">prlib/lda.py</code> adds trace-scaled diagonal regularization before solving the eigensystem:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">trace</span><span class="p">(</span><span class="n">sw</span><span class="p">)</span> <span class="o">/</span> <span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="p">.</span><span class="n">trace</span><span class="p">(</span><span class="n">sw</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+<span class="n">sw_regularized</span> <span class="o">=</span> <span class="n">sw</span> <span class="o">+</span> <span class="bp">self</span><span class="p">.</span><span class="n">reg</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">eye</span><span class="p">(</span><span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">pinv</span><span class="p">(</span><span class="n">sw_regularized</span><span class="p">)</span> <span class="o">@</span> <span class="n">sb</span>
+</code></pre></div></div>
+
+<p>Projecting standardized Wine onto 2 discriminant axes and classifying by nearest centroid hits <code class="language-plaintext highlighter-rouge">1.0000</code> on the 25% test split (<code class="language-plaintext highlighter-rouge">0.9556</code> for <code class="language-plaintext highlighter-rouge">sklearn</code> LDA). That split only has 45 test samples, so the 100% score is a sanity check on a small benchmark rather than proof that nearest centroid beats <code class="language-plaintext highlighter-rouge">sklearn</code> in general.</p>
+
+<h2 id="scaling-the-hmm-forward-backward-pass">Scaling the HMM forward-backward pass</h2>
+
+<p>Unscaled HMM forward probabilities shrink exponentially with sequence length and underflow well before 100 steps. <code class="language-plaintext highlighter-rouge">prlib/hmm.py</code> rescales <code class="language-plaintext highlighter-rouge">alpha[t]</code> at each step by <code class="language-plaintext highlighter-rouge">scales[t] = max(alpha[t].sum(), 1e-300)</code> and accumulates <code class="language-plaintext highlighter-rouge">np.log(scales).sum()</code> as the sequence log-likelihood. <code class="language-plaintext highlighter-rouge">backward()</code> divides by <code class="language-plaintext highlighter-rouge">scales[t + 1]</code> so <code class="language-plaintext highlighter-rouge">alpha * beta</code> stays normalized during Baum-Welch, while <code class="language-plaintext highlighter-rouge">decode()</code> runs Viterbi in log space with a <code class="language-plaintext highlighter-rouge">1e-300</code> probability floor.</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Algorithm</th>
+      <th>Dataset / task</th>
+      <th style="text-align: right">From-scratch</th>
+      <th style="text-align: right">Reference</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Gaussian Naive Bayes</td>
+      <td>Digits (64 features)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8289</code> acc</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.8289</code></td>
+    </tr>
+    <tr>
+      <td>Multiclass Perceptron</td>
+      <td>Digits (standardized)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.9467</code> acc</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.9311</code></td>
+    </tr>
+    <tr>
+      <td>K-Means</td>
+      <td>Wine clustering</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8975</code> ARI / <code class="language-plaintext highlighter-rouge">0.9663</code> acc</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.8975</code> ARI</td>
+    </tr>
+    <tr>
+      <td>Fuzzy C-Means</td>
+      <td>Wine clustering</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8975</code> ARI / <code class="language-plaintext highlighter-rouge">0.9663</code> acc</td>
+      <td style="text-align: right">same Wine split</td>
+    </tr>
+    <tr>
+      <td>Fisher LDA + centroid</td>
+      <td>Wine (2 components)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">1.0000</code> acc</td>
+      <td style="text-align: right">sklearn <code class="language-plaintext highlighter-rouge">0.9556</code></td>
+    </tr>
+    <tr>
+      <td>Discrete HMM</td>
+      <td>Synthetic (2 states, 3 symbols)</td>
+      <td style="text-align: right"><code class="language-plaintext highlighter-rouge">0.8333</code> matched acc</td>
+      <td style="text-align: right">known source HMM</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>In Baum-Welch (<code class="language-plaintext highlighter-rouge">pseudocount=1e-6</code>), training on 12 synthetic sequences of length 100 raised total log-likelihood from <code class="language-plaintext highlighter-rouge">-1483.26</code> to <code class="language-plaintext highlighter-rouge">-1278.95</code>.</p>
+
+<p>The full benchmark snapshot and 21 pytest checks are in <a href="https://github.com/Waldo0926/pattern-recognition-from-scratch/blob/main/results/benchmarks.md">pattern-recognition-from-scratch</a>.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-21T13:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB</span>
+    <span class="post-row-topic">AI & Data</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/10/malay-asr-round-two/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-10T17:30:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py</span>
+    <span class="post-row-topic">AI & Data</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/09/cpu-offline-malay-asr-tuning/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-09T12:00:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives</span>
+    <span class="post-row-topic">AI & Data</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/06/million-row-tweets-streaming-pipeline/"><small>Previous</small><span>Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R</span></a>
+        <a class="post-nav-next" href="/2026/12/06/secureview-deterministic-security-agent/"><small>Next</small><span>A deterministic security agent, an isolated tamper lab and MySQL-enforced audit boundaries</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#log-domain-naive-bayes-and-variance-smoothing">Log-domain Naive Bayes and variance smoothing</a></li><li><a href="#argmax-perceptron-vs-one-vs-rest">Argmax Perceptron vs one-vs-rest</a></li><li><a href="#clustering-distance-floors-and-label-matching">Clustering: distance floors and label matching</a></li><li><a href="#regularized-fisher-lda">Regularized Fisher LDA</a></li><li><a href="#scaling-the-hmm-forward-backward-pass">Scaling the HMM forward-backward pass</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

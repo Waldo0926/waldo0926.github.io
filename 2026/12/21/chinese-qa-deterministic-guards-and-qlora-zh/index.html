@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="把一个本地中文学习与资料问答原型的两条核心规则从提示词搬进零依赖 Node 22 核查代码：记录 11 个本地模型在 20 GB 单卡上的统一评测、三组 4-bit QLoRA 消融（Qwen3.5-9B 一二轮与同数据 Gemma 4 12B），以及显存、模板和词典上踩到的真实坑。" />
+<meta property="og:description" content="把一个本地中文学习与资料问答原型的两条核心规则从提示词搬进零依赖 Node 22 核查代码：记录 11 个本地模型在 20 GB 单卡上的统一评测、三组 4-bit QLoRA 消融（Qwen3.5-9B 一二轮与同数据 Gemma 4 12B），以及显存、模板和词典上踩到的真实坑。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/chinese-qa-deterministic-guards-and-qlora-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-21T13:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/chinese-qa-deterministic-guards-and-qlora-zh.png" />
+<meta property="twitter:title" content="中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-21T13:00:00+08:00","datePublished":"2026-12-21T13:00:00+08:00","description":"把一个本地中文学习与资料问答原型的两条核心规则从提示词搬进零依赖 Node 22 核查代码：记录 11 个本地模型在 20 GB 单卡上的统一评测、三组 4-bit QLoRA 消融（Qwen3.5-9B 一二轮与同数据 Gemma 4 12B），以及显存、模板和词典上踩到的真实坑。","headline":"中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录","image":"https://sxwen.com/assets/og/chinese-qa-deterministic-guards-and-qlora-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/21/chinese-qa-deterministic-guards-and-qlora/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798277602">
+  <script defer src="/assets/site.js?v=1798277602"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录</h1>
+    <p class="lede">把一个本地中文学习与资料问答原型的两条核心规则从提示词搬进零依赖 Node 22 核查代码：记录 11 个本地模型在 20 GB 单卡上的统一评测、三组 4-bit QLoRA 消融（Qwen3.5-9B 一二轮与同数据 Gemma 4 12B），以及显存、模板和词典上踩到的真实坑。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-21T13:00:00+08:00">2026-12-21</time>
+      <a href="/zh/notes/?project=AI+%26+Data">AI 与数据</a>
+      <span>约 12 分钟</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#1-把两条提示词规则改成零依赖程序核查">1. 把两条提示词规则改成零依赖程序核查</a></li><li><a href="#2-20-gb-单卡横评-11-个本地模型">2. 20 GB 单卡横评 11 个本地模型</a></li><li><a href="#3-三组-4-bit-qlora-消融与四个-20-gb-踩坑">3. 三组 4-bit QLoRA 消融与四个 20 GB 踩坑</a></li><li><a href="#4-线上选型与可选的按模式路由">4. 线上选型与可选的按模式路由</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏与评测说明</strong>：本文中的主机地址、项目及角色名称、课程细节与示例引文均已做泛化脱敏处理，不保存任何用户输入。文内使用的 30 道拼音题和 30 道资料问答问题是我先拟的留出初稿，正在等行业领域专家审校；后端核查日志（<code class="language-plaintext highlighter-rouge">data/checks.jsonl</code>）只记录汇总计数、通过标记和模型名。</p>
+</blockquote>
+
+<p>我在做一个本地部署的中文学习与资料问答原型，后端是零依赖的 Node 22 服务，直接转发到同一台 20 GB RTX 4000 Ada 工作站上的本地 Ollama。</p>
+
+<p>最开始有两条关键规则只写在系统提示词里：发音辅导模式会把 <code class="language-plaintext highlighter-rouge">pinyin-pro</code> 算好的标准拼音放进提示词，但模型吐回来的拼音没人复核；资料问答模式被要求只能根据本地 markdown 知识库回答，但引号里的句子也没人核对。在给 <a href="/2026/12/21/real-student-eval-and-narrow-finetuning-zh/">Monash 问答机器人做完真实学生提问重评</a> 后，继续只靠提示词约束明显不够稳，于是趁着周末到周一，我把确定性核查、11 模型横评和三组 QLoRA 微调完整跑了一遍。</p>
+
+<h2 id="1-把两条提示词规则改成零依赖程序核查">1. 把两条提示词规则改成零依赖程序核查</h2>
+
+<p>我新增了 <code class="language-plaintext highlighter-rouge">lib/checks.js</code>，直接复用前端已经加载的 <code class="language-plaintext highlighter-rouge">pinyin-pro</code> 和 <code class="language-plaintext highlighter-rouge">CUSTOM_DICT</code>，多音字和文言读音只维护一份真相来源。</p>
+
+<p>资料问答方面，检索时用 IDF 加权的中文双字组给每个命中段落编号 <code class="language-plaintext highlighter-rouge">S1</code>、<code class="language-plaintext highlighter-rouge">S2</code>……没加 IDF 权重前，高频词会淹没某道政策题里的稀有关键词，召回停在 24/25；加上 IDF 后达到 25/25。模型引用原句必须写成 <code class="language-plaintext highlighter-rouge">「第一部分 写作，30 分」[S1]</code>，生成后 <code class="language-plaintext highlighter-rouge">checkKbQuotes()</code> 只规整空白、反引号和全半角标点，在对应小节里找不到原句就替换成 <code class="language-plaintext highlighter-rouge">（未在知识库中找到）</code> 并提示以官方原件为准。</p>
+
+<p>发音辅导方面，统一写成 <code class="language-plaintext highlighter-rouge">字(pīnyīn)</code> 或 <code class="language-plaintext highlighter-rouge">词语(cí yǔ)</code>。<code class="language-plaintext highlighter-rouge">pron</code> 模式先做短缓冲（每 3 秒发一次 SSE 心跳避免断流），用 <code class="language-plaintext highlighter-rouge">checkPinyin().verifiedText</code> 把错标就地修成标准拼音再发给用户，同时把原始错字数如实写进 <code class="language-plaintext highlighter-rouge">data/checks.jsonl</code>。其他模式的拼音提问保持实时流式输出，流结束后再追加“拼音更正”。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/chinese-qa-deterministic-guards-and-qlora/guard-pipeline-zh.webp" type="image/webp" />
+      <img src="/assets/posts/chinese-qa-deterministic-guards-and-qlora/guard-pipeline-zh.png" width="1200" height="680" loading="lazy" alt="左：只靠提示词时的四类真实翻车（qwen3.8 照抄「原文」36/42 次、qwen3.6 省略号 7/7 次、发音部位讲错、pinyin-pro 词典漏项）。右：改造后的双路确定性核查管线，用户端拼音错字率归零且只记汇总计数。" />
+    </picture>
+  </div>
+  <figcaption>左：初版只靠提示词时暴露的四类问题；右：改造后补上的双路确定性核查管线。</figcaption>
+</figure>
+
+<p>核查代码一跑起来，立刻抓出了四个很具体的问题：</p>
+
+<ol>
+  <li><strong>抽象占位符会被模型直接照抄。</strong> 初版提示词写的是 <code class="language-plaintext highlighter-rouge">「原文」[S1]</code>，首轮实测里 <code class="language-plaintext highlighter-rouge">qwen3.8:27b-q4_K_M</code> 的引用通过率只有 31.1%（19/61），42 次失败里有 36 次原样输出了「原文」二字。换成具体示例 <code class="language-plaintext highlighter-rouge">「第一部分 写作，30 分」[S1]</code> 并明令禁止 <code class="language-plaintext highlighter-rouge">……</code> 跳字后，占位符照抄从 36 降到 0，<code class="language-plaintext highlighter-rouge">qwen3.8</code> 引用通过率升到 97.4%（38/39）。</li>
+  <li><strong>省略号会直接破坏子串核对。</strong> <code class="language-plaintext highlighter-rouge">qwen3.6:27b-q4_K_M</code> 的 7 次引用失败全部是因为它在引号中间加了 <code class="language-plaintext highlighter-rouge">……</code>。</li>
+  <li><strong>拼音字符全对，发音要领照样会胡说。</strong> <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 的原始拼音是 0/199 零错，但在某道多音字题里把 <code class="language-plaintext highlighter-rouge">行(háng/xíng)</code> 的声母 <code class="language-plaintext highlighter-rouge">h</code> 和 <code class="language-plaintext highlighter-rouge">x</code> 说成了翘舌音；我微调的第一版 9B 模型也在另一道题里给 <code class="language-plaintext highlighter-rouge">结(jiē)</code> 配了 <code class="language-plaintext highlighter-rouge">z c s</code> 的舌位。后来补上 <code class="language-plaintext highlighter-rouge">checkPhoneticClaims()</code>，排除了 <code class="language-plaintext highlighter-rouge">前鼻音</code> 的舌尖描述和反问句否定，在前 7 个模型的 210 条回复上保持零误报并精准抓出 6 处真错。</li>
+  <li><strong>开源词典自己也有漏项。</strong> 复核错例时发现不少是模型答对、工具标错：<code class="language-plaintext highlighter-rouge">蕃衍</code>、<code class="language-plaintext highlighter-rouge">鲜少</code>、<code class="language-plaintext highlighter-rouge">窗户</code>、<code class="language-plaintext highlighter-rouge">结实</code>，动补 <code class="language-plaintext highlighter-rouge">得</code>（<code class="language-plaintext highlighter-rouge">写得</code>、<code class="language-plaintext highlighter-rouge">跑得</code>、<code class="language-plaintext highlighter-rouge">说得</code>、<code class="language-plaintext highlighter-rouge">笑得</code>），常用轻声词（<code class="language-plaintext highlighter-rouge">收拾</code>、<code class="language-plaintext highlighter-rouge">踏实</code>、<code class="language-plaintext highlighter-rouge">马虎</code>、<code class="language-plaintext highlighter-rouge">客气</code>、<code class="language-plaintext highlighter-rouge">商量</code>、<code class="language-plaintext highlighter-rouge">意思</code>、<code class="language-plaintext highlighter-rouge">关系</code>、<code class="language-plaintext highlighter-rouge">地方</code>、<code class="language-plaintext highlighter-rouge">时候</code>、<code class="language-plaintext highlighter-rouge">明白</code>、<code class="language-plaintext highlighter-rouge">麻烦</code>），以及 <code class="language-plaintext highlighter-rouge">军帖</code> 和 <code class="language-plaintext highlighter-rouge">可汗大点兵</code>。前后共往 <code class="language-plaintext highlighter-rouge">CUSTOM_DICT</code> 和前端 <code class="language-plaintext highlighter-rouge">window.CUSTOM_PINYIN</code> 同步补入 25 组词条，前端 <code class="language-plaintext highlighter-rouge">VALID_SYLL</code> 补上韵母 <code class="language-plaintext highlighter-rouge">ue</code>，并跳过 <code class="language-plaintext highlighter-rouge">k === 1</code> 的单字释义（如 <code class="language-plaintext highlighter-rouge">目的（wèi）</code>），避免解释错音时被误判。</li>
+</ol>
+
+<p>加上内联修复后，后面评测的 11 个模型在用户端看到的拼音错字率全部是 0.0%。表里依然展示原始错字数，因为我希望模型自己少犯错，也少输出错误的舌位解释。</p>
+
+<h2 id="2-20-gb-单卡横评-11-个本地模型">2. 20 GB 单卡横评 11 个本地模型</h2>
+
+<p>全部模型都在同一套 30 拼音 + 30 资料问答留出题库（25 道知识库内、5 道库外）上用 <code class="language-plaintext highlighter-rouge">num_ctx=12288</code> 跑完，跑完即卸载释放显存，再用终版核查器统一离线重算。之前我在 <a href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/">20 GB 单卡横评 9 个本地大模型</a> 里测过通用任务，换成严苛的中文声调和逐字引用后，排名变了不少。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/chinese-qa-deterministic-guards-and-qlora/eleven-model-benchmark-zh.webp" type="image/webp" />
+      <img src="/assets/posts/chinese-qa-deterministic-guards-and-qlora/eleven-model-benchmark-zh.png" width="1200" height="680" loading="lazy" alt="20 GB 单卡 RTX 4000 Ada 实测 11 个本地模型统一口径评分表：展示原始拼音错率、语音要领错、知识库内引用、库外拒答、引用通过率、干净问答与平均耗时。" />
+    </picture>
+  </div>
+  <figcaption>全部 11 个模型用终版核查器统一重算（表内为内联修复前的原始输出）。干净问答指知识库内至少引用 1 处且零错，或库外诚实拒答且零错。</figcaption>
+</figure>
+
+<p>几个最直观的发现：</p>
+
+<ul>
+  <li><strong>免微调综合最强是 <code class="language-plaintext highlighter-rouge">gemma4:26b</code></strong>：知识库内 25/25 全引用，库外 5/5 拒答，引用通过率 95.5%（85/89），原始拼音错率 0.7%（2/277），语音要领 0 错，资料问答平均只要 5.0 秒（比 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 快约 3.7 倍）。唯一短板是占 18 GB，几乎吃满 20 GB 显卡。</li>
+  <li><strong>基座 <code class="language-plaintext highlighter-rouge">gemma4:12b</code>（8.0 GB）是全场唯一做到 30/30 标注、原始拼音 0.0%（0/198）且语音要领 0 错的模型。</strong> 图表里它的耗时偏慢（14.4 秒 / 17.7 秒），是因为评测时后台另一个服务共享了约 1.7 GiB 显存；空闲切片里单题大约 5.0 秒到 6.6 秒。</li>
+  <li><strong>中尺寸不能盲选，<code class="language-plaintext highlighter-rouge">qwen3:14b</code>（8.4 GB）明显翻车</strong>：原始拼音错率 8.8%（10/114），引用通过率 60.9%（14/23），全拦率 16.7%（5/30），直接淘汰。</li>
+  <li><strong>社区“去拒答/无审查版”（abliterated）不适合教育问答场景</strong>：我看过 <code class="language-plaintext highlighter-rouge">qwen3.6</code> 和 <code class="language-plaintext highlighter-rouge">qwen3.8</code> 的 abliterated 权重，它们消融的是安全拒绝方向，并不能教模型在资料缺失时老实说不知道，和实际需求正好相反。</li>
+</ul>
+
+<h2 id="3-三组-4-bit-qlora-消融与四个-20-gb-踩坑">3. 三组 4-bit QLoRA 消融与四个 20 GB 踩坑</h2>
+
+<p>26B 和 27B 模型常驻会挤掉这台工作站上其他服务的显存，所以我写了 <code class="language-plaintext highlighter-rouge">scripts/build-sft-dataset.mjs</code> 生成严格隔离于留出题库的核查器过滤训练集（问答题目双字组 Jaccard ≥ 0.45 一律剔除，拼音目标词零重叠），只保留严格通过 <code class="language-plaintext highlighter-rouge">lib/checks.js</code> 的教师回答。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/chinese-qa-deterministic-guards-and-qlora/qlora-ablation-and-vram-zh.webp" type="image/webp" />
+      <img src="/assets/posts/chinese-qa-deterministic-guards-and-qlora/qlora-ablation-and-vram-zh.png" width="1200" height="680" loading="lazy" alt="左：三组 QLoRA 微调与对应基座的干净问答通过数及最佳 eval_loss 卡片。右：20 GB 单卡训练 5.4k 中文上下文时解决的四个工程问题。" />
+    </picture>
+  </div>
+  <figcaption>左：三组 4-bit QLoRA 消融与基座对比；右：让 5.4k 中文上下文稳稳跑进 20 GB 显存的四个修复。</figcaption>
+</figure>
+
+<p>三组实验结果放在一起看非常清楚：</p>
+
+<ol>
+  <li><strong>一轮 <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded</code>（274 训练 / 30 验证，<code class="language-plaintext highlighter-rouge">gemma4:26b</code> 造数，85 分钟，最佳 <code class="language-plaintext highlighter-rouge">eval_loss=0.6673</code>，5.3 GiB <code class="language-plaintext highlighter-rouge">Q4_K_M</code>）</strong>：相比基座 <code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>，知识库内引用从 5/25 升到 24/25（+19/-0，精确 McNemar <code class="language-plaintext highlighter-rouge">p = 3.81e-6</code>），干净问答从 10/30 升到 27/30（+17/-0，<code class="language-plaintext highlighter-rouge">p = 1.53e-5</code>），引用通过率 97.6%（80/82），5 道库外拒答全附核对通过的相邻原句。但原始拼音错率仍在 4.0%（9/224），说明小样本 SFT 更擅长改写引用和拒答习惯，不太容易把错音压到零。</li>
+  <li><strong>二轮 <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded-v2</code>（325 训练 / 36 验证，复用 240 条问答 + <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 双过滤 121/150 条新拼音，93 分钟，最佳 <code class="language-plaintext highlighter-rouge">eval_loss=0.4630</code>）</strong>：修复 <code class="language-plaintext highlighter-rouge">目的（wèi）</code> 误报后原始拼音错率降到 2.5%（4/162），知识库内引用拉满 25/25；引用通过率略降至 93.1%（81/87），干净问答为 24/30（与一轮无显著差异 <code class="language-plaintext highlighter-rouge">p = 0.453</code>，仍显著胜过 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 的 16/30，<code class="language-plaintext highlighter-rouge">p = 0.0078</code>）。拼音样本翻倍确实有效，但还是到不了原生零错。</li>
+  <li><strong>同数据受控对比 <code class="language-plaintext highlighter-rouge">gemma4-12b-grounded</code>（完全复用一轮 274/30，核验 64 条拼音 0 字错、0 要领错，185 分钟，最佳 <code class="language-plaintext highlighter-rouge">eval_loss=0.5683</code>，6.9 GiB <code class="language-plaintext highlighter-rouge">Q4_K_M</code>）</strong>：守住了原生 <strong>0.0%（0/198）原始拼音错率</strong>，知识库内引用 22/25（胜过 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code>，<code class="language-plaintext highlighter-rouge">p = 0.0129</code>），引用数从基座的 59 条增至 100 条且通过率升至 <strong>96.0%（96/100）</strong>，库外 5 题从“2 题干巴巴说没有”变成 <strong>5/5 全部附带核对通过的相邻原句（10/10）</strong>。干净问答为 24/30（对基座 23/30，<code class="language-plaintext highlighter-rouge">p = 1</code>；对一轮 9B 27/30，<code class="language-plaintext highlighter-rouge">p = 0.453</code>），耗时 3.9 秒 / 10.8 秒。不过它在其中一道题里还是把声母 <code class="language-plaintext highlighter-rouge">f</code> 说成了翘舌音，所以程序核查层依然不能撤。</li>
+</ol>
+
+<p>单卡 20 GB 跑完这三轮，踩了四个很值得记下来的坑：</p>
+
+<ul>
+  <li><strong>248k 词表全序列 logits 爆显存</strong>：Qwen3.5 词表有 248,320 个 token，4,094 token 上下文的 float32 <code class="language-plaintext highlighter-rouge">lm_head</code> logits 直接 OOM。写了个 <code class="language-plaintext highlighter-rouge">CompletionOnlyTrainer</code>，用 <code class="language-plaintext highlighter-rouge">logits_to_keep</code> 只对 assistant 回答位置算 logits 和 loss，显存省了约 20 倍，274/274 零跳过跑通 <code class="language-plaintext highlighter-rouge">max_len=5120</code>。</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">prepare_model_for_kbit_training()</code> 把 262k 嵌入层转成 FP32</strong>：<code class="language-plaintext highlighter-rouge">google/gemma-4-12B-it</code> 在最长 5,371 token 样本上爆显存，排查发现它悄悄把绑定的嵌入层上转成了 FP32（多吃约 1.9 GiB）。保留 <code class="language-plaintext highlighter-rouge">bfloat16</code> 并用 <code class="language-plaintext highlighter-rouge">use_reentrant=False</code> 非重入梯度检查点后，峰值显存只有 <strong>12.91 GiB</strong>。</li>
+  <li><strong>Gemma 4 <code class="language-plaintext highlighter-rouge">enable_thinking=False</code> 模板前缀错位</strong>：设了 <code class="language-plaintext highlighter-rouge">enable_thinking=False</code> 后，<code class="language-plaintext highlighter-rouge">add_generation_prompt=True</code> 会多输出 <code class="language-plaintext highlighter-rouge">&lt;|channel&gt;thought\n&lt;channel|&gt;</code>，但完整对话里没有这段，导致 <code class="language-plaintext highlighter-rouge">full_text.startswith(prefix_text)</code> 为 <code class="language-plaintext highlighter-rouge">False</code>。改成定位 <code class="language-plaintext highlighter-rouge">messages[-1]["content"]</code> 再拼 <code class="language-plaintext highlighter-rouge">&lt;turn|&gt;\n</code>（token 106）才对齐。</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">ollama create -q</code> 在 Linux CUDA 上走不通</strong>：会报缺 MLX 动态库。最后改用 <code class="language-plaintext highlighter-rouge">llama.cpp</code> 的 <code class="language-plaintext highlighter-rouge">convert_hf_to_gguf.py</code> 转 BF16 GGUF，再编译 CPU 版 <code class="language-plaintext highlighter-rouge">llama-quantize</code> 量化成 <code class="language-plaintext highlighter-rouge">Q4_K_M</code>，不到两分钟就搞定了。</li>
+</ul>
+
+<h2 id="4-线上选型与可选的按模式路由">4. 线上选型与可选的按模式路由</h2>
+
+<p>这台工作站的系统 Ollama 配置了 <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_LOADED_MODELS=1</code>。如果给发音模式配 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code>、给资料问答配 <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded</code>，用户每次切换模式就会触发驱逐 17 GB 再冷加载 5.7 GB，白白多等 8 到 15 秒。</p>
+
+<p>所以目前把默认模型切成了 <strong><code class="language-plaintext highlighter-rouge">gemma4-12b-grounded</code></strong>（<code class="language-plaintext highlighter-rouge">6.9 GiB Q4_K_M</code>）：留出约 11 GB 显存余量，守住原生 0.0% 拼音错率、96.0% 引用通过率和 10/10 相邻背景引用，资料问答耗时也比 <code class="language-plaintext highlighter-rouge">qwen3.8:27b</code> 快接近一倍。同时我也把 <code class="language-plaintext highlighter-rouge">qwen3.5-9b-grounded</code> 一并导入了系统 Ollama 备用，并在 <code class="language-plaintext highlighter-rouge">server.js</code> 里加了 <code class="language-plaintext highlighter-rouge">resolveModel(agent)</code> 支持按模式环境变量覆盖（单卡默认留空防抖，以后换大显存卡或双卡可以直接开启）。<code class="language-plaintext highlighter-rouge">data/checks.jsonl</code> 也补上了 <code class="language-plaintext highlighter-rouge">model</code> 字段。</p>
+
+<p>接下来等行业领域专家审完 30+30 留出题库，再考虑在锁定基准上跑一轮针对真实错例的 DPO，并在完整文档导入后把双字组检索升级为向量检索。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/10/malay-asr-round-two-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-10T17:30:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-09T12:00:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/06/pattern-recognition-numpy-stability-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T10:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 NumPy 从零写六种模式识别算法时踩到的数值坑</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/21/real-student-eval-and-narrow-finetuning-zh/"><small>上一篇</small><span>真实学生提问重评问答机器人：两条窄微调路线与四个反直觉坑</span></a>
+        <a class="post-nav-next" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/"><small>下一篇</small><span>多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#1-把两条提示词规则改成零依赖程序核查">1. 把两条提示词规则改成零依赖程序核查</a></li><li><a href="#2-20-gb-单卡横评-11-个本地模型">2. 20 GB 单卡横评 11 个本地模型</a></li><li><a href="#3-三组-4-bit-qlora-消融与四个-20-gb-踩坑">3. 三组 4-bit QLoRA 消融与四个 20 GB 踩坑</a></li><li><a href="#4-线上选型与可选的按模式路由">4. 线上选型与可选的按模式路由</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
