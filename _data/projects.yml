@@ -94,7 +94,7 @@
       url: https://secureview.tech
     - name: "Source"
       zh: "源代码"
-      url: https://github.com/jsonrar/fyp-secure-file-platform
+      url: https://github.com/Waldo0926/SecureView
   problem: "With most file sharing, the server can read what you upload. SecureView is for people who need to share a private file without trusting the server with its content."
   problem_zh: "用一般的网盘分享文件，服务器看得到内容。SecureView 给需要分享私密文件、又不想让服务器看到内容的人用。"
   approach: "Files are encrypted before upload, and the server stores only public keys, ciphertext and encrypted keys. Shares can be revoked, and actions go into an audit log. I worked on testing, deployment and documentation."
