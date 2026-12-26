@@ -10,6 +10,8 @@ tags: [Cloudflare Pages, Nginx, Linux, systemd, DevOps]
 image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene.png
 ---
 
+> **Domain migration (2026-12-20)**: The blog and tools documentation domains have since moved from `blog.secureview.tech` and `docs.secureview.tech` to [sxwen.com](https://sxwen.com) and [docs.sxwen.com](https://docs.sxwen.com) (with 301 redirects from the legacy subdomains); the Cloudflare Pages branch-offload architecture described below remains unchanged.
+
 > **Anonymization note**: Server hostnames, public IPs, and user identifiers in this post are generalized; public project repositories and domain structure match production behavior.
 
 Keeping pure static HTML sites on an application VPS means paying for bandwidth, cron sync jobs, and Certbot renewals on files that never talk to a database. Ahead of reviewing how my four Linux nodes split workloads, offloading static sites to Cloudflare Pages and GitHub Pages was the cleanest way to cut unnecessary Nginx vhosts.

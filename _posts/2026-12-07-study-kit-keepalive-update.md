@@ -97,4 +97,4 @@ macOS uses JXA's `displayNotification` with the title and body passed as argumen
 
 To turn the notices off: `monash config update_check false`.
 
-Details are in the [changelog](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md), and the guides for the [keepalive](https://docs.secureview.tech/study-kit/ask-claude/#keep-moodle-signed-in-when-the-ai-app-is-closed) and [updating](https://docs.secureview.tech/study-kit/update/) are on docs.secureview.tech.
+Details are in the [changelog](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md), and the guides for the [keepalive](https://docs.sxwen.com/study-kit/ask-claude/#keep-moodle-signed-in-when-the-ai-app-is-closed) and [updating](https://docs.sxwen.com/study-kit/update/) are on docs.sxwen.com.

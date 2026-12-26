@@ -68,4 +68,4 @@ The numbers are the table's row IDs. Sync updates existing rows, so the numbers 
 
 I considered parallel downloads. Folders already come as one zip, and the kit waits 0.4 seconds between requests to keep load on Moodle low. Parallel downloads would need locks around the cookie jar and the database, so files are still downloaded one at a time.
 
-Details are in the [changelog](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md) and the guide is on [docs.secureview.tech](https://docs.secureview.tech/study-kit/cli/#choose-what-gets-downloaded).
+Details are in the [changelog](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md) and the guide is on [docs.sxwen.com](https://docs.sxwen.com/study-kit/cli/#choose-what-gets-downloaded).

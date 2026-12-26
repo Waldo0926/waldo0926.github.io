@@ -142,4 +142,4 @@ README 里的截图是对着一个假的 Ed 接口拍的，课程、人和帖子
 
 代码：[app.js](https://github.com/Waldo0926/ed-web/blob/main/app.js)、[ARCHITECTURE.zh-CN.md](https://github.com/Waldo0926/ed-web/blob/main/ARCHITECTURE.zh-CN.md)、[sync.test.mjs](https://github.com/Waldo0926/ed-web/blob/main/tests/sync.test.mjs)
 
-使用指南：[docs.secureview.tech/zh-cn/ed-web](https://docs.secureview.tech/zh-cn/ed-web/)
+使用指南：[docs.sxwen.com/zh-cn/ed-web](https://docs.sxwen.com/zh-cn/ed-web/)

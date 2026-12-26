@@ -11,7 +11,7 @@ source_repo: waldo0926.github.io
 source_checked: 2026-11-01
 ---
 
-> **Update (2026-12-15)**: `blog.secureview.tech` now serves the compiled `site` branch directly from Cloudflare Pages instead of pulling it onto my VPS via cron. See [the static offload note]({% post_url 2026-12-15-cloudflare-pages-static-offload-and-linux-hygiene %}) for the current setup.
+> **Update (2026-12-20)**: This blog has since moved from `blog.secureview.tech` to [sxwen.com](https://sxwen.com) (with `blog.secureview.tech` 301-redirecting to `sxwen.com`), and serves the compiled `site` branch directly from Cloudflare Pages instead of pulling it onto my VPS via cron. See [the static offload note]({% post_url 2026-12-15-cloudflare-pages-static-offload-and-linux-hygiene %}) for the Cloudflare Pages switch.
 
 The blog is built with Jekyll. It handles posts, layouts, the feed and the sitemap, and each Chinese post shares a `ref` with its English version so readers can switch language. I thought about turning it into a web app with a database, but the site mostly turns Markdown into pages, so I kept Jekyll and only redid the home page.
 

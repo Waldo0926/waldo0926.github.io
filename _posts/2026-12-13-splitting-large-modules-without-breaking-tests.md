@@ -27,7 +27,7 @@ Instead of changing callers or rewriting test suites, each large file kept its r
 | `monash-study-kit` ([PR #83](https://github.com/Waldo0926/monash-study-kit/pull/83)) | `mcp_server.py` (1,196 lines) | `mcp_catalog.py` (179) | `mcp_server.py` (1,035): handlers and JSON-RPC loop |
 | `SecureView` ([PR #258](https://github.com/jsonrar/fyp-secure-file-platform/pull/258)) | `auth_service.py` (1,344 lines) | `auth_throttle.py` (317), `auth_sessions.py` (188) | `auth_service.py` (870): `AuthService` combining both mixins |
 
-In parallel, I trimmed `README.md` and `README.zh-CN.md` in `monash-study-kit` from over 60 KB each down to 102-line landing pages that point full command manuals to `docs.secureview.tech/study-kit/`.
+In parallel, I trimmed `README.md` and `README.zh-CN.md` in `monash-study-kit` from over 60 KB each down to 102-line landing pages that point full command manuals to `docs.sxwen.com/study-kit/`.
 
 ## 2. The monkeypatch trap with `from module import X`
 

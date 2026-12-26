@@ -10,6 +10,8 @@ tags: [Cloudflare Pages, Nginx, Linux, systemd, DevOps]
 image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png
 ---
 
+> **域名迁移说明（2026-12-20）**：本博客与工具文档站现已分别由 `blog.secureview.tech`、`docs.secureview.tech` 迁移至 [sxwen.com](https://sxwen.com) 与 [docs.sxwen.com](https://docs.sxwen.com)（旧子域名已做 301 跳转）；下文记录的 Cloudflare Pages 静态分支托管架构保持不变。
+
 > **脱敏说明**：本文中的主机名、具体公网地址与账号标识均已做泛化处理，公开仓库与域名结构与实际工程配置一致。
 
 把完全没有后端的纯静态 HTML 站点留在应用 VPS 上，不仅白白消耗硬盘同步和 Nginx 流量，还得一直维护 Certbot 续期和定时拉取脚本。最近整理四台服务器的分工时，趁机把静态站点和冗余配置顺手收了一遍。

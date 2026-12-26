@@ -26,7 +26,7 @@ In `monash-study-kit` ([PR #80](https://github.com/Waldo0926/monash-study-kit/pu
 2. `_handle_auth()` validates the token, invalidates it immediately after first use, and sets an `HttpOnly; SameSite=Strict` cookie (`monash_library_session`). `HEAD /auth` returns `405` without consuming the token so link previewers or preflight probes do not break first login.
 3. Unauthenticated requests to `/`, `/download` and `/export` now return `401` unless `_has_valid_session()` matches the active session cookie (`require_auth=False` remains available for isolated unit fixtures such as `tests/test_ed_export.py`).
 
-After the final edit, `uvx ruff@0.6.9 check src tests` passed, `uv build` plus `check_dist.py` passed (`83` files in the wheel and `201` in the sdist), `uv run pytest -q` passed (`840 passed, 15 skipped`), and 10/10 CI checks passed. The companion guide is synced in `monash-tools-docs` ([PR #36](https://github.com/Waldo0926/monash-tools-docs/pull/36)) on [docs.secureview.tech](https://docs.secureview.tech/study-kit/privacy/).
+After the final edit, `uvx ruff@0.6.9 check src tests` passed, `uv build` plus `check_dist.py` passed (`83` files in the wheel and `201` in the sdist), `uv run pytest -q` passed (`840 passed, 15 skipped`), and 10/10 CI checks passed. The companion guide is synced in `monash-tools-docs` ([PR #36](https://github.com/Waldo0926/monash-tools-docs/pull/36)) on [docs.sxwen.com](https://docs.sxwen.com/study-kit/privacy/).
 
 ### Isolated Local AI Gateway: opt-in Bearer auth and PID-checked `0600` discovery
 

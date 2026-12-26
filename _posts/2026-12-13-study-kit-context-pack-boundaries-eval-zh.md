@@ -49,6 +49,6 @@ image: /assets/og/study-kit-context-pack-boundaries-eval-zh.png
 
 对应 Issue #70 的脱敏夹具验证目标，新增的 `scripts/benchmark_retrieval.py` 会在隔离临时目录中构建合成 Markdown 讲义、录播字幕稿（`.transcript.md`）、ZIP 压缩包和 Ed Lesson 夹具，跑通 `content_index` 建库与检索并输出 Recall@5、MRR 以及建库和查询耗时，支持用 `--json-out` 与 `--md-out` 导出报表。
 
-写夹具时实际抓出了两个容易忽略的问题：最初向 `lesson_files` 插入合成数据时漏填了 `course_id`，导致 2 条 Ed 查询未命中；另外脚本在 pytest 之外直接运行时，`moodlelib.DATA_DIR` 仍指向真实用户目录而非隔离目录。补齐 `course_id` 并同步覆盖 `moodlelib.DATA_DIR` 后，12 条合成查询全部命中（12/12，`Recall@5: 1.0`，`MRR: 1.0`），建库耗时 `2.584 ms`，单次查询耗时 P50 `0.071 ms`、P95 `0.114 ms`。PR #78 全量测试实测结果为 `837 passed, 15 skipped`，随后的 `v1.22.1` 也已将新命令同步至 `monash help`、Agent Skill、`TODO.md` 和 [docs.secureview.tech](https://docs.secureview.tech/zh-cn/study-kit/commands/)。
+写夹具时实际抓出了两个容易忽略的问题：最初向 `lesson_files` 插入合成数据时漏填了 `course_id`，导致 2 条 Ed 查询未命中；另外脚本在 pytest 之外直接运行时，`moodlelib.DATA_DIR` 仍指向真实用户目录而非隔离目录。补齐 `course_id` 并同步覆盖 `moodlelib.DATA_DIR` 后，12 条合成查询全部命中（12/12，`Recall@5: 1.0`，`MRR: 1.0`），建库耗时 `2.584 ms`，单次查询耗时 P50 `0.071 ms`、P95 `0.114 ms`。PR #78 全量测试实测结果为 `837 passed, 15 skipped`，随后的 `v1.22.1` 也已将新命令同步至 `monash help`、Agent Skill、`TODO.md` 和 [docs.sxwen.com](https://docs.sxwen.com/zh-cn/study-kit/commands/)。
 
 完整变更记录见 [Study Kit 更新日志](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md)。
