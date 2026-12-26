@@ -35,8 +35,8 @@ Replace the file and keep its name and size; no code changes are needed. Use the
 
 | File | Shows | Size | Replace when |
 | --- | --- | --- | --- |
-| `assets/covers/hub.webp` | Monash Hub home page, Chinese | 1366 x 900 | the redesigned Monash Hub is live |
-| `assets/covers/hub-en.webp` | Monash Hub home page, English | 1366 x 900 | the redesigned Monash Hub is live |
+| `assets/covers/hub.webp` | Monash Hub home page, Chinese | 1366 x 900 | the Monash Hub home page changes |
+| `assets/covers/hub-en.webp` | Monash Hub home page, English | 1366 x 900 | the Monash Hub home page changes |
 | `assets/covers/kit.webp`, `kit-en.webp` | Study Kit answer with sample data | 1400 x 794 | the answer format changes |
 | `assets/readme/home.png` | this site's home page | 1440 x 900 at 2x | the Monash Hub cover changes |
 
