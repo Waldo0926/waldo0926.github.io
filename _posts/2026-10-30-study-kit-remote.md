@@ -16,7 +16,7 @@ Version 1.4.0 came out on 30 October with an optional `monash remote` mode for t
 
 ## One person, their own data
 
-I already decided not to host Study Kit for everyone. That would mean keeping every student's Moodle login and Ed token on my server, and one break in would expose all of them. The [docs](https://docs.secureview.tech/private-tools/) explain the same reason.
+I already decided not to host Study Kit for everyone. That would mean keeping every student's Moodle login and Ed token on my server, and one break in would expose all of them. The [docs](https://docs.sxwen.com/private-tools/) explain the same reason.
 
 So remote mode is for the owner of the data only. You run it on your own server, or on your own laptop behind a free Cloudflare quick tunnel, and it serves your synced files to your own AI apps. Setup never starts it, and installing or updating the package does not open any port. Nothing listens until you run `monash remote serve` yourself.
 
@@ -73,5 +73,5 @@ So the 16 query tools are all a token can reach. With a stolen token someone cou
 
 [`tests/test_remote.py`](https://github.com/Waldo0926/monash-study-kit/blob/main/tests/test_remote.py) has 22 tests that run the whole flow on one machine with made up data: discovery from a 401, registration, pairing, PKCE, token expiry and rotation, revoke, the callback list, bad hosts and origins, and refusing login and sync. One test opens a database in the older layout, before tokens were tied to the server address, to make sure tokens saved there still work after the upgrade.
 
-On 30 October the 1.4.0 package from PyPI also went through the same sign in and query flow in a clean environment, using the real Claude and ChatGPT callback addresses. That check had no public domain. With my own domain and server, ChatGPT Plus can query my Moodle and Ed. The steps are on [Host it yourself](https://docs.secureview.tech/study-kit/remote/).
+On 30 October the 1.4.0 package from PyPI also went through the same sign in and query flow in a clean environment, using the real Claude and ChatGPT callback addresses. That check had no public domain. With my own domain and server, ChatGPT Plus can query my Moodle and Ed. The steps are on [Host it yourself](https://docs.sxwen.com/study-kit/remote/).
 

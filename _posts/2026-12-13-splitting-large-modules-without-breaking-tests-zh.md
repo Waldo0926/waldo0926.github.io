@@ -27,7 +27,7 @@ image: /assets/og/splitting-large-modules-without-breaking-tests-zh.png
 | `monash-study-kit`（[PR #83](https://github.com/Waldo0926/monash-study-kit/pull/83)） | `mcp_server.py`（1,196 行） | `mcp_catalog.py`（179） | `mcp_server.py`（1,035 行）：工具实现与 JSON-RPC 主循环 |
 | `SecureView`（[PR #258](https://github.com/jsonrar/fyp-secure-file-platform/pull/258)） | `auth_service.py`（1,344 行） | `auth_throttle.py`（317）、`auth_sessions.py`（188） | `auth_service.py`（870 行）：通过 Mixin 继承组合，保持 `AuthService` 不变 |
 
-与此同时，`monash-study-kit` 的中英文 README 也从 60 KB 以上精简为各 102 行的入口页，详细命令参考全部收敛到 `docs.secureview.tech/zh-cn/study-kit/`。
+与此同时，`monash-study-kit` 的中英文 README 也从 60 KB 以上精简为各 102 行的入口页，详细命令参考全部收敛到 `docs.sxwen.com/zh-cn/study-kit/`。
 
 ## 二、最容易踩的坑：`from module import X` 会绕开 Monkeypatch
 

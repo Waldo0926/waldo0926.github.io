@@ -103,4 +103,4 @@ macOS 用 JXA 的 `displayNotification`，标题和正文作为参数传进去�
 
 不想要提醒的话运行 `monash config update_check false`
 
-具体改动见[更新日志](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md)，使用说明见 docs.secureview.tech 的[后台续期](https://docs.secureview.tech/zh-cn/study-kit/ask-claude/#ai-软件关着时也保持-moodle-登录)和[更新](https://docs.secureview.tech/zh-cn/study-kit/update/)
+具体改动见[更新日志](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md)，使用说明见 docs.sxwen.com 的[后台续期](https://docs.sxwen.com/zh-cn/study-kit/ask-claude/#ai-软件关着时也保持-moodle-登录)和[更新](https://docs.sxwen.com/zh-cn/study-kit/update/)

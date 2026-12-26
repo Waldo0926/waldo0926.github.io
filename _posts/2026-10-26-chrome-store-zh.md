@@ -139,4 +139,4 @@ Attendance 是 ASP.NET 页面，整页就是一个表单；找按钮时把页头
 
 代码：[build-store-zip.sh](https://github.com/Waldo0926/monash-attendance-reminder/blob/main/scripts/build-store-zip.sh)、[manifest.json](https://github.com/Waldo0926/monash-attendance-reminder/blob/main/extension/manifest.json)、[store/LISTING.md](https://github.com/Waldo0926/monash-attendance-reminder/blob/main/store/LISTING.md)、[CHANGELOG.zh-CN.md](https://github.com/Waldo0926/monash-attendance-reminder/blob/main/CHANGELOG.zh-CN.md)
 
-安装指南：[docs.secureview.tech/zh-cn/attendance](https://docs.secureview.tech/zh-cn/attendance/)
+安装指南：[docs.sxwen.com/zh-cn/attendance](https://docs.sxwen.com/zh-cn/attendance/)

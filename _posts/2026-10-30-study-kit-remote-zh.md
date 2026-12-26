@@ -25,7 +25,7 @@ ChatGPT 和网页版、手机上的 Claude 做不到这一点，它们跑在别�
 
 那样我的服务器上会存着每个同学的 Moodle 登录和 Ed 令牌，被攻破一次就全部泄露
 
-[文档](https://docs.secureview.tech/zh-cn/private-tools/)里也是这么解释的
+[文档](https://docs.sxwen.com/zh-cn/private-tools/)里也是这么解释的
 
 所以远程模式只给数据的主人自己用
 
@@ -130,5 +130,5 @@ if spec and len(spec) > 3 and not spec[3]:
 
 用我自己的域名和服务器，ChatGPT Plus 可以查我的 Moodle 和 Ed
 
-具体步骤在[自己托管](https://docs.secureview.tech/zh-cn/study-kit/remote/)
+具体步骤在[自己托管](https://docs.sxwen.com/zh-cn/study-kit/remote/)
 

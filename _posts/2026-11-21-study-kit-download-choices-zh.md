@@ -74,4 +74,4 @@ FIT2109
 
 并发下载需要给 cookie 和数据库加锁，收益不大，所以还是逐个下载
 
-具体改动见[更新日志](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md)，使用说明见 [docs.secureview.tech](https://docs.secureview.tech/zh-cn/study-kit/cli/#选择下载哪些文件)
+具体改动见[更新日志](https://github.com/Waldo0926/monash-study-kit/blob/main/CHANGELOG.md)，使用说明见 [docs.sxwen.com](https://docs.sxwen.com/zh-cn/study-kit/cli/#选择下载哪些文件)

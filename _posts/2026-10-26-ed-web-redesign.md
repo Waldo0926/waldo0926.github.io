@@ -97,4 +97,4 @@ The page shows how many days a JWT has left, read from its `exp` field. An API t
 
 The fetch and render logic lives in one `app.js` with no build step. The tests in `tests/sync.test.mjs` cut the functions they need out of `app.js` by marker strings and run them in Node, with no network. The screenshots in the README were taken against a fake Ed API with made-up units, people and posts, so no real course data is in the repository.
 
-Code: [app.js](https://github.com/Waldo0926/ed-web/blob/main/app.js), [ARCHITECTURE.md](https://github.com/Waldo0926/ed-web/blob/main/ARCHITECTURE.md), [sync.test.mjs](https://github.com/Waldo0926/ed-web/blob/main/tests/sync.test.mjs). Guide: [docs.secureview.tech/ed-web](https://docs.secureview.tech/ed-web/).
+Code: [app.js](https://github.com/Waldo0926/ed-web/blob/main/app.js), [ARCHITECTURE.md](https://github.com/Waldo0926/ed-web/blob/main/ARCHITECTURE.md), [sync.test.mjs](https://github.com/Waldo0926/ed-web/blob/main/tests/sync.test.mjs). Guide: [docs.sxwen.com/ed-web](https://docs.sxwen.com/ed-web/).

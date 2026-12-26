@@ -11,7 +11,7 @@ source_repo: waldo0926.github.io
 source_checked: 2026-11-01
 ---
 
-> **更新（2026-12-15）**：`blog.secureview.tech` 现已改由 Cloudflare Pages 直接托管编译后的 `site` 分支，不再通过 VPS 定时拉取。最新部署见[这篇静态托管迁移记录]({% post_url 2026-12-15-cloudflare-pages-static-offload-and-linux-hygiene-zh %})。
+> **更新（2026-12-20）**：本博客现已由 `blog.secureview.tech` 迁移至 [sxwen.com](https://sxwen.com)（旧域名做 301 跳转），并由 Cloudflare Pages 直接托管编译后的 `site` 分支，不再通过 VPS 定时拉取。静态托管迁移细节见[这篇记录]({% post_url 2026-12-15-cloudflare-pages-static-offload-and-linux-hygiene-zh %})。
 
 博客用 Jekyll 生成，文章、布局、RSS 和 sitemap 它都能处理，中英文两篇用同一个 `ref` 互相链接，读者可以切换语言
 

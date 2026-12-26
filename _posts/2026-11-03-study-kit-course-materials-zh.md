@@ -169,6 +169,6 @@ Gmail 是另一项可选功能：普通登录申请 `gmail.modify`，加 `--read
 
 本次本地 Study Kit 测试结果是 **663 passed、10 skipped**，覆盖合成资料、Google 错误、profile 和 PDF 行为，不代表每门真实课程、Google 账号和 Windows 环境都已经实测
 
-[双语导出指南](https://docs.secureview.tech/zh-cn/study-kit/materials/)列出了安装、参数和重试方式
+[双语导出指南](https://docs.sxwen.com/zh-cn/study-kit/materials/)列出了安装、参数和重试方式
 
 真正导出后，仍应先打开索引，看清楚哪些内容没有带走

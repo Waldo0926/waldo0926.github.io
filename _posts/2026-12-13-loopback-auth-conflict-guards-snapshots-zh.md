@@ -26,7 +26,7 @@ image: /assets/og/loopback-auth-conflict-guards-snapshots-zh.png
 2. `_handle_auth()` 校验 Token 通过后立即作废该 Token，并下发 `HttpOnly; SameSite=Strict` 会话 Cookie（`monash_library_session`）。`HEAD /auth` 直接返回 `405` 且不消耗 Token，避免链接预览或预检请求提前作废凭证。
 3. 未携带有效 Cookie 直接请求 `/`、`/download` 或 `/export` 会返回 `401`（隔离单元测试夹具可通过 `require_auth=False` 跳过会话引导）。
 
-最终提交后，`uvx ruff@0.6.9 check src tests` 通过，`uv build` 与 `check_dist.py` 通过（wheel 83 个文件，sdist 201 个文件），`uv run pytest -q` 实测 `840 passed, 15 skipped`，GitHub Actions 10/10 项检查全部通过。配套英文与中文说明已通过 `monash-tools-docs`（[PR #36](https://github.com/Waldo0926/monash-tools-docs/pull/36)）同步至 [docs.secureview.tech](https://docs.secureview.tech/zh-cn/study-kit/privacy/)。
+最终提交后，`uvx ruff@0.6.9 check src tests` 通过，`uv build` 与 `check_dist.py` 通过（wheel 83 个文件，sdist 201 个文件），`uv run pytest -q` 实测 `840 passed, 15 skipped`，GitHub Actions 10/10 项检查全部通过。配套英文与中文说明已通过 `monash-tools-docs`（[PR #36](https://github.com/Waldo0926/monash-tools-docs/pull/36)）同步至 [docs.sxwen.com](https://docs.sxwen.com/zh-cn/study-kit/privacy/)。
 
 ### Isolated Local AI Gateway：可选 Bearer 鉴权与带 PID 校验的 `0600` 发现文件
 
