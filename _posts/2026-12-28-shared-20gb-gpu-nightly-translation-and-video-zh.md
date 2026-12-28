@@ -34,7 +34,7 @@ image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
 
 第一个是 Ollama 0.40 的 `/api/ps` 显存汇报不准。我本来想读返回体里的显存占比判断模型是不是真在卡上，结果实测 `gemma4:26b` 明明占了 18 GB 显存，`/api/ps` 却报 `0.95 of 1.28 GB`。最后干脆不用这个数字做判断，只看 `/api/ps` 能不能正常返回 JSON。
 
-第二个是推理开关。通过 Ollama 的 OpenAI 兼容接口调 Gemma 4 时，模型默认会先思考再输出，速度慢还容易夹带思考过程。我在请求体里按模型名匹配 `gemma-?4` 自动带上 `reasoning_effort="none"`，同时保留正则清洗 `<think>...</think>` 块兜底。
+第二个是推理开关。通过 Ollama 的 OpenAI 兼容接口调 Gemma 4 时，模型默认会先思考再输出，速度慢还容易夹带思考过程。我在请求体里按模型名匹配 `gemma-?4` 自动带上 `reasoning_effort="none"`，同时保留正则清理 `<think>...</think>` 块。
 
 <figure class="shot">
   <div class="shot-frame">
@@ -83,7 +83,7 @@ gpu-video status
 2. 先留标记再停服务：先 `touch stopped-by-gpu-video`，再执行 `systemctl --user stop ollama-batch`。顺序不能反：如果刚好在停服务的瞬间被杀掉，下次巡检依然知道是脚本停的；反过来，如果是人手动停了翻译服务，没有这个标记文件，脚本绝不会自作主张把它拉起来。
 3. 卸载空闲常驻模型：日常问答的 Ollama 服务本身不停，脚本调它的 `/api/ps` 查当前还留在显存里的空闲模型，逐个发 `keep_alive: 0` 卸掉，再循环最多 10 秒等 `/api/ps` 清空才启动视频任务。这样超分脚本一开局就能量到 16 GB 以上空闲显存。
 4. 独立进程组转发信号：用 `set -m` 打开 job control，把子命令放进独立进程组，捕获 `TERM`、`INT`、`HUP` 后用 `kill -$signal -- -$child` 转发给整个子进程树，避免按 Ctrl+C 只杀掉父脚本却把渲染子进程留在后台占显存。
-5. 兜底巡检：如果有人忘了套 `gpu-video run` 直接起 Blender 后台渲染或超分脚本，或者任务遇到 `kill -9` 没来得及走 `EXIT` trap，每分钟的 `gpu-video check` 会通过命令行特征发现正在跑的视频进程，或者在所有视频进程消失后自动把 `ollama-batch` 拉回来并删掉标记文件。
+5. 定时巡检：如果有人忘了套 `gpu-video run` 直接起 Blender 后台渲染或超分脚本，或者任务遇到 `kill -9` 没来得及走 `EXIT` trap，每分钟的 `gpu-video check` 会通过命令行特征发现正在跑的视频进程，或者在所有视频进程消失后自动把 `ollama-batch` 拉回来并删掉标记文件。
 
 写进程检测时顺手避开了一个 Bash 经典坑：在 `set -o pipefail` 下，`ps -eo args= | grep -vE ... | grep -q ...` 很可能会假失败，因为 `grep -q` 命中第一行就立刻关闭管道，上游 `ps` 收到 `SIGPIPE` 退出非零，`pipefail` 就会把整条管道判成失败。把 `grep -q` 换成 `grep -E ... >/dev/null` 就能避开。
 
