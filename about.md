@@ -69,7 +69,7 @@ alt: /zh/about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://secureview.tech" target="_blank" rel="noopener external">SecureView</a>
-        <span class="about-project-links"><a href="https://github.com/jsonrar/fyp-secure-file-platform" target="_blank" rel="noopener external">Code</a></span>
+        <span class="about-project-links"><a href="https://github.com/Waldo0926/SecureView" target="_blank" rel="noopener external">Code</a></span>
       </div>
       <p>A secure file sharing platform where the browser encrypts every file. Our final year project, with work on testing, deployment and documentation.</p>
     </li>

@@ -23,9 +23,10 @@ jekyll serve
 - `_data/areas.json` names the areas used to group and filter the repositories.
 - `projects/index.md` and `zh/projects/index.md` render `_includes/portfolio.html`. `assets/portfolio.js` filters by keyword, area, technology, status, year and contribution, and keeps the choice in the URL, e.g. `?category=infra`.
 - `/notes/` shows the newest 12 posts and puts the rest under their month. `assets/notes.js` filters by project, and `?project=SecureView` opens one of them.
-- `search/index.md` and `zh/search/index.md` search the generated `search-index.json` in the browser, plus the repositories in `_data/portfolio.json`. The index only contains **published posts**; Jekyll excludes `_drafts/` from standard builds.
+- `search/index.md` and `zh/search/index.md` search the generated `search-index.json` in the browser, plus the repositories in `_data/portfolio.json`. The index only contains **published posts**.
 - Published notes can set `source_repo` and `source_checked` in front matter to identify their code source and review date. The latter is a source-review date, **not** a live system validation or benchmark date.
-- `_drafts/` contains incomplete, bilingual article outlines that require fact-checking. Their source files are public in the repository, but they aren't included as published blog pages.
+
+公开项目和分类写在 `_data/portfolio.json` 和 `_data/areas.json` 里。`/projects/` 和 `/zh/projects/` 由 `assets/portfolio.js` 按关键词、领域、技术栈、状态、年份和贡献方式筛选，筛选项会写进 URL。`/notes/` 默认列出最新 12 篇，其余按月份收起来；`/search/` 直接在浏览器里搜已发布文章生成的 `search-index.json` 和项目列表。文章 front matter 里可以写 `source_repo` 和 `source_checked`，记下对应的代码仓库和核对日期。
 
 ## Project screenshots / 项目截图
 
@@ -44,6 +45,8 @@ Pictures inside posts stay as they are. They show how things looked when the pos
 
 文章里的配图不换，那是写文章时的样子。
 
-## Site regression checks
+## Site regression checks / 站点回归检查
 
 PR CI compiles the normal Jekyll site, checks internal links/fragments, then runs `node scripts/check_browser.cjs http://127.0.0.1:8877` with Playwright against that static build. It checks both languages in light and dark mode: the home page headline and introduction staying on one line at desktop widths, project pages, the project, area and search filters with their URLs, copy buttons, reading progress and contents on posts, contact cards lining up, and page overflow from 360px to 1920px. The built site is kept as the `blog-preview` artifact for review; none of these checks deploys.
+
+PR CI 会先按正常流程编译 Jekyll 站点、检查站内链接和锚点，再用 Playwright 对这份静态页面跑 `node scripts/check_browser.cjs http://127.0.0.1:8877`。中英文的浅色和深色模式都会查：桌面端首页标题和简介有没有换行、项目页、筛选和搜索 URL、代码复制按钮、文章阅读进度和目录、联系方式卡片对齐，以及 360px 到 1920px 宽度下有没有溢出。编译好的页面会作为 `blog-preview` artifact 留下来方便看，检查本身不会部署站点。

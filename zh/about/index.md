@@ -70,7 +70,7 @@ alt: /about/
     <li>
       <div class="about-project-head">
         <a class="about-project-name" href="https://secureview.tech" target="_blank" rel="noopener external">SecureView</a>
-        <span class="about-project-links"><a href="https://github.com/jsonrar/fyp-secure-file-platform" target="_blank" rel="noopener external">代码</a></span>
+        <span class="about-project-links"><a href="https://github.com/Waldo0926/SecureView" target="_blank" rel="noopener external">代码</a></span>
       </div>
       <p>文件在浏览器里加密的文件分享平台，我们的毕业设计，我参与测试、部署与文档工作。</p>
     </li>
