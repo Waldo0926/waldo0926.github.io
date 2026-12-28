@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-05 17:30:00 +0800
 project: Infra & GPU Ops
-description: "Isolating a second user-level Ollama instance, keeping VRAM headroom for 4K rendering, building a nologin reverse SSH tunnel, and verifying pull-based off-site backups on a shared 20 GB GPU workstation."
+description: "A single 20 GB GPU serves team apps, personal models and video renders. I isolated my own instance and tested access from the VPS."
 ref: shared-gpu-isolated-stack
 lang: en
 source_checked: 2026-12-05

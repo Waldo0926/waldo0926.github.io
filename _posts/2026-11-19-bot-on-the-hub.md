@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:40:00 +0800
 project: Q&A bot
-description: "The 马莫百科 bot now answers in the Ask panel on Monash Hub, with WeChat-only text removed for website visitors."
+description: "The original Monash Hub panel couldn't answer a question about library printing. I added the WeChat bot and handled cases where both sources returned the same answer."
 ref: bot-on-the-hub
 lang: en
 source_checked: 2026-11-19

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-15 17:45:00 +0800
 project: Infra & GPU Ops
-description: "记录一次 Linux 服务器 IPv6 每隔几十秒就 100% 丢包的排查过程：通过 tcpdump 与 nstat 锁定 nftables 中 meta skuid != 规则误杀内核 NDP 报文，并用正向跳转链和动态 /56 集合彻底修复。"
+description: "同一根网线上 IPv4 正常，IPv6 却每隔几十秒就断一次。抓包发现路由器在问，服务器没有回。"
 ref: nftables-skuid-breaking-ipv6-ndp
 lang: zh-Hans
 title: "一条 nftables meta skuid 规则，如何悄悄弄断了 Linux 服务器的 IPv6"
@@ -76,7 +76,7 @@ table inet proxy_guard {
   <figcaption>修复前后报文路径对比：把反向 <code>meta skuid !=</code> 改为正向跳转子链后，内核邻居通告正常放行，代理进程继续受动态 <code>/56</code> 规则隔离。</figcaption>
 </figure>
 
-## 3. 改成正向跳转，顺手补齐动态 `/56` 与入站防护
+## 3. 改成正向跳转，补齐动态 `/56` 与入站防护
 
 修法很直接，不要在 `output` 链里用 `!=` 排除其他用户，而是改成只把命中 `sing-box` UID 的包跳进子链拦截：
 

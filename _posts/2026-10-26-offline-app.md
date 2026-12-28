@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 09:30:00 +0800
 project: Monash Hub
-description: "Monash Hub can be added to a phone's home screen and opens pages you've read without signal. The service worker always tries the network first."
+description: "Monash Hub can reopen pages you've visited when your phone goes offline. How does it pick up fresh content when you reconnect?"
 ref: offline-app
 lang: en
 preview: offline-app

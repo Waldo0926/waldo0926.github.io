@@ -2,18 +2,20 @@
 layout: post
 date: 2026-12-28 07:40:00 +0800
 project: Web & Showcase
-description: "记录我如何在单卡 Linux 主机上用 CPU int8 Whisper 和本地 Ollama 做出三语会议翻译助手，在 FastAPI 内部系统与 Expo 手机端补齐成员鉴权聊天和按账号隔离的客户名单（包括堵住导入查重探测），并用 Playwright 自动生成 40 页纯中文与纯英文操作指南截图。"
+description: "会议助手用 CPU 跑 Whisper，显卡留给 Ollama。同期我还改了团队聊天和通讯录权限，并重拍了双语操作指南的截图。"
 ref: local-whisper-team-chat-and-bilingual-handbook
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "本地 Whisper 会议翻译、团队聊天与纯英文指南截图流水线"
+title: "本地会议翻译、团队聊天和双语操作指南"
 tags: [FastAPI, Expo, Whisper, Ollama, WebSocket, Playwright]
 image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
 ---
 
 > **脱敏说明**：本文已隐去实习公司名称、产品名、人员姓名、服务器地址、内部端口、真实路径与私有仓库信息，角色和示例数据均已泛化处理。
 
-实习期间我维护一套 FastAPI 加 Vue 3 的内部管理系统和配套的 Expo React Native 手机 App。团队培训结束后，四个需求同时落了下来：做一个支持中文、英文、马来语自动检测实时翻译的会议助手，开会时能手打待办并在散会后生成 AI 纪要；加一套内置团队聊天，让工作图片和文档不用发在私人聊天软件里；把客户通讯录改成按账号隔离，打消同事担心客户被别人翻走的顾虑；把原本中英混排的培训指南拆成独立的纯中文版和纯英文版，截图也要换成对应语言。
+团队培训结束后，同事想在开会时边看翻译边记待办，散会后再生成纪要。会议里会切换中文、英文和马来语，助手得自己识别。
+
+我当时在维护一套 FastAPI、Vue 3 的内部管理系统和配套的 Expo React Native 手机 App。同事还希望工作附件能在内部聊天里发送，各自的客户名单分开保存，培训指南也要拆成两份，截图和正文用同一种语言。
 
 这些功能都不能引入额外的付费云 API，而且服务器只有一张 20 GB 显存的显卡，平时还要跑本地 Ollama（`qwen3.5:9b`）和视频渲染。
 
@@ -27,7 +29,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
   <figcaption>网页与手机端音频先走 CPU int8 转写，再交回 GPU 跑翻译与纪要，避免两个模型抢 20 GB 显存。</figcaption>
 </figure>
 
-## 1. 把 Whisper 放到 CPU int8，显存留给 Ollama
+## 把语音识别放到 CPU 上
 
 一开始我也想把 `faster-whisper-medium` 塞进显卡里和 Ollama 一起跑，结果十分钟内连续撞了三个问题：
 
@@ -37,7 +39,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
 
 语音微服务只监听本机回环地址，不对外暴露端口。网页端用 `MediaRecorder` 每 5 秒把分段发到 `POST /api/v1/meetings/{id}/chunk`，同时在内存里保留整场录音，点停止后再归档。手机端装了官方 `expo-audio`（把 `native.json` 从运行时 1 升到 2 并加上 `RECORD_AUDIO` 权限），支持 6 秒滚动实时三语翻译和整场无间断录制两种模式，开会中途可以切到笔记区随时写带时间戳的待办。散会点生成 AI 纪要时，后端会把转写稿和手打笔记一起交给本地 Ollama 整理，自己记下来的重点不会漏掉。
 
-## 2. 守住聊天附件与客户通讯录两条权限边界
+## 谁能下载附件和查看客户名单？
 
 聊天和客户管理一上线，只要漏掉一个间接接口，隔离就会失效。
 
@@ -47,7 +49,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
 
 这里有一个很容易漏掉的侧信道：批量导入查重。如果只过滤了 `GET /api/v1/customers`，同事 B 把某个机构名或手机号贴进导入解析框，接口只要返回「与现有记录重复」，就等于间接告诉 B 这个客户已经在同事 A 名下了。把 `_annotate_duplicates` 和 `/import/commit` 的查重范围一起限制在当前账号可见列表内，同时过滤客户概览、详情、编辑、跟进、漏斗和全局搜索，才算真正堵住。
 
-写迁移时，仓库里一条老单测 `test_alter_specs_have_no_duplicate_tables` 还顺手救了我一次。我往 `main.py` 的 `ALTER_SPECS` 字典末尾追加了一个 `"customers"` 键，没注意到上面已经有一个同名的 `"customers"`，Python 字典会静默覆盖前者。这条基于 AST 的测试在 CI 里立刻报红，把 `owner_user_id` 并回原来的键之后，216 项后端测试全部通过。
+写迁移时，仓库里一条老单测 `test_alter_specs_have_no_duplicate_tables` 帮我找到了一个错误。我往 `main.py` 的 `ALTER_SPECS` 字典末尾追加了一个 `"customers"` 键，没注意到上面已经有一个同名的 `"customers"`，Python 字典会静默覆盖前者。这条基于 AST 的测试在 CI 里报错，把 `owner_user_id` 并回原来的键之后，216 项后端测试全部通过。
 
 <figure class="shot">
   <div class="shot-frame">
@@ -59,7 +61,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
   <figcaption>上：聊天附件与客户名单在列表、搜索和导入查重上的权限边界；下：不碰生产数据的 40 页双语截图流水线。</figcaption>
 </figure>
 
-## 3. 把中英混排指南拆成纯中文与纯英文独立版
+## 英文截图里为什么还会有中文？
 
 最早为了开会投屏省事，团队指南站每一页都把中英文叠在一起，截图清一色是中文界面。拿来当日常手册以后，只看英文的同事对照中文按钮非常吃力。
 
@@ -71,7 +73,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
 
 第三是手机端截图不拉模拟器。用 `npx expo export --platform web` 导出静态包，拿一段 30 行 Node 代理脚本挂上现有的 `e2e/fixtures.json` 模拟数据，在手机视口下点底部导航栏切换页面，15 秒就把全部英文 App 截图拍齐了。
 
-## 4. 还没测完或还没做的事
+## 长时间录音和并发翻译
 
 - 手机端接入 `expo-audio` 后运行时从 1 升到了 2，需要重新打 APK 安装包，目前只通过了类型检查、lint 和 48 项单元测试，还没在真手机上实测长时间录音和 6 秒实时翻译。
 - CPU int8 跑 Whisper 在单场会议 1 秒测试音频上返回正常，但多间会议室同时开实时翻译时的 CPU 排队延迟还没有压测。

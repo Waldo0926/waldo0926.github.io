@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:40:00 +0800
 project: Infra & GPU Ops
-description: "The Linux checks track state, so they alert on a new problem and on recovery instead of every run, and automatic fixes have limits."
+description: "Repeated disk alerts made it easy to miss a new failure. I changed the monitor to notify me when the state changes."
 ref: stateful-alerts
 lang: en
 title: "Server alerts that only report changes"

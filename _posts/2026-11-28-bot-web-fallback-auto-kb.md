@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-28 01:40:00 +0800
 project: Q&A bot
-description: "When local rules and RAG miss, policy questions rewrite queries and search Monash websites with verbatim checks, everyday questions get a labelled AI answer, and a 10 pm digest lists auto-additions and merge suggestions."
+description: "When local sources fall short, the bot checks official pages for policy questions and can use a model for everyday ones. I review additions and proposed edits each evening."
 ref: bot-web-fallback-auto-kb
 lang: en
 source_checked: 2026-11-28

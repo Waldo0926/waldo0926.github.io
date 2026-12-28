@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-20 00:40:00 +0800
 project: Infra & GPU Ops
-description: "Engineering notes from pairing a Mac M4 with a 20 GB RTX 4000 Ada Linux workstation to deliver three independent true 4K campus promo videos in Chinese, English and Bahasa Melayu: Wan 2.2 14B MoE image-to-video, GPU 2x SPAN upscaling, 17.6 s forward crossfade loops, Frame 0 cover fixes, stray-CJK checks, and ebur128 loudness gates."
+description: "I generated and upscaled clips on Linux, then rendered Chinese, English and Malay videos in 4K on a Mac. The first version showed a blank gradient in chat previews."
 ref: trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu
 lang: en
-title: "Building a Trilingual 4K AI Promo Video Pipeline Across Mac and a 20 GB GPU"
+title: "Making Three 4K Videos with a Mac and One GPU"
 tags: [Video, GPU, ComfyUI, Wan2.2, HyperFrames]
 image: /assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu.png
 preview: trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu
@@ -13,7 +13,7 @@ preview: trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu
 
 > **Redaction note**: Product names, brand marks, internal storage paths, hostnames, and campus footage identifiers in this post are generalized for public reading. The sample frames shown below are unbranded AI-generated school scenes with no proprietary or client data.
 
-In [Single-GPU 20 GB Workstation Governance]({% post_url 2026-12-13-single-gpu-workstation-governance-and-tunnel-boundaries %}) and [Benchmarking 9 Local LLMs on a 20 GB GPU]({% post_url 2026-12-19-20gb-gpu-nine-local-llms-benchmark %}), I covered how one RTX 4000 Ada (`20475 MiB` VRAM) shares space across team services and local inference experiments. This week I put the same card to a very different job: building a reproducible pipeline that turns one hardware kit spec into three fully independent true 4K (`3840×2160`, `30 fps`) campus promo videos in Chinese, English, and Bahasa Melayu.
+In [Single-GPU 20 GB Workstation Governance]({% post_url 2026-12-13-single-gpu-workstation-governance-and-tunnel-boundaries %}) and [Benchmarking 9 Local LLMs on a 20 GB GPU]({% post_url 2026-12-19-20gb-gpu-nine-local-llms-benchmark %}), I covered how one RTX 4000 Ada (`20475 MiB` VRAM) shares space across team services and local inference experiments. This week I put the same card to a very different job: building a reproducible pipeline that turns one hardware kit spec into three fully independent 4K (`3840×2160`, `30 fps`) campus promo videos in Chinese, English, and Bahasa Melayu.
 
 The goal was not a single master video with swapped audio tracks. Each language needed its own on-screen text, voiceover, subtitles (with Bahasa Melayu plus English dual captions on the Malay cut), and live-motion school scenes covering sports days, cultural performances, school anniversaries, fundraising concerts, graduation ceremonies, robotics competitions, and classroom recording.
 
@@ -25,7 +25,7 @@ Trying to run everything on one machine immediately creates bottlenecks. A 14B d
   <div class="shot-frame">
     <picture>
       <source srcset="{{ '/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-en.webp' | relative_url }}" type="image/webp">
-      <img src="{{ '/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Two-machine architecture diagram splitting heavy Wan 2.2 14B MoE image-to-video and 2xNomosUni SPAN GPU upscaling on a 20 GB RTX 4000 Ada Linux workstation from loop assembly, trilingual voiceover, HyperFrames builds, and true 4K 30 fps renders on a Mac M4.">
+      <img src="{{ '/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Two-machine architecture diagram splitting heavy Wan 2.2 14B MoE image-to-video and 2xNomosUni SPAN GPU upscaling on a 20 GB RTX 4000 Ada Linux workstation from loop assembly, trilingual voiceover, HyperFrames builds, and 4K 30 fps renders on a Mac M4.">
     </picture>
   </div>
   <figcaption>Division of labour between the 20 GB Linux GPU node (left) and the Mac M4 orchestration and 4K render node (right), with measured v2 deliverable specs below.</figcaption>
@@ -34,7 +34,7 @@ Trying to run everything on one machine immediately creates bottlenecks. A 14B d
 The split settled into two clean stages:
 
 1. **20 GB RTX 4000 Ada (Linux)**: Generates 7 live-motion clips from unbranded `16:9` school reference stills using ComfyUI with **Wan 2.2 14B MoE** plus a 4-step **LightX2V LoRA** (`960×544`, `81` frames at `16 fps`), then runs `2xNomosUni_span_multijpg` GPU super-resolution to bring all 7 clips up to `1920×1080`.
-2. **Mac M4 (local)**: Assembles smooth `17.6 s` `30 fps` forward-crossfaded loops, generates cached trilingual `edge-tts` voiceovers with cue-level subtitles, builds three independent HyperFrames `16:9` projects, enforces `check --json` and stray-character checks, and renders three true 4K UHD MP4s plus standalone 4K cover posters.
+2. **Mac M4 (local)**: Assembles smooth `17.6 s` `30 fps` forward-crossfaded loops, generates cached trilingual `edge-tts` voiceovers with cue-level subtitles, builds three independent HyperFrames `16:9` projects, enforces `check --json` and stray-character checks, and renders three 4K UHD MP4s plus standalone 4K cover posters.
 
 Because the Linux workstation also runs local LLM evaluations, unloading ComfyUI's VRAM cache after each batch became mandatory. Once the upscale pass finished, freeing the cache returned VRAM straight back to `1,035 MiB` used (`18,975 MiB` free), letting other jobs resume immediately without touching resident services.
 

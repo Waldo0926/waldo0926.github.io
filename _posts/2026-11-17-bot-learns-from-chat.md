@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 11:00:00 +0800
 project: Q&A bot
-description: "The bot now treats my plain messages as knowledge and tells a new fact from a correction or an answer, and asks when it isn't sure."
+description: "I kept skipping the bot's teaching command when replying to students. How can it tell a normal reply from a new answer or a correction?"
 ref: bot-learns-from-chat
 lang: en
 preview: bot-learns-from-chat

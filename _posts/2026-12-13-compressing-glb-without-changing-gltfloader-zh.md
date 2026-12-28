@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 23:05:00 +0800
 project: Web & Showcase
-description: "在不改动前端 Three.js GLTFLoader 的前提下，用 Docker 跑 gltf-transform 将两套老场景 GLB 分别从 40.43 MiB 压到 14.13 MiB、12.24 MiB 压到 5.50 MiB，并用 Python 解析 GLB 二进制头防踩坑。"
+description: "两个 Three.js 场景分别从 40.43 MiB 和 12.24 MiB 压到 14.13 MiB 和 5.50 MiB。前端仍用原来的 GLTFLoader。"
 ref: compressing-glb-without-changing-gltfloader
 lang: zh-Hans
 title: "不改前端 Loader，把 40 MB 的 Three.js 场景 GLB 压到 14 MB"
@@ -28,7 +28,7 @@ image: /assets/og/compressing-glb-without-changing-gltfloader-zh.png
 4. `webp --quality 82`：将内嵌 JPEG 与 PNG 贴图统一转码为 WebP。
 5. `quantize`：把标准浮点顶点属性量化为更紧凑的整数类型。
 
-## 2. 用临时 Docker 容器跑压缩，顺手绕开权限坑
+## 2. 在容器里压缩文件
 
 工作站宿主机没有装 Node.js，也不想在公共服务器上污染全局环境。直接拿本地已有的 `node:22-slim` 镜像把 `@gltf-transform/cli` 和 `sharp` 装到临时目录执行：
 

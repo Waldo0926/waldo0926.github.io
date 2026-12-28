@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-14 21:25:00 +0800
 project: Web & Showcase
-description: "Rebuilding a trilingual corporate website on Next.js 15 with built-in node:sqlite, zero-GPU grounded product search, and Cloudflare Tunnel cutover lessons."
+description: "The trilingual site needs product search and enquiry forms while the GPU is busy elsewhere. I used Node's SQLite support for enquiries and ran search on the CPU."
 ref: self-hosted-trilingual-nextjs-sqlite-zero-gpu
 lang: en
-title: "Self-Hosting a Trilingual Next.js 15 Site with Built-In SQLite and Zero-GPU Product Search"
+title: "Product Search and Enquiries on a Trilingual Site"
 tags: [Next.js, SQLite, Docker, Cloudflare, SEO]
 image: /assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu.png
 ---

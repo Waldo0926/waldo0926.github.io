@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-22 18:00:00 +0800
 project: Infra & GPU Ops
-description: "Notes from moving 21 self-hosted web apps onto one domain with Cloudflare Tunnel, putting 5 zero-auth internal tools behind Access email OTP before routing, adding a browser NAS next to Samba, and preparing a dual-SAN cert so active VPN clients do not drop."
+description: "I moved 21 web routes to one domain and added browser access to the NAS. The two-hostname VPN certificate and script were ready, but the switch was still pending."
 ref: zero-downtime-domain-migration-access-and-dual-san-vpn
 lang: en
-title: "Zero-Downtime Domain Migration, Access OTP, Web NAS & Dual-SAN VPN"
+title: "Moving 21 Web Routes and Preparing a VPN Domain Change"
 tags: [Cloudflare, Zero-Trust, VPN, Docker, Linux, Self-Hosting]
 image: /assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn.png
 ---
@@ -100,7 +100,7 @@ ExecStartPost=-/usr/local/sbin/proxy-guard-sync.sh
 
 The old timer also triggers the script that updates `nftables` dynamic WAN IP sets. Stopping it blindly would have broken firewall syncing, so it stays enabled for now.
 
-## What is still left to do
+## The VPN switch is still pending
 
 I validated the migration script with `bash -n` and added timestamped backups plus an `ERR` rollback trap, then left it waiting for an off-hours maintenance window. After that runs, I still need to remove the two migrated hostnames from the legacy Cloudflare account, move active overseas devices over to `vpn.corp.example` when convenient, and eventually replace the archived FileBrowser container with an actively maintained fork.
 

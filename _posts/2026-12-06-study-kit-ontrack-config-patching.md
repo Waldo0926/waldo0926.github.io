@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 12:00:00 +0800
 project: Study Kit
-description: "Adding pure-Python OnTrack/Doubtfire support with strict upload and MCP boundaries, patching Hermes YAML configs without a YAML library, and fixing Windows UTF-8 BOM breakage across 7 AI clients."
+description: "A few extra bytes from Windows Notepad broke configuration loading for seven clients. I also changed how Study Kit handles configuration for OnTrack and Hermes."
 ref: study-kit-ontrack-config-patching
 lang: en
 source_repo: monash-study-kit

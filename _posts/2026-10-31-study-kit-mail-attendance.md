@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-31 18:00:00 +0800
 project: Study Kit
-description: "Study Kit can optionally read school mail and attendance. Actions that change something show a preview and only run after you confirm."
+description: "Study Kit 1.5.0 adds optional mail and attendance access. Before sending mail or submitting attendance, it shows the action and waits for confirmation."
 ref: study-kit-mail-attendance
 lang: en
 title: "Study Kit 1.5.0: school mail and attendance"

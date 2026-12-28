@@ -2,20 +2,20 @@
 layout: post
 date: 2026-12-28 06:40:00 +0800
 project: Monash Hub
-description: "Syncing Allocate+, Moodle, WES, attendance, and OnTrack read-only across a Chrome extension, Study Kit's CLI and MCP panel, and an Android app without storing passwords, plus fixing the New Year dual Allocate+ split and false SSO expiry."
+description: "At year-end, the old and new Allocate+ sites each showed part of the timetable. I updated the extension, Study Kit and Android app to read both years and merge the results."
 ref: read-only-student-sync-across-three-clients
 lang: en
 source_checked: 2026-12-28
-title: "Syncing Timetables and Marks Across Three Clients Without Passwords, and the New Year Allocate+ Split"
+title: "Why Did a Week Disappear from Allocate+ at Year-End?"
 tags: [Chrome Extension, MCP, Python, React Native, Privacy]
 image: /assets/og/read-only-student-sync-across-three-clients.png
 ---
 
 At Monash University, personal study data sits across separate portals: Allocate+ for weekly classes, Moodle for assignments and quizzes, WES for official results, WAM, and GPA, a Malaysia campus portal for attendance, and OnTrack for several IT units. Checking everything means juggling four or five tabs, and WES only reports Australian-scale GPA, leaving students to compute CGPA by hand.
 
-Over 26 and 27 December I added read-only personal sync ("My study") to three clients: `/school` on Monash Hub backed by a Chrome extension (#379, #380, #382, #387, #388), `monash-study-kit` 1.24.0 to 1.26.0 (#89, #91, #92, documented in `monash-tools-docs` #50 and #51), and the Android app. Each runtime works differently, yet all three hit the same practical edge cases.
+Over 26 and 27 December I added read-only personal sync ("My study") to three clients: `/school` on Monash Hub backed by a Chrome extension (#379, #380, #382, #387, #388), `monash-study-kit` 1.24.0 to 1.26.0 (#89, #91, #92, documented in `monash-tools-docs` #50 and #51), and the Android app. All three had to handle a week split across two timetabling sites.
 
-## 1. Hard boundaries before writing any reader
+## What each client can read
 
 Touching university portals calls for clear limits, written into both code and privacy pages across all three clients:
 
@@ -39,7 +39,7 @@ On Study Kit (#91, #92), one shared HTML renderer (`ui/panel.html`) kept the UI 
 
 Because WES omits CGPA, all three clients compute CGPA locally from per-unit grades using Monash Hub's grade table, prefixing it with `≈` whenever the per-unit GPA does not match WES's official GPA. Website (#387) and app also share `examTarget.ts` and `ownExams.ts`: calculating the final exam mark sends only the unit code to fetch assessment weights while marks stay local, and hand-entered exams (time, room, seat) deduplicate against Moodle quizzes of the same unit within three hours.
 
-## 2. The New Year Allocate+ split and Melbourne timezone bug
+## One week across two years
 
 Shortly after shipping, an October 2026 intake student signed in to Allocate+ and saw zero classes for the week of 28 December to 3 January.
 
@@ -64,7 +64,7 @@ Across the extension (`monash-hub` #382), Study Kit (#91), and the app, any sync
 
 While touching Moodle readers, I also fixed false failure alerts on units whose lecturers hide marks. Hidden marks no longer count as unread; genuine fetch failures retry twice and name both the unit code and which part failed.
 
-## 3. Stopping false sign-out prompts in the Android app
+## Why does the app keep asking me to sign in?
 
 Testing version `1.2.3` on a phone showed that the app asked students to sign in again much more often than expected. Two things caused it:
 
@@ -73,7 +73,7 @@ Testing version `1.2.3` on a phone showed that the app asked students to sign in
 
 Versions `1.2.3` and `1.2.4` changed three things. On launch, signed-in systems refresh in the background on per-system cooldowns (three hours for attendance, OnTrack, and Moodle, half a day for Allocate+, one day for WES) and only count as expired after staying on a login screen for more than 30 seconds. The existing background task visits signed-in portals roughly every 30 minutes to keep SSO alive. Finally, once any single system reads cleanly, stale or previously expired systems are queued in the background automatically (for WES, clicking the passwordless `Current students` gate button first), and manual reads time out after 90 seconds with a clear message instead of spinning forever.
 
-## 4. What still waits for semester data and real devices
+## What I could not test during the break
 
 Because university break was underway during late December, several paths still rely on synthetic fixtures:
 

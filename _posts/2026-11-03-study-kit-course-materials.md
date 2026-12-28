@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-03 00:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.8 to 1.11.1 export Moodle pages, Books, assignment briefs, Ed Lessons and linked Google files as one local package with a list of what is missing."
+description: "I wanted to take a whole unit offline. Alongside Moodle and Ed materials, the export needs to tell me which Google files it missed."
 ref: study-kit-course-materials
 lang: en
 source_repo: monash-study-kit

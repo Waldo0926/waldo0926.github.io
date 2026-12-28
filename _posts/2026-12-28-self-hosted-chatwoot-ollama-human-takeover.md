@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:30:00 +0800
 project: Web & Showcase
-description: "Building a self-hosted customer chat stack with Chatwoot 4.21 and a local Ollama model: deterministic routing behind a verbatim quote guard, an /api/chat-only nginx bridge gateway, HMAC-SHA256 5-minute webhook verification with delivery deduplication, and clean bot-to-human takeover."
+description: "What should the site say when a customer asks for a person and Chatwoot is offline? I tested handoff, return to the bot and failure handling."
 ref: self-hosted-chatwoot-ollama-human-takeover
 lang: en
 source_checked: 2026-12-28
-title: "Self-Hosted Chatwoot + Local Ollama Chat: Human Takeover State Machine, Webhook Security, and Fallbacks"
+title: "What Happens to Human Handoff When Chatwoot Is Offline?"
 tags: [Chatwoot, Ollama, Webhook, Docker, SQLite, Nginx]
 image: /assets/og/self-hosted-chatwoot-ollama-human-takeover.png
 ---
@@ -17,7 +17,7 @@ While checking a website inquiry form in late December, I discovered it had been
 
 After fixing permissions and making `/api/health` return `503` whenever `data/` is not writable, I replaced the keyword widget with a self-hosted stack: Chatwoot 4.21 (Rails, Sidekiq, PostgreSQL with pgvector, and Redis) as the staff inbox, a local 12B Ollama model for open-ended catalog questions, and a signed webhook bridge managing bot-to-human handoff.
 
-## 1. Deterministic routing first, plus a minimal Ollama bridge gateway
+## Which questions go to the model?
 
 Most visitor questions should never touch an LLM. Before calling any model, `/api/chat` runs deterministic routing:
 
@@ -61,7 +61,7 @@ server {
   <figcaption>End-to-end flow: deterministic routing, an <code>/api/chat</code>-only Ollama bridge, and two-way sync with Chatwoot.</figcaption>
 </figure>
 
-## 2. Clean bot-to-human takeover and honest degradation
+## When does the bot resume after a handoff?
 
 Sharing one thread between a bot and human agents fails easily in two ways: the bot keeps talking after an agent jumps in, or never wakes back up after the agent finishes. Mapping ownership onto Chatwoot's built-in conversation statuses (`pending`, `open`, `resolved`) keeps both sides out of each other's way:
 
@@ -84,7 +84,7 @@ If Chatwoot itself goes offline, the bot keeps answering from local data, while 
   <figcaption>Left: bot and human ownership transitions with offline fallback. Right: webhook checks and per-message sync state.</figcaption>
 </figure>
 
-## 3. Webhook verification, deduplication, and message sync tracking
+## Handling duplicate messages
 
 The web backend exposes `/api/chat/webhook` and `/api/chat/agent-bot` to Chatwoot over the private Docker network. Both endpoints enforce three safeguards:
 
@@ -94,7 +94,7 @@ The web backend exposes `/api/chat/webhook` and `/api/chat/agent-bot` to Chatwoo
 
 Supporting `/api/chat/agent-bot` also means any future official messaging channel attached as a Chatwoot inbox inherits the exact same routing and handoff logic. One deployment snag worth noting: running `docker compose run --rm chatwoot-rails bundle exec rails db:chatwoot_prepare` inside an SSH-piped script consumes stdin and aborts subsequent commands unless redirected with `< /dev/null`.
 
-## 4. What was verified and what remains
+## What I tested
 
 Lint, typecheck, production build, and 47 unit tests (14 new for chat and webhooks) passed, and live checks on the running stack confirmed price, warranty, and product answers, handoff with labels and private notes, signed staff replies appearing in the widget, forged webhooks returning `401`, duplicate deliveries dropped, and `/api/health` verifying both SQLite databases are writable.
 

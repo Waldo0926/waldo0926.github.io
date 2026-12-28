@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 18:30:00 +0800
 project: Study Kit
-description: "Study Kit 现在能把一门课的 Ed 课件按周打包，过程中改了已有文件的命名、补下了附件，还修了一次部署问题"
+description: "老师改了 Ed 上的课件标题，已经下载的文件要不要再下一次？这个问题也影响整门课的压缩包怎么生成。"
 ref: study-kit-ed-export
 lang: zh-Hans
 source_repo: monash-study-kit

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:30:00 +0800
 project: SecureView
-description: "服务器看不到 passphrase，所以检查放到了浏览器里，我们测了 Argon2id 的耗时，并改了 10 个字符的规则"
+description: "SecureView 的服务器看不到加密口令。我在浏览器里检查弱口令，也测了不同 Argon2id 参数对解锁时间的影响。"
 ref: secureview-passphrase
 lang: zh-Hans
 source_repo: jsonrar/fyp-secure-file-platform

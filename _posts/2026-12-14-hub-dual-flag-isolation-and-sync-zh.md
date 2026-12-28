@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-14 21:30:00 +0800
 project: Monash Hub
-description: "在不放松只读安全隔离的前提下拆出独立业务展示开关，通过 create_app() 完善只读单测、用迁移对齐与白名单机制跨区同步公开数据，并在内网预览实拍中排查并统一全站 1220px 多栏布局。"
+description: "国内只读站要展示咨询信息，却不能开放登录和发帖。我把展示和交互做成两个独立开关。"
 ref: hub-dual-flag-isolation-and-sync
 lang: zh-Hans
 source_repo: monash-hub
 source_checked: 2026-12-14
-title: "同一套代码跑双端：只读隔离解耦、白名单同步与全宽排版实践"
+title: "Monash Hub 只读站怎么展示咨询信息"
 tags: [FastAPI, Nuxt, PostgreSQL, Architecture, Deployment]
 image: /assets/og/hub-dual-flag-isolation-and-sync-zh.png
 ---

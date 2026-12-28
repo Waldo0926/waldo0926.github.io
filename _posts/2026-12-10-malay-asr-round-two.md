@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-10 17:30:00 +0800
 project: AI & Data
-description: "A follow-up to the offline Malay ASR post: wind and impact noise turning into keywords, short words lost in a 5 s window, server.py overwritten by another script, two new filters for steady noise and building-wide broadcasts, and alarm audio files that were wrong or contained keywords."
+description: "Wind triggered alerts while short calls went undetected. After 48 false alarms the next morning, I found that an older script had overwritten the new one."
 ref: malay-asr-round-two
 lang: en
 title: "Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py"

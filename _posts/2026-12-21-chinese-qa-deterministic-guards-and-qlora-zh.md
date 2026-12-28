@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-21 13:00:00 +0800
 project: AI & Data
-description: "把一个本地中文学习与资料问答原型的两条核心规则从提示词搬进零依赖 Node 22 核查代码：记录 11 个本地模型在 20 GB 单卡上的统一评测、三组 4-bit QLoRA 消融（Qwen3.5-9B 一二轮与同数据 Gemma 4 12B），以及显存、模板和词典上踩到的真实坑。"
+description: "在 30 道拼音题和 30 道资料问答上，我比较了 11 个模型。程序能纠正拼音，模型给出的发音解释仍然可能错。"
 ref: chinese-qa-deterministic-guards-and-qlora
 lang: zh-Hans
-title: "中文学习问答的确定性核查、11 模型横评与 20 GB 单卡三轮 QLoRA 实录"
+title: "模型写错拼音，程序能改到什么程度？"
 tags: [LLM, Eval, QLoRA, RAG, Ollama]
 image: /assets/og/chinese-qa-deterministic-guards-and-qlora-zh.png
 ---
@@ -64,7 +64,7 @@ image: /assets/og/chinese-qa-deterministic-guards-and-qlora-zh.png
 - **中尺寸不能盲选，`qwen3:14b`（8.4 GB）明显翻车**：原始拼音错率 8.8%（10/114），引用通过率 60.9%（14/23），全拦率 16.7%（5/30），直接淘汰。
 - **社区“去拒答/无审查版”（abliterated）不适合教育问答场景**：我看过 `qwen3.6` 和 `qwen3.8` 的 abliterated 权重，它们消融的是安全拒绝方向，并不能教模型在资料缺失时老实说不知道，和实际需求正好相反。
 
-## 3. 三组 4-bit QLoRA 消融与四个 20 GB 踩坑
+## 3. 三次微调的结果和显存开销
 
 26B 和 27B 模型常驻会挤掉这台工作站上其他服务的显存，所以我写了 `scripts/build-sft-dataset.mjs` 生成严格隔离于留出题库的核查器过滤训练集（问答题目双字组 Jaccard ≥ 0.45 一律剔除，拼音目标词零重叠），只保留严格通过 `lib/checks.js` 的教师回答。
 

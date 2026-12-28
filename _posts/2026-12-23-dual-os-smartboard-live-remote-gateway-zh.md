@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-23 22:25:00 +0800
 project: Infra & GPU Ops
-description: "给会议室双系统交互大屏自建零月费网页远程演示网关的排障记录：用 scrcpy 3.1 与 Apache Guacamole 打通 Android 14 与 Windows OPS，修复 adb forward 占位字节竞态、32 位 scid 符号溢出、RDP 双连互踢和任务栏点击偏移。"
+description: "同一块会议室大屏里有 Android 和 Windows 两套系统。我把两边的画面接到浏览器里，再逐个排查触控和会话问题。"
 ref: dual-os-smartboard-live-remote-gateway
 lang: zh-Hans
-title: "双系统大屏网页远程演示：scrcpy、Guacamole 与六处排障"
+title: "在浏览器里操作会议室的双系统大屏"
 tags: [Node.js, Docker, scrcpy, Guacamole, WebCodecs, Nginx]
 image: /assets/og/dual-os-smartboard-live-remote-gateway-zh.png
 ---
@@ -32,7 +32,7 @@ image: /assets/og/dual-os-smartboard-live-remote-gateway-zh.png
   <figcaption>图 1：双系统真机远程演示网关结构。控制锁和只读围观口令在 Node.js 网关校验，guacd 不暴露到公网。</figcaption>
 </figure>
 
-## 2. 联调 scrcpy 踩到的三个底层坑
+## 2. scrcpy 连接时的三个问题
 
 大屏首次授权 ADB 之后，我本以为拉起 `scrcpy-server` 就能看到画面，结果连着踩了三个协议层的坑。
 
@@ -100,7 +100,7 @@ function mapOpsPointer(ev, dispEl, client) {
 
 最开始我还保留了一个 91 KB 的纯前端假模拟大屏（假时钟、假应用网格、假白板），打算未登录时给访客点着玩。真机双系统跑通之后，发现那个假页面反而显得很鸡肋，干脆全删了，只留一个约 180 行的页面壳：未登录时直接居中显示口令解锁卡，带 `?spectator=` 参数打开时免口令直进只读围观画面。
 
-安全方面，我在重构时顺手把 `server.js` 里写死的默认回退口令删掉了，改成未配置环境变量时直接拒绝登录，然后轮换了生产 `.env` 里的演示口令。实测旧口令返回 `401`，新口令返回 `200`。
+安全方面，我在重构时把 `server.js` 里写死的默认回退口令删掉了，改成未配置环境变量时直接拒绝登录，然后轮换了生产 `.env` 里的演示口令。实测旧口令返回 `401`，新口令返回 `200`。
 
 ## 还没做完的事
 

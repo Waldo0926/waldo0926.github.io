@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 12:00:00 +0800
 project: Monash Tools
-description: "A small box at home reads the Monash exchange programs each evening and records new partners, places, cut-offs and status changes."
+description: "Planning exchange, I wanted to know whether a school had just closed applications or had been closed all along. I started recording changes and comparing them with the previous round."
 ref: exchange-tracker
 lang: en
 source_repo: monash-abroad-tracker-demo

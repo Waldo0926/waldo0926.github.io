@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:30:00 +0800
 project: Q&A bot
-description: "'How to print at Malaysia campus' matched the student visa answer because 'Malaysia' produced five tokens against one for 'print'. Now campus and asker words are stripped before matching."
+description: "The bot answered a question about printing in Malaysia with visa advice. I tried identifying the campus first and matching the remaining words."
 ref: bot-context-words
 lang: en
 source_checked: 2026-11-27

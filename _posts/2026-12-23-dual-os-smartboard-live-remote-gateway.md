@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-23 22:25:00 +0800
 project: Infra & GPU Ops
-description: "Building a self-hosted browser remote demo gateway for a dual-OS interactive flat panel with scrcpy 3.1 and Apache Guacamole, and debugging six live issues: adb forward dummy-byte EOF race, 32-bit scid sign overflow, guacamole-lite crash, RDP dual-session aborts, and taskbar click offsets."
+description: "The meeting room display runs Android and Windows. I brought both screens into a browser and worked through touch and session problems."
 ref: dual-os-smartboard-live-remote-gateway
 lang: en
 preview: dual-os-smartboard-live-remote-gateway
-title: "Building a Dual-OS Remote Demo Gateway with scrcpy and Guacamole: Six Live Bugs"
+title: "Controlling a Dual-OS Meeting Room Display from a Browser"
 tags: [Node.js, Docker, scrcpy, Guacamole, WebCodecs, Nginx]
 image: /assets/og/dual-os-smartboard-live-remote-gateway.png
 ---

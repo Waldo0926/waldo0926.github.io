@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-07 09:30:00 +0800
 project: Study Kit
-description: "Study Kit 1.20 keeps Moodle signed in with a system job while no AI app is open, and 1.21 says what changed when there's a new version."
+description: "Closing the AI client used to stop Moodle session renewal. Study Kit 1.20 moved renewal to a scheduled task and 1.21 added update notices."
 ref: study-kit-keepalive-update
 lang: en
 source_repo: monash-study-kit

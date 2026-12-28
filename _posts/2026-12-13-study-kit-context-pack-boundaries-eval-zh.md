@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 10:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.22 新增分层 Token 预算上下文包、带闭合标签转义的 XML 数据边界，以及可复现的离线检索基准测试。"
+description: "给模型的材料太长时，Study Kit 1.22 按来源分配预算，列出省略了什么。离线检索测试用的是 12 道合成题。"
 ref: study-kit-context-pack-boundaries-eval
 lang: zh-Hans
 source_repo: monash-study-kit

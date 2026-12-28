@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 02:20:00 +0800
 project: Monash Tools
-description: "把三语演示视频的中英文配音切到本地 Kokoro-82M 并保留马来语走 edge-tts，顺带排掉 PyTorch 2.16 下 spaCy 的报错，再给 Astro Starlight 文档站加上不拖累 CI 的懒加载 Mermaid 明暗主题渲染"
+description: "中英文配音改用本地 Kokoro，马来语仍用 edge-tts。同一晚，我也把文档站的 Mermaid 图改成按需加载。"
 ref: kokoro-tts-and-starlight-mermaid
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "给三语视频接本地 Kokoro-82M 配音，顺手给 Astro Starlight 加上懒加载 Mermaid"
+title: "本地配音与文档站的 Mermaid 按需加载"
 tags: [Python, TTS, Kokoro, Astro, Starlight, Mermaid]
 image: /assets/og/kokoro-tts-and-starlight-mermaid-zh.png
 ---
@@ -15,9 +15,9 @@ image: /assets/og/kokoro-tts-and-starlight-mermaid-zh.png
 
 两个攒了一阵子的工具链小毛病正好在同一晚一起处理掉了。我做三语演示视频（中文、英文、马来语）时，配音脚本一直逐句调在线的 `uvx edge-tts`，为了防限流和断连，脚本里硬写了 6 档退避重试。另一边，`docs.sxwen.com`（Astro Starlight 搭建）里想画几张纯文本数据流向图，但又不想为了 Mermaid 往 GitHub Actions 里塞一套无头浏览器。
 
-于是我顺手把两件事都做了：在本机部署 Kokoro-82M 接管中英文配音，并给 `monash-tools-docs` 加上了按需懒加载、自动跟明暗主题重绘的 Mermaid 支持。
+于是我把两件事都做了：在本机部署 Kokoro-82M 接管中英文配音，并给 `monash-tools-docs` 加上了按需懒加载、自动跟明暗主题重绘的 Mermaid 支持。
 
-## 1. 在 Apple Silicon 上装 Kokoro-82M，连续踩了两个坑
+## 本地配音遇到的两个安装问题
 
 Kokoro-82M 只有 8200 万参数，Apache 2.0 协议。在 Apple Silicon 上直接跑 CPU 速度就够快，省得去踩 MPS 算子兼容性的坑；327 MB 的主权重 `kokoro-v1_0.pth` 和音色文件缓存到本地后，断网也能批处理，不会再碰上接口限流。
 
@@ -35,7 +35,7 @@ AttributeError: module 'torch.jit' has no attribute 'script'.
 
 `torch==2.16.0` 移除了 `torch.jit.script`。虽然 `en_core_web_sm` 只是普通 CNN 管线，Kokoro 的 `KPipeline` 默认也是 `trf=False`，但 spaCy 加载语言类时会把所有已安装的 `spacy_factories` 入口都导一遍，结果一启动就撞上了 `spacy-curated-transformers`。在 Kokoro 的虚拟环境里卸掉 `spacy-curated-transformers` 和 `curated-transformers` 后，英文立刻跑通，预热的 4 个常用音色（`zm_yunyang`、`zf_xiaoxiao`、`am_michael`、`af_heart`）都正常输出了 24 kHz WAV。
 
-## 2. 按语言单次加载批处理，以及为什么马来语留在 `edge-tts`
+## 为什么马来语还用 `edge-tts`
 
 如果每条字幕都单独起一次 CLI 进程，大部分时间都会耗在反复加载 PyTorch 和 327 MB 权重上。一个 25 句的视频脚本就得重复加载 25 遍。
 
@@ -55,7 +55,7 @@ AttributeError: module 'torch.jit' has no attribute 'script'.
 
 因此 `--engine auto` 直接按语言分流：`zh` 和 `en` 默认走本地 Kokoro（男声默认用 `zm_yunyang` 和 `am_michael`，可在 `copy/{lang}.json` 里覆盖），本地命令异常时自动回退到 `uvx edge-tts`；`bm` 则直接走 `edge-tts`。另外脚本默认保留已有缓存音频，不传 `--force` 就不会动已经渲染好的旧轨道，避免把成片时间轴搞乱。
 
-## 3. 给 Astro Starlight 加懒加载 Mermaid，CI 里不装浏览器
+## 文档打开时才加载 Mermaid
 
 `monash-tools-docs` 靠 GitHub Actions 跑 `npm ci && npm run build` 后把静态产物推到 `gh-pages`。如果用构建期转内联 SVG 的 `rehype-mermaid`，就得为了几张流程图在 CI 里拉一整套 Playwright 和 Chromium。
 
@@ -77,8 +77,8 @@ AttributeError: module 'torch.jit' has no attribute 'script'.
 
 明暗主题切换有两个小细节。Starlight 切换主题时会改 `<html>` 上的 `data-theme` 属性，但 Mermaid 首次渲染会把 `<pre>` 替换成 `<svg>`，所以我先用 `data-mermaid-source` 把原文本留住，再挂一个 `MutationObserver` 监听属性变化自动重绘；同时加了一个递增序号 `mermaidRenderSeq`，防止读者连续快速切两次主题时，早先未完成的异步渲染把后一次覆盖掉。
 
-改动顺手用在中英文隐私页（`study-kit/privacy.md` 和 `zh-cn/study-kit/privacy.md`）的数据流转图上。本地跑完 `npm run check`（0 错误 0 警告）、`npm run build`（64 页耗时 2.88 秒）以及 `scripts/check_links.py` 全部通过。
+改动用在中英文隐私页（`study-kit/privacy.md` 和 `zh-cn/study-kit/privacy.md`）的数据流转图上。本地跑完 `npm run check`（0 错误 0 警告）、`npm run build`（64 页耗时 2.88 秒）以及 `scripts/check_links.py` 全部通过。
 
-## 还没动的部分
+## 插件迁移和马来语配音
 
 Astro 7 构建时会给 `markdown.remarkPlugins` 打印一条弃用提示，建议改用 `@astrojs/markdown-remark` 的 `unified({...})` 写法。目前在 Starlight 0.42.7 下，`markdown.remarkPlugins` 对 `.md` 和 `.mdx` 都稳定生效，我准备等 Starlight 对 Astro 7 的文档写法定型后再迁移。配音这边，重做马来语轨道时还是得靠 `edge-tts`，以后如果出现质量足够稳的开源本地马来语 TTS，再直接接进这个路由就行。

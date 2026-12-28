@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 18:30:00 +0800
 project: Study Kit
-description: "Study Kit can now zip a unit's Ed Lessons by week. Getting there meant renaming existing files, downloading attachments and fixing a deploy."
+description: "If a teacher renames an Ed lesson, do you need to download it again? The answer also affects how Study Kit builds the course archive."
 ref: study-kit-ed-export
 lang: en
 preview: study-kit-ed-export

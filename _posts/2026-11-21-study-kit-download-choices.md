@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-21 11:45:00 +0800
 project: Study Kit
-description: "Study Kit 1.16.0 adds a file size limit and file type filters. Skipped files can be listed and downloaded with monash skipped."
+description: "Study Kit 1.16.0 can skip a large file during sync. Use monash skipped to see what was omitted and fetch individual files later."
 ref: study-kit-download-choices
 lang: en
 source_repo: monash-study-kit

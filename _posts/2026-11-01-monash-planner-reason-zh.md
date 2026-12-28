@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:20:00 +0800
 project: Monash Hub
-description: "按 Handbook 检查先修课、校区和开课学期，每个结果都附上来源"
+description: "我排课时最费时间的是逐门查校区、学期和先修课。Monash Hub 把这些检查放进课程规划里，每条提醒都附上 Handbook 来源。"
 ref: monash-planner-reason
 lang: zh-Hans
 title: "我为什么做 Monash 选课规划工具"

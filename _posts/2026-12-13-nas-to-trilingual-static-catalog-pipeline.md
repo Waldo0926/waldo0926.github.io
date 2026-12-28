@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:10:00 +0800
 project: Web & Showcase
-description: "Building an automated pipeline that turns a read-only Samba NAS folder into 55 trilingual static product pages, source-checked Gotenberg PDF spec sheets, and QR cards, plus four real production bugs I caught."
+description: "Turning 55 NAS folders into a trilingual catalog exposed damaged PDFs and video-only entries. What should the site show when a specification is missing?"
 ref: nas-to-trilingual-static-catalog-pipeline
 lang: en
-title: "Turning a Shared NAS Folder into a Trilingual Static Catalog with Source-Checked Specs"
+title: "Building a Trilingual Catalog from NAS Folders"
 tags: [Python, LLM, Gotenberg, Docker, Automation]
 image: /assets/og/nas-to-trilingual-static-catalog-pipeline.png
 ---

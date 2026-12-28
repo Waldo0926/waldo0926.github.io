@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:40:00 +0800
 project: Q&A bot
-description: "消息级过滤挡不住同一个人反复发或者说话不客气。现在可以按用户设「不转人工」或「彻底拉黑」，跨私聊和群聊生效，也不影响其他正常用户"
+description: "我给机器人加了两种设置，可以停止转发某个账号的消息，或完全不回复。公众号和个人微信的身份要分别设置。"
 ref: bot-user-rules
 lang: zh-Hans
 source_checked: 2026-11-27

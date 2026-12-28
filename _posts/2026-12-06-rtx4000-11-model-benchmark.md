@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 16:00:00 +0800
 project: Infra & GPU Ops
-description: "Benchmarking 11 local models on a 20 GB RTX 4000 Ada for latency, 200-question RAG evaluation and Chinese documentation translation, plus how VRAM is shared with embedding, reranker and image jobs."
+description: "I tested 11 local models on an RTX 4000 Ada. Some that ran fast on short prompts kept timing out when given over a thousand tokens of context."
 ref: rtx4000-11-model-benchmark
 lang: en
 source_repo: isolated-local-ai-gateway

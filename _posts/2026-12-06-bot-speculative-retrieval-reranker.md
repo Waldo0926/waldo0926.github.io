@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 15:00:00 +0800
 project: Q&A bot
-description: "Upgrading the WeChat Q&A bot to bge-m3 and a remote GPU reranker inside a 4-second reply budget: speculative retrieval before rules, a 1.5s timeout with circuit breaker, and a silent vector mismatch bug."
+description: "WeChat leaves little time to reply. I started retrieval alongside the rule checks and measured how much time remote reranking took."
 ref: bot-speculative-retrieval-reranker
 lang: en
 source_repo: wechat-bot

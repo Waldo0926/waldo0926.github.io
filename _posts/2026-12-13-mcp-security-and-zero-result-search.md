@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 21:30:00 +0800
 project: Study Kit
-description: "Two practical hardening notes from clearing open issues: turning a remote MCP security checklist into concurrent anti-replay tests in Study Kit v1.23.1, and adding privacy-safe anonymised zero-result search tracking in Monash Hub."
+description: "Can two simultaneous confirmations trigger the same action twice? I tested that in Study Kit and reviewed how Monash Hub records searches with no results."
 ref: mcp-security-and-zero-result-search
 lang: en
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "MCP anti-replay tests and privacy-safe zero-result search tracking"
+title: "Testing Repeat Confirmations and Counting Empty Searches"
 tags: [Python, Security, MCP, SQLite, PostgreSQL, Privacy, Testing]
 image: /assets/og/mcp-security-and-zero-result-search.png
 ---
@@ -32,9 +32,11 @@ Static security checklists go stale quickly once OAuth scopes, reverse-proxy rou
 
 As noted in `docs/SECURITY-REVIEW-1.5-SCOPE.md`, server-side enforcement is covered by tests, while whether a third-party MCP client renders the preview verbatim before asking the user to confirm remains a client-side UI boundary. Before merge (`0283485`), `uv run pytest -rs -q` ran `852 passed, 15 skipped`, `uvx ruff@0.6.9 check src tests` passed, `check_dist.py 1.23.1` verified 83 wheel files and 202 sdist files, and 10/10 cross-platform GitHub Actions checks passed.
 
-## 2. Privacy-safe anonymised zero-result search tracking (`monash-hub`)
+## 2. How Monash Hub counts searches with no results
 
 `monash-hub` already had opt-in categorical feedback for missing content (`#315`), yet production had zero submissions while curated seed expansion in `crawler/official/seeds.py` needed real demand signals. The goal was to measure what students search for and fail to find without turning search into a personal query log.
+
+The search text itself can contain personal information. These filters catch common identifiers but cannot guarantee that every retained phrase is anonymous.
 
 ### Admission rules and isolation in `backend/app/search/popular.py`
 

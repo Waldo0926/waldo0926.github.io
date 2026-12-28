@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 14:00:00 +0800
 project: Q&A bot
-description: "Six concrete failure modes uncovered by running the 1,208-question Q&A bot eval and metamorphic tests: colloquial policy bypasses, a quote-hating judge, high-IDF frame words, duplicate quotes, eager Hub cards and background retries."
+description: "The bot quoted the reference answer word for word and the judge marked it wrong. Reviewing 1,208 questions helped me distinguish scoring errors from bot failures."
 ref: bot-eval-six-fixes
 lang: en
 source_repo: wechat-bot

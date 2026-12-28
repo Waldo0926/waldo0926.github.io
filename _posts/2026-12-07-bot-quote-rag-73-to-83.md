@@ -2,19 +2,19 @@
 layout: post
 date: 2026-12-07 07:30:00 +0800
 project: Q&A bot
-description: "How four rounds of retrieval, routing and quote-filter fixes pushed the verbatim quote-only Q&A bot from 73.08% to 82.98% on 1,208 questions, checked with a 4-model judge calibration and the free production model."
+description: "Of 1,208 questions, 1,081 were answerable. Over four rounds, one judge's accuracy scores rose from 73.08% to 82.98% and the other's from 69.20% to 79.56%."
 ref: bot-quote-rag-73-to-83
 lang: en
 source_repo: wechat-bot
 source_checked: 2026-12-07
-title: "Pushing quote-only RAG from 73% to 83% on 1,208 questions"
+title: "Four Rounds of Q&A Tests on 1,081 Answerable Questions"
 tags: [Python, RAG, Testing, SQLite, WeChat]
 image: /assets/og/bot-quote-rag-73-to-83.png
 ---
 
-After [the first six eval fixes]({% post_url 2026-12-06-bot-eval-six-fixes %}) and [adding speculative retrieval with a remote GPU reranker]({% post_url 2026-12-06-bot-speculative-retrieval-reranker %}), the WeChat Q&A bot sat at 73.08% answerable accuracy (790/1,081) on the 1,208-question benchmark (`WXBOT_RAG_PICK=ids`, `BAAI/bge-m3`, answered and judged locally by `gemma4:26b`).
+After [six evaluation fixes]({% post_url 2026-12-06-bot-eval-six-fixes %}) and [remote reranking]({% post_url 2026-12-06-bot-speculative-retrieval-reranker %}), I split the 1,208 questions into 1,081 answerable ones and 127 that called for abstention. Accuracy here uses only the first group. With `WXBOT_RAG_PICK=ids` and `BAAI/bge-m3`, the local `gemma4:26b` answered and scored the questions. It got 790 right.
 
-The bot only sends verbatim quotes: the model picks sentence numbers from retrieved passages, and Python copies and checks each sentence word for word before sending anything. No rewriting, no free-form synthesis and no paid APIs in production. Checking the SQLite chunk table showed that 1,080 of the 1,081 answerable questions (99.91%) already had their expected URL indexed, so most of the remaining 27% gap was in retrieval, routing and quote filtering.
+For answers drawn from retrieved documents, the bot uses verbatim quotes: the model picks sentence numbers from retrieved passages, and Python copies and checks each sentence word for word before sending anything. No rewriting, no free-form synthesis and no paid APIs in production. Checking the SQLite chunk table showed that 1,080 of the 1,081 answerable questions (99.91%) already had their expected URL indexed, yet the bot still missed 291 questions. I started by checking retrieval, routing and quote filtering.
 
 Across `isolated-local-ai-gateway` PR #2 and `wechat-bot` PR #128, four measured rounds lifted answerable accuracy from 73.08% to 82.98% under `gemma4:26b` (+137 / -30, McNemar `chi2 = 67.28`), and from 69.20% to 79.56% under an independent `deepseek-flash` judge (+138 / -26, `chi2 = 75.13`).
 

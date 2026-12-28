@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 09:00:00 +0800
 project: Monash Tools
-description: "Before listing the attendance extension I removed a permission, removed unused URLs from a library and made the build reject remote code."
+description: "The store scanner could see remote code that the extension would never run. I changed the packaging script and checked how the extension reports attendance."
 ref: chrome-store
 lang: en
 preview: chrome-store

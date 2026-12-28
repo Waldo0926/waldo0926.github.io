@@ -2,17 +2,17 @@
 layout: post
 date: 2026-12-20 00:40:00 +0800
 project: Infra & GPU Ops
-description: "记录如何让 Mac M4 与 20 GB RTX 4000 Ada 工作站分工协同，自动化产出中英马三套独立真 4K 校园宣传片：涵盖 Wan 2.2 14B MoE 图生视频、2xNomosUni SPAN GPU 超分、17.6 s 前向叠化循环、第 0 帧封面修复、EN/BM 零中文残留扫描与 ebur128 响度验收。"
+description: "我在 Linux 工作站上生成和放大镜头，再用 Mac 合成中、英、马来语三版 4K 视频。第一版发到聊天软件里，封面却是一片渐变色。"
 ref: trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu
 lang: zh-Hans
-title: "Mac 与 20 GB 单卡协同：从零搭建中英马三语真 4K AI 视频流水线"
+title: "用 Mac 和一张显卡制作三语 4K 视频"
 tags: [Video, GPU, ComfyUI, Wan2.2, HyperFrames]
 image: /assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh.png
 ---
 
 > **脱敏说明**：本文已对产品名称、品牌标识、内网存储路径、服务器主机名与素材来源做完整脱敏处理。文中出现的校园画面均为无品牌标识的 AI 生成示意图，不涉及具体企业、客户或未公开业务数据。
 
-前两篇 [单卡 20 GB 显存工作站跑 15+ 团队服务]({% post_url 2026-12-13-single-gpu-workstation-governance-and-tunnel-boundaries-zh %}) 和 [20 GB 单卡横评 5 家厂商 9 个本地大模型]({% post_url 2026-12-19-20gb-gpu-nine-local-llms-benchmark-zh %}) 里聊过这台 `20475 MiB` RTX 4000 Ada 工作站平时怎么隔离开团队服务和个人推理。这周换了个玩法：用同一张卡配合本地 Mac M4，搭了一条能把一套硬件规格直接产出中、英、马来语三套独立真 4K（`3840×2160`，`30 fps`）校园场景宣传片的工程流水线。
+之前写过[工作站怎么分配显存]({% post_url 2026-12-13-single-gpu-workstation-governance-and-tunnel-boundaries-zh %})，也在同一台机器上[测过本地模型]({% post_url 2026-12-19-20gb-gpu-nine-local-llms-benchmark-zh %})。这次我用 RTX 4000 Ada 生成镜头，在 Mac M4 上把同一套素材做成中文、英文和马来语三版视频。成片是 4K（`3840×2160`，`30 fps`），素材是从较低分辨率放大的。
 
 核心要求不是“一份中文画面套三语配音”，而是三套完全独立的版本：中文版全中文画面与字幕，英文版零中文字符，马来语版零中文字符且带马来语和英语双语字幕；同时把运动会、文艺演出、校庆、筹款义演、毕业典礼、机器人竞赛与微课教学 7 个校园场景全部做成真人动态 AI 视频。
 
@@ -24,26 +24,26 @@ image: /assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh.png
   <div class="shot-frame">
     <picture>
       <source srcset="{{ '/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-zh.webp' | relative_url }}" type="image/webp">
-      <img src="{{ '/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="双机协同真 4K AI 视频流水线架构图：左侧 Linux RTX 4000 Ada 20 GB 节点跑 Wan 2.2 14B MoE 图生视频、5 帧动作抽检与 2xNomosUni SPAN GPU 超分；右侧 Mac M4 负责前向叠化循环、三语独立配音字幕、HyperFrames 工程与三版真 4K 交付验收">
+      <img src="{{ '/assets/posts/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/pipeline-architecture-zh.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="双机协同4K AI 视频流水线架构图：左侧 Linux RTX 4000 Ada 20 GB 节点跑 Wan 2.2 14B MoE 图生视频、5 帧动作抽检与 2xNomosUni SPAN GPU 超分；右侧 Mac M4 负责前向叠化循环、三语独立配音字幕、HyperFrames 工程与三版 4K 交付验收">
     </picture>
   </div>
-  <figcaption>Linux 20 GB 单卡（左）与本地 Mac M4（右）的分工边界，底部汇总三版真 4K v2 成片的实测规格。</figcaption>
+  <figcaption>Linux 20 GB 单卡（左）与本地 Mac M4（右）的分工边界，底部汇总三版 4K v2 成片的实测规格。</figcaption>
 </figure>
 
 整条链路拆成两个明确节点：
 
 1. **Linux RTX 4000 Ada（20 GB 显存）**：从 7 张无品牌 `16:9` 校园实景参考图出发，在 ComfyUI 里用 **Wan 2.2 14B MoE** 配 4 步 **LightX2V LoRA**（`960×544`，`81` 帧，`16 fps`）生成真人动态原片，再用 `2xNomosUni_span_multijpg` GPU 超分模型把全部 7 段放大到 `1920×1080`。
-2. **Mac M4（本地编排节点）**：把超分素材合成为 `17.6 s` `30 fps` 的平滑前向循环片段，用带缓存退避的 `edge-tts` 生成三语配音和精确字幕轴，构建三套独立 HyperFrames 工程，跑完 `check --json` 与零中文残留扫描后，顺序渲染出三版真 4K MP4 及 3 张独立 4K 封面图。
+2. **Mac M4（本地编排节点）**：把超分素材合成为 `17.6 s` `30 fps` 的平滑前向循环片段，用带缓存退避的 `edge-tts` 生成三语配音和精确字幕轴，构建三套独立 HyperFrames 工程，跑完 `check --json` 与零中文残留扫描后，顺序渲染出三版 4K MP4 及 3 张独立 4K 封面图。
 
 因为这台 Linux 工作站平时还要跑本地大模型评测，每批视频任务结束后主动卸载 ComfyUI 显存缓存成了必做动作。超分完立刻释放，显存直接回落到 `1,035 MiB`（空闲 `18,975 MiB`），不会干扰其他任务或常驻进程。
 
-## 2. 实际踩到的 5 个坑与解法
+## 为什么聊天软件里只看到一片渐变色？
 
 ### 坑 1：微信与 Finder 只抓第 0 帧，淡入片头变成空白图
 
 第一版 4K 成片渲染完在 QuickTime 里看着很顺，但发到微信、WhatsApp 或在系统 Finder 里预览时，三个视频的缩略图全是一片深色渐变背景加个播放按钮。原因很直白：聊天软件不会挑视频中间的精彩帧，只会直接截取 `t = 0.00 s` 的第 0 帧。
 
-顺手复盘时也发现初版封面文案 AI 味太重，堆了不少“新标杆”“传遍世界”这类空口号。于是直接把时间线改造成第 0 帧完整可见的海报，并把三语标题改成直白讲配置和场景的平实句子。
+重看封面时，我发现初版封面文案 AI 味太重，堆了不少“新标杆”“传遍世界”这类空口号。于是直接把时间线改造成第 0 帧完整可见的海报，并把三语标题改成直白讲配置和场景的平实句子。
 
 <figure class="shot">
   <div class="shot-frame">
@@ -87,11 +87,11 @@ image: /assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh.png
 
 ### 坑 5：把校验门禁放到 4K 渲染之前
 
-每版启动 4K 导出前必须先通过 `hyperframes check --json`（检查 lint、运行时错误、元素重叠、对比度与音轨存在性）。这套门禁顺手拦下了一个很隐蔽的动画 bug：转场遮罩层默认以可见状态挂载在第 0 帧，被规则直接标成 `gsap_fullscreen_overlay_starts_visible`，补上初始 `opacity: 0` 后清零。
+每版启动 4K 导出前必须先通过 `hyperframes check --json`（检查 lint、运行时错误、元素重叠、对比度与音轨存在性）。检查时发现了一个动画问题：转场遮罩层默认以可见状态挂载在第 0 帧，被规则直接标成 `gsap_fullscreen_overlay_starts_visible`，补上初始 `opacity: 0` 后清零。
 
 导出完成后再用 `ffprobe`、`ffmpeg ebur128` 响度检测和 12 帧全片抽帧图做最终验收，确认分辨率、码率、音轨电平与字幕排版都没有问题。
 
-## 3. 最终真 4K v2 成片实测数据
+## 3. 最终 4K v2 成片实测数据
 
 三套独立工程在 Mac M4 上按 `delivery` 高质量参数顺序导出 `3840×2160` `30 fps` H.264 成片，每版耗时约 `7` 至 `8` 分钟：
 
@@ -107,7 +107,7 @@ image: /assets/og/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh.png
 
 目前 7 段 `1080p` 动态校园素材已经可以直接在三版视频和后续方案 PPT 里复用。如果再迭代一版，我觉得最值得补的是两处：
 
-1. **自动顺带转一版 1080p 微信轻享版**：`338` 至 `355 MB` 的 4K 母片放 YouTube 和礼堂大屏很合适，但发聊天群还是偏大，验收脚本结束时顺手压一套 `1080p` CRF `24` 分享版能省不少手动转码。
+1. **自动顺带转一版 1080p 微信轻享版**：`338` 至 `355 MB` 的 4K 母片放 YouTube 和礼堂大屏很合适，但发聊天群还是偏大，验收脚本结束时压一套 `1080p` CRF `24` 分享版能省不少手动转码。
 2. **统一场景清单与哈希校验**：把 Linux 端图生视频脚本和 Mac 端循环合成脚本接到同一份带内容哈希的清单上，哪一段动作不满意只需单独重抽那一段，其余 6 段完全不用动。
 
 把耗显存的扩散模型留在 `20 GB` Linux 节点、把编排字幕和 4K 渲染当成可测试的静态构建来跑，整套多语言视频改文案、换封面和复现都比纯手工剪辑轻松很多。

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:40:00 +0800
 project: Q&A bot
-description: "马莫百科的机器人现在也在 Monash Hub 的提问面板里回答，网站访客看不到只适用于公众号的内容"
+description: "在 Monash Hub 问“图书馆怎么打印”，原来的面板找不到答案。我把微信机器人的回答接进来，也处理了两个入口重复答同一件事的情况。"
 ref: bot-on-the-hub
 lang: zh-Hans
 source_checked: 2026-11-19

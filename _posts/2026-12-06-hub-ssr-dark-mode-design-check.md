@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 18:30:00 +0800
 project: Monash Hub
-description: "Adding cookie-backed SSR dark mode, trimming Google Fonts from five to two, filtering messy search logs, and enforcing CSS rules with an 87-file CI script on Monash Hub."
+description: "Dark mode flashed white on refresh. After moving the theme choice to the server, I checked font loading and mobile interactions."
 ref: hub-ssr-dark-mode-design-check
 lang: en
 source_repo: monash-hub

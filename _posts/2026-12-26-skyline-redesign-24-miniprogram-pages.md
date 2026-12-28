@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-26 00:40:00 +0800
 project: Monash Hub
-description: "I moved all 24 pages of the MUMGuide WeChat Mini Program to Skyline without adding a UI library, keeping the whole bundle at 1.295 MB. Along the way I hit six concrete bugs: shadow-root box overflow, diagonal border chords on progress rings, zero-width flex components, WebView tab-bar CSS variable loss, card height jitter, and a real-device Android bug where tree-shaking turned custom-tab-bar into an empty slot."
+description: "The bottom bar looked fine in WeChat DevTools and disappeared on an Android phone. It was the hardest issue to reproduce in the 24-page Skyline migration."
 ref: skyline-redesign-24-miniprogram-pages
 lang: en
 source_checked: 2026-12-26
 preview: skyline-redesign-24-miniprogram-pages
-title: "Moving a 24-Page WeChat Mini Program to Skyline: Layout Redesign and Six Real Bugs"
+title: "Where Did the Bottom Bar Go After the Skyline Migration?"
 tags: [WeChat Mini Program, Skyline, TypeScript, CSS, UI]
 image: /assets/og/skyline-redesign-24-miniprogram-pages.png
 ---

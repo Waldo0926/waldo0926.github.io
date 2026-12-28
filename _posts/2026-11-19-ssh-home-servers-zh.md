@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 12:15:00 +0800
 project: Infra & GPU Ops
-description: "从端口转发加 DDNS 换成 Tailscale 加 ProxyJump，每台机器两个名字，以及 HostKeyAlias 的用法"
+description: "家里的公网 IP 一变，我就得改 SSH 地址。后来我用两个名字区分局域网和 Tailscale，同时保留原来的主机密钥检查。"
 ref: ssh-home-servers
 lang: zh-Hans
 source_checked: 2026-11-19

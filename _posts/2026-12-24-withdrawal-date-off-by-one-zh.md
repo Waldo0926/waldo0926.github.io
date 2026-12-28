@@ -2,18 +2,18 @@
 layout: post
 date: 2026-12-24 01:55:00 +0800
 project: Monash Hub
-description: "Monash Hub 把 27S2 的退课截止日显示晚了一天，因为解析时没读表头。修的过程中又发现迎新周取错校区、Python 的 \\b 在中文旁边不算边界，还有一条导入命令把线上索引里 95% 的向量换成了另一个模型的"
+description: "马来西亚校区 2027 年第二学期，退课仍记为 Withdrawn 的最后一天是 10 月 4 日。Monash Hub 却显示 10 月 5 日。"
 ref: withdrawal-date-off-by-one
 lang: zh-Hans
 source_checked: 2026-12-24
-title: "退课截止日差了一天，修的时候又发现三个问题"
+title: "Monash Hub 为什么把退课日期算晚了一天？"
 tags: [Python, Regex, RAG, Parsing, WeChat Bot]
 image: /assets/og/withdrawal-date-off-by-one-zh.png
 ---
 
-Monash Hub 的重要日期里有一项是退课截止日。过了这天再退课，记录会从 Withdrawn 变成 Withdrawn Fail，算 WAM 时按 0 分计，学分还留在分母里。
+在马来西亚校区，2027 年第二学期的[校历](https://www.monash.edu.my/student-services/student-admin/principal-dates-for-monash-university-malaysia)列了两个日期。10 月 4 日是退课仍记为 Withdrawn 的最后一天。10 月 5 日到 22 日还能退课，但会记为 Withdrawn Fail。[计算 WAM 时](https://www.monash.edu/students/admin/assessments/results/wam)，这门课按 0 分计，加权学分仍在分母里。
 
-核对 2027 年校历时，我发现网站上 27S2 的截止日是 10 月 5 日，马来西亚校区校历写的是 10 月 4 日。有人照着网站卡在最后一天退课，就会多一个 Withdrawn Fail。
+Monash Hub 当时把 10 月 5 日显示成了第一个日期。照网站上那天退课，成绩单就会多一个 Withdrawn Fail。
 
 修它的时候又牵出另外三个问题。改动分别在 `monash-hub` 的 #363、#365 和 `wechat-bot` 的 #165、#166、#167。
 
@@ -34,7 +34,7 @@ Monash Hub 的重要日期里有一项是退课截止日。过了这天再退课
 所以 #363 改了两处：
 
 - 解析时把表头一起传进来，第五列确实叫 `Withdrawn Fail starts` 才减一天
-- 马来西亚校历自己写了截止日的，以校历为准，官网那张表只用来补校历还没公布的年份
+- 马来西亚校历写明了 Withdrawn 的最后一天时，以校历为准，官网那张表只用来补校历还没公布的年份
 
 澳洲校区的 27S1 也跟着从 5 月 11 日改成了 5 月 10 日，和澳洲校历一致。
 
@@ -104,7 +104,7 @@ the rest were made with BAAI/bge-small-zh-v1.5
 
 同样的原因 12 月 6 日就出过一次事，写在[换 `bge-m3` 那篇]({% post_url 2026-12-06-bot-speculative-retrieval-reranker-zh %})里。那次是评测命令没加载 `.env`，读错了模型，分数掉了几个点。我加了上面这条警告，又在手册里提醒跑 `ask`、`coverage` 和 `eval` 前要加载 `.env`。但手册里没提 `import-qa`，警告也只在读索引时打印，拦不住写。
 
-这条警告能出现还有点运气。它要超过一半的向量对不上才会打印，6,396 离一半只差 2 段。当时刚好有另一次部署重启了机器人，再早一点重启，日志里就什么都没有。
+这条警告刚好达到了触发条件。它要超过一半的向量对不上才会打印，6,396 离一半只差 2 段。当时刚好有另一次部署重启了机器人，再早一点重启，日志里就什么都没有。
 
 恢复比较省事。导入前我备份过数据库，`chunk` 表每一行都有 `id` 和正文的 `sha1`，两个都对得上就把备份里的向量写回去，12,094 段用了 2.8 秒，写完逐条比对和备份一致。剩下 2 段是刚改过的问答，用 `bge-m3` 单独重算。全部重算一遍要 40 分钟左右。
 

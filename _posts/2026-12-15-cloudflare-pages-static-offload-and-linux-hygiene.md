@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-15 01:05:00 +0800
 project: Infra & GPU Ops
-description: "Moving static docs and blog sites to Cloudflare Pages without rebuilding twice, dodging a password-protected Nginx subpath trap before cutting DNS, and fixing two quiet cron and fstab bugs."
+description: "Before moving a static site, I found a protected path on the same domain. Changing DNS for the whole domain would have stopped that service too."
 ref: cloudflare-pages-static-offload-and-linux-hygiene
 lang: en
-title: "Offloading Static Sites to Cloudflare Pages and Catching a Subpath Auth Trap Before DNS Cutover"
+title: "Why I Checked Nginx Before Moving a Static Site"
 tags: [Cloudflare Pages, Nginx, Linux, systemd, DevOps]
 image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene.png
 ---

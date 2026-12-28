@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 09:30:00 +0800
 project: AI & Data
-description: "用 63 行 Python csv.reader 边界配合 Unix 管道和 base R 流式分析 147 万条压缩推文，记录 CSV 逗号截断、日期假边界和 pipefail 边界问题"
+description: "推文正文里有逗号，用 awk 按逗号切字段会把它截断。我改用 Python 读 CSV，再把约 147 万条记录交给 Unix 管道和 R。"
 ref: million-row-tweets-streaming-pipeline
 lang: zh-Hans
 source_repo: million-row-tweet-analysis-bash-r
@@ -43,7 +43,7 @@ python3 scripts/stream_csv.py data.csv.gz --field text --sentiment 0 \
 
 这份归档并没有按时间全局排序。只看首尾会漏掉 6 月底整整 9 天的数据。`scripts/date_range.py` 会流式扫完所有行，先去掉平台相关的 `PDT` 时区缩写再用 `datetime.strptime` 解析，算出真实的起止时间。
 
-## base R 解析时间戳的两个坑
+## base R 怎样读出日期和时区？
 
 统计国家提及趋势时，`scripts/extract_mentions.py` 抽取正文包含全词 `Australia` 且排除 `@...australia...` 账号名的记录，在参考数据里找到 `1,286` 条，峰值出现在 `2009-06-06`（`97` 条）。之后 `r/daily_activity.R` 只用 base R 按天聚合出图，不装第三方包。
 

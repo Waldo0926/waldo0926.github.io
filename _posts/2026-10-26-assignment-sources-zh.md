@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 08:00:00 +0800
 project: Study Kit
-description: "问作业要求时，Study Kit 先看作业说明和评分细则，再看 Ed 上老师的回答，每条都注明日期和出处"
+description: "如果 Ed 上老师的回复和作业说明冲突，Study Kit 会把两份原文和日期一起列出来，方便你找老师核实。"
 ref: assignment-sources
 lang: zh-Hans
 title: "Study Kit 回答作业问题时用哪些来源"

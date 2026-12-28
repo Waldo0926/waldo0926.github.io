@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 11:30:00 +0800
 project: Monash Hub
-description: "The page list now comes from two sitemaps, some pages are filtered out, and a failed fetch keeps the old copy of a page."
+description: "Using both campuses' sitemaps brought the guide count from 662 to about 3,100. How long should the site keep a page when a refresh fails?"
 ref: official-coverage
 lang: en
 preview: official-coverage

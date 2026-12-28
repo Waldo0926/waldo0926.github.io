@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:20:00 +0800
 project: Web & Showcase
-description: "不用前端构建框架整合多个独立静态展示站：用几十行原生 JS 加上统一三语顶栏、跨页面同步 localStorage 语言状态，以及通过 ?solo=1 在单客链接下自动隐藏其余入口。"
+description: "几套展示站挂在同一域名的不同路径下。用户换了语言，再点进另一个站点，怎样保留他的选择？"
 ref: frameworkless-multi-site-static-navigation
 lang: zh-Hans
-title: "无框架整合多个静态展示站：统一顶栏、跨站三语同步与 ?solo=1 单客模式"
+title: "几个静态站点怎么共用导航和语言设置"
 tags: [JavaScript, HTML, CSS, Nginx, UX]
 image: /assets/og/frameworkless-multi-site-static-navigation-zh.png
 ---
@@ -53,7 +53,7 @@ new MutationObserver(render).observe(document.documentElement, {
 
 ## 3. 保住 `?solo=1` 单客纯享隔离
 
-对外发链接时还有一条硬约束：业务员把某套定制 3D 方案的二维码发给学校 A 时，客户手机打开只能看到学校 A 自己，不能从顶栏顺手点进学校 B 或其他项目的列表。
+对外发链接时还有一条硬约束：业务员把某套定制 3D 方案的二维码发给学校 A 时，客户手机打开只能看到学校 A 自己，不能从顶栏点进学校 B 或其他项目的列表。
 
 `switcher.js` 本身就支持 `?solo=1` 模式，给新加到在线体验页和各子场景顶部的跨站导航条补上 `data-cross-project="1"` 属性即可复用同一段逻辑：
 

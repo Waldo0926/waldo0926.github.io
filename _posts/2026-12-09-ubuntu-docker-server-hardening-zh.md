@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-09 11:30:00 +0800
 project: Infra & GPU Ops
-description: "记录一台跑 Docker Compose 的本地 Ubuntu 服务器排障和加固过程：抓包定位局域网怪问题、静态 IP 与手动 DNS、Nginx sub_filter 无源码适配 HTTPS/WSS、消除 Druid 报错、Docker 端口边界，以及配 UFW 时放行容器网桥"
+description: "一台 Ubuntu 主机上的 Docker 服务要从局域网搬到 HTTPS。我从抓包开始，逐项排查网络、代理和防火墙配置。"
 ref: ubuntu-docker-server-hardening
 lang: zh-Hans
 title: "本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW"
@@ -65,9 +65,9 @@ sub_filter 'http://10.10.0.10:9005' '$client_proto://$http_host';
 sub_filter '"host":"10.10.0.10","port":"9005"' '"host":"$host","port":"$client_ws_port"';
 ```
 
-顺手还把公开 `/audio/` 目录下残留的一份手工备份 WAV 移进了归档目录，并补建了每晚清理任务找不到的缺失录音目录，消掉定时任务报错。
+还把公开 `/audio/` 目录下残留的一份手工备份 WAV 移进了归档目录，并补建了每晚清理任务找不到的缺失录音目录，消掉定时任务报错。
 
-## 3. 收敛公网管理路径和 Docker 编排隐蔽坑
+## 3. 公网访问和 Docker 配置
 
 对照 `ss -tulnp`、`docker-compose.yml` 和接口路径查了一遍，修掉几处容易遗漏的问题：
 

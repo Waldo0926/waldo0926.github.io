@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 07:10:00 +0800
 project: Infra & GPU Ops
-description: "12 月底私有仓库的 GitHub Actions 免费额度用完后，我把四个私有仓库的测试和构建迁到了自己的 Linux 服务器上。记录先堵住的两个额度黑洞（iOS 失败丢缓存和 push 加 PR 重复跑），以及隔离容器 runner 的 CPU 限流、无 root、macvlan 内网隔离和 Squid 出口代理。"
+description: "GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机。iOS 模拟器测试仍留在 macOS。"
 ref: self-hosted-ci-runners-after-quota-exhausted
 lang: zh-Hans
 source_checked: 2026-12-28
@@ -19,7 +19,7 @@ image: /assets/og/self-hosted-ci-runners-after-quota-exhausted-zh.png
 
 我先把这两个浪费堵住，再把四个私有仓库的测试和构建迁到了自己管理的 Linux 机器上。
 
-## 1. 搬家前先止血：拆缓存、去重和取消旧运行
+## 编译缓存和重复运行
 
 就算换到自己的机器，重复跑和白编译也是浪费时间。我先改了三处 workflow：
 
@@ -27,7 +27,7 @@ image: /assets/og/self-hosted-ci-runners-after-quota-exhausted-zh.png
 - 去掉 `push` 和 `pull_request` 在特性分支上的重复触发，改成每个 PR 跑一遍、合并回主分支后再跑一遍。
 - 给 PR 工作流加上并发取消（`concurrency` + `cancel-in-progress: true`），同一个 PR 推新提交时自动停掉还没跑完的旧检查。
 
-## 2. 一仓一容器，锁死 CPU、内存和文件系统权限
+## 四个仓库各用一个容器
 
 个人账号下的 GitHub 没法像组织账号那样给多个仓库共用同一个自托管 runner，所以我给四个私有仓库各开了一个容器，每个容器一次只接一个任务，工作流里统一改成 `runs-on: self-ci`。
 
@@ -65,7 +65,7 @@ x-runner: &runner
   <figcaption>四个 CI 容器全部关在无物理网卡的内部 macvlan 网络里，只允许经由限制私网网段的代理访问公网 80/443。</figcaption>
 </figure>
 
-## 3. 最关键的一步：用 `internal macvlan` 加 Squid 隔断内网
+## 容器怎么访问外网？
 
 把 CI 容器直接放进 Docker 默认桥接网络有一个很大风险：容器能直接访问宿主机网关和办公室内网里的管理系统、NAS 和路由器。哪怕都是私有仓库，依赖包里的 `postinstall` 脚本也一样可能扫描内网。
 
@@ -105,11 +105,11 @@ http_access allow all
   <figcaption>左：先修掉白烧额度的三处配置；右：一次性注册、跑完即清的容器 runner 生命周期。</figcaption>
 </figure>
 
-## 4. 两条不能破的边界和剩下的事
+## 测试和部署分开跑
 
 这套方案能省下额度，但有两条硬边界必须守住：
 
-- 绝对不能把公开仓库接进自托管 runner。任何人都可以给公开仓库提 PR，里面改一行测试脚本就能把任意代码跑进这台机器。这次搭建私有 CI 之前，我顺手把这台机器上以前挂着、但一直没跑过任务的 3 个公开仓库旧 runner 全部从 GitHub 注销并删掉了容器。
+- 绝对不能把公开仓库接进自托管 runner。任何人都可以给公开仓库提 PR，里面改一行测试脚本就能把任意代码跑进这台机器。这次搭建私有 CI 之前，我把这台机器上以前挂着、但一直没跑过任务的 3 个公开仓库旧 runner 全部从 GitHub 注销并删掉了容器。
 - 测试和自动部署分开。这四个容器只管跑测试和构建，原本的自动部署任务继续留在独立的部署 runner 上，不混在一起。
 
 另外还有两件留待后续观察的事：第一，iOS 检查因为需要 macOS 模拟器，没法搬到 Linux 机器上，前面拆缓存的改动还没等到下一次真实触发来验证跳过编译的效果；第二，四个切换 PR 合并回各自 `main` 分支后的主干绿灯状态，需要在后续每次大改动时继续盯着容器内存上限（尤其是跑 Playwright 的 4 GB 那个容器）够不够用。

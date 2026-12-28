@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 18:00:00 +0800
 project: Study Kit
-description: "Follow-up hardening across five repositories: one-time loopback bootstrap auth and 0600 discovery files, deterministic Q&A conflict guards, pre-apply Markdown snapshots, and dual JSON+Markdown translation reports."
+description: "Should the bot rewrite a stored answer when a fee changes on the official site? I looked at that question and related checks in four other repositories."
 ref: loopback-auth-conflict-guards-snapshots
 lang: en
 source_repo: monash-study-kit

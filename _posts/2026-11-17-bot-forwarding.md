@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 10:00:00 +0800
 project: Q&A bot
-description: "The bot used to forward every message it couldn't answer. Now it filters small talk and noise and has a daily cap per person."
+description: "The bot forwarded every miss, including small talk. Filtering too aggressively could hide a real question."
 ref: bot-forwarding
 lang: en
 preview: bot-forwarding

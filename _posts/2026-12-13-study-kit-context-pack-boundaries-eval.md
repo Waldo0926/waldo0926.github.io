@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 10:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.22 adds a layered token-budgeted context pack, XML data boundaries with closing-tag escaping for untrusted course text, and a reproducible offline retrieval benchmark."
+description: "Study Kit 1.22 budgets context by source and reports omissions. I tested offline retrieval with 12 synthetic queries."
 ref: study-kit-context-pack-boundaries-eval
 lang: en
 source_repo: monash-study-kit

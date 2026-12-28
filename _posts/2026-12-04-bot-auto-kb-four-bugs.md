@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-04 14:45:00 +0800
 project: Q&A bot
-description: "Four fixes after a few days with the 10 pm KB digest: grounding the admin prompt's command list, checking existing Q&As before saving plain notes, parsing PC WeChat quote-replies, and filtering Australian pages out of Malaysia summaries."
+description: "I followed the assistant’s advice to change a trigger phrase for an i-Kad question and ended up overwriting the whole answer."
 ref: bot-auto-kb-four-bugs
 lang: en
 source_checked: 2026-12-04

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 12:00:00 +0800
 project: Study Kit
-description: "给 Monash Study Kit 加上纯 Python 的 OnTrack/Doubtfire 支持、不引入 YAML 依赖给 Hermes 改配置，以及修复 Windows UTF-8 BOM 导致 7 个 AI 客户端报错的问题"
+description: "Windows 记事本保存配置时多写了几个字节，七个客户端一起报错。接入 OnTrack 和 Hermes 时，我也改了配置文件的读写方式。"
 ref: study-kit-ontrack-config-patching
 lang: zh-Hans
 source_repo: monash-study-kit
@@ -51,7 +51,7 @@ Monash 不少 FIT 课程用 OnTrack（Doubtfire）发任务单、交作业和看
 
 ## 修掉 Windows UTF-8 BOM 和配置边界问题（`v1.19.1`）
 
-`v1.19.0` 发完之后，Windows 实测顺手揪出一批配置文件边界问题（#68）：
+`v1.19.0` 发完之后，Windows 实测发现一批配置文件边界问题（#68）：
 
 - 在 Windows 上，如果用记事本或 PowerShell 5 保存过桌面端配置，文件开头会多一个 UTF-8 BOM（`\ufeff`），`monash setup` 到最后一步就会报 JSON 错误，Codex、Cursor、VS Code、Windsurf、Gemini CLI 和 Hermes 共 7 个客户端全受影响。统一改成 `utf-8-sig` 读取后全部恢复。
 - 桌面端配置本身 JSON 坏掉时，以前 `monash setup` 和 `monash uninstall` 都会直接抛出原始解析异常；现在安装时保留原文件并打印手动片段，卸载时继续执行并提示要删哪几行。`"mcpServers": null` 也不再让 `monash connect` 崩溃。

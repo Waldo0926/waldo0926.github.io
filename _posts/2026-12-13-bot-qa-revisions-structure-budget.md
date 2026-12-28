@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 11:00:00 +0800
 project: Q&A bot
-description: "How wechat-bot PRs #132, #133 and #134 add 20-version Q&A rollback, structure-aware guide chunking with in-budget retry, and a 10% safety-margin prompt budget without breaking quote indices."
+description: "I wanted to restore old answers without letting the bot quote outdated policy. I separated revision history from retrieval and changed how long pages are split."
 ref: bot-qa-revisions-structure-budget
 lang: en
 source_repo: wechat-bot

@@ -2,16 +2,16 @@
 layout: post
 date: 2026-12-15 21:45:00 +0800
 project: Q&A bot
-description: "How a chunking ablation ruled out a false regression, deterministic guards lifted WeChat RAG abstention from 62% to 87% with zero false positives, HF_HUB_OFFLINE=1 fixed a silent CPU INT8 reranker fallback losing 56 hits, and why the 62% single-URL metric stays unpadded."
+description: "The new rules produced 32 more appropriate refusals on the development set. On 120 fresh questions, the net gain was five."
 ref: rag-eval-abstention-and-reranker-fallback-trap
 lang: en
 preview: rag-eval-abstention-and-reranker
-title: "Lifting RAG Abstention from 62% to 87% and Catching a Silent Reranker Fallback Trap"
+title: "Do the Bot’s Refusal Rules Work on Fresh Questions?"
 tags: [RAG, Eval, WeChat Bot, Reranker, Guardrails]
 image: /assets/og/rag-eval-abstention-and-reranker-fallback-trap.png
 ---
 
-When a live RAG score drops on a new knowledge snapshot, the tempting reaction is to tune chunk sizes or prompt wording immediately. This week on my Monash student WeChat Q&A bot (`wechat-bot`), a 1,208-question benchmark initially appeared to drop from 908 to 885 Retrieval@5 hits after updating the knowledge base. Checking why saved us from shipping the wrong change, led to a real quote-verification fix, lifted unanswerable abstention from 62% to 87%, and exposed a hidden GPU VRAM race that silently degraded our reranker.
+After refreshing the knowledge base, the number of questions with a match in the first five results fell from 908 to 885 out of 1,081 answerable questions. I compared three ways to split the same documents, then used a fresh set to check when the bot should abstain.
 
 ## 1. Controlled chunking ablation before touching the splitter
 
@@ -27,7 +27,7 @@ The inspection also uncovered one real bug in `wxbot/rag.py`: `_list_block()` ma
 
 Regenerating a fresh benchmark (`questions-big-20261215.jsonl`: 1,177 questions, 53 hand-written plus 1,124 generated, 1,047 answerable and 130 unanswerable) on our local 20 GB RTX 4000 Ada workstation with `gemma4:26b` gave a clean new baseline (`r9-20261215`): Retrieval@5 **80% (836/1047)**, judge accuracy **83% (864/1047)**, and abstention **62% (81/130)**. Leaving 38% of unanswerable questions answered was still too weak.
 
-## 2. Deterministic guards lift abstention from 62% to 87%
+## 2. The bot declined 32 more questions on the development set
 
 Auditing all 49 false-answered unanswerable questions in `r9` showed they clustered into four clear buckets: attendance or assignment proxies, pure other-university questions, personal account status lookups ("check my student ID / exam score / dormitory application"), and staff gossip ("who teaches ACC1001 next semester and are they strict"). Guessing at those via reranker score thresholds hurts real student questions; blocking them deterministically before fallback works cleanly.
 
@@ -37,7 +37,7 @@ In PR #147 (`feat/abstain-guards-and-rag-routing`), I made three targeted update
 2. **Card bypass expansion (`BEYOND_OVERVIEW`, `BEYOND_KEY_DATES`)**: added trigger phrases (unit drop/change, grades, duration, instructor, briefing) so specific questions skip broad overview cards and reach RAG directly (+9 judge improvements vs 1 regression).
 3. **Explicit RAG prompt rules (`wxbot/rag.py`)**: instructed `SYSTEM` and `SYSTEM_IDS` to output `"这个我不确定"` for personal live status, other universities, proxy work, subjective preferences, and unannounced future changes.
 
-## 3. The silent reranker fallback trap (-56 Retrieval@5 hits)
+## 3. The CPU fallback cost 56 retrieval hits
 
 My first full rerun (`r10-abstain-opt`) also bumped `WXBOT_RERANK_MIN` from `0.02` to `0.05`. Abstention jumped to 88% (115/130), yet Retrieval@5 unexpectedly fell from 80% to 74% (772/1047) and judge accuracy fell from 83% to 79% (824/1047).
 

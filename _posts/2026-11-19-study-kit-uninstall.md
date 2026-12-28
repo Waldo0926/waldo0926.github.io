@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:20:00 +0800
 project: Study Kit
-description: "monash uninstall now revokes the Google Drive and Gmail grants before deleting data, and deletes nothing if revoking fails."
+description: "Deleting local credentials before revoking Google access makes recovery difficult. Study Kit 1.15.0 changes the uninstall order."
 ref: study-kit-uninstall
 lang: en
 source_repo: monash-study-kit

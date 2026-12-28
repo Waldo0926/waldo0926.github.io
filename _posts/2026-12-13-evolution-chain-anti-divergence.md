@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 21:35:00 +0800
 project: Monash Tools
-description: "How corner-case fixes from downstream apps flow back to upstream libraries along single-direction evolution chains in ed-web, ed-digest, wechat-bot and quotegate without silent fork drift."
+description: "A quote-check fix reached the live bot while the Python package still had the old logic. Two Ed export tools had drifted apart in much the same way."
 ref: evolution-chain-anti-divergence
 lang: en
 source_repo: ed-web

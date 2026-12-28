@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 09:00:00 +0800
 project: Study Kit
-description: "在本机记录课程里新上的文件、改过的作业说明、调整的截止时间和老师的新回复"
+description: "同一门课上次同步后，老师改了哪些文件和截止时间？Study Kit 1.12 开始记录前后两次的差异。"
 ref: study-kit-changes
 lang: zh-Hans
 source_repo: monash-study-kit

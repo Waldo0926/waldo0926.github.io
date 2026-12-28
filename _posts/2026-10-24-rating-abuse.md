@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:30:00 +0800
 project: Monash Hub
-description: "Students can rate a unit without an account. This post covers how repeat ratings are limited and what the limits still don't stop."
+description: "I wanted students to rate units without registering. A browser can remember a previous rating, but how do you tell whether two votes came from the same person?"
 ref: rating-abuse
 lang: en
 preview: rating-abuse

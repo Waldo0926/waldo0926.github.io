@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-10 17:40:00 +0800
 project: Infra & GPU Ops
-description: "The backend is an encrypted jar with no source, so every fix had to live in Nginx and the frontend's static files: alarm recordings stuck at 0:00, an auth_request gate that stops a read-only account from writing, WhatsApp alerts in place of an app push that never fired, and a three-language layer in the frontend."
+description: "How do you enforce read-only access without the backend source? I worked at the proxy layer and also fixed recording playback and background alerts."
 ref: closed-alarm-platform-gateway-fixes
 lang: en
 title: "An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts"

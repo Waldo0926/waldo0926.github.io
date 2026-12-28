@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 11:30:00 +0800
 project: Monash Hub
-description: "页面列表改成从两个网站的 sitemap 生成，剔掉一部分页面，抓取失败时保留旧的内容"
+description: "从两个校区的站点地图找学生指南后，页面数从 662 增至约 3,100。遇到抓取失败时，旧资料该留多久？"
 ref: official-coverage
 lang: zh-Hans
 title: "Monash Hub 的官方页面从 662 页增加到 3100 页"

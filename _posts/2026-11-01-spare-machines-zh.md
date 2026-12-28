@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 04:10:00 +0800
 project: Infra & GPU Ops
-description: "两台 J1900、一台 Debian N1 和一台 VPS，哪些服务一直开着，哪些可以随时重装"
+description: "家里两台 J1900、一台 N1，外面还有一台 VPS。哪台机器坏了可以直接重装，哪台得先找备份？"
 ref: spare-machines
 lang: zh-Hans
 title: "两台 J1900 和一台 N1 上跑什么"

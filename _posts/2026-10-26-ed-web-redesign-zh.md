@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 08:30:00 +0800
 project: Monash Tools
-description: "Ed Web 在浏览器里读 Ed 论坛，没有后端，这次改版加了增量刷新、更清楚的“新”标记、安全的正文渲染和 Ed API 令牌"
+description: "Ed Web 把论坛内容存在浏览器里。再次打开同一门课时，怎样只取有变化的帖子，又能看出谁回复了你？"
 ref: ed-web-redesign
 lang: zh-Hans
 title: "Ed Web 改版：只刷新有变化的帖子"

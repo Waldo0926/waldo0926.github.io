@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 11:00:00 +0800
 project: SecureView
-description: "SecureView 的安全 Agent 为什么用 13 条规则而不用大模型，如何用单元测试限制只读和仅元数据查询、做隔离密文篡改演练，以及用 MySQL 权限防止清理脚本删掉审计日志"
+description: "SecureView 的运维助手用 13 条规则检查异常。我用隔离副本演练密文损坏，也检查了清理脚本能删哪些记录。"
 ref: secureview-deterministic-security-agent
 lang: zh-Hans
 source_repo: jsonrar/fyp-secure-file-platform
@@ -24,7 +24,7 @@ image: /assets/og/secureview-deterministic-security-agent-zh.png
 - **登录攻击与限流**：`LOGIN_GUESSING_SOURCE`（15 分钟 10 次以上失败为 Medium，30 次以上 High）、`LOGIN_GUESSING_ACCOUNT`（跨 2 个及以上来源 15 分钟 10 次以上失败为 Medium）、`SIGN_IN_AFTER_GUESSING`（同账号或同来源前 15 分钟有 5 次以上失败随后登录成功为 High，管理员账号为 Critical）、`SIGN_IN_THROTTLE_ACTIVE`、`SESSION_TOKEN_REUSE`（High）和 `PASSWORD_CHANGE_GUESSING`（15 分钟 5 次以上失败为 Medium）。
 - **高频行为与恢复**：`DOWNLOAD_BURST`（10 分钟 20 次 Medium，60 次 High）、`SHARE_BURST`（1 小时 10 次 Low）、`UPLOAD_BURST`（10 分钟 30 次 Medium，100 次 High）和 `RECOVERY_EXECUTED`（已执行为 Medium，待处理超 24 小时为 Low）。
 
-有两处设计来自真实踩坑。第一，`SIGN_IN_AFTER_GUESSING` 会把同一来源连续撞开多个账号的记录合并成一条告警：2026-10-09 压测清理阶段产生了 68 次失败和 32 次登录，之前拆成 32 条重复告警，把 5 条真实突发流量全埋住了。第二，登录限流拒绝的 429 请求故意不写进审计日志，防止攻击者刷爆带锁的哈希链；所以 `SIGN_IN_THROTTLE_ACTIVE` 只从 `auth_login_throttles` 读当前生效的封禁计数，绝不读取哈希后的键。
+有两处设计和实际运行时遇到的问题有关。第一，`SIGN_IN_AFTER_GUESSING` 会把同一来源连续撞开多个账号的记录合并成一条告警：2026-10-09 压测清理阶段产生了 68 次失败和 32 次登录，之前拆成 32 条重复告警，把 5 条真实突发流量全埋住了。第二，登录限流拒绝的 429 请求故意不写进审计日志，防止攻击者刷爆带锁的哈希链；所以 `SIGN_IN_THROTTLE_ACTIVE` 只从 `auth_login_throttles` 读当前生效的封禁计数，绝不读取哈希后的键。
 
 ## 用单元测试限制查询范围
 

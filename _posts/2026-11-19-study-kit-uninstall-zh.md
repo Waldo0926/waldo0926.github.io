@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:20:00 +0800
 project: Study Kit
-description: "monash uninstall 现在会先吊销 Google Drive 和 Gmail 授权再删数据，吊销失败就不删"
+description: "卸载 Study Kit 时，如果 Google 授权还没撤销就删掉本地资料，之后就很难补救。1.15.0 调整了操作顺序。"
 ref: study-kit-uninstall
 lang: zh-Hans
 source_repo: monash-study-kit

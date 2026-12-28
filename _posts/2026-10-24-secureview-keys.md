@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 18:00:00 +0800
 project: SecureView
-description: "In SecureView every file is encrypted in the browser and the server holds no key that opens it. This post covers sharing and forgotten passphrases."
+description: "SecureView encrypts files in the browser. Who can open a file once you share it, and what happens if you forget the passphrase?"
 ref: secureview-keys
 lang: en
 preview: secureview-keys

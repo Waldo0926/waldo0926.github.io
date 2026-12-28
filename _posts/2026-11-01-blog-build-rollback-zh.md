@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:10:00 +0800
 project: Web & Showcase
-description: "文章用 Jekyll 构建，主站放在我的 VPS 上，GitHub Pages 作为镜像"
+description: "GitHub Actions 用 Jekyll 构建博客。最初由 VPS 拉取静态文件，12 月 20 日更新后，sxwen.com 改由 Cloudflare Pages 托管。"
 ref: blog-build-rollback
 lang: zh-Hans
 title: "这个博客怎么构建和部署"
@@ -17,7 +17,7 @@ source_checked: 2026-11-01
 
 我考虑过改成带数据库的网站，但这个站主要就是把 Markdown 变成网页，所以还是用 Jekyll，只重做了首页
 
-## 在哪构建，在哪部署
+## 迁移前的部署方式
 
 源码在 [waldo0926.github.io](https://github.com/Waldo0926/waldo0926.github.io)，GitHub Actions 把网站构建到单独的 `site` 分支，我的 VPS 定时拉这个分支，提供 blog.secureview.tech
 
@@ -31,4 +31,4 @@ GitHub Pages 的地址还能打开，当作镜像，两边之间没有自动切�
 
 另一个容易出问题的是链接，中英文文章要互相链接，项目页面也一样，改域名或导航时，代码没动这些链接也可能断掉
 
-现在的做法写在[仓库 README](https://github.com/Waldo0926/waldo0926.github.io) 里，以后部署方式改了，这篇可能就不准了
+后续部署方式见[仓库 README](https://github.com/Waldo0926/waldo0926.github.io)。

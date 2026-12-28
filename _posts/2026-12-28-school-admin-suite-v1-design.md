@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:20:00 +0800
 project: Web & Showcase
-description: "Architectural choices behind a K-12 school administration prototype: one SQLite file per school, free Web Push with SSRF allowlisting and service-worker delivery confirmation, shared millimeter coordinates for printed worksheets and local RapidOCR grading, and three safety/privacy bugs caught in self-review."
+description: "The school administration prototype counted absent pupils as safe during an evacuation. Testing caught the error before any school tried the system."
 ref: school-admin-suite-v1-design
 lang: en
 source_checked: 2026-12-28
-title: "Designing Version One of a School Admin System: Per-School SQLite, Web Push Receipts, and Local Sheet Scanning"
+title: "Roll Call, Notifications and Grading in a School Prototype"
 tags: [FastAPI, Vue, SQLite, Web Push, OCR, Architecture]
 image: /assets/og/school-admin-suite-v1-design.png
 ---
@@ -15,9 +15,9 @@ image: /assets/og/school-admin-suite-v1-design.png
 
 Between 26 and 27 December I built the first working prototype of a K-12 school administration and teaching system with FastAPI, SQLAlchemy, SQLite, and Vue 3. It supports three interface languages, nine staff and family roles (principal, office, finance, nurse, library, counselor, teacher, parent, student), and a dedicated classroom display mode.
 
-Fitting that many modules into a first version depends on getting a few structural boundaries right early. Here are the five core decisions and three real bugs caught during the very first review pass.
+When I checked the evacuation list, the prototype counted absent pupils as safe. That made me look again at how roll call, leave requests and the evacuation list fit together.
 
-## 1. One isolated SQLite database per school
+## A database for each school
 
 Most multi-school backends put every tenant in one shared database with a `school_id` column on every table. For version one I chose the opposite: each school owns its own `school.db` inside a validated per-school directory, initialized on every connection with four pragmas:
 
@@ -35,7 +35,7 @@ The upside is straightforward. A forgotten `WHERE school_id = ?` can never leak 
 
 The trade-off is equally clear: schema migrations must loop across every school database (`manage.py upgrade`), and the server currently runs as a single `uvicorn` worker because push delivery and roll-call reminders live in-process. The fictional demo school resets itself every morning after 04:00 and runs completely separate from any real school deployment.
 
-## 2. Free Web Push with real phone confirmation instead of paid SMS
+## Did the phone receive the alert?
 
 When a teacher submits morning roll call, parents of absent pupils need to hear about it quickly. SMS costs money per message and requires carrier setup, while a native mobile app forces every parent through an app store. Version one uses standard browser Web Push (VAPID): encrypted end to end, free, and delivered even when the browser tab is closed (requiring HTTPS, plus adding to Home Screen on iOS 16.4 or newer).
 
@@ -55,7 +55,7 @@ Three details mattered beyond the basic library call:
   <figcaption>Left: per-school SQLite files and 8-digit classroom pairing. Right: SSRF-checked Web Push with phone-side receipt confirmation.</figcaption>
 </figure>
 
-## 3. Printed worksheets and local RapidOCR sharing one millimeter grid
+## One coordinate system for print and scan
 
 Teachers can build a short worksheet, print it on A4 paper, and scan or photograph completed sheets back in. To keep scan alignment predictable, both layout generation and image reading live in one file (`services/sheets.py`) sharing exact millimeter coordinates (`210 x 297 mm`, straightened at `8 px/mm`):
 
@@ -75,7 +75,7 @@ So far I tested printing, computer-simulated answers, and scan read-back on 24 C
   <figcaption>Left: shared millimeter coordinates and conservative three-tier grading. Right: two safety and privacy bugs fixed in review.</figcaption>
 </figure>
 
-## 4. Connecting leave, roll call, classroom boards, and scoped search
+## Linking leave requests to roll call
 
 The second pass linked the daily loop end to end:
 
@@ -83,7 +83,7 @@ The second pass linked the daily loop end to end:
 - Pairing a classroom display. Office staff generate a short 8-digit pairing code that binds a classroom browser to display mode (roll call, whiteboard, random picker, timer, pickup calls, emergency notices) without leaving an admin account signed in on a shared screen.
 - Permission-scoped global search. `Ctrl+K` on desktop or a button on phones searches pupils (including pinyin), staff, library books, and pages, returning only records the signed-in role is already allowed to see.
 
-## 5. Three real bugs caught before leaving demo mode
+## Three problems found in the prototype
 
 Even before any live trial, testing and reviewing every role caught three serious defects:
 
@@ -91,7 +91,7 @@ Even before any live trial, testing and reviewing every role caught three seriou
 2. The classroom display rendered a pupil's health reminder line on the shared screen visible to the whole room. Medical notes belong to teachers and the school nurse, never on a public board, so that line was removed from display views.
 3. Behind a reverse tunnel on the demo deployment, failed login throttling counted all visitors together so one person mistyping a password could lock everyone out. Throttling now tracks per visitor, and demo accounts block password changes, resets, and account deactivation.
 
-## 6. What is not tested or wired up yet
+## Phones, scanners and handwriting
 
 102 backend tests (including a full route matrix across all nine roles and an upgrade test for migration `0002`), frontend builds, and a Chromium service-worker delivery confirmation test all pass. Several pieces remain ahead:
 

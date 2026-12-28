@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 10:00:00 +0800
 project: Study Kit
-description: "考勤登录过期时，Study Kit 会用电脑上已有的浏览器配置登回去，需要密码或 MFA 时就停下"
+description: "考勤登录过期后，Study Kit 1.14 会尝试用本机保存的浏览器会话恢复。学校要求密码或 MFA 时就停下来。"
 ref: study-kit-attendance-login
 lang: zh-Hans
 source_repo: monash-study-kit

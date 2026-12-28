@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-05 14:40:00 +0800
 project: Q&A bot
-description: "Exporting the questions the bot failed on in the last 90 days with misses-export, then fixing the AI life answer, thanks detection, the topic word list and the automatic causes, plus metamorphic tests for visa and exam questions."
+description: "I reviewed 225 distinct messages from 90 days of logs. Ten bits of small talk had ended up in the reusable Q&A store."
 ref: bot-misses-export
 lang: en
 source_checked: 2026-12-05

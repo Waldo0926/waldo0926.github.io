@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 16:00:00 +0800
 project: Infra & GPU Ops
-description: "在 20 GB 显存的 RTX 4000 Ada 上测 11 个本地模型，对比延迟、200 题 RAG 评测、官方文档翻译，以及和向量、重排、生图任务共用显存的做法"
+description: "同一张 RTX 4000 Ada 上，短文本跑得快的模型，换成一千多词元的资料后可能频繁超时。我测了 11 个本地模型。"
 ref: rtx4000-11-model-benchmark
 lang: zh-Hans
 source_repo: isolated-local-ai-gateway

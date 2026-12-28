@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:00:00 +0800
 project: Monash Hub
-description: "Monash Hub shows 2027 Malaysia fees. A listed fee doesn't mean a degree takes that intake or that applications are open, so each row says not verified."
+description: "Does a published 2027 fee mean applications are open? I checked tuition, intake availability and application status separately."
 ref: hub-fees-intake
 lang: en
 source_repo: monash-hub

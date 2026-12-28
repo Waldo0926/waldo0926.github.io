@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-07 09:30:00 +0800
 project: Study Kit
-description: "Study Kit 1.20 用系统定时任务在 AI 软件关着时给 Moodle 续期，1.21 有新版本时会说明更新了什么"
+description: "关掉 AI 软件后，Moodle 的登录续期也停了。Study Kit 1.20 把这件事交给系统定时任务，1.21 加了更新提醒。"
 ref: study-kit-keepalive-update
 lang: zh-Hans
 source_repo: monash-study-kit

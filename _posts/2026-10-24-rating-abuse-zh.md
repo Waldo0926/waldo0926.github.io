@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:30:00 +0800
 project: Monash Hub
-description: "不登录也能给课程打分，这篇讲重复打分怎么限制，以及现在还挡不住哪些情况"
+description: "我想让同学不用注册就能给课程打分。浏览器能记住上次的评分，但怎么判断两次打分是不是同一个人？"
 ref: rating-abuse
 lang: zh-Hans
 title: "不用登录的课程评分和防刷"

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 04:20:00 +0800
 project: Algorithms & C++
-description: "把 Z 匹配、BWT、Ukkonen 后缀树和 Rabin Karp 整理成单独的仓库，并写明各自的限制"
+description: "把算法课的代码整理出来时，我补上了每种实现的限制。比如这份 Z 匹配代码在算位移时有一步二次预处理。"
 ref: string-algorithms
 lang: zh-Hans
 title: "字符串算法课结束后留下的代码"

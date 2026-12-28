@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-22 23:55:00 +0800
 project: Web & Showcase
-description: "记录在隔离 SQLite 副本上对自研 FastAPI + Vue ERP 全部 17 个账号做全角色审计的过程：重构四级审批状态机与按角色分叉的同人合并逻辑、收紧财务职责分离、拦截提成/订单自审与高权限账号修改，并补齐跨模块筛选与导出。"
+description: "终审人点完批准，页面上还留着财务按钮。我用隔离的 SQLite 副本重放了 17 个账号的审批流程。"
 ref: erp-role-audit-and-approval-governance
 lang: zh-Hans
-title: "用 SQLite 隔离副本审计 17 个 ERP 账号：职责分离、状态机与反自审"
+title: "用 SQLite 副本检查 17 个账号的审批权限"
 tags: [FastAPI, Vue, SQLite, RBAC, Audit, Testing]
 image: /assets/og/erp-role-audit-and-approval-governance-zh.png
 ---
@@ -68,11 +68,11 @@ image: /assets/og/erp-role-audit-and-approval-governance-zh.png
   <figcaption>左：快捷跳转与权限重叠造成的三个漏洞；右：修复后的四级状态机与按身份分叉规则。</figcaption>
 </figure>
 
-前端隐藏按钮只是减少误点，状态守卫还是得落在后端：未完成终审前，财务调 `approve-finance` 会收到 `400`；终审人调财务核销、打款或请假归档接口一律返回 `403`。同时我也顺手对齐了两个非标准岗位的汇报链：`前台` 的加班初审改为 `运营经理`，已配置带教主管（`supervisor_id`）的 `实习生` 在请假和加班两处都会先经直属主管初审，再呈报终审人。
+前端隐藏按钮只是减少误点，状态守卫还是得落在后端：未完成终审前，财务调 `approve-finance` 会收到 `400`；终审人调财务核销、打款或请假归档接口一律返回 `403`。同时我也调整了两个非标准岗位的汇报链：`前台` 的加班初审改为 `运营经理`，已配置带教主管（`supervisor_id`）的 `实习生` 在请假和加班两处都会先经直属主管初审，再呈报终审人。
 
 加班打印单补上了第 4 个签字框，加班与薪资 Excel 导出也同步增加了终审人列。
 
-## 3. 顺手堵住的自审、自结与账号越权漏洞
+## 3. 谁可以审批自己的单据？
 
 脚本往外多探了一步后，又抓出三个同源的问题：以前代码太信任宽泛的“主管/总监”标记，没有判断操作对象是不是本人或更高权限角色。
 

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 09:00:00 +0800
 project: Study Kit
-description: "A local log of new files, edited assignment instructions, moved deadlines and staff replies in your units."
+description: "Which files and deadlines changed since the last sync? Study Kit 1.12 records the differences between snapshots."
 ref: study-kit-changes
 lang: en
 source_repo: monash-study-kit

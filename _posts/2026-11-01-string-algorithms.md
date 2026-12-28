@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 04:20:00 +0800
 project: Algorithms & C++
-description: "Z matching, BWT search, Ukkonen suffix trees and Rabin Karp rebuilt as a standalone repo, with their limitations written down."
+description: "When I cleaned up my algorithms coursework, I documented the limits of each implementation. This version of Z matching, for example, has a quadratic preprocessing step."
 ref: string-algorithms
 lang: en
 title: "String algorithms code I kept after the course"

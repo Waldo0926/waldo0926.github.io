@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-21 11:45:00 +0800
 project: Study Kit
-description: "Study Kit 1.16.0 可以设文件大小上限、按类型不下载，跳过的文件用 monash skipped 查看和补下"
+description: "遇到太大的文件，Study Kit 1.16.0 可以先跳过。之后用 monash skipped 查看清单，挑需要的文件补下。"
 ref: study-kit-download-choices
 lang: zh-Hans
 source_repo: monash-study-kit

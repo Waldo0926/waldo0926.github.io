@@ -2,20 +2,20 @@
 layout: post
 date: 2026-12-28 06:10:00 +0800
 project: Monash Hub
-description: "Building the MUMGuide Android app from scratch with Expo SDK 58 up to version 1.2.4: self-hosted signed over-the-air updates with a native fingerprint gate, four real Android notification and TLS quirks, and home screen widgets driven by precomputed two-week snapshots."
+description: "How can an Android update tell whether an older MUMGuide installation has the native modules it needs? The home screen widget made that question practical."
 ref: mamo-android-app-from-zero-to-ota
 lang: en
 source_checked: 2026-12-28
-title: "Building an Android App to Signed OTA Updates: Native Gates, Notification Quirks, and Home Widgets"
+title: "When Can MUMGuide Update an Android App Over the Air?"
 tags: [Android, Expo, React Native, OTA, Widgets]
 image: /assets/og/mamo-android-app-from-zero-to-ota.png
 ---
 
 After building the Monash Hub website and WeChat mini program, I still wanted an Android app. Neither a web page nor a mini program can fire reliable class reminders in the background or put the next class on the home screen. On 25 December I started an Expo SDK 58 project targeting Android first under package name `cn.mumguide.app`, and reached version `1.2.4` two days later.
 
-Units, dates, guides, fees, and articles come straight from the existing Monash Hub API. The app tries the overseas server first, falls back to the mainland mirror if needed, remembers whichever responds, and shows cached data when offline. Rather than walking through every screen, this note covers the six engineering problems I ran into: shipping signed updates without breaking old APKs, four Android notification and TLS quirks, and building home screen widgets without Expo's widget library.
+The app reads the existing Monash Hub API. It tries the overseas server first, remembers the mainland mirror if it needs to switch and uses cached data offline. A layout fix can ship over the air. A new widget also needs native code in the installed APK.
 
-## 1. Self-hosted signed OTA updates behind a native fingerprint gate
+## Can the installed APK run this update?
 
 Asking students to download a fresh APK for every wording tweak or layout fix does not work, and I did not want to pay for hosted update infrastructure for a free student tool. Instead, I serve both the fixed download (`MonashGuide.apk`) and over-the-air JS bundles from static paths under Monash Hub's existing nginx server.
 
@@ -45,18 +45,18 @@ Once runtime 5 went out, runtimes 3 and 4 stopped receiving OTA updates, the fix
 
 Along the way, `monash-hub` #376 fixed an easy deployment mistake. The three `/app/` nginx blocks had been edited directly on the server and were missing from the `monash-hub` repository, so redeploying nginx from git would have broken both APK downloads and OTA manifests. I copied them into the repo, verified them inside an nginx 1.24 container, and documented why mode `750` on the application directory turned user avatars into 404s. I applied the directory traverse ACL fix on the server, though no user had uploaded an avatar yet so live avatar reads were not verified.
 
-## 2. Four Android reminder and WebView quirks
+## Reminders, notification channels and attendance
 
 The first reminder version hid its toggle at the bottom of the timetable screen, defaulted everything to off, lumped tests and assignments together, and only posted key dates silently to the shade. Students who signed in without pasting a calendar feed also stopped getting alerts once the first batch of 80 alarms ran out.
 
 Moving reminders to their own screen and testing on an Android 15 emulator plus a real OPPO phone exposed four platform issues:
 
-1. Alerts arriving up to an hour late. Without exact alarm permissions, Android batches background alarms to save battery. Version `1.1.6` adds `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM`, and the app reschedules upcoming reminders on every startup because force-stopping clears pending alarms. One catch to watch later: Google Play restricts `USE_EXACT_ALARM` to calendar and alarm apps. The app is distributed directly as an APK right now, so that permission will need revisiting if it ever goes on Play.
+1. **Why did reminders arrive late?** The [Android documentation](https://developer.android.com/develop/background-work/services/alarms) puts conditions on the one-hour window. On Android 12 and later, this kind of inexact alarm normally runs within an hour of the requested time. Battery saver or Doze can delay it further. In `1.1.6` I added `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM`. The app also reschedules reminders on launch because a force-stop clears pending alarms. It currently ships as a direct APK download. I would need to review eligibility for `USE_EXACT_ALARM` before publishing on Google Play.
 2. Notification channels cannot be upgraded in place. I wanted key dates to pop up as heads-up banners instead of sitting silently in the shade, yet Android ignores any later attempt to raise an existing channel's importance. I had to create fresh high-importance channel IDs (classes, assignments, tests, key dates, and later attendance codes), delete the old two, and migrate existing key-date reminders across.
 3. Chinese OEM phones hide heads-up banners by default. On a real OPPO phone running `1.1.6`, every permission was granted and every channel had high importance, yet reminders still stayed inside the notification shade without popping up. Xiaomi, OPPO, vivo, and Huawei commonly keep banner notifications off for newly installed apps, and Android provides no API to read that toggle. In `1.0.6` I added a brand-specific setup card on the reminders page that jumps straight into the system notification settings, with a note for OPPO users to check each channel category and dismiss the card once banners appear.
 4. Missing intermediate TLS certificate on the attendance site. The Malaysia campus attendance portal omits an intermediate certificate from its chain. Desktop browsers fetch it automatically, while Android's WebView refuses to open the page. Version `1.1.6` bundles that intermediate certificate scoped strictly to the attendance domain, and older APKs hide the attendance entry. If the university later rotates its certificate chain, the bundled file will need an update.
 
-## 3. Precomputed snapshots and RTC alarms instead of `expo-widgets`
+## How the widget finds the next class
 
 I wanted two Android home screen widgets: a small one for the next class time and room (falling back to the nearest deadline or exam during breaks), and a medium one putting classes on the left and upcoming assignments or exams on the right, including manually entered exam rooms and seats. Marks, WAM, and GPA stay off widgets completely because anyone glancing at a phone can read the home screen.
 
@@ -80,7 +80,7 @@ Instead, I split the job cleanly between JS and a small native module:
 
 On an Android 15 emulator I verified light and dark modes, signed-out state, holiday fallback, data older than a week, timezone shifts, timed swaps, tap deep-links, large fonts, and short screens.
 
-## 4. What still needs real-device checks
+## What I checked on the emulator and the phone
 
 By version `1.2.4`, TypeScript checks, 210 unit tests, and Android bundle exports all pass, though several pieces have not yet been verified on real hardware:
 

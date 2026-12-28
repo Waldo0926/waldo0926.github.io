@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 11:00:00 +0800
 project: SecureView
-description: "Why SecureView's security agent uses 13 deterministic rules instead of an LLM, pins read-only and metadata-only boundaries in unit tests, pairs with an isolated ciphertext tamper lab, and enforces audit protection via MySQL grants."
+description: "SecureView uses 13 rules to flag incidents. I tested ciphertext corruption in isolation and checked which records the cleanup job could delete."
 ref: secureview-deterministic-security-agent
 lang: en
 source_repo: jsonrar/fyp-secure-file-platform

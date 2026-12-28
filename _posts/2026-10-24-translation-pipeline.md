@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:00:00 +0800
 project: Monash Hub
-description: "Over five thousand units and hundreds of official pages translated into Chinese at no cost, with a glossary in front of the model and English as the fallback."
+description: "A translator rendered census date as a population survey. At Monash, students use that date to work out whether dropping a unit will cost them tuition."
 ref: translation-pipeline
 lang: en
 preview: translation-pipeline

@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-21 08:00:00 +0800
 project: Q&A bot
-description: "Re-evaluating my Monash student WeChat Q&A bot on 127 real student questions: a 17 to 42 point gap from synthetic benchmarks, a CPU fallback that skewed my first results, a zero-shot 4B reranker latency trap, and real trade-offs from a 0.56B LoRA reranker (Hit@5 60.6%) and Qwen3.5-9B narrow fine-tuning."
+description: "The baseline got 47 of 71 answerable questions right in a set of 127 real student questions. Fine-tuning a different model improved abstention but cost it some correct answers."
 ref: real-student-eval-and-narrow-finetuning
 lang: en
 preview: real-student-eval-and-narrow-finetuning
-title: "Re-evaluating My Q&A Bot on Real Student Questions: Two Narrow Fine-Tunes and Four Traps"
+title: "Testing the WeChat Bot on 127 Student Questions"
 tags: [RAG, Eval, Fine-Tuning, Reranker, QLoRA]
 image: /assets/og/real-student-eval-and-narrow-finetuning.png
 ---
@@ -17,19 +17,19 @@ image: /assets/og/real-student-eval-and-narrow-finetuning.png
 
 > **Correction (24 Dec 2026)**: Several of my 20 Dec runs were partly or fully scored by the reranker's int8 CPU fallback, because the GPU model hadn't loaded yet. I reran the affected ones with GPU scores. Baseline accuracy goes up from 62.0% to 66.2%, the damage I blamed on synonyms mostly disappears, and the reranker comparison for `gemma4:26b` changes from 41 vs 40 to 47 vs 43. Sections 1, 2, 3 and 5 and all three figures use the new numbers.
 
-In my previous post on [lifting RAG abstention from 62% to 87%]({% post_url 2026-12-15-rag-eval-abstention-and-reranker-fallback-trap %}), every score came from a 1,177-question synthetic benchmark generated from the knowledge base: 80% Retrieval@5, 83% judge accuracy, and 87% abstention. Synthetic questions are handy for quick regression checks, but I didn't know how much they overstated the bot's performance with real students.
+The [previous evaluation]({% post_url 2026-12-15-rag-eval-abstention-and-reranker-fallback-trap %}) used 1,177 questions, including 53 written by hand and 1,124 generated from the knowledge base. I call this the synthetic set below. The original report rounded retrieval, accuracy and abstention to 80%, 83% and 87%. How would the same bot score on questions students actually sent?
 
 Before the 90-day log purge caught up with late-September records, I exported 460 distinct real student queries (the current `screen_miss` filter removed 35 small-talk and statement rows as noise), sampled 150 randomly, and labeled every row strictly against official Monash pages and course APIs. That yielded **71 answerable questions, 56 that should abstain or escalate to a human** (7 of which are WeChat group-join admin requests), and 23 non-questions: a **127-question real test set**.
 
-The live bot did much worse on those 127 questions, and I ran into four traps while trying to improve it.
+The largest gap was in abstention. Of 56 real questions the bot should have declined, it declined only 25.
 
-## 1. A 17 to 42 point synthetic gap, and a CPU fallback that skewed my runs
+## 1. How far apart were the two sets?
 
 Here is my unmodified baseline (`gemma4:26b` answering and judging, `BAAI/bge-m3` retrieval, `bge-reranker-v2-m3` reranking, 1.54s P50) against the 1,177-question synthetic `r10-abstain-opt` run:
 
-- **Retrieval Hit@5**: dropped from **80% (835/1047)** to **54.9% (39/71)** (-25.1 points);
-- **Correct (all 71 answerable)**: dropped from **83% (874/1047)** to **66.2% (47/71, 95% CI 55% to 76%)** (-16.8 points);
-- **Abstain (all 56 unanswerable)**: dropped from **87% (113/130)** to **44.6% (25/56, 95% CI 32% to 58%)** (-42.4 points; **51.0%, 25/49** when excluding the 7 WeChat group-join requests).
+- **Retrieval Hit@5**: dropped from **79.8% (835/1047)** to **54.9% (39/71)** (-24.8 points);
+- **Correct (all 71 answerable)**: dropped from **83.5% (874/1047)** to **66.2% (47/71, 95% CI 55% to 76%)** (-17.3 points);
+- **Abstain (all 56 unanswerable)**: dropped from **86.9% (113/130)** to **44.6% (25/56, 95% CI 32% to 58%)** (-42.3 points; **51.0%, 25/49** when excluding the 7 WeChat group-join requests).
 
 <figure class="shot">
   <div class="shot-frame">
@@ -38,10 +38,10 @@ Here is my unmodified baseline (`gemma4:26b` answering and judging, `BAAI/bge-m3
       <img src="{{ '/assets/posts/real-student-eval-and-narrow-finetuning/synthetic-vs-real-gap-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Synthetic 1,177-question benchmark vs 127 real student questions across Retrieval Hit@5, normalized Correct/71, and Abstain/56, showing Hit@5 at 54.9%, 52.1% and 54.9% across the three versions and non-group abstention rising to 65.3%">
     </picture>
   </div>
-  <figcaption>Left: synthetic benchmark vs three real-set iterations. Right: v3 broken down by historical era, plus what the rerun changed.</figcaption>
+  <figcaption>The left panel compares the two sets. The right groups questions by date. The chart retains the rounded synthetic scores from the earlier report. The text uses the original counts.</figcaption>
 </figure>
 
-Two things drove the drop. Real student messages omit subjects, chain multiple sub-questions together, or send bare follow-ups without naming the course or portal, whereas synthetic questions usually contain full nouns. And 11 of the 71 answerable questions pointed to information living in course APIs or external pages rather than the chunk table (60/71 URLs were indexed).
+I calculated the differences from the counts before rounding. Two differences between the sets stood out. Real student messages omit subjects, chain multiple sub-questions together, or send bare follow-ups without naming the course or portal, whereas synthetic questions usually contain full nouns. And 11 of the 71 answerable questions pointed to information living in course APIs or external pages rather than the chunk table (60/71 URLs were indexed).
 
 In PR #161, I added 11 broad bilingual synonym groups alongside longer follow-up detection and language-class date warnings. My first rerun showed Hit@5 falling from 38/71 to 33/71 (paired +2/-7), and I blamed the synonyms for diluting the lexical IDF weights.
 
@@ -84,7 +84,7 @@ The score scale had moved as well. The median top score per answerable question 
 
 The same 6 answers were lost in both reruns, and neither cutoff was involved. In 3 of them the model said it wasn't sure, 2 were answered wrongly even though the right page was retrieved, and 1 no longer had the right page in the top 5. Both cutoffs still need resetting before this reranker goes live.
 
-## 3. Eight configurations and Qwen3.5-9B narrow fine-tuning
+## 3. Fewer rejected quotes, fewer correct answers
 
 University policies keep changing, so I didn't want them in the model weights. I fine-tuned the generator for one job: **pick clean `[passage.sentence]` IDs that survive `quotegate`, and say `"这个我不确定"` when the retrieved passages do not answer the question**.
 
@@ -108,7 +108,7 @@ After running all 8 configurations end to end (using a hash-only loopback replay
 2. **A 30% abstention mix made the model refuse too much**: `unsure` rose from 31% to 68%, dropping `Correct/71` from **62.0% (44/71) to 45.1% (32/71, +2/-14, `p=0.0042`)**, even as **answered precision edged up (74.6% to 76.2%)**. It suits a strict setup that hands off to a human when unsure, but it's too timid to be the default until I lower the abstention ratio.
 3. **The 8 GB `gemma4:12b` base matched the 18 GB `gemma4:26b`**: 67.6% (48/71) against 66.2% (47/71). Its high `cut` rate (30/88) and 7 missed contextless follow-ups still need work. I want to try a gentler fine-tune on it next.
 
-## 4. The fourth trap: silent `systemd-run` env override
+## 4. Why did the replay service receive no calls?
 
 During the first isolated FT-rerank pass, I passed `-p Environment=WXBOT_RERANK_URL=http://127.0.0.1:11439/v1/rerank` to `systemd-run`. Checking the replay server's `/health` endpoint afterward showed **`calls: 0`**. In `systemd`, a later `-p EnvironmentFile=/opt/wechat-bot/.env` overwrites an earlier `-p Environment=` assignment for the same key, so all three runs had hit the live `11436` reranker instead.
 

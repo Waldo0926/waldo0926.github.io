@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:40:00 +0800
 project: Q&A bot
-description: "Per-message filtering doesn't stop one user from repeating the same thing or being rude. The bot now supports per-user no-forward and silent mute rules without changing anything for normal users."
+description: "I added two controls for an account: stop forwarding its messages or stop replying entirely. Official and personal WeChat identities need separate settings."
 ref: bot-user-rules
 lang: en
 source_checked: 2026-11-27

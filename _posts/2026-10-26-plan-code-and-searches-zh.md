@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 10:00:00 +0800
 project: Monash Hub
-description: "选课规划通过服务器收不到的链接换设备，热门搜索只存词、日期和次数"
+description: "选课规划存在浏览器里，换手机时可以复制规划码。首页的热门搜索则需要统计全站数据，服务器到底要存什么？"
 ref: plan-code-and-searches
 lang: zh-Hans
 title: "Monash Hub 的规划码和热门搜索"
@@ -11,7 +11,7 @@ image: /assets/og/plan-code-and-searches-zh.png
 
 [Monash Hub](https://monashhub.secureview.tech) 的选课规划不用登录，规划存在浏览器的 `localStorage` 里
 
-这样服务器碰不到规划，但规划也就只能留在一台设备上
+平时规划只留在这台设备上。要查先修课和开课时间时，浏览器会把相关课程发给接口，服务器不保存规划
 
 这周有两个改动碰到同一个问题：服务器到底需要知道多少？这篇讲这两个改动，还有一处网站说得不够实在的地方
 

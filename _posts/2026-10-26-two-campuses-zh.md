@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 10:30:00 +0800
 project: Monash Hub
-description: "签证、保险、休学和课程停开在澳洲和马来西亚规定不同，Monash Hub 两边都会回答，测试会检查有没有写错国家"
+description: "同一句“我可以休学一个学期吗”，在澳洲和马来西亚要查不同的签证规定。网站和微信机器人现在会分别列出两边的来源。"
 ref: two-campuses
 lang: zh-Hans
 title: "同时回答澳洲和马来西亚两个校区"
@@ -15,13 +15,13 @@ image: /assets/og/two-campuses-zh.png
 
 这篇讲网站和[微信问答机器人](https://github.com/Waldo0926/wechat-bot)现在怎么回答这类问题，内容来自 10 月 25 日的几个 PR
 
-## 对一半读者是错的答案
+## 一条只适用于澳洲校区的回答
 
 “可以休学一个学期吗”这条整理好的回答，以前告诉所有持学生签证的同学：休学会改变你的 CoE
 
 CoE（Confirmation of Enrolment）是澳洲学生签证的东西
 
-马来西亚校区看的是 Student Pass 的规定，而且不一样：因为生病休学可以保留 Student Pass，其他原因要注销，回来时要在开学前 4 到 2 个月重新申请 eVAL
+马来西亚校区看的是 Student Pass 的规定。因病获准休学的学生可以留在马来西亚，但要提供医生证明，并确保准证在休学期间有效。其他原因休学须注销准证并离境。注销后要回来上课，须在开学前 4 至 2 个月申请新的 eVAL。具体条件见[校方说明](https://www.monash.edu.my/student-services/international-students/during-your-studies)。
 
 这段话对澳洲来说没有错，只是没写是哪国的，马来西亚校区的同学就会当成自己的规定
 

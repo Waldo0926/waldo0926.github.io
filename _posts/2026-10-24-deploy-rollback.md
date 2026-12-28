@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 10:00:00 +0800
 project: Monash Hub
-description: "The deploy script on the VPS checks that the right commit is running and puts the previous images back if it is not."
+description: "A new commit can land between the end of CI and the start of a deploy. How does Monash Hub check which version is running?"
 ref: deploy-rollback
 lang: en
 preview: deploy-rollback

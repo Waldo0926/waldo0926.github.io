@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:10:00 +0800
 project: Monash Hub
-description: "账号按邮箱对应，所以登录会检查签名的 state 和已验证的邮箱，会话令牌也不会出现在服务器日志里"
+description: "同一个邮箱先注册、再用 Google 登录，应该进入哪个账号？我从邮箱验证和回调检查讲起。"
 ref: hub-google-signin
 lang: zh-Hans
 source_repo: monash-hub

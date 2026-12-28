@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 06:30:00 +0800
 project: Q&A bot
-description: "Connecting unanswered questions and manual handoff across WeChat, the Monash Hub web panel, and the Android app through one /web/ask protocol, fixing the switchboard-number bug, batching owner alerts, and registering React Native background tasks at index.js."
+description: "A visitor asked for a person and the bot returned the university switchboard number. I changed how requests are handed off and how web and app users get replies."
 ref: qa-bot-human-handoff-across-three-clients
 lang: en
 source_checked: 2026-12-28
-title: "Handing Unanswered Bot Questions to a Person Across WeChat, Web, and Android"
+title: "Why Did Asking for a Person Return the Switchboard Number?"
 tags: [Python, WeChat Bot, FastAPI, React Native, UX]
 image: /assets/og/qa-bot-human-handoff-across-three-clients.png
 ---
@@ -15,9 +15,9 @@ The MUMGuide Q&A bot started inside a WeChat Official Account. Whenever it misse
 
 Once I wired the same bot into the Monash Hub web Ask panel and the Android app via `POST /web/ask`, two gaps showed up right away. Unanswered questions on the website or app just told the student to ask again on WeChat. Worse, typing "转人工" (talk to a person) in the Ask panel ran a normal knowledge search and returned the university switchboard phone number.
 
-On 27 December I connected the full handoff path across `wechat-bot` (#171, #172), `monash-hub` (#390, #391, #392), and the Android app.
+On 27 December I changed `wechat-bot` (#171, #172), `monash-hub` (#390, #391, #392) and the Android app so all three could send questions to the same queue.
 
-## 1. Intercepting handoff before search and extending `/web/ask`
+## Recognising a request for a person
 
 I wanted all three clients to share the same pending queue without breaking older app installs already on phones. `POST /web/ask` is only called server-to-server by Monash Hub with a bearer secret (`WXBOT_WEB_SECRET`), never directly from a browser. I added three opt-in fields that default to off:
 
@@ -51,7 +51,7 @@ def visitor_id(raw: str) -> str:
 
 Rate limits stay simple: one visitor can forward up to five questions per day, matching WeChat, with no global daily cap across visitors so one noisy user cannot block everyone else. Notifications to me about web and app questions are grouped at most once every 10 minutes (`WXBOT_WEB_NOTE_GAP_S`), sending any queued questions together as one list instead of buzzing my phone per message.
 
-## 2. Getting replies back without server push
+## How does a reply reach a student without push?
 
 On WeChat I can push a reply as soon as I write it. Anonymous browser tabs have no push channel.
 
@@ -73,7 +73,7 @@ For the Android app, polling runs on launch, on returning to the foreground, and
 
 That brought up an easy React Native trap. If you define and register a background task inside the Ask screen component, it works fine while the app stays in memory. Once Android kills the process and later wakes the JS runtime in the background, the screen never mounts and the task handler does not exist. Moving task registration to the top-level `index.js` entrypoint fixed it. On an Android 15 emulator against a mock reply endpoint, killing the app still fired a local notification that opened straight to the Ask screen.
 
-## 3. What has not been verified on live devices yet
+## Mock replies and phone notifications
 
 - Unit tests in `wechat-bot`, Playwright suites (`inbox.spec.ts`, `ask.spec.ts`) on Monash Hub, and the emulator kill-and-notify test all pass, though the web and app tests ran against mocked bot endpoints.
 - Background reply notifications have not been tried on physical Chinese OEM phones yet; if a phone stops background tasks, the local alert will not fire, while the red dot and saved thread inside the app still update on open.

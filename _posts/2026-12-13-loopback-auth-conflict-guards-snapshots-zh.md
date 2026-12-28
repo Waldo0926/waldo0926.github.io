@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 18:00:00 +0800
 project: Study Kit
-description: "五个公开仓库的同批加固记录：一次性引导 Cookie 与 0600 服务发现文件、Q&A 写前冲突守卫、Markdown 提案快照回滚，以及双格式翻译对比报告。"
+description: "机器人发现官网和旧答案里的金额不一样，应该直接改答案吗？我从这类写入操作谈起，也检查了另外四个仓库的登录、提案和回滚流程。"
 ref: loopback-auth-conflict-guards-snapshots
 lang: zh-Hans
 source_repo: monash-study-kit

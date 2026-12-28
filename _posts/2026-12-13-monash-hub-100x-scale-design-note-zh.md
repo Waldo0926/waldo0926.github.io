@@ -2,19 +2,19 @@
 layout: post
 date: 2026-12-13 23:15:00 +0800
 project: Monash Hub
-description: "基于 Monash Hub 现有单机 Nuxt + FastAPI + PostgreSQL 17 代码基线，推演流量与数据扩大 100 倍时的读写分离与 PgBouncer、分布式礼貌限流爬虫、tsvector/pg_trgm 索引取舍以及缓存击穿降级方案。"
+description: "如果选课高峰的请求和资料量都涨到现在的 100 倍，Monash Hub 会先卡在哪里？这是基于现有代码的架构推演。"
 ref: monash-hub-100x-scale-design-note
 lang: zh-Hans
 source_repo: monash-hub
 source_checked: 2026-12-13
-title: "Monash Hub 100 倍规模扩展推演：读写分离、礼貌爬虫与检索降级"
+title: "Monash Hub 的流量涨到 100 倍，先改哪里？"
 tags: [Architecture, PostgreSQL, Caching, Crawling, Scaling]
 image: /assets/og/monash-hub-100x-scale-design-note-zh.png
 ---
 
 > **边界说明**：本文是基于 [Monash Hub](https://github.com/Waldo0926/monash-hub) 当前线上单机架构与真实代码（`backend/app/models/handbook.py`、`backend/app/search/service.py`、`crawler/throttling/limiter.py`）所做的容量与架构推演（Design Note），并非已经过真实 100 倍流量压测的生产报告。
 
-Monash Hub 目前部署在单机 Docker Compose 上（Nuxt SSR + FastAPI + 2 GB 内存限制的 PostgreSQL 17 + 串行抓取脚本），应对日常选课与查课流量绰绰有余。但如果把选课高峰并发与覆盖页面数一起放大 100 倍，哪一环会最先被打穿、又该用什么最小改动换出最大扩展空间，值得提前推演清楚。
+Monash Hub 现在用一台机器跑 Nuxt SSR、FastAPI 和 PostgreSQL 17，数据库的内存上限是 2 GB。下面假设选课高峰达到每秒 5,000 至 10,000 次请求，看看哪些环节需要先改。这个范围是推演用的输入，实际容量还要靠压测确认。
 
 ## 一、从现有单机基线推导 100 倍瓶颈
 

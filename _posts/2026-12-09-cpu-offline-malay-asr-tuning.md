@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-09 12:00:00 +0800
 project: AI & Data
-description: "Replacing a mismatched Chinese ASR container on a 12-core CPU host with offline mesolitica/conformer-medium: model A/B testing, dual-threshold silence gating, 5 s sliding windows, N-best boosting, and zero-driver keyword sync."
+description: "A 12-core host receives six audio streams. After switching to an offline Malay model, I tuned the detection window for background noise and short calls."
 ref: cpu-offline-malay-asr-tuning
 lang: en
 title: "Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives"

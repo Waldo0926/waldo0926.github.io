@@ -2,20 +2,20 @@
 layout: post
 date: 2026-12-28 06:20:00 +0800
 project: Monash Hub
-description: "How I redesigned Monash Hub across four stacked pull requests without dropping features, plus the real issues fixed along the way: a 20px mobile header overflow, swapped faculty and school fields, 200% multi-scope assessments, 2x faster PostgreSQL search, query-free nginx logs, and glibc memory arena capping."
+description: "I split the Monash Hub redesign across four pull requests. While investigating search, I found the database was querying the same matches twice."
 ref: monash-hub-redesign-without-dropping-features
 lang: en
 source_checked: 2026-12-28
-title: "Redesigning Monash Hub Without Dropping Features, and Cutting Search Time in Half"
+title: "Measuring Search Performance During the Monash Hub Redesign"
 tags: [Nuxt, Vue, PostgreSQL, Nginx, Performance, UI]
 image: /assets/og/monash-hub-redesign-without-dropping-features.png
 ---
 
-After a few months of adding features to Monash Hub, the layout had grown uneven. Unit search, degrees, course planning, prerequisite trees, WAM calculators, fees, dates, parent guides, community posts, and free tools all shared one codebase targeting both the overseas site and the mainland build. Core lookup tools sat buried inside dropdowns while articles pushed them down the home page, and tables or floating buttons kept colliding on small screens.
+On a phone, the tools I used most were buried in a menu while articles appeared first on the home page. On unit pages, tables and floating buttons sometimes got in each other’s way. The overseas site and the mainland mirror share the same interface, so I wanted to make the common tasks easier to reach on both.
 
 Between 25 and 27 December I rebuilt the interface across the whole site and fixed several frontend, SQL, and server issues that surfaced along the way. The changes live in `monash-hub` #361, #364, #366 to #371, #373 to #375, #378, #381, #384, #386, and #392.
 
-## 1. Four stacked pull requests, and how I kept features from disappearing
+## Keeping track of moved controls
 
 Rewriting dozens of pages in a single pull request makes it too easy to lose links or miss edge cases silently. I split the redesign into four stacked PRs grouped by section:
 
@@ -35,7 +35,7 @@ Even with those checks, clicking through real data exposed five concrete issues 
       <img src="{{ '/assets/posts/monash-hub-redesign-without-dropping-features/redesign-four-parts-and-fixes-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Left: the four stacked redesign PRs and regression guards. Right: five bugs caught and fixed afterwards, including the 390px header overflow, swapped faculty field, 200% assessments, Ask button placement, and mobile unit tree scaling.">
     </picture>
   </div>
-  <figcaption>Left: the four-part stacked redesign and zero-regression guardrails. Right: five UI and data bugs fixed right after rollout.</figcaption>
+  <figcaption>Left: the four-part stacked redesign and regression checks. Right: five UI and data bugs fixed right after rollout.</figcaption>
 </figure>
 
 The first was a horizontal overflow in the signed-in phone header (#369). Right after #366 landed, signing in on a 390px phone pushed the top bar roughly 20px past the viewport edge, letting every page drag sideways, and a 360px screen overflowed even before sign-in. I hid the site name next to the logo when space runs tight (up to 460px signed in and 375px signed out) and checked every width from 320px to 461px.
@@ -48,7 +48,7 @@ The fourth pair hit mobile readability and assessment math (#368, #373). On a 39
 
 One small side effect also showed up in #366: inserting zero-width spaces in the browser so Chinese wraps between words left server HTML and copied text untouched, yet broke three Playwright tests that matched text with regular expressions until I routed them through `e2e/tests/words.ts`.
 
-## 2. Cutting PostgreSQL search time roughly in half without a migration
+## Why did search scan the same matches twice?
 
 Search was the slowest page on the site. Reading the queries in #378 turned up three repeated costs: matching rows were scanned twice (once for the page slice, once for the count), Chinese titles were looked up repeatedly inside the same query, and every matched row was compared against its full Chinese text even when it could never rank onto the requested page.
 
@@ -63,7 +63,7 @@ Local timings against 16,128 units and 2,906 pages built from real samples show 
 | 学费 | 8 ms | 7 ms | 290 ms | 128 ms |
 | algorithms | 93 ms | 53 ms | 118 ms | 60 ms |
 
-After deploying to the overseas server on 26 December, live search timings also dropped: querying "算法" fell from 1.7 s to 1.1 s, and "心理学" fell from 2.3 s to 1.3 s.
+After deploying to the overseas server on 26 December, I repeated two searches. "算法" went from 1.7 s to 1.1 s and "心理学" from 2.3 s to 1.3 s. Those two requests took about 35% and 43% less time respectively.
 
 <figure class="shot">
   <div class="shot-frame">
@@ -72,10 +72,10 @@ After deploying to the overseas server on 26 December, live search timings also 
       <img src="{{ '/assets/posts/monash-hub-redesign-without-dropping-features/search-and-memory-benchmarks-en.png' | relative_url }}" width="1200" height="680" loading="lazy" alt="Left: local PostgreSQL search timings before and after the query rewrite across four keywords. Right: API container RSS during a 330-request load test with and without MALLOC_ARENA_MAX=2.">
     </picture>
   </div>
-  <figcaption>Left: local search timings on 16,128 units and 2,906 pages. Right: API container memory under about 330 concurrent requests.</figcaption>
+  <figcaption>Left: local search timings on 16,128 units and 2,906 pages. Right: API container memory over about 330 requests, with up to 24 in flight at a time.</figcaption>
 </figure>
 
-## 3. Stripping search words from nginx logs and capping glibc arenas
+## Search terms in logs and memory limits
 
 Two operational issues got fixed in the same stretch.
 
@@ -88,8 +88,8 @@ Second, the API container had been OOM-killed seven times between 12 November an
 - Default image: 230 MB after the first block, 249 MB after 120 degree pages, 289 MB at the end, 314 MB peak.
 - With `MALLOC_ARENA_MAX=2`: 217 MB after the first block, 218 MB after 120 degree pages, 217 MB at the end, 237 MB peak, with similar response times.
 
-## 4. What is still left to verify
+## What to check after deployment
 
 - The 2 GB cap and `MALLOC_ARENA_MAX=2` went live on 24 December, though the short load test did not reproduce the multi-hour climb to 1 GB, so production memory still needs another check after a few days.
 - Query-free nginx logging was reloaded on the overseas server on 24 December; the mainland node still needs the same manual nginx update if not yet applied.
-- The updated Ask panel (#392) and narrow-screen fixes (#386) were checked in Chinese and English, while Japanese and Korean pages have not been inspected in a browser yet.
+- I checked the updated Ask panel (#392) and narrow-screen fixes (#386) in English and Chinese. [Japanese and Korean were retired in October]({% post_url 2026-10-24-translation-pipeline %}). Their old translation tables remain in the code for compatibility.

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 09:00:00 +0800
 project: Monash Tools
-description: "签到助手上架前，我去掉了一个权限，删掉了库里用不到的网址，打包脚本遇到远程代码会直接报错"
+description: "扩展里有一段永远不会运行的远程代码，商店扫描还是能找到它。我改了打包脚本，也重新检查了签到结果。"
 ref: chrome-store
 lang: zh-Hans
 title: "Chrome 扩展上架前的准备"

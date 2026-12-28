@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 10:00:00 +0800
 project: AI & Data
-description: "Numerical stability details from rewriting six pattern recognition algorithms in NumPy and checking each one against scikit-learn."
+description: "While implementing six pattern recognition algorithms in NumPy, I spent most of my time on underflow, near-singular matrices and mismatched cluster labels."
 ref: pattern-recognition-numpy-stability
 lang: en
 source_repo: pattern-recognition-from-scratch
 source_checked: 2026-12-06
-title: "Numerical stability notes from rewriting six pattern recognition algorithms in NumPy"
+title: "Six Pattern Recognition Algorithms in NumPy"
 tags: [Python, NumPy, Machine Learning, Numerical Stability]
 image: /assets/og/pattern-recognition-numpy-stability.png
 ---

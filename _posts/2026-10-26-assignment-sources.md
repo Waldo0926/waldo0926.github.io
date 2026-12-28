@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 08:00:00 +0800
 project: Study Kit
-description: "When you ask about an assignment, Study Kit reads the brief and rubric first, then staff answers on Ed, and gives a date and source for each rule."
+description: "When a teacher's reply on Ed conflicts with the assignment brief, Study Kit shows both passages and dates so you can check with the teaching team."
 ref: assignment-sources
 lang: en
 preview: assignment-sources

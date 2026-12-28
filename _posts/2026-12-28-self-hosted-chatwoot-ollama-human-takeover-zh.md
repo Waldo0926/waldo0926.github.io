@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:30:00 +0800
 project: Web & Showcase
-description: "记录我如何用自托管 Chatwoot 4.21 配本地 Ollama 给网站加上带人工接管的客服系统：确定性路由加原文核查、只放行 /api/chat 的最小模型网关、HMAC 5 分钟窗口验签与幂等去重、人工接管与归还状态机，以及目录不可写导致表单静默失效的排障。"
+description: "客户在网站上要求转人工时，Chatwoot 如果正好断线，页面应该怎么回复？我在测试环境里跑了接管、归还和失败流程。"
 ref: self-hosted-chatwoot-ollama-human-takeover
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "自托管 Chatwoot 加本地 Ollama 客服：人工接管状态机、Webhook 验签与降级"
+title: "Chatwoot 断线时，网站还能转人工吗？"
 tags: [Chatwoot, Ollama, Webhook, Docker, SQLite, Nginx]
 image: /assets/og/self-hosted-chatwoot-ollama-human-takeover-zh.png
 ---
@@ -15,9 +15,9 @@ image: /assets/og/self-hosted-chatwoot-ollama-human-takeover-zh.png
 
 12 月下旬排查网站表单时，我发现询价表单已经连续十天提交失败，原因只是容器对挂载的 `data/` 目录没有写权限，而当时的 `/api/health` 根本没查磁盘是否可写。同时网站原本的聊天窗口只会做简单关键词匹配，答不上来既没法转给真人，同事也没有统一收件箱回复。
 
-修掉写权限并在 `/api/health` 里加上「`data/` 不可写即返回 `503`」之后，我顺手把整套客服重做了一遍：后端用自托管 Chatwoot 4.21（Rails、Sidekiq、带 pgvector 的 PostgreSQL 和 Redis）当人工收件箱，用本地 Ollama 12B 模型回答开放式产品咨询，再用一套状态机和签名 Webhook 把机器人和真人接起来。
+修掉写权限并在 `/api/health` 里加上「`data/` 不可写即返回 `503`」之后，我也改了客服流程：后端用自托管 Chatwoot 4.21（Rails、Sidekiq、带 pgvector 的 PostgreSQL 和 Redis）当人工收件箱，用本地 Ollama 12B 模型回答开放式产品咨询，再用一套状态机和签名 Webhook 把机器人和真人接起来。
 
-## 1. 先分流，再给本地 Ollama 套一层最小网关
+## 什么问题交给模型？
 
 并不是所有问题都该扔给大模型。我在网站后端 `/api/chat` 前面先做了一层确定性分流：
 
@@ -63,7 +63,7 @@ server {
   <figcaption>整套链路：确定性分流加只放行 <code>/api/chat</code> 的最小模型网关，以及与 Chatwoot 双向同步。</figcaption>
 </figure>
 
-## 2. 人工接管与归还状态机，以及 Chatwoot 挂掉时的退路
+## 同事接手后，机器人什么时候回来？
 
 机器人和真人共用一个会话最容易撞车：要么同事已经接手了，机器人还在下面抢答；要么同事处理完了，机器人再也不开口。靠 Chatwoot 自带的三个会话状态（`pending`、`open`、`resolved`）就能把控制权划清楚：
 
@@ -86,7 +86,7 @@ server {
   <figcaption>左：机器人与人工的接管及归还状态机；右：Webhook 验签、去重与每条消息的同步状态机。</figcaption>
 </figure>
 
-## 3. Webhook 验签、去重和消息状态落盘
+## 重复消息怎么处理？
 
 网站后端暴露了 `/api/chat/webhook` 和 `/api/chat/agent-bot` 两个回调地址给内部网络上的 Chatwoot 调用。为了防止伪造回调和重试重复写库，两条入口都加了三道检查：
 
@@ -96,7 +96,7 @@ server {
 
 另外通过 `agent-bot` 入口，Chatwoot 里以后新加其他官方渠道收件箱时，只要把同一个机器人挂上去就能复用整套回答和转人工逻辑。部署初始化时还踩了一个小细节：在 SSH 管道脚本里跑 `docker compose run --rm chatwoot-rails bundle exec rails db:chatwoot_prepare` 会吞掉标准输入，导致后面脚本提前中断，必须显式加上 `< /dev/null`。
 
-## 4. 验证情况和还没补齐的部分
+## 测试环境里的验证
 
 代码层面跑通了 lint、类型检查、构建和 47 项单元测试（含 14 项聊天与 Webhook 新增测试），并在测试环境实测了价格、保修与产品回答、转人工加标签与内部备注、同事签名回复回显、伪造 Webhook 返回 `401`、重复投递被丢弃，以及 `/api/health` 对两个 SQLite 数据库可写性的检查。
 

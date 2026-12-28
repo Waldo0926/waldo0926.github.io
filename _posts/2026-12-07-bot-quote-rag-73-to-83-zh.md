@@ -2,23 +2,23 @@
 layout: post
 date: 2026-12-07 07:30:00 +0800
 project: Q&A bot
-description: "在不改写原文、不引入付费模型的前提下，四轮检索、路由和摘句过滤优化把微信问答机器人在 1,208 题上的准确率从 73.08% 提到 82.98%，并完成四裁判校准与生产免费模型抽检。"
+description: "1,208 道评测题中有 1,081 道可答题。四轮改动后，两个裁判给出的正确率分别从 73.08% 升到 82.98%、从 69.20% 升到 79.56%。"
 ref: bot-quote-rag-73-to-83
 lang: zh-Hans
 source_repo: wechat-bot
 source_checked: 2026-12-07
-title: "把原文摘录 RAG 从 73% 优化到 83% 的四轮改动"
+title: "问答机器人在 1,081 道可答题上的四轮改进"
 tags: [Python, RAG, Testing, SQLite, WeChat]
 image: /assets/og/bot-quote-rag-73-to-83-zh.png
 ---
 
-做完 [上一轮六个评测修复]({% post_url 2026-12-06-bot-eval-six-fixes-zh %}) 和 [提前检索加远程 GPU 重排]({% post_url 2026-12-06-bot-speculative-retrieval-reranker-zh %}) 之后，微信问答机器人在 1,208 道评测题上的可回答准确率停在 73.08%（790/1,081，配置为 `WXBOT_RAG_PICK=ids`、`BAAI/bge-m3`，本地 `gemma4:26b` 同时答题和打分）。
+[上一轮修复]({% post_url 2026-12-06-bot-eval-six-fixes-zh %})和[远程重排]({% post_url 2026-12-06-bot-speculative-retrieval-reranker-zh %})之后，我把 1,208 道题分成两组。1,081 道有答案，另外 127 道应该拒答。这里说的正确率只算第一组。用 `WXBOT_RAG_PICK=ids` 和 `BAAI/bge-m3`，本地 `gemma4:26b` 同时答题和打分，答对了 790 道。
 
-这个机器人只发资料原文：模型只能挑出资料里的句子编号，由 Python 按编号复制原文并逐条过检，不改写，线上也只用免费模型。查了一遍 SQLite 片段表，1,081 道可回答题里有 1,080 道的期望链接（99.91%）已经在索引里，剩下的 27% 空间主要卡在检索、路由和摘句过滤上。
+机器人从检索到的资料里回答时，只发原文：模型只能挑出资料里的句子编号，由 Python 按编号复制原文并逐条过检，不改写，线上也只用免费模型。查了一遍 SQLite 片段表，1,081 道可回答题里有 1,080 道的期望链接（99.91%）已经在索引里，链接在索引里，机器人却还有 291 题没答对。我从检索、路由和摘句过滤开始查。
 
 通过 `isolated-local-ai-gateway` PR #2 和 `wechat-bot` PR #128 的四轮迭代，1,081 道可回答题的准确率在本地裁判 `gemma4:26b` 下从 73.08% 升到 82.98%（+137 / -30，McNemar `chi2 = 67.28`），在独立云端裁判 `deepseek-flash` 下从 69.20% 升到 79.56%（+138 / -26，`chi2 = 75.13`）。
 
-## 1. 动机器人之前，先修好重排服务的显存 OOM
+## 重排服务为什么会耗尽显存？
 
 扩大重排候选池之前，得先解决共享 20 GB RTX 4000 Ada 机器上 `/v1/rerank` 偶发 HTTP 500 的问题。只要 `gemma4:26b` 占着约 18.1 至 18.9 GiB 显存，`BAAI/bge-reranker-v2-m3` 按 PyTorch fp16 加载就会触发 `torch.OutOfMemoryError`。
 
@@ -68,7 +68,7 @@ image: /assets/og/bot-quote-rag-73-to-83-zh.png
 `wxbot/rag.py` 里还有三个误伤模型已选对句子的细节：
 
 - `_END = "。！？!?"` 会在 URL 的 `?` 处断句（例如 `.../electives?exam=none`），把链接拦腰截断后再按 `a question` 丢掉。在 `sentence()` 和 `_spans()` 里加上 `_is_url_qmark` 解决。
-- `_LEANS_BACK` 用裸的 `其` 拦下依赖上文的句子（如 `其流程如下`），顺手把 `其他考核加起来 45 分以上` 也拦掉了。改成 `其(?!他|余|中)` 后既放行 `其他/其余/其中`，又保住原规则。
+- `_LEANS_BACK` 用裸的 `其` 拦下依赖上文的句子（如 `其流程如下`），把 `其他考核加起来 45 分以上` 也拦掉了。改成 `其(?!他|余|中)` 后既放行 `其他/其余/其中`，又保住原规则。
 - `MAX_BLOCK = 500` 在 `r5` 里删掉了 50 个列表块，包括我自己写进知识库的 650 字 MPU 通识课清单（`g0029`）。把 `MAX_BLOCK` 放到 900（保持 `MAX_ITEMS = 10`，微信 2,000 字节上限仍由 `render()` 限制），同时把 `MAX_SENTENCE` 放到 320，并补齐两列独立 `键 | 值` 表格行、换行表头和分号结尾列表项的支持。
 
 ### 触发了 203 次的 `not curated` 误删

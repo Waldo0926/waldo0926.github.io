@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 22:55:00 +0800
 project: Study Kit
-description: "记录在 monash-study-kit 与 SecureView 中将 1,100 至 1,974 行大文件按传输、解析、动作与 Mixin 拆分的实践，以及如何保住测试 monkeypatch、MCP Schema 与打包 CI 契约。"
+description: "拆出一个新模块后，原来能通过的测试突然失败了。问题出在测试替换的是旧入口，实际调用却绕过了它。"
 ref: splitting-large-modules-without-breaking-tests
 lang: zh-Hans
 source_repo: monash-study-kit
@@ -29,7 +29,7 @@ image: /assets/og/splitting-large-modules-without-breaking-tests-zh.png
 
 与此同时，`monash-study-kit` 的中英文 README 也从 60 KB 以上精简为各 102 行的入口页，详细命令参考全部收敛到 `docs.sxwen.com/zh-cn/study-kit/`。
 
-## 二、最容易踩的坑：`from module import X` 会绕开 Monkeypatch
+## 二、为什么测试里的替换失效了？
 
 刚拆出 `cli_moodle.py` 时，全套 852 条 pytest 里有 851 条通过，唯独 `test_cli_submission_detail_and_materials_policy` 失败。原因是测试写的是 `monkeypatch.setattr(cli, 'MoodleClient', ...)`，而拆出去后的 `cli_moodle.py` 在模块顶层提前绑定了 `from .moodlelib import MoodleClient`，导致替换 `cli.MoodleClient` 根本没生效。
 

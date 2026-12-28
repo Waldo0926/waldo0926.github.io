@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 11:00:00 +0800
 project: Q&A bot
-description: "微信机器人里的原文核对代码单独做成了没有依赖的 Python 包，打 tag 后发布到 PyPI"
+description: "机器人发出一段引文前，要先查它是否真的出现在资料里。我把这一步拆成了一个可以单独测试的 Python 包。"
 ref: quotegate
 lang: zh-Hans
 title: "把机器人的原文核对做成 Python 包"
@@ -77,9 +77,9 @@ result.dropped   # [Dropped(passage=1, quote="This must include supporting docum
 
 ## 哪些留在外面
 
-**不用模型
+**不用模型**
 
-** 检查 RAG 回答常见的办法，是再让一个模型判断每个说法有没有依据，比如 Ragas 的 faithfulness
+检查 RAG 回答常见的办法，是再让一个模型判断每个说法有没有依据，比如 Ragas 的 faithfulness
 
 它给的是事后的分数，裁判本身也会两头出错
 
@@ -87,15 +87,15 @@ result.dropped   # [Dropped(passage=1, quote="This must include supporting docum
 
 字符串比对每次结果都一样，也没法被说服
 
-**不联网，没有依赖
+**不联网，没有依赖**
 
-** 整个包大约 290 行，只用标准库
+整个包大约 290 行，只用标准库
 
 四句摘句对五段 500 字的资料，核对一次大约 0.3 毫秒
 
-**不管检索，提示词只给个起点
+**不管检索，提示词只给个起点**
 
-** `quotegate.prompts` 里有中英文两个系统提示词，要求模型按这个格式回答，但找对资料是调用方的事
+`quotegate.prompts` 里有中英文两个系统提示词，要求模型按这个格式回答，但找对资料是调用方的事
 
 README 里写清楚了它做不到的：一句真实但答非所问的话，照样能通过
 

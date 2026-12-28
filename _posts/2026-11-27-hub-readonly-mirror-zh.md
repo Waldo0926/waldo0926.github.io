@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:00:00 +0800
 project: Monash Hub
-description: "用一条 main 分支同时维护 Monash Hub 海外完整站和国内只读镜像，以及为什么微信小程序单独建仓"
+description: "海外站和国内只读版共用一套代码。隐藏登录入口还不够，直接访问接口也得被拦下来。"
 ref: hub-readonly-mirror
 lang: zh-Hans
 source_repo: monash-hub
@@ -49,7 +49,7 @@ image: /assets/og/hub-readonly-mirror-zh.png
 
 - **不能直跳任意外链**：小程序里打不开未配置业务域名的外部网站，学校官网和 Handbook 域名当然不可能配成业务域名。所以所有官方手册原页、学位要求里的 `reference_links` 和常用系统入口，统一做成点击复制链接并弹提示，让用户在浏览器打开
 - **标题和品牌文案避开学校商标**：小程序名称、页面导航栏或简介里直接带大学商标很容易在审核阶段被驳回。小程序改用独立的学生攻略名字，写明“非官方，信息以学校官网为准”，还补了一条 Vitest 合规测试（`tests/compliance.test.ts`），自动扫描 `app.json`、`project.config.json`、品牌配置和每个页面的 `navigationBarTitleText`，防止无意中写进商标词
-- **复用同一套只读 API**：小程序直接调国内节点的 `/v1/units`、`/v1/courses`、`/v1/guides`、`/v1/key-dates`、`/v1/fees` 和 `/v1/marks/reference`。同步 PR #299 的新功能时顺手抓出一个隐藏 bug：我一开始凭记忆在小程序里把学位结构字段写成了 `item_code` 和 `children`，对照后端代码才发现实际返回的是 `code`、`name`、`type` 和嵌套的 `containers`，上线前一起修掉了
+- **复用同一套只读 API**：小程序直接调国内节点的 `/v1/units`、`/v1/courses`、`/v1/guides`、`/v1/key-dates`、`/v1/fees` 和 `/v1/marks/reference`。同步 PR #299 的新功能时发现一个隐藏 bug：我一开始凭记忆在小程序里把学位结构字段写成了 `item_code` 和 `children`，对照后端代码才发现实际返回的是 `code`、`name`、`type` 和嵌套的 `containers`，上线前一起修掉了
 
 ## 现在的状态
 

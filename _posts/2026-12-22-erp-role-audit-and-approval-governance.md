@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-22 23:55:00 +0800
 project: Web & Showcase
-description: "Notes from running a 17-account offline audit on an isolated SQLite clone of an internal FastAPI + Vue ERP: fixing a 4-stage approval state machine with role-aware same-person merges, enforcing Finance separation of duties, blocking self-approvals and IAM privilege drift, and shipping cross-module filters."
+description: "After final approval, the finance buttons were still visible. I replayed approval workflows for 17 accounts on an isolated SQLite copy."
 ref: erp-role-audit-and-approval-governance
 lang: en
 preview: erp-role-audit-and-approval-governance
-title: "Auditing 17 ERP Roles on an Offline SQLite Clone: SoD, State Machines, and Self-Approval Guards"
+title: "Checking Approval Rights for 17 Accounts on a SQLite Copy"
 tags: [FastAPI, Vue, SQLite, RBAC, Audit, Testing]
 image: /assets/og/erp-role-audit-and-approval-governance.png
 ---

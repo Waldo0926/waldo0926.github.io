@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-05 15:00:00 +0800
 project: Q&A bot
-description: "Growing the Q&A bot's eval set from 50 questions to about 1000: the checks on generated questions, how eval and the live bot share Groq's free tier, and the changes made after hitting the daily token cap."
+description: "I started with 50 test questions. As I expanded the set to about a thousand, the evaluation and the live bot had to share a free quota."
 ref: bot-eval-free-tier
 lang: en
 source_checked: 2026-12-05

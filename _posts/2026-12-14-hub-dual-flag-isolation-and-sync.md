@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-14 21:30:00 +0800
 project: Monash Hub
-description: "Decoupling read-only security isolation from enterprise showcase flags on one codebase, adding create_app() read-only tests, automating schema-checked whitelist sync and git archive deploys, and aligning secondary pages to a 1220px grid."
+description: "The read-only mirror needed to show consulting information while keeping sign-in and posting disabled. I separated the two settings."
 ref: hub-dual-flag-isolation-and-sync
 lang: en
 source_repo: monash-hub
 source_checked: 2026-12-14
-title: "Decoupling security flags, whitelist sync, and full-width UI on Monash Hub's mainland node"
+title: "Showing Consulting Information on a Read-Only Mirror"
 tags: [FastAPI, Nuxt, PostgreSQL, Architecture, Deployment]
 image: /assets/og/hub-dual-flag-isolation-and-sync.png
 ---

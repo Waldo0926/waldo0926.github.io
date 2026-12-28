@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 09:30:00 +0800
 project: Study Kit
-description: "Study Kit 能读你或你们组交过的作业和完整评语，让 AI 对照着帮你看"
+description: "只看分数很难知道哪里做错了。Study Kit 1.13 可以把自己或小组交过的文件和老师的评语放在一起看。"
 ref: study-kit-submissions
 lang: zh-Hans
 source_repo: monash-study-kit

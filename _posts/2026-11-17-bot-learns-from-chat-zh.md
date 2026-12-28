@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 11:00:00 +0800
 project: Q&A bot
-description: "现在我平常发的消息会被当成知识，机器人会区分新知识、更正和回答，不确定时会先问我"
+description: "我回复同学时经常懒得再打一遍固定格式。机器人怎样区分普通回复、补充知识和更正旧答案？"
 ref: bot-learns-from-chat
 lang: zh-Hans
 title: "用平常的消息教机器人"
