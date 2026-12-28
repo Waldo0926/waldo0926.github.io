@@ -41,9 +41,9 @@ Between `0.1.1` and `1.2.4`, the native runtime bumped three times:
 - Runtime 4 (`1.1.6`): added exact alarm permissions, the `M` status bar icon, a bundled intermediate certificate for the attendance site, and the native home screen widget module.
 - Runtime 5 (`1.2.0`): added `expo-background-task` and `expo-task-manager` so replies from the author can raise a local notification even when the app is closed.
 
-Once runtime 5 went out, runtimes 3 and 4 stopped receiving OTA updates, the fixed download URL moved to the new APK, and older builds started showing an upgrade card on the home screen.
+Once runtime 5 went out, runtimes 3 and 4 stopped receiving OTA updates, the fixed download URL moved to the `1.2.0` APK, and older builds started showing an upgrade card on the home screen. Across two days I built nine APK packages from `0.1.0` to `1.2.0`, while screen and rule updates from `1.0.4` through `1.2.4` went live over the air.
 
-Along the way, `monash-hub` #376 fixed an easy deployment mistake. The three `/app/` nginx blocks had been edited directly on the server and were missing from the `monash-hub` repository, so redeploying nginx from git would have broken both APK downloads and OTA manifests. I copied them into the repo, verified them inside an nginx 1.24 container, and documented why mode `750` on the application directory turned user avatars into 404s.
+Along the way, `monash-hub` #376 fixed an easy deployment mistake. The three `/app/` nginx blocks had been edited directly on the server and were missing from the `monash-hub` repository, so redeploying nginx from git would have broken both APK downloads and OTA manifests. I copied them into the repo, verified them inside an nginx 1.24 container, and documented why mode `750` on the application directory turned user avatars into 404s. I applied the directory traverse ACL fix on the server, though no user had uploaded an avatar yet so live avatar reads were not verified.
 
 ## 2. Four Android reminder and WebView quirks
 
