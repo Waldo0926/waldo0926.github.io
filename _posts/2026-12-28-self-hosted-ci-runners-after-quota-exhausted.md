@@ -107,7 +107,7 @@ Once all four containers came up, I exec'd into a runner to verify that the live
 
 ## 4. Two rules that stay non-negotiable, and what to watch next
 
-- Never attach a public repository to these runners. Anyone can open a pull request on a public repo and run arbitrary code on the host.
+- Never attach a public repository to these runners. Anyone can open a pull request on a public repo and run arbitrary code on the host. Before bringing up the private runners, I deregistered and removed three idle legacy runners on the same host that had been linked to public repositories.
 - Keep deployment separate from CI. These four containers only run tests and builds; deployment stays on its own dedicated deploy runner.
 
 Two items remain to observe over the coming weeks: the split-cache fix in the iOS workflow still needs its next real macOS run to confirm a test failure skips recompiling, and the 4 GB cap on the Playwright runner is worth watching as browser test suites grow.
