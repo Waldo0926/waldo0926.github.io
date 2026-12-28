@@ -17,7 +17,7 @@ Between 25 and 27 December I rebuilt the interface across the whole site and fix
 
 ## 1. Four stacked pull requests, and how I kept features from disappearing
 
-Rewriting dozens of pages in a single pull request makes it too easy to lose links or break edge cases quietly. I split the redesign into four stacked PRs grouped by section:
+Rewriting dozens of pages in a single pull request makes it too easy to lose links or miss edge cases silently. I split the redesign into four stacked PRs grouped by section:
 
 1. #366: colours, desktop header, phone tab bar, footer, home page, and logo. The logo sits in its own commit so reverting one commit restores the old mark.
 2. #367: unit list, unit detail, year comparison, degrees, areas of study, search, and electives.
