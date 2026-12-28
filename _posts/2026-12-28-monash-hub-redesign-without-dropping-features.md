@@ -63,6 +63,8 @@ Local timings against 16,128 units and 2,906 pages built from real samples show 
 | 学费 | 8 ms | 7 ms | 290 ms | 128 ms |
 | algorithms | 93 ms | 53 ms | 118 ms | 60 ms |
 
+After deploying to the overseas server on 26 December, live search timings also dropped: querying "算法" fell from 1.7 s to 1.1 s, and "心理学" fell from 2.3 s to 1.3 s.
+
 <figure class="shot">
   <div class="shot-frame">
     <picture>
@@ -88,7 +90,6 @@ Second, the API container had been OOM-killed seven times between 12 November an
 
 ## 4. What is still left to verify
 
-- The search rewrite has only been benchmarked on local synthetic data, not timed on the live servers yet.
-- The short load test did not reproduce the multi-hour climb to 1 GB seen in production, so live API memory still needs another look a few days after deployment.
-- Deploying code does not touch nginx configs, so `monash-hub-log.conf` and the updated site blocks still have to be installed, checked with `nginx -t`, and reloaded manually on both servers.
+- The 2 GB cap and `MALLOC_ARENA_MAX=2` went live on 24 December, though the short load test did not reproduce the multi-hour climb to 1 GB, so production memory still needs another check after a few days.
+- Query-free nginx logging was reloaded on the overseas server on 24 December; the mainland node still needs the same manual nginx update if not yet applied.
 - The updated Ask panel (#392) and narrow-screen fixes (#386) were checked in Chinese and English, while Japanese and Korean pages have not been inspected in a browser yet.
