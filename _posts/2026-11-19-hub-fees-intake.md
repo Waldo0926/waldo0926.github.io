@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:00:00 +0800
 project: Monash Hub
-description: "Does a published 2027 fee mean applications are open? I checked tuition, intake availability and application status separately."
+description: "A published 2027 fee doesn't mean a degree is open. Tuition, intakes and application status are now checked separately, and a degree is marked open or closed only when its own page says so."
 ref: hub-fees-intake
 lang: en
 source_repo: monash-hub

@@ -6,7 +6,7 @@ description: "A fee breakdown made the bot flag a correct total as outdated. I c
 ref: qa-bot-freshness-review-loop-and-mdx-rag
 lang: en
 preview: qa-bot-freshness-review-loop
-title: "When Should a Bot Update a Curated Answer?"
+title: "A Fee Table Made the Bot Flag a Correct Answer as Outdated"
 tags: [RAG, WeChat Bot, SQLite, PyPI, Starlight]
 image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 08:30:00 +0800
 project: Monash Tools
-description: "Ed Web 把论坛内容存在浏览器里。再次打开同一门课时，怎样只取有变化的帖子，又能看出谁回复了你？"
+description: "Ed Web 把论坛内容存在浏览器里，再次打开同一门课时只取有变化的帖子。每条帖子记下第一次看到的时间，新回复和老师最新的回答一眼就能看到。"
 ref: ed-web-redesign
 lang: zh-Hans
 title: "Ed Web 改版：只刷新有变化的帖子"

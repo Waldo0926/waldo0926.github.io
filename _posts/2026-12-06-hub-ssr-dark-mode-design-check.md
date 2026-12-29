@@ -7,7 +7,7 @@ ref: hub-ssr-dark-mode-design-check
 lang: en
 source_repo: monash-hub
 source_checked: 2026-12-06
-title: "SSR dark mode, a CI CSS check and cleaning real search logs on Monash Hub"
+title: "Fixing the Dark Mode Flash on Monash Hub with SSR"
 tags: [Nuxt, Vue, CSS, SSR, CI]
 image: /assets/og/hub-ssr-dark-mode-design-check.png
 ---

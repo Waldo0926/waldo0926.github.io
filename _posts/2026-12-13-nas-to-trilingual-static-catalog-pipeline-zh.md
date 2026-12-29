@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 23:10:00 +0800
 project: Web & Showcase
-description: "把 NAS 上的 55 个产品目录做成三语网页时，我遇到了损坏的 PDF、缺页和只有视频的条目。遇到查不到的规格该怎么展示？"
+description: "把 NAS 上的 55 个产品目录做成三语网页时，碰到了损坏的 PDF、一份文档写两款产品和只有视频的条目。本地模型抽出的规格，数字在原文里找不到的整行丢掉，不让它编参数。"
 ref: nas-to-trilingual-static-catalog-pipeline
 lang: zh-Hans
 title: "从 NAS 目录生成三语产品资料页"

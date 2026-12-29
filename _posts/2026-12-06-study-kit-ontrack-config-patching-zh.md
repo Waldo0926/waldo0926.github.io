@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 12:00:00 +0800
 project: Study Kit
-description: "Windows 记事本保存配置时多写了几个字节，七个客户端一起报错。接入 OnTrack 和 Hermes 时，我也改了配置文件的读写方式。"
+description: "Windows 记事本保存配置时会在开头写入 BOM，七个客户端因此读不了配置。接入 OnTrack 和 Hermes 的同时，配置改成不靠第三方库读写 YAML。"
 ref: study-kit-ontrack-config-patching
 lang: zh-Hans
 source_repo: monash-study-kit
 source_checked: 2026-12-06
-title: "纯 Python 接入 OnTrack、零依赖改 YAML 和修 Windows BOM 报错"
+title: "Study Kit 接入 OnTrack，顺带处理 Windows 记事本的 BOM"
 tags: [Python, CLI, MCP, Security, Windows]
 image: /assets/og/study-kit-ontrack-config-patching-zh.png
 ---

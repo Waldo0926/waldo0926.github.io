@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:10:00 +0800
 project: Infra & GPU Ops
-description: "After using up the GitHub Actions allowance, I moved Linux checks for four private repositories to my own machine. The iOS simulator tests stayed on macOS."
+description: "After the GitHub Actions allowance ran out, I moved Linux checks for four private repositories to containers on my own machine with CPU limits, no root and no LAN access. The iOS simulator tests stayed on macOS."
 ref: self-hosted-ci-runners-after-quota-exhausted
 lang: en
 source_checked: 2026-12-28
-title: "Moving Private CI to Self-Hosted Isolated Containers After Running Out of GitHub Actions Quota"
+title: "Moving Private CI to My Own Machine After the GitHub Actions Quota Ran Out"
 tags: [GitHub Actions, Docker, CI, Linux, Security, Squid]
 image: /assets/og/self-hosted-ci-runners-after-quota-exhausted.png
 ---

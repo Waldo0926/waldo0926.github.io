@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-15 01:05:00 +0800
 project: Infra & GPU Ops
-description: "迁移静态网站之前，我发现同一个域名下还有需要登录的路径。直接改 DNS 会让那部分服务一起失效。"
+description: "博客和文档站直接把 GitHub Actions 编好的分支接到 Cloudflare Pages。切 DNS 前我翻了一遍 Nginx，发现同一域名下还有需要登录的私有路径，差点一起切走。"
 ref: cloudflare-pages-static-offload-and-linux-hygiene
 lang: zh-Hans
-title: "迁移静态网站前，我为什么先查了 Nginx？"
+title: "静态站迁上 Cloudflare Pages，切 DNS 前先查了 Nginx"
 tags: [Cloudflare Pages, Nginx, Linux, systemd, DevOps]
 image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png
 ---

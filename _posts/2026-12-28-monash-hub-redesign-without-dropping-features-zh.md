@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 06:20:00 +0800
 project: Monash Hub
-description: "我把 Monash Hub 的改版拆成四个 PR。排查搜索时，发现 PostgreSQL 为同一批结果做了两次查询。"
+description: "改版分成四个 PR，路由、接口和本地存储的键名都没动。搜索的 SQL 原来把同一批结果查两遍，改完后线上两个中文词的搜索从 1.7 秒降到 1.1 秒、从 2.3 秒降到 1.3 秒。"
 ref: monash-hub-redesign-without-dropping-features
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "Monash Hub 改版时，我怎么检查搜索提速？"
+title: "Monash Hub 分四个 PR 改版，再给搜索提速"
 tags: [Nuxt, Vue, PostgreSQL, Nginx, Performance, UI]
 image: /assets/og/monash-hub-redesign-without-dropping-features-zh.png
 ---

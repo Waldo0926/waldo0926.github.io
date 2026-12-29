@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:10:00 +0800
 project: Monash Hub
-description: "同一个邮箱先注册、再用 Google 登录，应该进入哪个账号？我从邮箱验证和回调检查讲起。"
+description: "用 Google 登录时按邮箱找已有账号，所以 Google 没验证过的邮箱一律拒绝。state 参数用 HMAC 签名，回调时再和浏览器里的 cookie 对一遍。"
 ref: hub-google-signin
 lang: zh-Hans
 source_repo: monash-hub

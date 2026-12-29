@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 12:00:00 +0800
 project: Monash Hub
-description: "What does “no exam listed” mean in the electives filter? I checked what the Handbook can establish and what still needs confirmation from the faculty."
+description: "The electives page lists units with no exam or prerequisite listed. Not listed only means the Handbook doesn't mention one, so the page separates what it can confirm from what to check with the faculty."
 ref: hub-electives
 lang: en
 preview: hub-electives

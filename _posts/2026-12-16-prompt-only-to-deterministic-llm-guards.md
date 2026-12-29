@@ -6,7 +6,7 @@ description: "A model could repeat a price suggested by a visitor even when the 
 ref: prompt-only-to-deterministic-llm-guards
 lang: en
 preview: prompt-only-to-deterministic-llm-guards
-title: "Why a Correct Quote Can Still Be a Wrong Answer"
+title: "Replacing Prompt Rules with Quote and Number Checks"
 tags: [LLM Security, Prompt Injection, Guardrails, Next.js, RAG]
 image: /assets/og/prompt-only-to-deterministic-llm-guards.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 11:30:00 +0800
 project: Monash Hub
-description: "从两个校区的站点地图找学生指南后，页面数从 662 增至约 3,100。遇到抓取失败时，旧资料该留多久？"
+description: "改读两个校区的站点地图后，学生指南从 662 页增至约 3,100 页。抓取失败或遇到 403 时，页面保留上一份好的内容，不再直接下线。"
 ref: official-coverage
 lang: zh-Hans
 title: "Monash Hub 的官方页面从 662 页增加到 3100 页"

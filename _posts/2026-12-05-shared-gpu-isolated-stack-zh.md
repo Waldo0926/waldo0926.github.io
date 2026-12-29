@@ -6,7 +6,7 @@ description: "一张 20 GB 显卡要跑团队服务、个人模型和视频渲�
 ref: shared-gpu-isolated-stack
 lang: zh-Hans
 source_checked: 2026-12-05
-title: "在一台共享的 20GB 显存主机上，把个人大模型、隧道和异地备份隔离开"
+title: "在共享显卡主机上隔离个人模型、隧道和异地备份"
 tags: [Linux, SSH, Ollama, Backup, Docker]
 image: /assets/og/shared-gpu-isolated-stack-zh.png
 ---

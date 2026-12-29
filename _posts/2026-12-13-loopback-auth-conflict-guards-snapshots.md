@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 18:00:00 +0800
 project: Study Kit
-description: "Should the bot rewrite a stored answer when a fee changes on the official site? I looked at that question and related checks in four other repositories."
+description: "Local services that listen only on 127.0.0.1 now require auth, the bot checks for conflicts before changing an answer, and proposals are snapshotted before they are written. The changes span five repositories, including Study Kit, the local AI gateway and the Q&A bot."
 ref: loopback-auth-conflict-guards-snapshots
 lang: en
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "Loopback auth, pre-write conflict guards and pre-apply snapshots across five repos"
+title: "Loopback Auth, Conflict Checks and Snapshots Across Five Repositories"
 tags: [Python, Security, SQLite, Testing, Homelab]
 image: /assets/og/loopback-auth-conflict-guards-snapshots.png
 ---

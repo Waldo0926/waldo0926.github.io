@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 04:10:00 +0800
 project: Infra & GPU Ops
-description: "I have two J1900 boxes and an N1 at home, plus a VPS. Which machines can I rebuild from scratch, and which ones need a backup first?"
+description: "I have two J1900 boxes and an N1 at home, plus a VPS. Public sites stay on the VPS and the home machines handle backups and experiments. Before adding anything, I wrote down what each one would lose if it failed."
 ref: spare-machines
 lang: en
 title: "What runs on my two J1900 boxes and the N1"

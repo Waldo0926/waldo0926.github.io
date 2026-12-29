@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:00:00 +0800
 project: Infra & GPU Ops
-description: "白天视频渲染要用显卡，晚上翻译也要用。停掉模型腾显存时，怎么让翻译任务等一等，别把整批句子记成失败？"
+description: "夜里 gemma4:26b 给 Monash Hub 批量翻译，白天显卡让给渲染。模型被停掉时，翻译脚本每 5 分钟探一次，等模型回来接着跑，不再把整批句子记成失败。回灌脚本在数据库副本上找回了 8,814 行译文。"
 ref: shared-20gb-gpu-nightly-translation-and-video
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "翻译和视频渲染怎么共用一张显卡"
+title: "夜里翻译、白天渲染，共用一张 20 GB 显卡"
 tags: [GPU, Ollama, Linux, Systemd, Python, Bash]
 image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
 ---

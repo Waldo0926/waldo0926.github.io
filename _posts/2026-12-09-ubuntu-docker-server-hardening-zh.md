@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-09 11:30:00 +0800
 project: Infra & GPU Ops
-description: "一台 Ubuntu 主机上的 Docker 服务要从局域网搬到 HTTPS。我从抓包开始，逐项排查网络、代理和防火墙配置。"
+description: "一台 Ubuntu 主机上的 Docker 服务要从局域网搬到 HTTPS。我从抓包开始，逐项排查了静态网段、Nginx sub_filter、Druid 和 UFW 的配置。"
 ref: ubuntu-docker-server-hardening
 lang: zh-Hans
-title: "本地 Ubuntu Docker 服务器排障和加固：静态网段、Nginx 改写、Druid 和 UFW"
+title: "把局域网里的 Ubuntu Docker 服务搬到 HTTPS"
 tags: [Linux, Docker, Nginx, UFW, MySQL]
 image: /assets/og/ubuntu-docker-server-hardening-zh.png
 ---

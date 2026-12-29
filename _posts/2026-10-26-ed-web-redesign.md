@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 08:30:00 +0800
 project: Monash Tools
-description: "Ed Web stores discussion threads in the browser. How can it fetch only changed posts and still show who replied to you?"
+description: "Ed Web stores discussion threads in the browser and fetches only changed posts when you reopen a unit. It records when each post was first seen, so new replies and the latest staff answer stand out."
 ref: ed-web-redesign
 lang: en
 preview: ed-web-redesign

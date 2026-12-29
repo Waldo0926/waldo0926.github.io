@@ -5,7 +5,7 @@ project: AI & Data
 description: "A 12-core host receives six audio streams. After switching to an offline Malay model, I tuned the detection window for background noise and short calls."
 ref: cpu-offline-malay-asr-tuning
 lang: en
-title: "Running Offline Malay Streaming ASR on CPU: Filtering, Sliding Windows, and False Positives"
+title: "Six Offline Malay Speech Streams on a 12-Core CPU"
 tags: [Python, ASR, PyTorch, WebSocket, Linux]
 image: /assets/og/cpu-offline-malay-asr-tuning.png
 ---

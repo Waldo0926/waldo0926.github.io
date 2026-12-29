@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 06:10:00 +0800
 project: Monash Hub
-description: "给马莫百科安卓 App 发热更新时，怎样知道旧安装包里有没有新代码需要的原生模块？桌面小组件正好碰到了这个问题。"
+description: "12 月 25 日到 27 日，马莫百科安卓 App 从新建工程做到 1.2.4。界面改动走签名热更新；原生模块一变就提高运行时版本，旧安装包不会再收到装上就闪退的更新。"
 ref: mamo-android-app-from-zero-to-ota
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "马莫百科安卓 App 怎么判断能不能热更新？"
+title: "马莫百科安卓 App：签名热更新和原生版本检查"
 tags: [Android, Expo, React Native, OTA, Widgets]
 image: /assets/og/mamo-android-app-from-zero-to-ota-zh.png
 ---

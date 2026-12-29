@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 06:20:00 +0800
 project: Monash Hub
-description: "I split the Monash Hub redesign across four pull requests. While investigating search, I found that PostgreSQL was scanning the same matches twice."
+description: "The redesign kept every route, API and localStorage key unchanged across four pull requests. Search had been querying the same matches twice. After the fix, two live Chinese searches fell from 1.7 to 1.1 seconds and from 2.3 to 1.3 seconds."
 ref: monash-hub-redesign-without-dropping-features
 lang: en
 source_checked: 2026-12-28
-title: "Measuring Search Performance During the Monash Hub Redesign"
+title: "Redesigning Monash Hub in Four Pull Requests and Speeding Up Search"
 tags: [Nuxt, Vue, PostgreSQL, Nginx, Performance, UI]
 image: /assets/og/monash-hub-redesign-without-dropping-features.png
 ---

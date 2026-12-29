@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 18:00:00 +0800
 project: Study Kit
-description: "机器人发现官网和旧答案里的金额不一样，应该直接改答案吗？我从这类写入操作谈起，也检查了另外四个仓库的登录、提案和回滚流程。"
+description: "只监听 127.0.0.1 的本地服务补上了鉴权，机器人改答案前要先过冲突检查，提案写进 Markdown 前会留快照。改动分布在 Study Kit、本地 AI 网关和问答机器人等五个仓库。"
 ref: loopback-auth-conflict-guards-snapshots
 lang: zh-Hans
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照"
+title: "五个仓库的写入保护：回环鉴权、冲突检查和快照"
 tags: [Python, Security, SQLite, Testing, Homelab]
 image: /assets/og/loopback-auth-conflict-guards-snapshots-zh.png
 ---

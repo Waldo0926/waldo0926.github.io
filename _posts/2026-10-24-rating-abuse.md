@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:30:00 +0800
 project: Monash Hub
-description: "I wanted students to rate units without registering. A browser can remember a previous rating, but how do you tell whether two votes came from the same person?"
+description: "Students can rate a unit without an account. Each browser gets a random key and the server stores only its HMAC. Rate limits go by network address and stay loose enough for a lecture hall on shared Wi-Fi. The post ends with what these limits can't stop."
 ref: rating-abuse
 lang: en
 preview: rating-abuse

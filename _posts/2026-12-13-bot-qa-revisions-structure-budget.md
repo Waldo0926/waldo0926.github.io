@@ -7,7 +7,7 @@ ref: bot-qa-revisions-structure-budget
 lang: en
 source_repo: wechat-bot
 source_checked: 2026-12-13
-title: "Guarding a quote-only Q&A bot: version history, structure chunking and prompt budgets"
+title: "Version History, Chunking and Prompt Size for a Quote-Only Q&A Bot"
 tags: [Python, RAG, SQLite, Testing, WeChat]
 image: /assets/og/bot-qa-revisions-structure-budget.png
 ---

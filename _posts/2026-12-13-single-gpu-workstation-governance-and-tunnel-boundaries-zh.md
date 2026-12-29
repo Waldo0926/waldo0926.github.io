@@ -5,7 +5,7 @@ project: Infra & GPU Ops
 description: "一台工作站上有十多个团队服务。想给渲染腾显存，先得知道哪个模型正在被人用。"
 ref: single-gpu-workstation-governance-and-tunnel-boundaries
 lang: zh-Hans
-title: "十多个服务共用一张显卡，怎么给渲染腾空间？"
+title: "十多个服务共用一张显卡时，给渲染腾显存"
 tags: [Linux, Docker, GPU, Nginx, Cloudflare]
 image: /assets/og/single-gpu-workstation-governance-and-tunnel-boundaries-zh.png
 ---

@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 23:15:00 +0800
 project: Monash Hub
-description: "What would slow down first if peak traffic and the data volume grew a hundredfold? This is a design exercise based on the current Monash Hub code."
+description: "Working from the current code, Nuxt SSR CPU and PostgreSQL connections would run out first at a hundredfold peak. I would add PgBouncer and a read replica before splitting services. This is a design exercise, not a load test."
 ref: monash-hub-100x-scale-design-note
 lang: en
 source_repo: monash-hub
 source_checked: 2026-12-13
-title: "What Would I Change if Monash Hub Traffic Grew 100-Fold?"
+title: "If Monash Hub Traffic Grew 100-Fold: A Design Note"
 tags: [Architecture, PostgreSQL, Caching, Crawling, Scaling]
 image: /assets/og/monash-hub-100x-scale-design-note.png
 ---

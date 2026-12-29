@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:30:00 +0800
 project: Web & Showcase
-description: "客户在网站上要求转人工时，Chatwoot 如果正好断线，页面应该怎么回复？我在测试环境里跑了接管、归还和失败流程。"
+description: "网站客服用自托管 Chatwoot 4.21 当人工收件箱，开放式产品问题交给本地 Ollama，价格和保修直接读目录数据。同事接手和交还会话靠状态机，Webhook 用 HMAC 验签。"
 ref: self-hosted-chatwoot-ollama-human-takeover
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "Chatwoot 断线时，网站还能转人工吗？"
+title: "自托管 Chatwoot 加本地 Ollama：转人工和断线处理"
 tags: [Chatwoot, Ollama, Webhook, Docker, SQLite, Nginx]
 image: /assets/og/self-hosted-chatwoot-ollama-human-takeover-zh.png
 ---

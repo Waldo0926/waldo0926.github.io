@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:20:00 +0800
 project: Web & Showcase
-description: "几套展示站挂在同一域名的不同路径下。用户换了语言，再点进另一个站点，怎样保留他的选择？"
+description: "几套展示站挂在同一域名的不同路径下。我用几十行原生 JS 加了统一导航，语言先读 ?lang=，再读两个旧的 localStorage 键，换站后不用重新选。"
 ref: frameworkless-multi-site-static-navigation
 lang: zh-Hans
-title: "几个静态站点怎么共用导航和语言设置"
+title: "几个静态站点共用导航和语言设置"
 tags: [JavaScript, HTML, CSS, Nginx, UX]
 image: /assets/og/frameworkless-multi-site-static-navigation-zh.png
 ---

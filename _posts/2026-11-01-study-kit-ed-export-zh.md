@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 18:30:00 +0800
 project: Study Kit
-description: "老师改了 Ed 上的课件标题，已经下载的文件要不要再下一次？这个问题也影响整门课的压缩包怎么生成。"
+description: "老师改了 Ed 课件的标题，Study Kit 只改本地文件名，不重新下载。附件按 URL 算出固定的 id，整门课的 zip 从数据库生成。"
 ref: study-kit-ed-export
 lang: zh-Hans
 source_repo: monash-study-kit

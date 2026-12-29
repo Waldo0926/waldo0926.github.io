@@ -6,7 +6,7 @@ description: "A single 20 GB GPU serves team apps, personal models and video ren
 ref: shared-gpu-isolated-stack
 lang: en
 source_checked: 2026-12-05
-title: "Isolating a private LLM, a reverse tunnel and off-site backups on a shared 20 GB GPU host"
+title: "Isolating a Personal LLM, a Tunnel and Backups on a Shared GPU Host"
 tags: [Linux, SSH, Ollama, Backup, Docker]
 image: /assets/og/shared-gpu-isolated-stack.png
 ---

@@ -7,7 +7,7 @@ ref: secureview-deterministic-security-agent
 lang: en
 source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-12-06
-title: "A deterministic security agent, an isolated tamper lab and MySQL-enforced audit boundaries"
+title: "SecureView's Rule-Based Security Agent and a Tamper Drill"
 tags: [Security, Python, MySQL, Docker, Testing]
 image: /assets/og/secureview-deterministic-security-agent.png
 ---

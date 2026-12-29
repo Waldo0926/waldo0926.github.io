@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 23:10:00 +0800
 project: Web & Showcase
-description: "Turning 55 NAS folders into a trilingual catalog exposed damaged PDFs and video-only entries. What should the site show when a specification is missing?"
+description: "Turning 55 NAS folders into a trilingual catalog ran into damaged PDFs, a document covering two products and video-only entries. Any extracted specification whose numbers don't appear in the source is dropped."
 ref: nas-to-trilingual-static-catalog-pipeline
 lang: en
 title: "Building a Trilingual Catalog from NAS Folders"

@@ -7,7 +7,7 @@ ref: hub-ssr-dark-mode-design-check
 lang: zh-Hans
 source_repo: monash-hub
 source_checked: 2026-12-06
-title: "Monash Hub 前端整理：SSR 暗色模式、CI 样式检查和热搜词清洗"
+title: "Monash Hub 暗色模式刷新闪白，改由服务端选主题"
 tags: [Nuxt, Vue, CSS, SSR, CI]
 image: /assets/og/hub-ssr-dark-mode-design-check-zh.png
 ---

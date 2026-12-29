@@ -5,7 +5,7 @@ project: Q&A bot
 description: "一张费用明细表让机器人把正确的总价标成过期。我改了检查规则，保留人工确认后再更新答案。"
 ref: qa-bot-freshness-review-loop-and-mdx-rag
 lang: zh-Hans
-title: "官网改了，机器人该不该跟着改答案？"
+title: "一张费用明细表，让机器人把正确答案标成过期"
 tags: [RAG, WeChat Bot, SQLite, PyPI, Starlight]
 image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag-zh.png
 ---

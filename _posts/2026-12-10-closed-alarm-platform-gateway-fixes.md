@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-10 17:40:00 +0800
 project: Infra & GPU Ops
-description: "How do you enforce read-only access without the backend source? I worked at the proxy layer and also fixed recording playback and background alerts."
+description: "The vendor's backend couldn't be changed, so Nginx now asks a small guard container before passing on a write, and read-only accounts can no longer edit rules. Recording playback, internal address rewrites and WhatsApp alerts were fixed at the gateway and front end in the same way."
 ref: closed-alarm-platform-gateway-fixes
 lang: en
 title: "An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts"

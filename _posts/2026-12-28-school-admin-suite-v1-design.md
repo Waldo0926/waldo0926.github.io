@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 07:20:00 +0800
 project: Web & Showcase
-description: "The school administration prototype counted absent pupils as safe during an evacuation. Testing caught the error before any school tried the system."
+description: "The prototype gives each school its own SQLite database, sends absence notices by free Web Push and grades scanned sheets with local RapidOCR. While checking the evacuation list I found it counted absent pupils as safe, and fixed that before any school tried it."
 ref: school-admin-suite-v1-design
 lang: en
 source_checked: 2026-12-28

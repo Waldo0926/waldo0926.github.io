@@ -5,7 +5,7 @@ project: Web & Showcase
 description: "产品资料里没有价格，模型却能跟着用户的问题报出一个数字。我在两个问答系统里试了逐字核对和数字检查。"
 ref: prompt-only-to-deterministic-llm-guards
 lang: zh-Hans
-title: "问答机器人引用了原文，为什么还是会答错？"
+title: "产品助手被诱导报价后，改用逐字核对和数字检查"
 tags: [LLM Security, Prompt Injection, Guardrails, Next.js, RAG]
 image: /assets/og/prompt-only-to-deterministic-llm-guards-zh.png
 ---

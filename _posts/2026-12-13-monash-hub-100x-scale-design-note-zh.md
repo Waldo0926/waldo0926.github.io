@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 23:15:00 +0800
 project: Monash Hub
-description: "如果选课高峰的请求和资料量都涨到现在的 100 倍，Monash Hub 会先卡在哪里？这是基于现有代码的架构推演。"
+description: "按现有代码推算，选课高峰涨到 100 倍时，最先吃紧的是 Nuxt SSR 的 CPU 和 PostgreSQL 的连接数。我会先加 PgBouncer 和只读副本，不急着拆微服务。这是推演，没有做过压测。"
 ref: monash-hub-100x-scale-design-note
 lang: zh-Hans
 source_repo: monash-hub
 source_checked: 2026-12-13
-title: "Monash Hub 的流量涨到 100 倍，先改哪里？"
+title: "假如 Monash Hub 的流量涨到 100 倍：一次架构推演"
 tags: [Architecture, PostgreSQL, Caching, Crawling, Scaling]
 image: /assets/og/monash-hub-100x-scale-design-note-zh.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 21:30:00 +0800
 project: Study Kit
-description: "同一个 MCP 客户端把确认请求同时发了两次，操作会执行两遍吗？我在 Study Kit 里做了并发测试，也检查了 Monash Hub 怎么统计搜不到的词。"
+description: "Study Kit 1.23.1 用两个线程同时提交同一张确认票据，SQLite 写事务保证外部操作只执行一次。Monash Hub 开始按天统计搜不到结果的词，不记用户和 IP，这些词也不会进首页热搜。"
 ref: mcp-security-and-zero-result-search
 lang: zh-Hans
 source_repo: monash-study-kit

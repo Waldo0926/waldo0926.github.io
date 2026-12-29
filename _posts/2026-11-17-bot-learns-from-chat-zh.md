@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 11:00:00 +0800
 project: Q&A bot
-description: "我回复同学时经常懒得再打一遍固定格式。机器人怎样区分普通回复、补充知识和更正旧答案？"
+description: "以前教机器人要打固定格式，我常常懒得打。现在它按句子的样子判断一条普通消息算不算知识，涉及发给学生的内容拿不准时，会先回来问我。"
 ref: bot-learns-from-chat
 lang: zh-Hans
 title: "用平常的消息教机器人"

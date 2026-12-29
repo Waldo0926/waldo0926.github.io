@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 06:10:00 +0800
 project: Monash Hub
-description: "How can an Android update tell whether an older MUMGuide installation has the native modules it needs? The home screen widget made that question practical."
+description: "Between December 25 and 27 the MUMGuide Android app went from a new project to version 1.2.4. Interface changes ship as signed over-the-air updates. When native modules change, the runtime version goes up, so older installs stop receiving updates that would crash them."
 ref: mamo-android-app-from-zero-to-ota
 lang: en
 source_checked: 2026-12-28
-title: "When Can MUMGuide Update an Android App Over the Air?"
+title: "MUMGuide for Android: Signed OTA Updates and a Native Version Check"
 tags: [Android, Expo, React Native, OTA, Widgets]
 image: /assets/og/mamo-android-app-from-zero-to-ota.png
 ---

@@ -5,7 +5,7 @@ project: AI & Data
 description: "一台 12 核主机同时接六路音频。换成离线马来语模型后，我按现场的噪声和短喊声调整了检测窗口。"
 ref: cpu-offline-malay-asr-tuning
 lang: zh-Hans
-title: "纯 CPU 跑离线马来语实时语音识别：滤波、滑动窗口和降误报"
+title: "用 12 核 CPU 跑六路离线马来语语音识别"
 tags: [Python, ASR, PyTorch, WebSocket, Linux]
 image: /assets/og/cpu-offline-malay-asr-tuning-zh.png
 ---

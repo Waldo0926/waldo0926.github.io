@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 23:20:00 +0800
 project: Web & Showcase
-description: "Several sites share a domain but use different paths. How can a visitor switch between them without choosing a language again?"
+description: "Several sites share a domain under different paths. A few dozen lines of plain JS add shared navigation, and the language setting reads ?lang= before two older localStorage keys, so visitors keep their choice across sites."
 ref: frameworkless-multi-site-static-navigation
 lang: en
 title: "Sharing Navigation and Language Settings Across Static Sites"

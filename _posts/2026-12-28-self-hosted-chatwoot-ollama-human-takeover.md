@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:30:00 +0800
 project: Web & Showcase
-description: "What should the site say when a customer asks for a person and Chatwoot is offline? I tested handoff, return to the bot and failure handling."
+description: "The site's chat uses self-hosted Chatwoot 4.21 as the team inbox and a local Ollama model for open product questions, while prices and warranty come straight from the catalog. A state machine decides when staff take over and hand back, and webhooks are verified with HMAC."
 ref: self-hosted-chatwoot-ollama-human-takeover
 lang: en
 source_checked: 2026-12-28
-title: "What Happens to Human Handoff When Chatwoot Is Offline?"
+title: "Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks"
 tags: [Chatwoot, Ollama, Webhook, Docker, SQLite, Nginx]
 image: /assets/og/self-hosted-chatwoot-ollama-human-takeover.png
 ---

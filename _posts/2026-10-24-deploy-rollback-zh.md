@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 10:00:00 +0800
 project: Monash Hub
-description: "CI 测完到服务器开始部署之间，主分支可能又多了一个提交。Monash Hub 怎么确认上线的是测过的那一版？"
+description: "Monash Hub 只部署 CI 测过的那个提交，构建前先给正在跑的镜像打上 previous 标签。冒烟测试核对提交号和页面渲染，失败就换回旧镜像。"
 ref: deploy-rollback
 lang: zh-Hans
 title: "Monash Hub 的自动部署和失败回滚"

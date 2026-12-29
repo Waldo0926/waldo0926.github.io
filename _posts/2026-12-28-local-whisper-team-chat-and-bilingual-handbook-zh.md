@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 07:40:00 +0800
 project: Web & Showcase
-description: "会议助手用 CPU 跑 Whisper，显卡留给 Ollama。同期我还改了团队聊天和通讯录权限，并重拍了双语操作指南的截图。"
+description: "会议助手把 int8 Whisper 放在 CPU 上转写，显卡留给 Ollama 做三语翻译。内部聊天的附件和客户名单按成员和账号检查权限，中英文操作指南的 40 页截图改成用 Playwright 自动生成。"
 ref: local-whisper-team-chat-and-bilingual-handbook
 lang: zh-Hans
 source_checked: 2026-12-28

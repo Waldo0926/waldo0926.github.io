@@ -7,7 +7,7 @@ ref: study-kit-context-pack-boundaries-eval
 lang: zh-Hans
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "Study Kit 1.22：分层上下文包、XML 数据边界与离线检索基准"
+title: "Study Kit 1.22：按来源分配上下文篇幅，再测离线检索"
 tags: [Python, MCP, Security, Search, Testing]
 image: /assets/og/study-kit-context-pack-boundaries-eval-zh.png
 ---

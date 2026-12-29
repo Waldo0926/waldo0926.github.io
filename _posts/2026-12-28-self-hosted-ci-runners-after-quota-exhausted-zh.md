@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 07:10:00 +0800
 project: Infra & GPU Ops
-description: "GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机。iOS 模拟器测试仍留在 macOS。"
+description: "GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机，跑在限 CPU、无 root、连不到内网的容器里。iOS 模拟器测试仍留在 macOS。"
 ref: self-hosted-ci-runners-after-quota-exhausted
 lang: zh-Hans
 source_checked: 2026-12-28

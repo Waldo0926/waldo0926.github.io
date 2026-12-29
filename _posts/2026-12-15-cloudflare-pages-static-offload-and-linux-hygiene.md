@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-15 01:05:00 +0800
 project: Infra & GPU Ops
-description: "Before moving a static site, I found a protected path on the same domain. Changing DNS for the whole domain would have stopped that service too."
+description: "The blog and docs site now serve their prebuilt branches from Cloudflare Pages. Before changing DNS I read the Nginx config and found a private path on the same domain that would have moved too."
 ref: cloudflare-pages-static-offload-and-linux-hygiene
 lang: en
-title: "Why I Checked Nginx Before Moving a Static Site"
+title: "Moving Static Sites to Cloudflare Pages, and Checking Nginx Before the DNS Change"
 tags: [Cloudflare Pages, Nginx, Linux, systemd, DevOps]
 image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene.png
 ---

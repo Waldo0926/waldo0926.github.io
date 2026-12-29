@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 11:00:00 +0800
 project: Q&A bot
-description: "I kept skipping the bot's teaching command when replying to students. How can it tell a normal reply from a new answer or a correction?"
+description: "Teaching the bot used to need a fixed format, which I often skipped. It now reads the shape of a normal message to decide whether it is knowledge, and asks me first when it is unsure about anything students will see."
 ref: bot-learns-from-chat
 lang: en
 preview: bot-learns-from-chat

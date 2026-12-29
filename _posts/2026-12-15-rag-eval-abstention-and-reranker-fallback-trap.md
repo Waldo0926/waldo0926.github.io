@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-15 21:45:00 +0800
 project: Q&A bot
-description: "The new rules produced 32 more appropriate refusals on the development set. On 120 fresh questions, the net gain was five."
+description: "The new refusal rules added 32 appropriate refusals on the development set but a net five on 120 fresh questions. I also found that without HF_HUB_OFFLINE=1 the reranker silently fell back to CPU and lost 56 hits."
 ref: rag-eval-abstention-and-reranker-fallback-trap
 lang: en
 preview: rag-eval-abstention-and-reranker
-title: "Do the Bot’s Refusal Rules Work on Fresh Questions?"
+title: "Refusal Rules: 32 More on the Dev Set, a Net Five on Fresh Questions"
 tags: [RAG, Eval, WeChat Bot, Reranker, Guardrails]
 image: /assets/og/rag-eval-abstention-and-reranker-fallback-trap.png
 ---

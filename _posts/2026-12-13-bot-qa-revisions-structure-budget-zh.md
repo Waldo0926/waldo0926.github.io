@@ -7,7 +7,7 @@ ref: bot-qa-revisions-structure-budget
 lang: zh-Hans
 source_repo: wechat-bot
 source_checked: 2026-12-13
-title: "给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算"
+title: "微信问答机器人的版本回滚、长文切分和 Prompt 篇幅"
 tags: [Python, RAG, SQLite, Testing, WeChat]
 image: /assets/og/bot-qa-revisions-structure-budget-zh.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 21:30:00 +0800
 project: Study Kit
-description: "What happens if an MCP client sends the same confirmation twice at once? I tested this in Study Kit and checked how Monash Hub counts searches with no results."
+description: "In Study Kit 1.23.1, two threads submit the same confirmation ticket at once and a SQLite write transaction lets only one of them act. Monash Hub now counts searches with no results by day, without users or IP addresses, and keeps those terms off the popular list."
 ref: mcp-security-and-zero-result-search
 lang: en
 source_repo: monash-study-kit

@@ -6,7 +6,7 @@ description: "I redesigned 20 pages in five stages, then changed the overtime an
 ref: internal-erp-redesign-and-ot-leave-workflow
 lang: en
 source_checked: 2026-12-28
-title: "Redesigning an Internal Management System in Five Stages, and Fixing Overtime and Leave Approvals"
+title: "Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave"
 tags: [Vue, FastAPI, SQLite, Workflow, UI]
 image: /assets/og/internal-erp-redesign-and-ot-leave-workflow.png
 ---

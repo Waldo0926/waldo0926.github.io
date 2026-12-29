@@ -7,7 +7,7 @@ ref: evolution-chain-anti-divergence
 lang: en
 source_repo: ed-web
 source_checked: 2026-12-13
-title: "Preventing fork drift along single-direction evolution chains"
+title: "Fixes That Stayed Downstream and Two Repository Chains That Drifted"
 tags: [Python, JavaScript, Testing, Architecture, Refactoring]
 image: /assets/og/evolution-chain-anti-divergence.png
 ---

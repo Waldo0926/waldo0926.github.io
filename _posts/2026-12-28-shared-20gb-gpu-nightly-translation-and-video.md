@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:00:00 +0800
 project: Infra & GPU Ops
-description: "Video rendering needs the GPU by day and translation needs it at night. How can translation wait for the model to return without marking a whole batch as failed?"
+description: "At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy."
 ref: shared-20gb-gpu-nightly-translation-and-video
 lang: en
 source_checked: 2026-12-28
-title: "Sharing One GPU Between Translation and Video Rendering"
+title: "Night Translation and Daytime Rendering on One 20 GB GPU"
 tags: [GPU, Ollama, Linux, Systemd, Python, Bash]
 image: /assets/og/shared-20gb-gpu-nightly-translation-and-video.png
 ---

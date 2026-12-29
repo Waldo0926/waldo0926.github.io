@@ -7,7 +7,7 @@ ref: splitting-large-modules-without-breaking-tests
 lang: zh-Hans
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "拆解近两千行大文件而不破坏 Monkeypatch 与测试契约"
+title: "拆分近两千行的大文件，别让测试补丁失效"
 tags: [Python, Refactoring, Testing, Architecture]
 image: /assets/og/splitting-large-modules-without-breaking-tests-zh.png
 ---

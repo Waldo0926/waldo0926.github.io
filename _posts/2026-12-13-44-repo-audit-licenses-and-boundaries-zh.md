@@ -7,7 +7,7 @@ ref: 44-repo-audit-licenses-and-boundaries
 lang: zh-Hans
 source_repo: waldo0926.github.io
 source_checked: 2026-12-13
-title: "44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI"
+title: "年底检查 44 个仓库的许可证、公开数据和 CI"
 tags: [Architecture, Privacy, CI, C++, Refactoring]
 image: /assets/og/44-repo-audit-licenses-and-boundaries-zh.png
 ---

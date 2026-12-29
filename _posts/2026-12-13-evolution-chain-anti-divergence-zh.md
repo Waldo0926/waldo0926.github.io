@@ -7,7 +7,7 @@ ref: evolution-chain-anti-divergence
 lang: zh-Hans
 source_repo: ed-web
 source_checked: 2026-12-13
-title: "单向演进链的防分叉实践：边角 Bug 回流与测试契约对齐"
+title: "修复留在下游仓库，两条代码链悄悄分叉了"
 tags: [Python, JavaScript, Testing, Architecture, Refactoring]
 image: /assets/og/evolution-chain-anti-divergence-zh.png
 ---

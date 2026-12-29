@@ -5,7 +5,7 @@ project: AI & Data
 description: "Wind triggered alerts while short calls went undetected. After 48 false alarms the next morning, I found that an older script had overwritten the new one."
 ref: malay-asr-round-two
 lang: en
-title: "Offline Malay Keyword Alarms, Round Two: Wind Noise, Missed Short Words and an Overwritten server.py"
+title: "Malay Keyword Alarms, Round Two: Wind Noise and an Overwritten Script"
 tags: [Python, ASR, Signal Processing, MySQL, Linux]
 image: /assets/og/malay-asr-round-two.png
 ---

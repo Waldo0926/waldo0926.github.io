@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 07:40:00 +0800
 project: Web & Showcase
-description: "The meeting assistant runs Whisper on the CPU and leaves the GPU for Ollama. I also revised chat and contact permissions and retook screenshots for the bilingual handbook."
+description: "The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots."
 ref: local-whisper-team-chat-and-bilingual-handbook
 lang: en
 source_checked: 2026-12-28

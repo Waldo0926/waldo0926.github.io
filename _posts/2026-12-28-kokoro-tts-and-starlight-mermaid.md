@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 02:20:00 +0800
 project: Monash Tools
-description: "I moved Chinese and English narration to local Kokoro and kept Malay on edge-tts. That evening I also made the docs site load Mermaid diagrams on demand."
+description: "Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn't need a headless browser."
 ref: kokoro-tts-and-starlight-mermaid
 lang: en
 source_checked: 2026-12-28

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 02:20:00 +0800
 project: Monash Tools
-description: "中英文配音改用本地 Kokoro，马来语仍用 edge-tts。同一晚，我也把文档站的 Mermaid 图改成按需加载。"
+description: "中英文配音从在线的 edge-tts 换成本地 Kokoro-82M，马来语暂时还用 edge-tts。文档站的 Mermaid 图改成打开页面时才加载，CI 里不用再装无头浏览器。"
 ref: kokoro-tts-and-starlight-mermaid
 lang: zh-Hans
 source_checked: 2026-12-28

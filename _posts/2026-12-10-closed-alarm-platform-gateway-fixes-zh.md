@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-10 17:40:00 +0800
 project: Infra & GPU Ops
-description: "拿不到后端源码，怎样让只读账号真的不能改规则？我从代理层入手，也修了录音回放和后台通知。"
+description: "厂商的后端 jar 改不了，我让 Nginx 在放行写请求前先问一个小守卫容器，只读账号就改不了规则了。录音播放、内网地址改写和 WhatsApp 推送同样是在网关和前端这一层修的。"
 ref: closed-alarm-platform-gateway-fixes
 lang: zh-Hans
-title: "没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送"
+title: "改不了后端的告警平台：录音播放、只读账号和 WhatsApp 推送"
 tags: [Nginx, Docker, Python, MySQL, JavaScript]
 image: /assets/og/closed-alarm-platform-gateway-fixes-zh.png
 ---

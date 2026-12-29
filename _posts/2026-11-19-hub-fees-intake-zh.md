@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:00:00 +0800
 project: Monash Hub
-description: "有 2027 年的学费，能不能说明这个学位开放申请了？我把费用、入学批次和申请状态分别核对。"
+description: "有 2027 年的学费，不代表这个学位开放申请。学费、入学批次和申请状态现在分开核对，只有学位页面自己写明了，才会标成开放或关闭。"
 ref: hub-fees-intake
 lang: zh-Hans
 source_repo: monash-hub

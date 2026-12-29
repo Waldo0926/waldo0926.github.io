@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 18:00:00 +0800
 project: SecureView
-description: "SecureView 在浏览器里加密文件。要把文件发给另一个人，或者忘了加密口令，谁还能打开它？"
+description: "SecureView 在浏览器里加密文件，服务器拿不到任何能解密的密钥。分享时由发送方的浏览器重新包装文件密钥；忘了加密口令，只能用注册时保存的私钥文件重置。"
 ref: secureview-keys
 lang: zh-Hans
 title: "服务器解不开文件的文件分享"

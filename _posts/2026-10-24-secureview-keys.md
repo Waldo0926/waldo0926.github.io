@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 18:00:00 +0800
 project: SecureView
-description: "SecureView encrypts files in the browser. Who can open a file once you share it, and what happens if you forget the passphrase?"
+description: "SecureView encrypts files in the browser and the server holds nothing that can decrypt them. Sharing rewraps the file key in the sender's browser. If you forget the passphrase, only the key file saved at sign-up can reset it."
 ref: secureview-keys
 lang: en
 preview: secureview-keys

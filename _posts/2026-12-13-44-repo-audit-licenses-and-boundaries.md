@@ -7,7 +7,7 @@ ref: 44-repo-audit-licenses-and-boundaries
 lang: en
 source_repo: waldo0926.github.io
 source_checked: 2026-12-13
-title: "Auditing 44 repositories: license boundaries, public demos and static CI"
+title: "Checking 44 Repositories for Licenses, Public Data and CI"
 tags: [Architecture, Privacy, CI, C++, Refactoring]
 image: /assets/og/44-repo-audit-licenses-and-boundaries.png
 ---

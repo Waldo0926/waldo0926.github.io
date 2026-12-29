@@ -5,7 +5,7 @@ project: AI & Data
 description: "风声触发了报警，真正的短喊声却漏掉了。第二天又出现 48 条误报，追查时发现脚本被旧版覆盖。"
 ref: malay-asr-round-two
 lang: zh-Hans
-title: "离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py"
+title: "马来语关键词报警第二轮：风声误报和被旧版覆盖的脚本"
 tags: [Python, ASR, Signal Processing, MySQL, Linux]
 image: /assets/og/malay-asr-round-two-zh.png
 ---

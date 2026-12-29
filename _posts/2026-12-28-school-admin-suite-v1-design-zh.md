@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 07:20:00 +0800
 project: Web & Showcase
-description: "学校管理系统的原型把缺席学生算成了疏散时已确认安全的人。这个错误在接入真实学校前就被测试发现了。"
+description: "原型给每所学校单独一个 SQLite 库，缺席通知用免费的 Web Push 发到家长手机，阅卷用本地 RapidOCR。核对疏散名单时我发现它把缺席学生算成了已平安，接入真实学校前就改掉了。"
 ref: school-admin-suite-v1-design
 lang: zh-Hans
 source_checked: 2026-12-28

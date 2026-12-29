@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-21 13:00:00 +0800
 project: AI & Data
-description: "I compared 11 models on 30 pinyin tasks and 30 document questions. The program can correct pinyin while leaving a mistaken pronunciation explanation intact."
+description: "Pinyin and quotes are now checked by Node code. I compared 11 local models on 30 pinyin tasks and 30 document questions. After QLoRA, Qwen3.5-9B went from 10/30 to 27/30 on clean answers, but the checks stay because a model can still explain a sound wrongly."
 ref: chinese-qa-deterministic-guards-and-qlora
 lang: en
 preview: chinese-qa-deterministic-guards-and-qlora
-title: "How Much Pinyin Can a Program Correct?"
+title: "Checking Pinyin and Quotes in Code: 11 Local Models and Three QLoRA Runs"
 tags: [LLM, Eval, QLoRA, RAG, Ollama]
 image: /assets/og/chinese-qa-deterministic-guards-and-qlora.png
 ---

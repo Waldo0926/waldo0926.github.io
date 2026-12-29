@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:30:00 +0800
 project: Monash Hub
-description: "我想让同学不用注册就能给课程打分。浏览器能记住上次的评分，但怎么判断两次打分是不是同一个人？"
+description: "不登录也能给课程打分。每个浏览器生成一个随机密钥，服务器只存它的 HMAC；限流按网络地址算，宽到一整间教室共用 Wi-Fi 也能评。文末写了这些做法挡不住的情况。"
 ref: rating-abuse
 lang: zh-Hans
 title: "不用登录的课程评分和防刷"

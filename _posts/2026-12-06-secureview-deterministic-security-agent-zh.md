@@ -7,7 +7,7 @@ ref: secureview-deterministic-security-agent
 lang: zh-Hans
 source_repo: jsonrar/fyp-secure-file-platform
 source_checked: 2026-12-06
-title: "用规则写 SecureView 安全 Agent，加上篡改演练和 MySQL 权限限制"
+title: "SecureView 的规则型安全助手和篡改演练"
 tags: [Security, Python, MySQL, Docker, Testing]
 image: /assets/og/secureview-deterministic-security-agent-zh.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:10:00 +0800
 project: Monash Hub
-description: "Which account should open when someone signs up with an email address and later uses Google? I started with email verification and the callback checks."
+description: "Google sign-in finds existing accounts by email, so unverified Google emails are rejected. The state parameter is signed with HMAC and checked against a browser cookie on callback."
 ref: hub-google-signin
 lang: en
 source_repo: monash-hub

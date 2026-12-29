@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 10:00:00 +0800
 project: Monash Hub
-description: "A plan code lets you move a study plan between devices. Popular searches need a site-wide count. What does the server need to keep?"
+description: "A plan code puts a study plan after the # in a link, so the server never sees it. The popular searches on the home page used to be hard-coded. They now come from daily counts of terms, with no IP addresses or accounts."
 ref: plan-code-and-searches
 lang: en
 preview: plan-code-and-searches

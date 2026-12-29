@@ -5,7 +5,7 @@ project: Infra & GPU Ops
 description: "同一根网线上 IPv4 正常，IPv6 却每隔几十秒就断一次。抓包发现路由器在问，服务器没有回。"
 ref: nftables-skuid-breaking-ipv6-ndp
 lang: zh-Hans
-title: "一条 nftables meta skuid 规则，如何悄悄弄断了 Linux 服务器的 IPv6"
+title: "一条 nftables meta skuid 规则弄断了服务器的 IPv6"
 tags: [Linux, IPv6, nftables, sing-box, Networking]
 image: /assets/og/nftables-skuid-breaking-ipv6-ndp-zh.png
 ---

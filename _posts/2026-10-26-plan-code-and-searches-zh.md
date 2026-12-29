@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 10:00:00 +0800
 project: Monash Hub
-description: "选课规划存在浏览器里，换手机时可以复制规划码。首页的热门搜索则需要统计全站数据，服务器到底要存什么？"
+description: "选课规划可以复制成规划码，放在链接的 # 后面，服务器看不到。首页的热门搜索原来是写死的，现在只按天存搜索词和次数，不记 IP 和账号。"
 ref: plan-code-and-searches
 lang: zh-Hans
 title: "Monash Hub 的规划码和热门搜索"

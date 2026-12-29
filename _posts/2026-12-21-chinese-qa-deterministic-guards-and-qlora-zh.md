@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-21 13:00:00 +0800
 project: AI & Data
-description: "在 30 道拼音题和 30 道资料问答上，我比较了 11 个模型。程序能纠正拼音，模型给出的发音解释仍然可能错。"
+description: "拼音和引文改由 Node 程序核对，再用 30 道拼音题和 30 道资料问答比较 11 个本地模型。QLoRA 之后，Qwen3.5-9B 的干净问答从 10/30 升到 27/30。程序核对还不能撤，模型仍会把发音要领讲错。"
 ref: chinese-qa-deterministic-guards-and-qlora
 lang: zh-Hans
-title: "模型写错拼音，程序能改到什么程度？"
+title: "拼音和引文交给程序核对：11 个本地模型和三轮 QLoRA"
 tags: [LLM, Eval, QLoRA, RAG, Ollama]
 image: /assets/og/chinese-qa-deterministic-guards-and-qlora-zh.png
 ---

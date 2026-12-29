@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 09:30:00 +0800
 project: Monash Hub
-description: "Monash Hub can reopen pages you've visited when your phone goes offline. How does it pick up fresh content when you reconnect?"
+description: "Monash Hub can be added to the home screen and reopens visited unit and guide pages offline. Every request tries the network first and uses a saved copy only when there is no connection, so it never shows content older than the server's."
 ref: offline-app
 lang: en
 preview: offline-app

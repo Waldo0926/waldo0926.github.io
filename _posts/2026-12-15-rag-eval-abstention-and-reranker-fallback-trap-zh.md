@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-15 21:45:00 +0800
 project: Q&A bot
-description: "改完拒答规则，开发集上多拒答了 32 道该拒答的题。换成 120 道新题，净增只有 5 道。"
+description: "改完拒答规则，开发集上多拒答了 32 道该拒答的题，换成 120 道新题后净增只有 5 道。排查时还发现，少了 HF_HUB_OFFLINE=1 时重排模型会悄悄退回 CPU，检索少命中 56 道题。"
 ref: rag-eval-abstention-and-reranker-fallback-trap
 lang: zh-Hans
-title: "问答机器人学会拒答后，换一批题还有效吗？"
+title: "拒答规则在开发集多拒 32 题，换新题只净增 5 道"
 tags: [RAG, Eval, WeChat Bot, Reranker, Guardrails]
 image: /assets/og/rag-eval-abstention-and-reranker-fallback-trap-zh.png
 ---
