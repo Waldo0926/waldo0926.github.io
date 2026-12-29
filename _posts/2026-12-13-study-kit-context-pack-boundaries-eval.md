@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 10:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.22 budgets context by source and reports omissions. I tested offline retrieval with 12 synthetic queries."
+description: "When the course materials exceed the available context, Study Kit 1.22’s MCP tool allocates space by source and lists omissions. I tested offline retrieval with 12 synthetic queries."
 ref: study-kit-context-pack-boundaries-eval
 lang: en
 source_repo: monash-study-kit

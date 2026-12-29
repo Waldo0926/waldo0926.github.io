@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-16 04:00:00 +0800
 project: Q&A bot
-description: "I gave the bot an HTTP 200 response with broken JSON and it threw an exception. I tested different failure cases across five projects."
+description: "I gave the bot an HTTP 200 response with broken JSON and it threw an exception. In a separate project, I checked that the browser and backend calculated the same WAM for 104 cases."
 ref: verifiable-engineering-loop-for-llm-and-student-tools
 lang: en
 preview: verifiable-engineering-loop-for-llm-and-student-tools

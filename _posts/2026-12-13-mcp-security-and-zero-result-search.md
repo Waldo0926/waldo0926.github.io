@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 21:30:00 +0800
 project: Study Kit
-description: "Can two simultaneous confirmations trigger the same action twice? I tested that in Study Kit and reviewed how Monash Hub records searches with no results."
+description: "What happens if an MCP client sends the same confirmation twice at once? I tested this in Study Kit and checked how Monash Hub counts searches with no results."
 ref: mcp-security-and-zero-result-search
 lang: en
 source_repo: monash-study-kit

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-16 04:00:00 +0800
 project: Q&A bot
-description: "我让测试服务返回 HTTP 200 和一段损坏的 JSON，机器人随即抛出异常。这次我在五个项目里分别检查了不同的失败场景。"
+description: "我让测试服务返回 HTTP 200 和一段损坏的 JSON，机器人随即抛出异常。另一个项目里，我用 104 组数据检查前后端算出的 WAM 是否一致。"
 ref: verifiable-engineering-loop-for-llm-and-student-tools
 lang: zh-Hans
 title: "接口返回 200，机器人为什么还是崩了？"

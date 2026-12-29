@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 06:40:00 +0800
 project: Monash Hub
-description: "年底查课表时，Allocate+ 的新旧网站各有一部分课程。我让浏览器扩展、Study Kit 和安卓 App 分别读取两年数据再合并。"
+description: "跨年那周，Allocate+ 的新旧网站各有一部分课程。我让浏览器扩展、Study Kit 的 MCP 面板和安卓 App 读取两年的课表再合并。"
 ref: read-only-student-sync-across-three-clients
 lang: zh-Hans
 source_checked: 2026-12-28

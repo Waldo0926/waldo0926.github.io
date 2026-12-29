@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 06:20:00 +0800
 project: Monash Hub
-description: "我把 Monash Hub 的改版拆成四个 PR。排查搜索时，发现数据库为同一批结果做了两次查询。"
+description: "我把 Monash Hub 的改版拆成四个 PR。排查搜索时，发现 PostgreSQL 为同一批结果做了两次查询。"
 ref: monash-hub-redesign-without-dropping-features
 lang: zh-Hans
 source_checked: 2026-12-28

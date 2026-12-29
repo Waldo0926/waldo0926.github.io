@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 10:00:00 +0800
 project: Study Kit
-description: "给模型的材料太长时，Study Kit 1.22 按来源分配预算，列出省略了什么。离线检索测试用的是 12 道合成题。"
+description: "课件太多，放不进一次对话时，Study Kit 1.22 的 MCP 工具会按来源分配篇幅，列出省略了什么。我用 12 道合成题测了离线检索。"
 ref: study-kit-context-pack-boundaries-eval
 lang: zh-Hans
 source_repo: monash-study-kit

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 16:00:00 +0800
 project: Infra & GPU Ops
-description: "I tested 11 local models on an RTX 4000 Ada. Some that ran fast on short prompts kept timing out when given over a thousand tokens of context."
+description: "I tested 11 local models on one RTX 4000 Ada. Some ran fast on short prompts but frequently timed out on longer RAG questions."
 ref: rtx4000-11-model-benchmark
 lang: en
 source_repo: isolated-local-ai-gateway

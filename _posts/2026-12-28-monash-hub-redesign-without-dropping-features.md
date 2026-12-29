@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 06:20:00 +0800
 project: Monash Hub
-description: "I split the Monash Hub redesign across four pull requests. While investigating search, I found the database was querying the same matches twice."
+description: "I split the Monash Hub redesign across four pull requests. While investigating search, I found that PostgreSQL was scanning the same matches twice."
 ref: monash-hub-redesign-without-dropping-features
 lang: en
 source_checked: 2026-12-28

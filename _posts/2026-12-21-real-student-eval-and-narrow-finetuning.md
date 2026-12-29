@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-21 08:00:00 +0800
 project: Q&A bot
-description: "The baseline got 47 of 71 answerable questions right in a set of 127 real student questions. Fine-tuning a different model improved abstention but cost it some correct answers."
+description: "I tested the bot on 127 real student questions. The baseline got 47 of 71 answerable questions right. A different model declined more questions after fine-tuning, including some it could answer."
 ref: real-student-eval-and-narrow-finetuning
 lang: en
 preview: real-student-eval-and-narrow-finetuning

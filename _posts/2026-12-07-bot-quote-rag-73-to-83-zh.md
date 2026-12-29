@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-07 07:30:00 +0800
 project: Q&A bot
-description: "1,208 道评测题中有 1,081 道可答题。四轮改动后，两个裁判给出的正确率分别从 73.08% 升到 82.98%、从 69.20% 升到 79.56%。"
+description: "我用 1,208 道题测微信机器人的 RAG 回答。其中 1,081 道有答案。四轮改动后，两个裁判给出的正确率分别从 73.08% 升到 82.98%、从 69.20% 升到 79.56%。"
 ref: bot-quote-rag-73-to-83
 lang: zh-Hans
 source_repo: wechat-bot

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 21:30:00 +0800
 project: Study Kit
-description: "一个确认请求同时发两次，操作会不会执行两遍？我给 Study Kit 补了并发测试，也检查了 Monash Hub 如何记录搜不到的词。"
+description: "同一个 MCP 客户端把确认请求同时发了两次，操作会执行两遍吗？我在 Study Kit 里做了并发测试，也检查了 Monash Hub 怎么统计搜不到的词。"
 ref: mcp-security-and-zero-result-search
 lang: zh-Hans
 source_repo: monash-study-kit

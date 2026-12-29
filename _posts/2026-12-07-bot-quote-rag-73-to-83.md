@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-07 07:30:00 +0800
 project: Q&A bot
-description: "Of 1,208 questions, 1,081 were answerable. Over four rounds, one judge's accuracy scores rose from 73.08% to 82.98% and the other's from 69.20% to 79.56%."
+description: "I tested the WeChat bot’s RAG answers on 1,208 questions. Of these, 1,081 were answerable. Over four rounds, the two judges’ accuracy scores rose from 73.08% to 82.98% and from 69.20% to 79.56%."
 ref: bot-quote-rag-73-to-83
 lang: en
 source_repo: wechat-bot

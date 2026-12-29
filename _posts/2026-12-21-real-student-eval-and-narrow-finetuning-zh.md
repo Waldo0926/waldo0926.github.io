@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-21 08:00:00 +0800
 project: Q&A bot
-description: "基线在 127 道真实提问中的 71 道可答题里答对了 47 道。微调另一款模型后，拒答率提高了，但它也漏掉了更多能回答的问题。"
+description: "我用 127 道真实提问重测机器人。基线答对了 71 道可答题中的 47 道。另一款模型微调后更愿意拒答，也漏掉了更多能回答的问题。"
 ref: real-student-eval-and-narrow-finetuning
 lang: zh-Hans
 title: "用 127 道学生提问重测微信机器人"

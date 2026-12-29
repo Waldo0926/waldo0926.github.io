@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-28 06:40:00 +0800
 project: Monash Hub
-description: "At year-end, the old and new Allocate+ sites each showed part of the timetable. I updated the extension, Study Kit and Android app to read both years and merge the results."
+description: "At year-end, the old and new Allocate+ sites each showed part of the timetable. The browser extension, Study Kit’s MCP panel and the Android app now combine both years."
 ref: read-only-student-sync-across-three-clients
 lang: en
 source_checked: 2026-12-28
