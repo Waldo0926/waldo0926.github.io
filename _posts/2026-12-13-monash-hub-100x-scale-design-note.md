@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 23:15:00 +0800
 project: Monash Hub
-description: "A capacity design note on scaling Monash Hub 100x from a single-node Nuxt, FastAPI, and PostgreSQL 17 stack: read replicas with PgBouncer, polite distributed crawling, GIN index trade-offs, and stampede protection."
+description: "Working from the current code, Nuxt SSR CPU and PostgreSQL connections would run out first at a hundredfold peak. I would add PgBouncer and a read replica before splitting services. This is a design exercise, not a load test."
 ref: monash-hub-100x-scale-design-note
 lang: en
 source_repo: monash-hub
 source_checked: 2026-12-13
-title: "Scaling Monash Hub 100x: a capacity and architecture design note"
+title: "If Monash Hub Traffic Grew 100-Fold: A Design Note"
 tags: [Architecture, PostgreSQL, Caching, Crawling, Scaling]
 image: /assets/og/monash-hub-100x-scale-design-note.png
 ---
@@ -15,6 +15,8 @@ image: /assets/og/monash-hub-100x-scale-design-note.png
 > **Boundary note**: This post is an architecture and capacity design note derived from [Monash Hub](https://github.com/Waldo0926/monash-hub)'s current single-node codebase (`backend/app/models/handbook.py`, `backend/app/search/service.py`, `crawler/throttling/limiter.py`). It is not a report from a live 100x production load test.
 
 Monash Hub currently runs as a single-node Docker Compose stack: Nuxt SSR, FastAPI, PostgreSQL 17 (2 GB memory limit), and a sequential crawler. That setup easily serves day-to-day student traffic. The interesting system design question is what breaks first if enrolment-week traffic and campus coverage grow 100x, and what changes give the highest headroom without prematurely splitting everything into microservices.
+
+The 5,000 to 10,000 requests per second below are a planning assumption. A load test would be needed to establish the actual capacity of the current machine.
 
 ## 1. Current baseline vs. 100x bottlenecks
 

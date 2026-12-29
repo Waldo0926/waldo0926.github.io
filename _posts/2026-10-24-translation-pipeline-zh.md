@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:00:00 +0800
 project: Monash Hub
-description: "五千多门课和几百个官方页面免费翻成中文，模型前面加了术语表，翻得不好就退回英文"
+description: "翻译器把 census date 译成了“人口普查日期”。在 Monash，学生得靠这个日期判断退课要不要交学费。"
 ref: translation-pipeline
 lang: zh-Hans
 title: "免费翻译 Monash Handbook"
@@ -52,17 +52,17 @@ image: /assets/og/translation-pipeline-zh.png
 有固定译法吗？ ->  把术语保护起来  ->  翻译  ->  把术语放回去
 ```
 
-**固定值不进模型
+**固定值不进模型**
 
-** 校区、教学时段、考核类型、学院名这些都来自固定列表
+校区、教学时段、考核类型、学院名这些都来自固定列表
 
 [`glossary.py`](https://github.com/Waldo0926/monash-hub/blob/main/backend/app/knowledge/glossary.py) 给每一个都写好了中日韩三种核对过的译法，包括全部 120 个学院和系的名字
 
 学位名是拼出来的，不是翻出来的，因为英文学位名从前往后读，中文要倒过来
 
-**句子里的术语先遮住
+**句子里的术语先遮住**
 
-** 句子交给模型之前，里面的术语表词汇都换成占位符，翻完再换回固定译法
+句子交给模型之前，里面的术语表词汇都换成占位符，翻完再换回固定译法
 
 占位符用字母（`Zqa`、`Zqb`……），因为数字会被模型改掉
 

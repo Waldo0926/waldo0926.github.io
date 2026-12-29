@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-04 14:45:00 +0800
 project: Q&A bot
-description: "自动补知识库和管理员助手上线几天后修掉的四个问题：提示词缺命令表导致覆盖原答案、补充内容没先匹配已有问答、PC 微信忽略引用回复，以及澳洲页面进入马来西亚校区汇总"
+description: "我本来只想改一条 i-Kad 问答的触发词，照着助手给的命令操作，整段答案却被覆盖了。"
 ref: bot-auto-kb-four-bugs
 lang: zh-Hans
 source_checked: 2026-12-04

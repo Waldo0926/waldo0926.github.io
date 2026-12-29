@@ -2,19 +2,19 @@
 layout: post
 date: 2026-12-24 01:55:00 +0800
 project: Monash Hub
-description: "Monash Hub showed the 2027 Semester 2 withdrawal deadline a day late because the parser never read the table header. Fixing it turned up orientation dates from the wrong campus, a Python \\b that isn't a boundary next to Chinese, and an import command that replaced 95% of the live vector index."
+description: "In Malaysia, the last day to withdraw with a Withdrawn grade in Semester 2, 2027 was listed as October 4. Monash Hub showed October 5."
 ref: withdrawal-date-off-by-one
 lang: en
 source_checked: 2026-12-24
 preview: withdrawal-date-off-by-one
-title: "An Off-by-One Withdrawal Date, and Three More Bugs I Found Fixing It"
+title: "Why Monash Hub Showed a Withdrawal Date One Day Late"
 tags: [Python, Regex, RAG, Parsing, WeChat Bot]
 image: /assets/og/withdrawal-date-off-by-one.png
 ---
 
-One of the key dates on Monash Hub is the last day to withdraw from a unit with a plain Withdrawn on your record. After that day it becomes a Withdrawn Fail, which counts as zero in your WAM while the credit points stay in the divisor.
+The [Malaysia campus calendar](https://www.monash.edu.my/student-services/student-admin/principal-dates-for-monash-university-malaysia) gives two dates for Semester 2, 2027. October 4 is the last day to withdraw with a Withdrawn grade. From October 5 to 22, students can still withdraw, but the grade is Withdrawn Fail. In the [WAM calculation](https://www.monash.edu/students/admin/assessments/results/wam), that contributes zero marks while the weighted credit points stay in the denominator.
 
-Checking the site against the 2027 calendar, I found that it gave 5 October for Semester 2. The Malaysia campus calendar says 4 October. Anyone who trusted the site and withdrew on the last day would have ended up with a Withdrawn Fail.
+Monash Hub showed October 5 for the first date. A student relying on that date would have received a Withdrawn Fail.
 
 Fixing that led me to three more bugs. The changes are in `monash-hub` #363 and #365, and `wechat-bot` #165, #166 and #167.
 

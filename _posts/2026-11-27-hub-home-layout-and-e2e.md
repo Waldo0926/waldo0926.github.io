@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:30:00 +0800
 project: Monash Hub
-description: "Fixing a lopsided footer, buried parent entry, stretched 4x2 home tiles and two Playwright E2E failures caught before merge."
+description: "The home cards stretched on mobile and the parents' link was hard to find. Browser tests caught two regressions while I was fixing the layout."
 ref: hub-home-layout-and-e2e
 lang: en
 source_repo: monash-hub

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 10:00:00 +0800
 project: Monash Hub
-description: "VPS 上的部署脚本会检查运行的是不是正确的提交，不是的话就换回上一版镜像"
+description: "Monash Hub 只部署 CI 测过的那个提交，构建前先给正在跑的镜像打上 previous 标签。冒烟测试核对提交号和页面渲染，失败就换回旧镜像。"
 ref: deploy-rollback
 lang: zh-Hans
 title: "Monash Hub 的自动部署和失败回滚"
@@ -23,29 +23,29 @@ image: /assets/og/deploy-rollback-zh.png
 
 ## 出过的问题
 
-**1. 上线的代码不是 CI 测过的那份
+**1. 上线的代码不是 CI 测过的那份**
 
-** 最早的 Deploy workflow 只是 SSH 到服务器跑 `deploy.sh`，脚本自己 `git reset` 到 `origin/main`
+最早的 Deploy workflow 只是 SSH 到服务器跑 `deploy.sh`，脚本自己 `git reset` 到 `origin/main`
 
 如果 CI 跑完到 SSH 连上之间，`main` 上又多了一个提交，这个没测过的提交就直接上线了
 
-**2. 部署脚本把自己换掉了
+**2. 部署脚本把自己换掉了**
 
-** bash 是边读边执行脚本的
+bash 是边读边执行脚本的
 
 `deploy.sh` 在执行中途 `git checkout` 新提交，磁盘上的脚本文件就变了，后面几行可能读到新文件里错位的内容
 
-**3. 一个官方页面换了地址，部署连续失败
+**3. 一个官方页面换了地址，部署连续失败**
 
-** Monash 把出国健康与安全那一页从 `study-abroad/overseas/` 挪到了 `study-abroad/outbound/`
+Monash 把出国健康与安全那一页从 `study-abroad/overseas/` 挪到了 `study-abroad/outbound/`
 
 部署时登记页面列表会按 URL 插入新行，结果撞了 slug 的唯一约束
 
 从 #128 开始的几次部署都停在这一步，线上一直是旧版本，直到 [#131](https://github.com/Waldo0926/monash-hub/pull/131) 修好
 
-**4. 健康检查说没问题，其实不知道上线的是什么
+**4. 健康检查说没问题，其实不知道上线的是什么**
 
-** 原来只看 `/api/health` 返回 200
+原来只看 `/api/health` 返回 200
 
 API 能响应，不代表页面能渲染，也不代表跑的是刚部署的那个提交
 

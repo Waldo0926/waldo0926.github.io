@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:30:00 +0800
 project: SecureView
-description: "The server never sees the passphrase, so the checks moved to the browser. We measured Argon2id costs and changed the 10 character rule."
+description: "The SecureView server never sees the passphrase. I added browser checks for weak choices and measured how Argon2id settings affect unlock time."
 ref: secureview-passphrase
 lang: en
 source_repo: jsonrar/fyp-secure-file-platform

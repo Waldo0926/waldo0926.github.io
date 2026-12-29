@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-26 00:40:00 +0800
 project: Monash Hub
-description: "不引入任何第三方组件库，把马莫百科微信小程序全部 24 个页面迁到 Skyline 和 glass-easel，包体控制在 1.295 MB。记录这次改版的层级取舍，以及 6 个真实踩坑：Shadow Root 盒模型溢出、进度环斜切变弦、Flex 零宽度塌陷、WebView 底栏变量丢失、首屏卡片抖动，以及只在安卓真机复现的底栏空 slot 打包陷阱。"
+description: "微信开发者工具里底栏正常，安卓真机上却是空的。这是把马莫百科的 24 个页面迁到 Skyline 时只在真机上出现的问题。"
 ref: skyline-redesign-24-miniprogram-pages
 lang: zh-Hans
 source_checked: 2026-12-26
-title: "把 24 页微信小程序迁到 Skyline：界面改版与六个真实踩坑"
+title: "迁到 Skyline 后，安卓真机上的底栏去哪了？"
 tags: [WeChat Mini Program, Skyline, TypeScript, CSS, UI]
 image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
 ---
@@ -25,7 +25,7 @@ image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
   <figcaption>从左到右：Skyline 浅色模式下的首页、学业规划与 WAM/GPA 页；最右为 PR #26 后的安卓真机实拍，展示悬浮毛玻璃底栏。</figcaption>
 </figure>
 
-## 1. 先理信息层级，再做动效
+## 1. 首页先做减法
 
 改版里最省力也最明显的一步，其实是做减法。
 
@@ -43,7 +43,7 @@ image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
   <figcaption>左：不引入第三方组件库、把 24 页压在 1.295 MB 内的四层结构；右：Skyline 实测修掉的四类样式差异。</figcaption>
 </figure>
 
-## 2. 在开发者工具里踩到的五个 Skyline 坑
+## 2. 开发者工具里能复现的问题
 
 把页面切成 `"renderer": "skyline"` 并打开 `"defaultDisplayBlock": true`、`"defaultContentBox": true` 之后，有五处表现和 WebView 完全不一样。
 
@@ -65,7 +65,7 @@ image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
 ### 5. 首屏卡片高度跳动和双击重复进页
 首页顶部日期卡在加载中、断网和正常显示三种状态之间原本高度不齐，断网重连时下方卡片会上下跳。统一最小高度后，实测加载态和断网态高度都是 `255.2px`。另外快速连点 `open-container` 卡片会把同一个子页压进页面栈两次，在 `utils/nav.ts` 里加了短时跳转锁，并在直接从分享卡片点进子页时把返回按钮兜底到首页。
 
-## 3. 第六个坑：只在安卓真机上复现的空 `<slot>`
+## 3. 安卓真机上的空 `<slot>`
 
 24 页在开发者工具里都跑通之后，我把分支合进 `main`，用一台安卓真机（一加，微信 `8.0.76`，基础库 `3.18.3`，深色模式）扫码实测。
 
@@ -103,4 +103,4 @@ image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
 
 ## 4. 留给真机手动检查的两件事
 
-自动化脚本虽然能批量截完 24 页 Skyline 浅色图并检查本地缓存读写，但有两项还是得靠真机过一遍：一是开发者工具自动化接口切不了模拟器深色开关，深色模式对比度必须上真机看；二是小屏换行和信息顺序，很多时候拿手机自己滑一屏比看模拟器直观得多。比如真机滑到首页最底部时，一眼就能觉得「试试搜」跟顶部的搜索框离得太远，而且点进搜索页第一屏本来就有热词，干脆在 PR #26 里顺手删掉了。
+自动化脚本虽然能批量截完 24 页 Skyline 浅色图并检查本地缓存读写，但有两项还是得靠真机过一遍：一是开发者工具自动化接口切不了模拟器深色开关，深色模式对比度必须上真机看；二是小屏换行和信息顺序，很多时候拿手机自己滑一屏比看模拟器直观得多。比如真机滑到首页最底部时，一眼就能觉得「试试搜」跟顶部的搜索框离得太远，而且点进搜索页第一屏本来就有热词，干脆在 PR #26 里也删掉了。

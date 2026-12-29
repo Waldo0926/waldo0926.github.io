@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-10 17:30:00 +0800
 project: AI & Data
-description: "接着上一篇的离线马来语 ASR，记录之后一天里遇到的风声误报、短词漏报、server.py 被别的脚本覆盖回旧版、稳态水声和全楼广播两层过滤，以及报警语音文件本身放错和含关键词的问题"
+description: "风声触发了报警，真正的短喊声却漏掉了。第二天又出现 48 条误报，追查时发现脚本被旧版覆盖。"
 ref: malay-asr-round-two
 lang: zh-Hans
-title: "离线马来语关键词报警第二轮：风声误报、短词漏报和被覆盖的 server.py"
+title: "马来语关键词报警第二轮：风声误报和被旧版覆盖的脚本"
 tags: [Python, ASR, Signal Processing, MySQL, Linux]
 image: /assets/og/malay-asr-round-two-zh.png
 ---
@@ -125,7 +125,7 @@ Sila bersurai dengan segera. Tindakan anda sedang direkodkan.
 
 上线前做了两个检查：Conformer 转写结果和原文一致；送进 `server.transcribe_pcm` 关键词命中数是 0。第二个检查是为了防止报警语音被旁边的设备收进去，再触发一次关键词报警
 
-**关键词报警的语音里也有关键词，但不影响。** 顺手用同样的方法查了 `Pengenalan kata kunci peringatan.wav`（id=18），里面有 `buli` 这个活跃关键词，离线回放命中 5 次，最高 0.681。一开始担心它会自己触发自己，现场确认过，设备自己播这段语音时不会再被检测成关键词，所以这个文件保留不换
+**关键词报警的语音里也有关键词，但不影响。** 用同样的方法查了 `Pengenalan kata kunci peringatan.wav`（id=18），里面有 `buli` 这个活跃关键词，离线回放命中 5 次，最高 0.681。一开始担心它会自己触发自己，现场确认过，设备自己播这段语音时不会再被检测成关键词，所以这个文件保留不换
 
 ## 现在的状态
 

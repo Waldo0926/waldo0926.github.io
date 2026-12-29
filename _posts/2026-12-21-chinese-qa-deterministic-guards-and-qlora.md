@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-21 13:00:00 +0800
 project: AI & Data
-description: "Moving a local Chinese-language study and knowledge-base Q&A prototype off prompt-only rules: deterministic pinyin, phonetic, and verbatim quote checks in plain Node 22, an 11-model benchmark on one 20 GB RTX 4000 Ada, three QLoRA runs (Qwen3.5-9B and Gemma 4 12B), and the VRAM and chat-template bugs along the way."
+description: "Pinyin and quotes are now checked by Node code. I compared 11 local models on 30 pinyin tasks and 30 document questions. After QLoRA, Qwen3.5-9B went from 10/30 to 27/30 on clean answers, but the checks stay because a model can still explain a sound wrongly."
 ref: chinese-qa-deterministic-guards-and-qlora
 lang: en
 preview: chinese-qa-deterministic-guards-and-qlora
-title: "Deterministic Pinyin and Quote Guards, 11 Local Models, and 3 QLoRA Runs on 20 GB"
+title: "Checking Pinyin and Quotes in Code: 11 Local Models and Three QLoRA Runs"
 tags: [LLM, Eval, QLoRA, RAG, Ollama]
 image: /assets/og/chinese-qa-deterministic-guards-and-qlora.png
 ---

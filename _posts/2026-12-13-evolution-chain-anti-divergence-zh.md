@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 21:35:00 +0800
 project: Monash Tools
-description: "记录 ed-web 与 ed-digest、wechat-bot 与 quotegate 沿单向演进链回流线上边角 Bug 的实践，以及如何用测试契约和不可变依赖锁定防止静默分叉。"
+description: "线上机器人修好了摘句问题，独立的 Python 包里却还留着旧逻辑。Ed 的两种导出工具也有类似的差异。"
 ref: evolution-chain-anti-divergence
 lang: zh-Hans
 source_repo: ed-web
 source_checked: 2026-12-13
-title: "单向演进链的防分叉实践：边角 Bug 回流与测试契约对齐"
+title: "修复留在下游仓库，两条代码链悄悄分叉了"
 tags: [Python, JavaScript, Testing, Architecture, Refactoring]
 image: /assets/og/evolution-chain-anti-divergence-zh.png
 ---
@@ -45,7 +45,7 @@ image: /assets/og/evolution-chain-anti-divergence-zh.png
 - **分号切句与 URL 问号保护（`_is_url_qmark`）**：校验逐句摘录时把中文分号 `；` 也纳入断句边界，同时跳过带参数链接内部的 `?`（例如 `?id=123`），避免把一条完整 URL 从问号处截成两句导致核验失败。
 - **实体与年份过滤器细分**：把课程代码、金额、文件大小、法规编号和普通数字拆开处理，并增加法规年份（`_ACT_YEAR`）与延续区间年份（`_ONGOING_YEAR`）白名单，防止机器人因为“条文里写了往年年份”而误杀合规引用。
 
-跑 CI 时顺手还抓到一个跨仓库 Lint 差异：`quotegate` 启用的 `ruff` 规则 `FURB167` 不允许写简写 `re.I`，改成 `re.IGNORECASE` 后全平台 7 项 CI 矩阵和 17 项 pytest 测试全部通过；`wechat-bot` 的 1018 项 pytest 回归也保持全绿（[PR #137](https://github.com/Waldo0926/wechat-bot/pull/137)）。
+跑 CI 时还抓到一个跨仓库 Lint 差异：`quotegate` 启用的 `ruff` 规则 `FURB167` 不允许写简写 `re.I`，改成 `re.IGNORECASE` 后全平台 7 项 CI 矩阵和 17 项 pytest 测试全部通过；`wechat-bot` 的 1018 项 pytest 回归也保持全绿（[PR #137](https://github.com/Waldo0926/wechat-bot/pull/137)）。
 
 ## 临时 Git Commit 钉死与正式 PyPI 版本的切换节奏
 

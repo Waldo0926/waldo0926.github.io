@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:40:00 +0800
 project: Infra & GPU Ops
-description: "Linux 巡检会记录状态，只在出新问题和恢复时提醒，自动修复也有次数限制"
+description: "磁盘满了以后，每隔几分钟就发一次相同的告警，反而容易漏掉新故障。我把通知改成只在状态变化时发送。"
 ref: stateful-alerts
 lang: zh-Hans
 title: "只在状态变化时发的服务器告警"

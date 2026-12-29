@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 12:15:00 +0800
 project: Infra & GPU Ops
-description: "Moving from a forwarded port and DDNS to Tailscale and ProxyJump, with two names per host and HostKeyAlias."
+description: "A change in my home IP used to break SSH. I now use separate names for LAN and Tailscale access while keeping the existing host key check."
 ref: ssh-home-servers
 lang: en
 source_checked: 2026-11-19

@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 18:00:00 +0800
 project: Study Kit
-description: "五个公开仓库的同批加固记录：一次性引导 Cookie 与 0600 服务发现文件、Q&A 写前冲突守卫、Markdown 提案快照回滚，以及双格式翻译对比报告。"
+description: "只监听 127.0.0.1 的本地服务补上了鉴权，机器人改答案前要先过冲突检查，提案写进 Markdown 前会留快照。改动分布在 Study Kit、本地 AI 网关和问答机器人等五个仓库。"
 ref: loopback-auth-conflict-guards-snapshots
 lang: zh-Hans
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "五个仓库的同批加固：本地回环鉴权、写前冲突守卫与落盘前快照"
+title: "五个仓库的写入保护：回环鉴权、冲突检查和快照"
 tags: [Python, Security, SQLite, Testing, Homelab]
 image: /assets/og/loopback-auth-conflict-guards-snapshots-zh.png
 ---

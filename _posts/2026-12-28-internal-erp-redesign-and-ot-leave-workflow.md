@@ -2,24 +2,24 @@
 layout: post
 date: 2026-12-28 06:50:00 +0800
 project: Web & Showcase
-description: "Following the earlier role audit, redesigning an internal FastAPI + Vue management system in five frontend-only stages while reworking overtime (multi-segment days, clock-in sync, whole-hour rounding) and leave workflows (working days only, named approval steps) across web and mobile."
+description: "I redesigned 20 pages in five stages, then changed the overtime and leave workflows separately. Leave from Friday to Monday used to cost four days."
 ref: internal-erp-redesign-and-ot-leave-workflow
 lang: en
 source_checked: 2026-12-28
-title: "Redesigning an Internal Management System in Five Stages, and Fixing Overtime and Leave Approvals"
+title: "Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave"
 tags: [Vue, FastAPI, SQLite, Workflow, UI]
 image: /assets/og/internal-erp-redesign-and-ot-leave-workflow.png
 ---
 
 > **Anonymization note**: Company names, product names, staff names, server addresses, internal paths, document numbers, amounts, and private repository details have been removed. Code snippets and diagrams are rewritten as generic examples covering the engineering approach only.
 
-After [the 17-account role audit and state-machine fixes]({% post_url 2026-12-22-erp-role-audit-and-approval-governance %}), permissions on the internal FastAPI, Vue, and SQLite management system were in better shape, yet day-to-day screens and HR forms still carried years of ad-hoc patches. Twenty views styled themselves differently, narrow windows clipped tables, overtime only allowed one time block at a time, leave counted weekends, and approval pages showed raw logs without naming who had to sign next.
+After [auditing approval rights for 17 accounts]({% post_url 2026-12-22-erp-role-audit-and-approval-governance %}), I went back to the forms my colleagues used every day. The approval log showed who had signed, but it didn’t say who was next. On a phone, even reading the full table took a horizontal swipe.
 
-Between 24 and 26 December I redesigned the frontend across five staged updates and aligned overtime, leave, and approval steps across both the web app and its companion mobile app.
+From 24 to 26 December I redesigned 20 views in five stages. I then changed the overtime, leave and approval rules separately and updated the mobile app to match.
 
-## 1. Five frontend stages across 20 views with zero backend changes
+## The interface changes came first
 
-Touch permissions or money math during a visual redesign and subtle regressions slip through. Across all five UI stages I enforced one rule: `backend/` stayed completely untouched, and existing query routing (`?view=`, `&id=`, `embed=1`), UI library, charts, and i18n keys did not change.
+The five interface stages were frontend-only. I kept `backend/`, the routing parameters (`?view=`, `&id=`, `embed=1`), the UI and chart libraries and the translation keys intact during those stages.
 
 The five stages split cleanly by area:
 
@@ -43,7 +43,7 @@ Even so, a full sweep right after merging all five stages turned up several real
   <figcaption>Left: five frontend-only redesign stages with zero backend diff. Right: unified approval steps and working-day leave counts.</figcaption>
 </figure>
 
-## 2. Overtime: multi-segment days, clock-in sync, and whole-hour billing
+## Grouping two overtime shifts under one day
 
 Staff often work an hour before shift start and two more hours after shift end on the same day. Previously they had to file separate claims, type times before knowing when they would finish, and leave finance to cross-check attendance logs by hand.
 
@@ -84,7 +84,7 @@ def paid_hours(actual_minutes: int) -> int:
 
 One quick lesson from real feedback: I first added a required "what did you do" input under every segment while keeping the daily reason box below it. Colleagues immediately found two boxes confusing, so the next day I dropped the per-segment box and merged both into one daily description (minimum five characters), while keeping earlier per-segment notes readable on existing records.
 
-## 3. Named approval steps, working-day leave counts, and mobile parity
+## Leave days and the next approver
 
 Approval detail views previously showed only a flat history log, leaving everyone guessing who had to act next.
 
@@ -94,7 +94,7 @@ Leave day calculation had a classic bug too: subtracting dates counted Saturdays
 
 Because the companion mobile app already ships self-hosted signed OTA updates guarded by a `native.json` fingerprint check, the step timeline, actual-versus-paid overtime labels, clock-in badges, and working-day leave math all went out as JS-only updates with no APK reinstall. Real-device dark-mode testing also led to brightening muddy pastel cards and removing an unwanted red `0` badge on Android tabs.
 
-## 4. What is still left to improve
+## Remaining form changes
 
 - Responsive web verification ran in headless Chromium rather than physical iPhones and Android devices, and the latest mobile animations and working-day leave form passed web previews and 43 unit tests without a real-phone pass yet.
 - Public holidays that fall on Monday through Friday still count as leave days for now until holiday-table subtraction is added.

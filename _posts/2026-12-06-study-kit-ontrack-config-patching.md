@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 12:00:00 +0800
 project: Study Kit
-description: "Adding pure-Python OnTrack/Doubtfire support with strict upload and MCP boundaries, patching Hermes YAML configs without a YAML library, and fixing Windows UTF-8 BOM breakage across 7 AI clients."
+description: "Windows Notepad adds a BOM when it saves a file, and that broke config loading for seven clients. Along with OnTrack and Hermes support, Study Kit now patches YAML config without extra dependencies."
 ref: study-kit-ontrack-config-patching
 lang: en
 source_repo: monash-study-kit
 source_checked: 2026-12-06
-title: "Pure-Python OnTrack support, dependency-free YAML patching and Windows BOM fixes"
+title: "Study Kit Adds OnTrack and Handles the Windows Notepad BOM"
 tags: [Python, CLI, MCP, Security, Windows]
 image: /assets/og/study-kit-ontrack-config-patching.png
 ---

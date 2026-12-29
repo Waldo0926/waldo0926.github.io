@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:40:00 +0800
 project: Web & Showcase
-description: "Running trilingual CPU int8 Whisper meeting translation alongside GPU Ollama on one 20 GB Linux host, enforcing member-checked WebSocket chat media and per-account CRM privacy (including import duplicate probes), and automating 40 pages of pure Chinese and English handbook screenshots."
+description: "The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots."
 ref: local-whisper-team-chat-and-bilingual-handbook
 lang: en
 source_checked: 2026-12-28
-title: "Local Whisper Meeting Translation, Team Chat Privacy, and Pure-English Handbook Screenshots"
+title: "Local Meeting Translation, Team Chat and a Bilingual Handbook"
 tags: [FastAPI, Expo, Whisper, Ollama, WebSocket, Playwright]
 image: /assets/og/local-whisper-team-chat-and-bilingual-handbook.png
 ---
@@ -27,7 +27,7 @@ None of these could add paid cloud API bills, and the Linux host has only one 20
   <figcaption>Audio transcription stays on CPU int8 while GPU VRAM remains free for Ollama translation and minutes.</figcaption>
 </figure>
 
-## 1. Putting Whisper on CPU int8 so Ollama keeps the GPU
+## Running speech recognition on the CPU
 
 I first tried placing `faster-whisper-medium` on the GPU next to Ollama and hit three problems in ten minutes:
 
@@ -37,7 +37,7 @@ I first tried placing `faster-whisper-medium` on the GPU next to Ollama and hit 
 
 The speech service binds strictly to loopback. On the web client, `MediaRecorder` posts 5-second WebM chunks to `POST /api/v1/meetings/{id}/chunk` while keeping a full recording in memory to upload on stop. On the mobile app, installing official `expo-audio` (bumping `native.json` from runtime 1 to runtime 2 and adding `RECORD_AUDIO`) adds both rolling 6-second live translation and uninterrupted full recordings, while letting staff type timestamped notes alongside. Clicking "Generate AI Minutes" sends both the transcript and manual notes to local Ollama so personal action items stay in the summary.
 
-## 2. Keeping chat media and customer contacts genuinely private
+## Access to attachments and contacts
 
 Once internal chat and CRM records go live, missing one indirect endpoint breaks isolation.
 
@@ -59,7 +59,7 @@ An existing AST test (`test_alter_specs_have_no_duplicate_tables`) also caught a
   <figcaption>Top: enforcing chat and CRM boundaries across lists, search, and import probes. Bottom: capturing 40 bilingual handbook pages with zero live data.</figcaption>
 </figure>
 
-## 3. Splitting a mixed bilingual deck into pure Chinese and English editions
+## Taking clean English screenshots
 
 The first training site stacked Chinese and English text together on every page while keeping Chinese-only screenshots. Once colleagues started using it as a daily reference, English-speaking staff struggled to match English steps to Chinese buttons.
 
@@ -71,7 +71,7 @@ Second, fixing Chinese seed names inside English screenshots. Switching a separa
 
 Third, capturing mobile screenshots without booting an emulator. Exporting the Expo app once with `npx expo export --platform web`, serving it behind a 30-line Node proxy backed by `e2e/fixtures.json`, and clicking bottom tabs at phone viewport width captured the full English mobile set in 15 seconds.
 
-## 4. What is still left to test
+## Long recordings and simultaneous meetings
 
 - Adding `expo-audio` bumped the mobile app from runtime 1 to runtime 2 and requires a new APK build. Typecheck, lint, and 48 unit tests pass, while long recordings and 6-second live translation have not yet been tried on a physical phone.
 - CPU int8 Whisper responded cleanly on a 1-second test clip, though queuing latency when several meetings stream chunks simultaneously has not been load-tested yet.

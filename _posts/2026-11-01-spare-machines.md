@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 04:10:00 +0800
 project: Infra & GPU Ops
-description: "Two J1900 boxes, a Debian N1 and a VPS, and how I decide what stays online and what can be wiped."
+description: "I have two J1900 boxes and an N1 at home, plus a VPS. Public sites stay on the VPS and the home machines handle backups and experiments. Before adding anything, I wrote down what each one would lose if it failed."
 ref: spare-machines
 lang: en
 title: "What runs on my two J1900 boxes and the N1"

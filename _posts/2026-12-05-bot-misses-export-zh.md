@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-05 14:40:00 +0800
 project: Q&A bot
-description: "用 misses-export 导出最近 90 天机器人没答上的问题，修了 AI 生活回答、道谢识别、主题词表和自动归类，另外用蜕变测试补了签证和考试问题的漏判"
+description: "把 90 天的记录去重后，我逐条看了 225 个问题。其中十条闲聊被当成了可以反复使用的问答。"
 ref: bot-misses-export
 lang: zh-Hans
 source_checked: 2026-12-05

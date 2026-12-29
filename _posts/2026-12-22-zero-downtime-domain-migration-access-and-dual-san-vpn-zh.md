@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-22 18:00:00 +0800
 project: Infra & GPU Ops
-description: "记录我把 21 个自托管 Web 服务迁到同一个域名下、给 5 个无原生登录的内部工具加上 Cloudflare Access 邮箱 OTP、在 Samba 旁加网页版 NAS，以及准备双 SAN 证书平滑迁移 VPN 域名的过程。"
+description: "我把 21 条 Web 路由迁到同一个域名，也给 NAS 加了网页入口。VPN 的双域名证书和切换脚本已经准备好，切换还没执行。"
 ref: zero-downtime-domain-migration-access-and-dual-san-vpn
 lang: zh-Hans
-title: "多域名统一迁移、Cloudflare Access 保护、网页版 NAS 与双 SAN VPN 零停机实践"
+title: "迁移 21 条 Web 路由，准备切换 VPN 域名"
 tags: [Cloudflare, Zero-Trust, VPN, Docker, Linux, Self-Hosting]
 image: /assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png
 ---
@@ -18,7 +18,7 @@ image: /assets/og/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.png
 
 ## 1. 动旧隧道前先看一眼里面还挂着什么
 
-服务器上有一个旧的 `cloudflared` 用户服务，里面还留着两条已经迁走的业务域名。我差点顺手把它停了，还好先查了 `journalctl` 里的隧道配置，发现同一条隧道还承载着 4 个完全无关的独立站点（`*.legacy.example`）。所以我没有停掉这个服务，只标出后面在旧 Cloudflare 后台删掉那两条已经迁走的域名就行。
+服务器上有一个旧的 `cloudflared` 用户服务，里面还留着两条已经迁走的业务域名。我差点把它停了，还好先查了 `journalctl` 里的隧道配置，发现同一条隧道还承载着 4 个完全无关的独立站点（`*.legacy.example`）。所以我没有停掉这个服务，只标出后面在旧 Cloudflare 后台删掉那两条已经迁走的域名就行。
 
 正式的 `corp.example` 隧道现在一共 21 条路由。其中 16 条要么是公开静态页，要么本身就有账号密码登录（官网、导航门户、展示站、ERP、CRM、AI 助手、PDF 工具、密码库、视频库、产品后台、画图、自动化、状态页和演示平台），直接走 HTTPS。另外 5 个工具（`nas`、`nas-pw`、`search`、`studio` 和 `pa.corp.example`）没有登录页面或者权限较高，我先在 Cloudflare Access 里建好自托管应用，绑上域名邮箱的一次性验证码策略（24 小时免重登），然后才添加对应的 Tunnel 公网路由。
 
@@ -73,7 +73,7 @@ NOTICE: further releases and no security fixes.
 
 NAS 自助改密门户（`nas-pw.corp.example`）本来只监听 `127.0.0.1`、内网和 WireGuard。把隧道回源指向 `127.0.0.1` 并套上 Access 之后，不用改原有代码里的 IP 白名单，也不用动路由器端口转发。
 
-## 3. 用双 SAN 证书平滑迁移 VPN 域名
+## 3. 给 VPN 切换准备双域名证书
 
 把 VPN 域名从 `vpn.legacy.example` 迁到 `vpn.corp.example` 最麻烦，因为有同事人在外面还靠旧配置上网。
 
@@ -100,7 +100,7 @@ ExecStartPost=-/usr/local/sbin/proxy-guard-sync.sh
 
 它顺带负责刷新 `nftables` 的动态公网 IP 集合，所以旧定时器暂时也不能停。
 
-## 还没做完的事
+## VPN 切换仍待执行
 
 双域名切换脚本已经加上了时间戳备份和 `ERR` 自动回滚，跑过 `bash -n` 语法检查，留着下班后再执行。跑完以后还要去旧 Cloudflare 账号里删掉那两条已经迁走的业务域名，等海外同事方便时慢慢换成新 VPN 配置，另外后续找时间把归档的 FileBrowser 换掉。
 

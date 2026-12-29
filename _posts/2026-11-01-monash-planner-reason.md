@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:20:00 +0800
 project: Monash Hub
-description: "Checking prerequisites, campuses and teaching periods against the Handbook, with a source for each result."
+description: "The slow part of planning my degree was checking campus, semester and prerequisites for every unit. Monash Hub now links each warning to the Handbook."
 ref: monash-planner-reason
 lang: en
 title: "Why I built a degree planner for Monash"

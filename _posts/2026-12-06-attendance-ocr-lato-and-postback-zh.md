@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 08:00:00 +0800
 project: Monash Tools
-description: "Monash Attendance Helper 上线前遇到的两个真实 bug：Lato 字体大写 Z 被 Tesseract 误读成 z 或 7，以及 ASP.NET 整页表单导致“已处理 2/2”却没签上"
+description: "签到助手把大写 Z 读成了 7，还把提交按钮点过当成签到成功。我用实课数据追查了这两个问题。"
 ref: attendance-ocr-lato-and-postback
 lang: zh-Hans
 source_repo: monash-attendance-reminder
 source_checked: 2026-12-06
-title: "Lato 字体的大写 Z 与 ASP.NET 整页表单：签到助手修掉的两个真实 bug"
+title: "签到助手把 Z 读成了 7，还把点击当成了签到成功"
 tags: [JavaScript, Chrome Extension, OCR, Tesseract, Debugging]
 image: /assets/og/attendance-ocr-lato-and-postback-zh.png
 ---

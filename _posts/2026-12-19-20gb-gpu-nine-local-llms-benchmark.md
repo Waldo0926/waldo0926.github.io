@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-19 23:30:00 +0800
 project: Infra & GPU Ops
-description: "Hands-on benchmark of 9 local LLM configurations across 5 vendors (Meta, Alibaba, Google, OpenAI, Zhipu) on a single 20 GB RTX 4000 Ada with ~1 GB live GPU services kept online: fixing the 3.85 GB BF16 mmproj trap with Q4 projection and Ollama v0.40.25-rc0, why tokens/s diverges from wall-clock latency, Qwen 3.8 vs 3.6 gains, and a practical 4-model roster."
+description: "Higher decoding speed sometimes meant a longer wait. I compared nine local configurations on seven tasks using one 20 GB GPU."
 ref: 20gb-gpu-nine-local-llms-benchmark
 lang: en
-title: "Benchmarking 9 Local LLMs Across 5 Vendors on a Single 20 GB GPU"
+title: "Nine Model Configurations on One 20 GB GPU"
 tags: [Linux, GPU, Ollama, LLM, Benchmark]
 image: /assets/og/20gb-gpu-nine-local-llms-benchmark.png
 preview: 20gb-gpu-nine-local-llms-benchmark
@@ -13,9 +13,9 @@ preview: 20gb-gpu-nine-local-llms-benchmark
 
 > **Redaction note**: Host addresses, port layouts, business contexts, and sample quote numbers in this post are generalized for public reading and contain no proprietary, client, or production record data.
 
-In [Single-GPU 20 GB Workstation Governance]({% post_url 2026-12-13-single-gpu-workstation-governance-and-tunnel-boundaries %}), I documented how a single 20 GB RTX 4000 Ada workstation hosts both shared team services and an isolated personal Ollama instance. This weekend, after seeing heavy buzz around Meta's new Muse Glimmer 1.5 30B release, I pulled it alongside every major open-weight contender that plausibly fits in 20 GB VRAM and ran a structured 9-configuration benchmark across 7 everyday tasks.
+In [my earlier workstation notes]({% post_url 2026-12-13-single-gpu-workstation-governance-and-tunnel-boundaries %}), I separated team services from my personal Ollama instance. This time I wanted to know how long I would wait for a reply from Muse Glimmer 1.5 30B on the same RTX 4000 Ada.
 
-Writing the numbers down mainly captures two real compatibility traps I hit along the way, plus a few counterintuitive results that leaderboards rarely show.
+I tried nine configurations from five vendors on seven everyday tasks. The first surprise was the size of the download.
 
 ## 1. Two compatibility traps before the first token
 

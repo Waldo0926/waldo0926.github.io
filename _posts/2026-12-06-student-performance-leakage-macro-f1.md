@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 08:30:00 +0800
 project: AI & Data
-description: "Refactoring a FIT1043 student grade prediction notebook into a leakage-safe sklearn Pipeline, auditing 100 GPA/GradeClass mismatches, and why Macro-F1 beat Accuracy."
+description: "Random Forest had higher overall accuracy but missed nearly four in five students in class A. I moved imputation inside each fold and selected models by macro F1."
 ref: student-performance-leakage-macro-f1
 lang: en
 source_repo: student-performance-ml-pipeline

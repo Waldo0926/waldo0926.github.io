@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:30:00 +0800
 project: SecureView
-description: "Connection pool exhaustion and deadlocks only showed up once the file sharing app had many users at the same time."
+description: "A single upload hid two problems that appeared under concurrency. I used those failures to work out what each regression test needed to reproduce."
 ref: mysql-concurrency
 lang: en
 title: "SecureView concurrency testing"

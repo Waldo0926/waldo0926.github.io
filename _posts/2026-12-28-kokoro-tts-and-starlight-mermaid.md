@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-28 02:20:00 +0800
 project: Monash Tools
-description: "Moving Chinese and English video voiceovers to local Kokoro-82M while keeping Malay on edge-tts, fixing a PyTorch 2.16 spaCy crash along the way, and adding lazy, theme-aware Mermaid diagrams to Astro Starlight without putting Chromium in CI."
+description: "Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn't need a headless browser."
 ref: kokoro-tts-and-starlight-mermaid
 lang: en
 source_checked: 2026-12-28
 preview: kokoro-tts-and-starlight-mermaid
-title: "Local Kokoro-82M TTS for Trilingual Videos, and Lazy Mermaid in Astro Starlight"
+title: "Local Narration and On-Demand Mermaid Diagrams"
 tags: [Python, TTS, Kokoro, Astro, Starlight, Mermaid]
 image: /assets/og/kokoro-tts-and-starlight-mermaid.png
 ---
@@ -18,7 +18,7 @@ Two small tooling annoyances finally lined up on the same night. My trilingual d
 
 I tackled both in one pass: deployed Kokoro-82M locally for Chinese and English voiceovers, and wired a lazy, theme-aware Mermaid loader into `monash-tools-docs`.
 
-## 1. Local Kokoro-82M, and two setup bugs on Apple Silicon
+## Installing Kokoro on Apple Silicon
 
 Kokoro-82M is an 82M-parameter Apache 2.0 text-to-speech model. On an Apple Silicon Mac it runs fast enough on CPU that I do not even need to fight MPS operator edge cases, and once the 327 MB `kokoro-v1_0.pth` checkpoint and voice packs are cached, synthesis works offline with no rate limits.
 
@@ -36,7 +36,7 @@ AttributeError: module 'torch.jit' has no attribute 'script'.
 
 `torch==2.16.0` removed `torch.jit.script`. Even though `en_core_web_sm` is a CNN pipeline and Kokoro's `KPipeline` defaults to `trf=False`, spaCy eagerly imports every installed `spacy_factories` entry point when loading a language class. That pulled in `spacy-curated-transformers` and crashed before English G2P even ran. Uninstalling `spacy-curated-transformers` and `curated-transformers` from the Kokoro venv fixed it immediately, and all four pre-warmed voices (`zm_yunyang`, `zf_xiaoxiao`, `am_michael`, `af_heart`) produced clean 24 kHz WAV output.
 
-## 2. Batch loading once per language, and why Malay stays on `edge-tts`
+## Why Malay still uses `edge-tts`
 
 Calling a standalone CLI once per subtitle cue wastes most of the runtime reloading PyTorch and the 327 MB checkpoint. A 25-cue script would pay that startup cost 25 times.
 
@@ -56,7 +56,7 @@ The one hard boundary is language coverage. Kokoro-82M supports Mandarin Chinese
 
 So `--engine auto` splits by language: `zh` and `en` default to local Kokoro (mapping to male defaults `zm_yunyang` and `am_michael`, overridable in `copy/{lang}.json`), and fall back to `uvx edge-tts` if the local binary fails. `bm` routes straight to `edge-tts`. Existing cached cue files stay untouched unless `--force` is passed, so already-rendered videos do not accidentally change timing.
 
-## 3. Lazy, theme-aware Mermaid in Astro Starlight without Chromium in CI
+## Loading Mermaid only when a page needs it
 
 `monash-tools-docs` builds on GitHub Actions with `npm ci && npm run build` and publishes static HTML to `gh-pages`. Adding `rehype-mermaid` with build-time inline SVG would require installing Playwright and Chromium in CI just to turn a few text diagrams into SVG.
 
@@ -80,6 +80,6 @@ Theme switching needed two small details. Starlight flips `data-theme` on `<html
 
 I added a bilingual data-flow diagram to the Study Kit privacy pages (`study-kit/privacy.md` and `zh-cn/study-kit/privacy.md`) to exercise both locales. `npm run check` finished with 0 errors and 0 warnings, `npm run build` generated all 64 pages in 2.88 seconds, and `scripts/check_links.py` passed with no broken links.
 
-## What is still open
+## Plugin migration and Malay narration
 
 Astro 7 printed a deprecation notice for `markdown.remarkPlugins`, pointing to `unified({...})` in `@astrojs/markdown-remark`. Keeping `markdown.remarkPlugins` worked cleanly with Starlight 0.42.7 across both `.md` and `.mdx` files, so I left the migration until Starlight settles its Astro 7 hook guidance. On the audio side, Malay voiceovers still rely on `edge-tts` whenever I rebuild `bm` tracks; if a clean local Malay TTS voice becomes reliable enough to self-host, swapping it into the router will be a small change.

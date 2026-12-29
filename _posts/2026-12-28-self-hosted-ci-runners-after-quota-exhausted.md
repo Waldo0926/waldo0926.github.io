@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:10:00 +0800
 project: Infra & GPU Ops
-description: "Moving four private repositories' GitHub Actions checks onto isolated self-hosted containers after exhausting the monthly free quota: fixing cache loss on failed iOS tests, capping CPU and memory, cutting off LAN access via internal macvlan plus a Squid egress proxy, and catching Node's NODE_USE_ENV_PROXY quirk."
+description: "After the GitHub Actions allowance ran out, I moved Linux checks for four private repositories to containers on my own machine with CPU limits, no root and no LAN access. The iOS simulator tests stayed on macOS."
 ref: self-hosted-ci-runners-after-quota-exhausted
 lang: en
 source_checked: 2026-12-28
-title: "Moving Private CI to Self-Hosted Isolated Containers After Running Out of GitHub Actions Quota"
+title: "Moving Private CI to My Own Machine After the GitHub Actions Quota Ran Out"
 tags: [GitHub Actions, Docker, CI, Linux, Security, Squid]
 image: /assets/og/self-hosted-ci-runners-after-quota-exhausted.png
 ---
@@ -19,7 +19,7 @@ Looking back at the logs showed two avoidable drains. First, on 24 December a mo
 
 I plugged both leaks first, then moved checks for four private repositories onto isolated containers on a Linux host I manage.
 
-## 1. Stopping the quota leaks first
+## Build caches and duplicate runs
 
 Even on your own hardware, redundant runs waste time. I made three workflow adjustments right away:
 
@@ -27,7 +27,7 @@ Even on your own hardware, redundant runs waste time. I made three workflow adju
 - Removed duplicate `push` plus `pull_request` triggers on feature branches so checks run once per PR and once after merging to `main`.
 - Added `concurrency` with `cancel-in-progress: true` so a new push to a PR cancels any older in-flight run.
 
-## 2. One container per repository with hard CPU, memory, and privilege caps
+## One container per repository
 
 A personal GitHub account cannot share one self-hosted runner across repositories, so I created four containers (one per private repo) listening on a shared label `runs-on: self-ci`, each running one job at a time.
 
@@ -65,7 +65,7 @@ Four layers keep jobs contained:
   <figcaption>Runners sit on an internal macvlan network with no parent interface and reach only public ports 80 and 443 through a strict Squid proxy.</figcaption>
 </figure>
 
-## 3. Cutting off the LAN with `internal macvlan` and Squid
+## How the containers reach the internet
 
 Putting CI containers on Docker's default bridge network leaves the host gateway, internal web apps, NAS, and office router reachable from inside any job. Even in private repositories, a dependency's `postinstall` script should never be able to probe the office LAN.
 
@@ -105,7 +105,7 @@ Once all four containers came up, I exec'd into a runner to verify that the live
   <figcaption>Left: fixing the three quota drains. Right: one-time registration and automatic post-job workspace cleanup.</figcaption>
 </figure>
 
-## 4. Two rules that stay non-negotiable, and what to watch next
+## Keeping tests and deployment apart
 
 - Never attach a public repository to these runners. Anyone can open a pull request on a public repo and run arbitrary code on the host. Before bringing up the private runners, I deregistered and removed three idle legacy runners on the same host that had been linked to public repositories.
 - Keep deployment separate from CI. These four containers only run tests and builds; deployment stays on its own dedicated deploy runner.

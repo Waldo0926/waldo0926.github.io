@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 09:00:00 +0800
 project: Algorithms & C++
-description: "用 C++17、2021 年存档截图和 ASan/UBSan 重写大一 MFC 共享单车可视化课程项目时，查出的八个 bug"
+description: "2021 年的截图里有一个无法运营的站点。重写共享单车项目时，我才发现那一行其实是 CSV 表头。"
 ref: bike-share-cpp17-forensics
 lang: zh-Hans
 source_repo: bike-share-visualizer-cpp

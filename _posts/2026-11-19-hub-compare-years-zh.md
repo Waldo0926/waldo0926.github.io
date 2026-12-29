@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 10:30:00 +0800
 project: Monash Hub
-description: "对比两个 Handbook 年份的先修课、校区、开课学期、考核和考试，缺少的年份显示为未知"
+description: "查 FIT2102 在两个年份的变化时，最难判断的是空白。缺了某一年的记录，和那一年明确没有先修课，意思完全不同。"
 ref: hub-compare-years
 lang: zh-Hans
 source_repo: monash-hub

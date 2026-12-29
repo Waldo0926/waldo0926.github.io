@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-01 07:30:00 +0800
 project: SecureView
-description: "连接池耗尽和死锁，是文件分享系统有多人同时使用后才出现的问题"
+description: "一个人上传文件时看不出来的问题，到了并发测试里就出现了。我用两次故障解释为什么要给每个修复留一个能复现的测试。"
 ref: mysql-concurrency
 lang: zh-Hans
 title: "SecureView 的并发测试"

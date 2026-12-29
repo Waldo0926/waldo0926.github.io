@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-14 21:25:00 +0800
 project: Web & Showcase
-description: "用 Next.js 15、Node 内置 node:sqlite、零 GPU 三语产品检索与 Cloudflare Tunnel 重建自托管三语官网的架构取舍与切域排障。"
+description: "三语官网要能查产品和收询价，GPU 还得留给其他任务。我用 Node 自带的 SQLite 存询价，产品搜索在 CPU 上跑。"
 ref: self-hosted-trilingual-nextjs-sqlite-zero-gpu
 lang: zh-Hans
-title: "用 Next.js 15、内置 node:sqlite 与零 GPU 检索重建自托管三语官网"
+title: "三语官网的产品搜索和询价表单"
 tags: [Next.js, SQLite, Docker, Cloudflare, SEO]
 image: /assets/og/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh.png
 ---

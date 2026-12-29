@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:10:00 +0800
 project: Monash Hub
-description: "Accounts are matched by email, so the sign-in checks a signed state, a verified address and keeps the session token out of server logs."
+description: "Google sign-in finds existing accounts by email, so unverified Google emails are rejected. The state parameter is signed with HMAC and checked against a browser cookie on callback."
 ref: hub-google-signin
 lang: en
 source_repo: monash-hub

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 09:30:00 +0800
 project: Monash Hub
-description: "Monash Hub 可以加到手机主屏幕，没信号也能打开看过的页面，service worker 每次都先请求网络"
+description: "Monash Hub 可以加到手机主屏幕，没信号时能打开看过的课程和指南。每个请求都先走网络，完全断网才用存下的副本，所以不会显示比服务器更旧的内容。"
 ref: offline-app
 lang: zh-Hans
 title: "Monash Hub 的离线使用"

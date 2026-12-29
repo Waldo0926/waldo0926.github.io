@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 09:00:00 +0800
 project: Study Kit
-description: "在本机记录课程里新上的文件、改过的作业说明、调整的截止时间和老师的新回复"
+description: "Study Kit 1.12 记下每次同步看到的课件、作业说明和截止时间，下次同步时列出哪些变了。第一次同步只建基线，而且从不报告“被删除”。"
 ref: study-kit-changes
 lang: zh-Hans
 source_repo: monash-study-kit

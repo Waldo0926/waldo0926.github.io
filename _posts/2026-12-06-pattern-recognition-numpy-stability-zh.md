@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-06 10:00:00 +0800
 project: AI & Data
-description: "用 NumPy 从零重写六种模式识别算法并与 scikit-learn 对照时，记录下来的数值稳定性细节"
+description: "用 NumPy 重写六种模式识别算法时，最费时间的是概率下溢、矩阵接近奇异和聚类标签错位。"
 ref: pattern-recognition-numpy-stability
 lang: zh-Hans
 source_repo: pattern-recognition-from-scratch
 source_checked: 2026-12-06
-title: "用 NumPy 从零写六种模式识别算法时踩到的数值坑"
+title: "用 NumPy 实现六种模式识别算法"
 tags: [Python, NumPy, Machine Learning, Numerical Stability]
 image: /assets/og/pattern-recognition-numpy-stability-zh.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-15 17:45:00 +0800
 project: Infra & GPU Ops
-description: "How an nftables meta skuid != rule silently dropped kernel-generated IPv6 Neighbor Advertisements, causing 100% packet loss every few seconds, and how I fixed it with a positive jump rule and dynamic prefix sets."
+description: "IPv4 worked on the same cable while IPv6 dropped every few seconds. A packet capture showed the router asking for a neighbour and the server staying silent."
 ref: nftables-skuid-breaking-ipv6-ndp
 lang: en
 title: "How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server"

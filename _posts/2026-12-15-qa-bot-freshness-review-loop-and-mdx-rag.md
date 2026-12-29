@@ -2,18 +2,18 @@
 layout: post
 date: 2026-12-15 00:45:00 +0800
 project: Q&A bot
-description: "How I fixed breakdown-table false alerts, translation-induced diff noise, and human approval blind spots in a student WeChat Q&A bot, published quotegate 0.2.0 to PyPI, and indexed Starlight MDX docs directly into RAG."
+description: "A fee breakdown made the bot flag a correct total as outdated. I changed the check and kept a human review step before updating the answer."
 ref: qa-bot-freshness-review-loop-and-mdx-rag
 lang: en
 preview: qa-bot-freshness-review-loop
-title: "Keeping a Student Q&A Bot Fresh Without Letting Automation Overwrite Curated Answers"
+title: "A Fee Table Made the Bot Flag a Correct Answer as Outdated"
 tags: [RAG, WeChat Bot, SQLite, PyPI, Starlight]
 image: /assets/og/qa-bot-freshness-review-loop-and-mdx-rag.png
 ---
 
-Curated answers in a student Q&A bot rot silently. Tuition estimates change, student visa links move, and handbook rules shift between semesters. The obvious fix is to let an automated check compare saved answers against freshly crawled university pages and propose edits.
+A fee table listed the individual costs of a student pass. The bot read one row, marked the total in my existing answer as outdated and proposed replacing it with that single row.
 
-This week showed two ways that automation breaks in practice: naive number checks flag valid totals against itemized fee rows, and naive page hashing treats translated phrasing tweaks as urgent policy updates. Fixing both required tightening the checks, pushing upstream diffs into one owner review queue, closing my standalone `quotegate` dependency loop on PyPI, and reusing one Starlight MDX documentation repository across both the docs website and WeChat RAG.
+Another time, the English page stayed the same but the Chinese translation changed. I got six pages of priority updates and 56 other notices. The last message ended in the middle of a Markdown marker. I needed a better way to decide when an answer deserved review.
 
 <figure class="shot">
   <div class="shot-frame">

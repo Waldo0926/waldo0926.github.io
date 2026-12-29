@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 10:00:00 +0800
 project: Q&A bot
-description: "机器人以前把答不上来的消息全转给我，现在会过滤闲聊和乱码，每人每天也有上限"
+description: "机器人每次答不上来就把消息转给我，连闲聊也一起转。过滤太严又可能漏掉真正的问题。"
 ref: bot-forwarding
 lang: zh-Hans
 title: "机器人哪些消息转给我"

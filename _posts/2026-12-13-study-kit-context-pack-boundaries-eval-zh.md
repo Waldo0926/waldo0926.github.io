@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 10:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.22 新增分层 Token 预算上下文包、带闭合标签转义的 XML 数据边界，以及可复现的离线检索基准测试。"
+description: "课件太多，放不进一次对话时，Study Kit 1.22 的 MCP 工具会按来源分配篇幅，列出省略了什么。我用 12 道合成题测了离线检索。"
 ref: study-kit-context-pack-boundaries-eval
 lang: zh-Hans
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "Study Kit 1.22：分层上下文包、XML 数据边界与离线检索基准"
+title: "Study Kit 1.22：按来源分配上下文篇幅，再测离线检索"
 tags: [Python, MCP, Security, Search, Testing]
 image: /assets/og/study-kit-context-pack-boundaries-eval-zh.png
 ---

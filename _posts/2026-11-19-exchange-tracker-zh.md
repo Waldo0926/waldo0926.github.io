@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 12:00:00 +0800
 project: Monash Tools
-description: "家里一台小主机每天晚上读一遍 Monash 的交换项目，记录新增学校、名额、分数线和开放状态的变化"
+description: "申请交换时，我想知道一所学校是刚关掉申请，还是一直没开放。每天保存变化以后，我又把比较基准改成了上一轮申请。"
 ref: exchange-tracker
 lang: zh-Hans
 source_repo: monash-abroad-tracker-demo

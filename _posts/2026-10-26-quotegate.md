@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 11:00:00 +0800
 project: Q&A bot
-description: "The quote check from the WeChat bot is now a separate Python package with no dependencies, published to PyPI from a tag."
+description: "Before the bot sends a quote, it checks that the words appear in the source. I pulled that check into a Python package I could test on its own."
 ref: quotegate
 lang: en
 preview: quotegate

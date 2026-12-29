@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-14 21:35:00 +0800
 project: Web & Showcase
-description: "Moving 41 product covers from slow cross-tunnel JPEGs to 1.1 MB local WebP assets and turning four real desktop and mobile UI bugs into automated Playwright CI gates."
+description: "Fourteen of 55 products had no cover image, yet the page still requested one. After fixing those 404s, I compressed the remaining 41 images to 1.1 MB in total."
 ref: playwright-visual-regression-and-local-webp-covers
 lang: en
-title: "From 9.7 MB Remote Covers to 1.1 MB Local WebP and Playwright Visual CI Gates"
+title: "14 Missing Images and 41 Product Covers"
 tags: [Playwright, Next.js, WebP, CI, Accessibility]
 image: /assets/og/playwright-visual-regression-and-local-webp-covers.png
 ---
@@ -43,4 +43,4 @@ To stop these exact regressions from ever slipping back in, I added a lightweigh
 4. **Live enquiry and assistant flow**: Submits a real form payload on `/en/contact`, checks the returned `REQ-YYYYMMDD-XXXX` reference pattern, and clicks a prompt in the floating assistant.
 5. **SEO endpoint verification**: Fetches `/robots.txt` and `/sitemap.xml`, using a line-anchored regex (`/^Disallow:\s*\/\s*$/m`) so `Disallow: /api/` is allowed while a site-wide `Disallow: /` fails the build immediately.
 
-Pairing local asset optimization with real browser bounding-box assertions turns one-off visual polish into permanent CI protection.
+The five checks run on every pull request. They can catch a broken image, but a valid file showing the wrong product could still pass. I still need to look at the page for that.

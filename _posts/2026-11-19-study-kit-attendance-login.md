@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 10:00:00 +0800
 project: Study Kit
-description: "When the attendance login expires, Study Kit tries to sign back in with the browser profile on your computer and stops when a password or MFA is needed."
+description: "Study Kit 1.14 tries to restore attendance access using the local browser session. It stops if the university asks for a password or MFA."
 ref: study-kit-attendance-login
 lang: en
 source_repo: monash-study-kit

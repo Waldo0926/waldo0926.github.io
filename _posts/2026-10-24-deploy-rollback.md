@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 10:00:00 +0800
 project: Monash Hub
-description: "The deploy script on the VPS checks that the right commit is running and puts the previous images back if it is not."
+description: "Monash Hub deploys only the commit that CI tested and tags the running images as previous before building. Smoke tests check the commit and page rendering, and a failure switches back to the old images."
 ref: deploy-rollback
 lang: en
 preview: deploy-rollback

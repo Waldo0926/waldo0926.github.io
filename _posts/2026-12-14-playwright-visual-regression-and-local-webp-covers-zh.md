@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-14 21:35:00 +0800
 project: Web & Showcase
-description: "把 41 张跨隧道加载的 9.7 MB 产品图压缩成 1.1 MB 本地 WebP，并将桌面端与移动端巡检发现的四类 UI、数据与 SEO 问题沉淀成 Playwright CI 硬门禁。"
+description: "55 个产品里有 14 个没有封面，页面却照样请求图片。修好这批 404 后，我把其余 41 张图压到合计 1.1 MB。"
 ref: playwright-visual-regression-and-local-webp-covers
 lang: zh-Hans
-title: "从 9.7 MB 远程慢图到 1.1 MB 本地 WebP：用 Playwright 把视觉巡检写进 CI"
+title: "产品页的 14 个破图请求和 41 张封面"
 tags: [Playwright, Next.js, WebP, CI, Accessibility]
 image: /assets/og/playwright-visual-regression-and-local-webp-covers-zh.png
 ---
@@ -33,7 +33,7 @@ image: /assets/og/playwright-visual-regression-and-local-webp-covers-zh.png
 * **手机端浮动条重叠与页脚遮挡**：在 `390x844` 屏幕上，勾选两款产品对比时，左下角的对比胶囊（`bottom-16 left-4`）正好被右下角的 AI 助手按钮盖住；滑到最底部时固定快捷栏还会挡住版权声明。把页脚底部留白拉大到 `pb-28 md:pb-0`，并把移动端对比胶囊错层挪到 `bottom-32 left-4` 后彻底互不干扰。
 * **产品重名与按钮中英文混杂**：对照渲染结果发现有两个型号因为早期沿用了同一份规格模板而显示完全相同的标题，另一款大屏型号少拼了一个字母，详情页 3D 体验按钮在英文路径下也残留了中文标签。这些都没有去手工改 JSON，而是全部写进 `sync-catalog.mjs` 的自动去重与三语映射逻辑，并用 Vitest 单测锁死（校验 55 个展示名称唯一且所有 `coverUrl` 存在）。
 
-## 3. 把肉眼巡检变成 GitHub Actions 的 Playwright 硬门禁
+## 把巡检规则写成 Playwright 测试
 
 问题修完不能只靠记忆防回归，于是把巡检规则直接写成 Playwright 端到端测试套件（`e2e/smoke.spec.ts`），作为独立 `e2e` 任务接入 GitHub Actions CI。每次提 PR 都会在真实 Chromium 里拉起编译后的生产服务做五项检查：
 
@@ -43,4 +43,4 @@ image: /assets/og/playwright-visual-regression-and-local-webp-covers-zh.png
 4. **咨询表单与助手闭环**：在联系页真实提交一条带临时 SQLite 路径的咨询，校验返回的 `REQ-YYYYMMDD-XXXX` 编号格式，并触发智能助手问答。
 5. **SEO 端点精确定位**：校验 `/robots.txt` 与 `/sitemap.xml`（超过 200 条链接），并用行锚定正则 `/^Disallow:\s*\/\s*$/m` 区分 `Disallow: /api/` 与全站屏蔽 `Disallow: /`，防止误放或误杀。
 
-把浏览器实测的布局尺寸、图片加载状态和响应头约束全部编码进 CI 之后，每次发版前不需要再靠人工逐页点检，就能确保视觉、内容与 SEO 不发生悄无声息的退化。
+现在每次提交 PR，浏览器都会跑这五项检查。比如缺图会被拦下，图片内容放错了却仍可能通过。这类问题还得看实际页面。

@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:10:00 +0800
 project: Web & Showcase
-description: "以只读挂载的方式把公司 NAS 产品目录自动构建成 55 个三语静态资料页、Gotenberg 一页规格书 PDF 与二维码卡片，记录数值防幻觉校验以及上线后遇到的四个真实数据踩坑。"
+description: "把 NAS 上的 55 个产品目录做成三语网页时，碰到了损坏的 PDF、一份文档写两款产品和只有视频的条目。本地模型抽出的规格，数字在原文里找不到的整行丢掉，不让它编参数。"
 ref: nas-to-trilingual-static-catalog-pipeline
 lang: zh-Hans
-title: "把共享 NAS 目录自动建成三语静态资料站：LLM 防幻觉与四个真实踩坑"
+title: "从 NAS 目录生成三语产品资料页"
 tags: [Python, LLM, Gotenberg, Docker, Automation]
 image: /assets/og/nas-to-trilingual-static-catalog-pipeline-zh.png
 ---
@@ -46,7 +46,7 @@ def verified(value: str, source_norm: str) -> bool:
 
 3. **`build_site.py`（站点、Gotenberg 排版与二维码）**：拷贝公开 PDF 与 400 MB 以内的演示视频，从 PDF 首页抽封面图，调本机 Gotenberg 容器把三语 HTML 渲染成 A4 一页规格书 PDF，输出 55 个产品静态页面与 300 DPI 二维码卡片回写到销售模板目录。
 
-## 2. 真实文件目录里踩出的四个坑
+## 2. 55 个目录里的四种例外
 
 这套流水线跑在 55 个真实人工维护的文件夹上，立刻暴露出四个纯测试样例看不出来的问题：
 

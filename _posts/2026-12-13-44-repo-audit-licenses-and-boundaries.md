@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 21:40:00 +0800
 project: Web & Showcase
-description: "Notes from auditing 44 GitHub repositories and local workspaces: synthetic public demos vs private client data, choosing between MIT, All Rights Reserved and NOTICE.md, lightweight static CI checks, and compiler portability."
+description: "While reviewing 44 repositories, I checked public demo data, licenses and build scripts, then cleaned up duplicate local checkouts."
 ref: 44-repo-audit-licenses-and-boundaries
 lang: en
 source_repo: waldo0926.github.io
 source_checked: 2026-12-13
-title: "Auditing 44 repositories: license boundaries, public demos and static CI"
+title: "Checking 44 Repositories for Licenses, Public Data and CI"
 tags: [Architecture, Privacy, CI, C++, Refactoring]
 image: /assets/og/44-repo-audit-licenses-and-boundaries.png
 ---
@@ -21,7 +21,7 @@ This post documents what I checked and standardized across all 44 GitHub reposit
 A few tools solve sensitive or client-adjacent workflows, so the first pass checked public/private boundaries before syncing any code:
 
 - **Synthetic demo vs private tracker**: [`monash-abroad-tracker-demo`](https://github.com/Waldo0926/monash-abroad-tracker-demo) ([PR #5](https://github.com/Waldo0926/monash-abroad-tracker-demo/pull/5)) received December UI improvements from the private `monash-abroad-tracker` repo, such as two-line change cards, expandable long conditions, inline change details under stat tiles, mobile previous-to-next comparisons, and hash persistence across `signin.html`. Before committing, I verified that all 162 demo entries remain purely synthetic with zero leaked institution records.
-- **Internal operational clarity**: private repo `Lama-Company-System` had no root `README.md`, even though backend tests (`48 passed`) and the frontend Vite build already lived in CI. Adding a concise root guide ([PR #10](https://github.com/Waldo0926/Lama-Company-System/pull/10)) gave future contributors one entry point without exposing internal files publicly.
+- **Internal operational clarity**: private repo `Lama-Company-System` had no root `README.md`, even though backend tests (`48 passed`) and the frontend Vite build already lived in CI. Adding a concise root guide (internal PR #10) gave future contributors one entry point without exposing internal files publicly.
 - **Retiring superseded mirrors**: after confirming `jsonrar/fyp-secure-file-platform` and `Waldo0926/SecureView` were aligned publicly, the legacy private `secureview-team-mirror` (which had red CI and historical secret cleanup context) was queued for deletion rather than patched indefinitely.
 
 ## Not every repo gets an MIT license

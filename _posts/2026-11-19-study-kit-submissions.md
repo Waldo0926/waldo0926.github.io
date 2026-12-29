@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 09:30:00 +0800
 project: Study Kit
-description: "Study Kit can read what you or your group submitted together with the marking feedback, so your AI app can go through the comments with you."
+description: "A mark alone tells me little about what went wrong. Study Kit 1.13 lets me read my own or my group's submission alongside the feedback."
 ref: study-kit-submissions
 lang: en
 source_repo: monash-study-kit

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 15:00:00 +0800
 project: Q&A bot
-description: "在微信 4 秒同步预算内给问答机器人加上 bge-m3 和远程 GPU 重排：规则前提前检索、1.5 秒超时加 60 秒熔断，以及一次静默的向量模型不匹配"
+description: "微信给回复留的时间很短。我让检索和规则查询同时开始，再看远程重排用掉多少时间。"
 ref: bot-speculative-retrieval-reranker
 lang: zh-Hans
 source_repo: wechat-bot

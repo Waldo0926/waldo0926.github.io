@@ -2,16 +2,16 @@
 layout: post
 date: 2026-12-16 04:00:00 +0800
 project: Q&A bot
-description: "How five repositories were wired into a verifiable engineering loop: Hypothesis property and state-machine checks, 104 Python/TypeScript WAM parity vectors, fault injection that caught a real wxbot/llm.py crash, lightweight AST mutation checks, and reproducible PyPI builds."
+description: "I gave the bot an HTTP 200 response with broken JSON and it threw an exception. In a separate project, I checked that the browser and backend calculated the same WAM for 104 cases."
 ref: verifiable-engineering-loop-for-llm-and-student-tools
 lang: en
 preview: verifiable-engineering-loop-for-llm-and-student-tools
-title: "Building a Verifiable Engineering Loop Across LLM Guards and Student Tools"
+title: "Why the Bot Crashed on an HTTP 200 Response"
 tags: [Testing, Property-Based Testing, Mutation Testing, RAG, Reproducible Builds]
 image: /assets/og/verifiable-engineering-loop-for-llm-and-student-tools.png
 ---
 
-Passing a hand-written suite of happy-path unit tests mostly proves that examples you already thought about work as expected. It rarely exposes malformed HTTP JSON payloads, subtle frontend/backend arithmetic drift, or edge cases where an agent confirmation token gets replayed. Across five repositories (`quotegate`, `wechat-bot`, `monash-hub`, `monash-study-kit`, and `monash-content-pipeline`), I put together a five-layer verification loop matched to each system's failure cost. Running that loop caught a real unhandled JSON crash in `wxbot/llm.py` and quantified exact blind spots across six core modules.
+What happens when a model endpoint returns HTTP 200 and a broken JSON payload? I simulated that response in a test and found an unhandled exception in `wxbot/llm.py`. The other four repositories needed different checks, including whether the browser and the backend calculate the same WAM.
 
 ## 1. Matching verification tools to actual failure risk
 

@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-05 17:30:00 +0800
 project: Infra & GPU Ops
-description: "一台 20GB 显存的共享 Linux 主机上，用用户级 systemd 隔离第二套 Ollama、为 4K 渲染留显存、无 Shell 反向 SSH 隧道，以及拉取式异地备份和完整性校验"
+description: "一张 20 GB 显卡要跑团队服务、个人模型和视频渲染。我先把个人实例隔开，再试着从 VPS 访问它。"
 ref: shared-gpu-isolated-stack
 lang: zh-Hans
 source_checked: 2026-12-05
-title: "在一台共享的 20GB 显存主机上，把个人大模型、隧道和异地备份隔离开"
+title: "在共享显卡主机上隔离个人模型、隧道和异地备份"
 tags: [Linux, SSH, Ollama, Backup, Docker]
 image: /assets/og/shared-gpu-isolated-stack-zh.png
 ---
@@ -19,7 +19,7 @@ image: /assets/og/shared-gpu-isolated-stack-zh.png
 
 刚连上去就看到两个问题：内核显卡驱动和用户态 NVML 版本不一致，`nvidia-smi` 和新建 `--gpus all` 的容器都会报错；`ps aux` 里还挂着一个上个月留下来的桌面 Firefox，一直占着 141% CPU。
 
-本来想重启一次顺手把驱动对齐，又怕主机重启后停在显示器的密码界面，远程进不去。动手前先挨个查了：`lsblk` 显示两块盘都是普通 `ext4`，没有 LUKS 磁盘加密；`ssh.socket`、WireGuard、Docker 和有线网卡的 `autoconnect` 都是启用的；当前用户也开了 `Linger=yes`。屏幕上的密码框只是桌面登录界面，后台服务开机自己就会起来。
+本来想重启一次把驱动对齐，又怕主机重启后停在显示器的密码界面，远程进不去。动手前先挨个查了：`lsblk` 显示两块盘都是普通 `ext4`，没有 LUKS 磁盘加密；`ssh.socket`、WireGuard、Docker 和有线网卡的 `autoconnect` 都是启用的；当前用户也开了 `Linger=yes`。屏幕上的密码框只是桌面登录界面，后台服务开机自己就会起来。
 
 最后也没立刻重启。后台当时正在跑 4K 视频批处理，不想打断；用 `OLLAMA_HOST=127.0.0.1:11435` 试了一下，宿主机上的用户级 Ollama 直接走 CUDA 运行库就能认出整张 20 GB 显卡。先把那个挂死的 Firefox 杀掉，剩下的活就可以继续干。
 
@@ -76,6 +76,6 @@ Match User tunnel-svc
 
 这次改成工作站每天凌晨五点用单独的密钥去 VPS 上拉，VPS 这边不存任何连回工作站的凭据。拉 `kb.sqlite` 时也没有直接拷贝正在写入的文件，而是先在 VPS 端调 Python 自带的 `sqlite3.Connection.backup()` 导出一份在线快照再同步，避免 WAL 模式下拷出残缺数据。
 
-拉完紧跟着跑校验脚本：`.sql.gz` 走一遍完整 `gzip` 解压检查 CRC，`.sqlite` 逐个跑 `PRAGMA integrity_check`。第一次拉下来的 113 MB PostgreSQL 备份（解压约 608 MB）和三份 SQLite 全部过了校验。另外宿主机没装 `git`，就用 `alpine/git` 容器顺手把 GitHub 账号下 37 个公开仓库做了裸镜像（`git clone --mirror`），一共占 84 MB，排在每周日凌晨自动更新。
+拉完紧跟着跑校验脚本：`.sql.gz` 走一遍完整 `gzip` 解压检查 CRC，`.sqlite` 逐个跑 `PRAGMA integrity_check`。第一次拉下来的 113 MB PostgreSQL 备份（解压约 608 MB）和三份 SQLite 全部过了校验。另外宿主机没装 `git`，就用 `alpine/git` 容器把 GitHub 账号下 37 个公开仓库做了裸镜像（`git clone --mirror`），一共占 84 MB，排在每周日凌晨自动更新。
 
 这套配置今天刚跑通。等后台这批 4K 视频跑完，我会单独测一次显卡空闲时 `qwen3:14b` 关掉思考模式的响应时间；找个空闲窗口再重启一次主机，把内核驱动和 NVML 版本对上。

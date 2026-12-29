@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 12:00:00 +0800
 project: Monash Hub
-description: "Filter free electives by exam, prerequisites and campus. There is no final exam filter because the data can't support it."
+description: "The electives page lists units with no exam or prerequisite listed. Not listed only means the Handbook doesn't mention one, so the page separates what it can confirm from what to check with the faculty."
 ref: hub-electives
 lang: en
 preview: hub-electives

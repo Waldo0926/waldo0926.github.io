@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-03 00:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.8 到 1.11.1 把 Moodle Page、Book、作业说明、Ed Lessons 和 Google 文件导出成一个本地资料包，并列出缺了什么"
+description: "我想把整门课带到离线环境里看。除了 Moodle 和 Ed 的资料，导出包还得说明哪些 Google 文件没拿到。"
 ref: study-kit-course-materials
 lang: zh-Hans
 source_repo: monash-study-kit

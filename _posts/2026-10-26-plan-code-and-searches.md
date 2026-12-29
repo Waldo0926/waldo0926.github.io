@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 10:00:00 +0800
 project: Monash Hub
-description: "Course plans move between devices through a link the server never receives, and popular searches are stored as a word, a day and a count."
+description: "A plan code puts a study plan after the # in a link, so the server never sees it. The popular searches on the home page used to be hard-coded. They now come from daily counts of terms, with no IP addresses or accounts."
 ref: plan-code-and-searches
 lang: en
 preview: plan-code-and-searches
@@ -10,7 +10,7 @@ title: "Plan codes and popular searches on Monash Hub"
 image: /assets/og/plan-code-and-searches.png
 ---
 
-[Monash Hub](https://monashhub.secureview.tech) lets students plan their degree semester by semester without signing in. The plan lives in the browser's `localStorage`. That keeps the server out of it, but it also means the plan stays on one device.
+[Monash Hub](https://monashhub.secureview.tech) lets students plan their degree without signing in. The plan lives in the browser. When you ask for a check, the browser sends the relevant units to the API. The server does not store the plan.
 
 Two changes this week ran into the same question: how much does the server need to know? This post covers both, and one place where the site said less than the truth.
 

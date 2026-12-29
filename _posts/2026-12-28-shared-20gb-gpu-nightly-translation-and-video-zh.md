@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:00:00 +0800
 project: Infra & GPU Ops
-description: "一张 20 GB 显存的显卡，夜里给 Monash Hub 跑 gemma4:26b 批量翻译（占 17 到 19 GB），白天要让给 Blender 渲染和视频超分。记录 pace.py 的等待续跑、备份回灌 8,814 条译文，以及 gpu-video 的加锁让路、崩溃归还和两个踩坑。"
+description: "夜里 gemma4:26b 给 Monash Hub 批量翻译，白天显卡让给渲染。模型被停掉时，翻译脚本每 5 分钟探一次，等模型回来接着跑，不再把整批句子记成失败。回灌脚本在数据库副本上找回了 8,814 行译文。"
 ref: shared-20gb-gpu-nightly-translation-and-video
 lang: zh-Hans
 source_checked: 2026-12-28
-title: "一张 20 GB 显卡昼夜共用：夜间本地模型翻译与白天视频渲染让路"
+title: "夜里翻译、白天渲染，共用一张 20 GB 显卡"
 tags: [GPU, Ollama, Linux, Systemd, Python, Bash]
 image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
 ---
@@ -17,16 +17,16 @@ image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
 
 如果两边互不管，后果很直接：视频脚本一启动发现显存不够直接报错退出，或者反过来把 Ollama 停掉腾显存，结果翻译脚本满屏报连接拒绝，把整整一个小时的英文句子全记成「翻译失败」。
 
-12 月 27 日，我在 `monash-hub`（#393）和显卡调度脚本两边分别补上了让路与恢复逻辑，让这两个任务可以和平共用同一张卡。
+12 月 27 日，我在 `monash-hub`（#393）和显卡调度脚本里分别加了等待和恢复逻辑。单独停启服务已经试过，整批翻译被视频打断后能不能接着跑，还要看实际日志。
 
-## 1. 翻译侧：把「连不上模型」当成等待，早上 7 点自动停
+## 模型离线时先等一等
 
 以前 Monash Hub 的翻译任务对接的是云端免费接口，连不上就重试几次，连失败几回直接终止整轮。换成自建显卡之后，逻辑必须反过来想：模型服务器下线大概率是白天有人在做视频，不是接口坏了。
 
 我在 `monash-hub` 里新增了 `crawler/translate/pace.py`（通过 `TRANSLATE_LOCAL_GPU=1` 打开）和 `deployment/nightly-translate.sh`（systemd timer 每晚 `00:30` 启动）：
 
 - 每次批量翻译前调 `pace.wait()`，向 Ollama 根地址的 `/api/ps` 发一个只读探测（不会触发加载模型），正常结果缓存 20 秒。
-- 如果模型服务被停掉了，不把当前句子标成失败，而是每 5 分钟再探一次，等模型回来以后从断点继续，一句都不会漏。
+- 如果模型服务被停掉了，不把当前句子标成失败，而是每 5 分钟再探一次，模型恢复后从上次的进度继续。
 - 定时脚本会读 `TRANSLATE_NIGHT_ENDS`（默认 `07:00`），算好剩余分钟数传给 `--max-minutes`。时间一到在两个目标之间抛出 `OutOfTime` 正常退出，已翻完的目标下次会自动跳过，第二天夜里接着翻。
 - 一整晚没等到显卡不算事故，可能刚好在跑长渲染。脚本在本地记下连续没等到模型的天数 `nights-without-model`，只有连续三晚都连不上（`nights == 3`）才发提醒邮件。
 
@@ -46,7 +46,7 @@ image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
   <figcaption>20 GB 显卡的昼夜让路流程：视频开工前清出 16 GB 以上显存，翻译静默等待，视频结束后自动恢复。</figcaption>
 </figure>
 
-## 2. 顺手堵住旧坑：离线小模型不再盖掉大模型，并支持从备份回灌
+## 从备份找回译文
 
 做夜间重翻之前，先得修掉 12 月 17 日留下的一笔旧账：那天跑翻译命令忘了传 `--engine`，程序默认用了离线小模型，把全部课程页的 `translator` 字段盖成了离线模型，其实里面绝大多数句子还是以前大模型翻出来的。
 
@@ -68,7 +68,7 @@ image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
   <figcaption>左：翻译侧把单次离线视为等待，连断三晚才告警；右：防止小模型盖标与备份回灌。</figcaption>
 </figure>
 
-## 3. 视频侧：用 `gpu-video` 借走显卡、盯住崩溃再还回去
+## 视频任务借用和归还显卡
 
 显卡工作站这边，我写了一个不依赖 root 权限的 Bash 包装脚本（下面用通用名 `gpu-video` 代称）配一个每分钟跑一次的用户级 systemd timer，专门负责把显卡借给视频任务再还回去：
 
@@ -85,9 +85,9 @@ gpu-video status
 4. 独立进程组转发信号：用 `set -m` 打开 job control，把子命令放进独立进程组，捕获 `TERM`、`INT`、`HUP` 后用 `kill -$signal -- -$child` 转发给整个子进程树，避免按 Ctrl+C 只杀掉父脚本却把渲染子进程留在后台占显存。
 5. 定时巡检：如果有人忘了套 `gpu-video run` 直接起 Blender 后台渲染或超分脚本，或者任务遇到 `kill -9` 没来得及走 `EXIT` trap，每分钟的 `gpu-video check` 会通过命令行特征发现正在跑的视频进程，或者在所有视频进程消失后自动把 `ollama-batch` 拉回来并删掉标记文件。
 
-写进程检测时顺手避开了一个 Bash 经典坑：在 `set -o pipefail` 下，`ps -eo args= | grep -vE ... | grep -q ...` 很可能会假失败，因为 `grep -q` 命中第一行就立刻关闭管道，上游 `ps` 收到 `SIGPIPE` 退出非零，`pipefail` 就会把整条管道判成失败。把 `grep -q` 换成 `grep -E ... >/dev/null` 就能避开。
+写进程检测时也避开了一个 Bash 经典坑：在 `set -o pipefail` 下，`ps -eo args= | grep -vE ... | grep -q ...` 很可能会假失败，因为 `grep -q` 命中第一行就立刻关闭管道，上游 `ps` 收到 `SIGPIPE` 退出非零，`pipefail` 就会把整条管道判成失败。把 `grep -q` 换成 `grep -E ... >/dev/null` 就能避开。
 
-## 4. 已知边界和还没实测完的地方
+## 中断后续跑还要实测
 
 这套方案追求轻量和免 root，有几个刻意的取舍也留在明面上：
 

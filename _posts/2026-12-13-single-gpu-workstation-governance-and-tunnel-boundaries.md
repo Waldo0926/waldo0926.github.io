@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:15:00 +0800
 project: Infra & GPU Ops
-description: "Lessons from sharing a single 20 GB VRAM workstation across 15+ team services: handling GPU contention without killing active inference, separating Tunnel vs VPN boundaries, and Nginx sub-path routing precedence."
+description: "More than a dozen team services share one workstation. Before freeing GPU memory for rendering, I need to know which models are in use."
 ref: single-gpu-workstation-governance-and-tunnel-boundaries
 lang: en
-title: "Running 15+ Team Services on One 20 GB GPU Workstation: VRAM Contention, Tunnel Boundaries, and Nginx Routing"
+title: "Making Room for Rendering on a Shared GPU"
 tags: [Linux, Docker, GPU, Nginx, Cloudflare]
 image: /assets/og/single-gpu-workstation-governance-and-tunnel-boundaries.png
 ---

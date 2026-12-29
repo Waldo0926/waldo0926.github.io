@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 11:00:00 +0800
 project: Q&A bot
-description: "通过 wechat-bot PR #132、#133 与 #134，在不打乱引文编号的前提下补齐 20 版本问答回滚、按结构切块与预算内同步重试，以及预留 10% 安全余量的 Prompt 字符预算。"
+description: "旧版问答要能恢复，又不能被机器人当成现行政策引用。我把版本记录和检索分开，也调整了长文切分。"
 ref: bot-qa-revisions-structure-budget
 lang: zh-Hans
 source_repo: wechat-bot
 source_checked: 2026-12-13
-title: "给微信问答机器人加上防护栏：版本回滚、结构切块与 Prompt 预算"
+title: "微信问答机器人的版本回滚、长文切分和 Prompt 篇幅"
 tags: [Python, RAG, SQLite, Testing, WeChat]
 image: /assets/og/bot-qa-revisions-structure-budget-zh.png
 ---

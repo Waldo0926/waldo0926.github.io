@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-13 22:55:00 +0800
 project: Study Kit
-description: "How I split four 1,100 to 1,974 line Python modules across monash-study-kit and SecureView into transport, parser, action, and mixin files without breaking monkeypatches, MCP schemas, or tests."
+description: "A test failed after I split out a module. It patched the old entry point, but the new call path bypassed it."
 ref: splitting-large-modules-without-breaking-tests
 lang: en
 source_repo: monash-study-kit

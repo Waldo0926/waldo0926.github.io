@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 10:30:00 +0800
 project: Monash Hub
-description: "Visas, insurance, intermission and unit closures follow different rules in Australia and Malaysia. Monash Hub answers both and a test checks the country."
+description: "A student asking about a semester off needs different visa advice in Australia and Malaysia. The site and the WeChat bot now cite each campus separately."
 ref: two-campuses
 lang: en
 preview: two-campuses
@@ -14,9 +14,9 @@ Many readers of [Monash Hub](https://monashhub.secureview.tech) study at the Mal
 
 This post covers how the site and the [WeChat bot](https://github.com/Waldo0926/wechat-bot) now answer those questions, from the pull requests of 25 October.
 
-## The answer that was wrong for half the readers
+## An answer that only applied in Australia
 
-The curated answer to "Can I take a semester off?" told every student on a student visa that intermission changes their CoE. A Confirmation of Enrolment is part of the Australian student visa. In Malaysia the Student Pass rules apply, and they are different: intermission for medical reasons can keep the pass, any other reason cancels it, and coming back needs a new eVAL 4 to 2 months before the semester.
+The old answer to “Can I take a semester off?” mentioned only the Australian CoE. At the Malaysia campus, students with approved medical leave may stay in Malaysia if they provide medical evidence and keep their Student Pass valid. For other reasons, they must cancel the pass and leave Malaysia. After cancellation, apply for a new eVAL two to four months before the semester starts. See [Monash Malaysia’s guidance](https://www.monash.edu.my/student-services/international-students/during-your-studies).
 
 Nothing in the answer was false for Australia. It was just not labelled, so a Malaysia student read it as their rule.
 

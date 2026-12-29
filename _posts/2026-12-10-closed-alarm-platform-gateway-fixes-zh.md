@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-10 17:40:00 +0800
 project: Infra & GPU Ops
-description: "后端是加密过的 jar，没有源码，只能在 Nginx 和前端静态文件上动手：修好一直 0:00 的报警录音，用 auth_request 给只读账号拦住写操作，App 后台推送不工作就自己搭 WhatsApp 推送，再在前端加一层三语显示"
+description: "厂商的后端 jar 改不了，我让 Nginx 在放行写请求前先问一个小守卫容器，只读账号就改不了规则了。录音播放、内网地址改写和 WhatsApp 推送同样是在网关和前端这一层修的。"
 ref: closed-alarm-platform-gateway-fixes
 lang: zh-Hans
-title: "没有后端源码的告警平台：补录音播放、只读账号和 WhatsApp 推送"
+title: "改不了后端的告警平台：录音播放、只读账号和 WhatsApp 推送"
 tags: [Nginx, Docker, Python, MySQL, JavaScript]
 image: /assets/og/closed-alarm-platform-gateway-fixes-zh.png
 ---
@@ -129,7 +129,7 @@ whatsapp_notifier  python:3.11-alpine + pymysql
 - 按 `localStorage.getItem("language")` 判断当前语言（`zh-CN`、`en-US` 或马来语）
 - 只改页面上显示的文字：5 条复杂规则、5 条原子规则、18 个原子规则参数、5 种默认报警音、`<el-select>` 的选项，以及楼栋楼层房间的 `.el-cascader` 多级路径
 - 可以编辑的 `<input>` 保留原值不动，在下面加一行 `.i18n-hint` 提示对应的中文或英文，保存回去的还是马来文原文
-- 报警详情里的单位原来是乱码 `Mikrogram setiap meter padu??g/m?`，顺手改成 `μg/m³`
+- 报警详情里的单位原来是乱码 `Mikrogram setiap meter padu??g/m?`，改成 `μg/m³`
 
 新版本靠 `index.html` 里的 `?v=` 版本号让浏览器重新拉文件
 

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-30 18:00:00 +0800
 project: Study Kit
-description: "ChatGPT and Claude on the web can now connect to Study Kit. It is still for one person, with pairing codes, fixed callback addresses and read-only tools."
+description: "I wanted to read my course materials from ChatGPT and Claude in the browser. Study Kit 1.4.0 uses a pairing code and exposes only read tools remotely."
 ref: study-kit-remote
 lang: en
 preview: study-kit-remote

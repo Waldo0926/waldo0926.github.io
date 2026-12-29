@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 13:00:00 +0800
 project: Monash Hub
-description: "一次 403 在抓到第 85 个页面后把剩下 1,380 个未请求页面标成失败，导致全站马来西亚学费显示未核实。记录推迟与失败状态分离、优先队列、主机冷却和每轮 300 页轮换预算的改法"
+description: "一次 403 让 58 条马来西亚学费记录全变成未核实。查日志才发现，爬虫根本没请求过那两页学费。"
 ref: hub-403-deferred-vs-failed
 lang: zh-Hans
 source_repo: monash-hub

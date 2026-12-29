@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 13:00:00 +0800
 project: Monash Hub
-description: "How a 403 after 85 of 1,466 pages wiped verification badges on every Malaysia tuition fee row, and the fixes across deferred-vs-failed tracking, priority queues, host cooldowns and 300-page rotating budgets."
+description: "A single 403 left all 58 Malaysian fee records unverified. The logs showed that the crawler had never requested either fee page."
 ref: hub-403-deferred-vs-failed
 lang: en
 source_repo: monash-hub

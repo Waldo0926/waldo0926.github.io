@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-16 01:35:00 +0800
 project: Web & Showcase
-description: "How a prompt injection in a corporate product assistant exposed the gap between soft system instructions and code-level verification, and how adapting QuoteGate-style deterministic checks lets two live systems run with different guard strengths."
+description: "A model could repeat a price suggested by a visitor even when the catalog gave none. I tried quote and number checks in two Q&A systems."
 ref: prompt-only-to-deterministic-llm-guards
 lang: en
 preview: prompt-only-to-deterministic-llm-guards
-title: "From Prompt-Only Rules to Deterministic LLM Output Guards Across Two Live Systems"
+title: "Replacing Prompt Rules with Quote and Number Checks"
 tags: [LLM Security, Prompt Injection, Guardrails, Next.js, RAG]
 image: /assets/og/prompt-only-to-deterministic-llm-guards.png
 ---

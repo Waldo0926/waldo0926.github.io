@@ -2,19 +2,19 @@
 layout: post
 date: 2026-12-16 04:00:00 +0800
 project: Q&A bot
-description: "如何把 LLM 护栏、校园问答机器人与学生工具接入五层可验证工程闭环：属性测试与可执行状态机、Python/TypeScript 104 组 WAM 差分对照、故障注入真实抓出 wxbot/llm.py 生产崩溃、AST 变异体检与 SOURCE_DATE_EPOCH 可复现发布。"
+description: "我让测试服务返回 HTTP 200 和一段损坏的 JSON，机器人随即抛出异常。另一个项目里，我用 104 组数据检查前后端算出的 WAM 是否一致。"
 ref: verifiable-engineering-loop-for-llm-and-student-tools
 lang: zh-Hans
-title: "把 LLM 护栏与学生工具做成可验证工程闭环"
+title: "接口返回 200，机器人为什么还是崩了？"
 tags: [Testing, Property-Based Testing, Mutation Testing, RAG, Reproducible Builds]
 image: /assets/og/verifiable-engineering-loop-for-llm-and-student-tools-zh.png
 ---
 
-写完功能和单测并不等于系统不容易出事。示例驱动的单元测试往往只验证作者脑海里想得到的输入：正常格式、双边约定好的接口、恰好正常的外部服务。这周我把 `quotegate`、`wechat-bot`、`monash-hub`、`monash-study-kit` 和 `monash-content-pipeline` 五个仓库串联检查了一遍，按每个项目真正的线上风险配齐五层确定性验证，结果当场抓出了一处 `wxbot/llm.py` 的真实生产容错漏洞，还量化出了两个模块在单测覆盖上的真实盲区。
+如果模型接口返回 HTTP 200，但正文是损坏的 JSON，机器人还能给学生一个回复吗？我在测试里模拟了这种情况，`wxbot/llm.py` 抛出了原来没处理的异常。
 
-## 1. 按风险而不是按模板选工具
+## 五个项目各自的测试
 
-不同的系统最怕坏的地方不一样，如果给每个仓库硬套同样的测试工具，只会多出一堆维护成本。我把五个仓库按实际失效风险拆开，搭了同一套五层工程验证闭环：
+另外四个项目遇到的问题各不相同。例如，成绩计算要核对前后端能否算出相同的结果，写入操作则要检查同一份确认能不能用两次。下面是五个仓库各自跑的测试。
 
 <figure class="shot">
   <div class="shot-frame">

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 09:00:00 +0800
 project: Study Kit
-description: "A local log of new files, edited assignment instructions, moved deadlines and staff replies in your units."
+description: "Study Kit 1.12 remembers the files, assignment briefs and deadlines from each sync and lists what changed next time. The first sync only sets a baseline, and it never reports deletions."
 ref: study-kit-changes
 lang: en
 source_repo: monash-study-kit

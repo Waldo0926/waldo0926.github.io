@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-15 01:05:00 +0800
 project: Infra & GPU Ops
-description: "零构建把预编译静态站接上 Cloudflare Pages、切 DNS 前读一遍 Nginx 配置避开私有子路径误切，以及顺手解决的 cron D-Bus 假报警与 fstab 旧 UUID 磁盘告警。"
+description: "博客和文档站直接把 GitHub Actions 编好的分支接到 Cloudflare Pages。切 DNS 前我翻了一遍 Nginx，发现同一域名下还有需要登录的私有路径，差点一起切走。"
 ref: cloudflare-pages-static-offload-and-linux-hygiene
 lang: zh-Hans
-title: "把静态站迁上 Cloudflare Pages，以及切 DNS 前拦下的一次运维踩坑"
+title: "静态站迁上 Cloudflare Pages，切 DNS 前先查了 Nginx"
 tags: [Cloudflare Pages, Nginx, Linux, systemd, DevOps]
 image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png
 ---
@@ -14,7 +14,7 @@ image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png
 
 > **脱敏说明**：本文中的主机名、具体公网地址与账号标识均已做泛化处理，公开仓库与域名结构与实际工程配置一致。
 
-把完全没有后端的纯静态 HTML 站点留在应用 VPS 上，不仅白白消耗硬盘同步和 Nginx 流量，还得一直维护 Certbot 续期和定时拉取脚本。最近整理四台服务器的分工时，趁机把静态站点和冗余配置顺手收了一遍。
+把完全没有后端的纯静态 HTML 站点留在应用 VPS 上，不仅白白消耗硬盘同步和 Nginx 流量，还得一直维护 Certbot 续期和定时拉取脚本。最近整理四台服务器的分工时，趁机把静态站点和冗余配置整理了一遍。
 
 原本以为只是几分钟改个 DNS 记录的事，动手前多看了一眼 Nginx 配置却拦下了一次险些把私有站点一起切走的失误；顺着检查其余机器时，还挖出两个默默跑了很久的 Linux 经典小毛病。
 
@@ -31,7 +31,7 @@ image: /assets/og/cloudflare-pages-static-offload-and-linux-hygiene-zh.png
 
 ## 2. 切域名前翻看 Nginx，及时拦下私有子路径误切
 
-本来还打算顺手把纯前端工具 `ed-web` 所在的域名 `monashed.secureview.tech` 一起迁出 VPS。好在动手前先完整读了一遍 `/etc/nginx/sites-available/monashed`，立刻发现这个域名其实是个混合配置：
+本来还打算把纯前端工具 `ed-web` 所在的域名 `monashed.secureview.tech` 一起迁出 VPS。好在动手前先完整读了一遍 `/etc/nginx/sites-available/monashed`，立刻发现这个域名其实是个混合配置：
 
 - **根路径 `/`**：托管的是每小时自动更新的私有学习汇总页，前面挡着 `auth_basic` 账号密码认证、`noindex` 禁止收录头和限流规则；
 - **子路径 `location ^~ /app/`**：只有这一层专门写了 `auth_basic off;`，放行完全运行在用户浏览器端、零后端依赖的 `ed-web`。

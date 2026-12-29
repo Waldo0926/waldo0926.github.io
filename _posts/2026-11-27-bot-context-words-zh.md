@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:30:00 +0800
 project: Q&A bot
-description: "「马来西亚校区怎么打印」之前匹配到了学生签证，因为「马来西亚」拆出来的词元比「打印」多得多。现在匹配前先去掉校区和提问人身份词"
+description: "问“马来西亚校区怎么打印”，机器人却答了学生签证。我试着先识别校区，再拿剩下的词匹配问题。"
 ref: bot-context-words
 lang: zh-Hans
 source_checked: 2026-11-27

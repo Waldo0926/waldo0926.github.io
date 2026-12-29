@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-17 12:00:00 +0800
 project: Monash Hub
-description: "按考试、先修课和校区筛选选修课，没有“期末考试”筛选是因为数据不够可靠"
+description: "选修课页面可以直接筛出 Handbook 里没写考试或没写先修课的课。“没写”不等于“没有”，所以页面把能确认的条件和仍要问学院的部分分开写。"
 ref: hub-electives
 lang: zh-Hans
 title: "在 Monash Hub 上找选修课"

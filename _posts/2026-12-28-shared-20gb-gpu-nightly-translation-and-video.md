@@ -2,11 +2,11 @@
 layout: post
 date: 2026-12-28 07:00:00 +0800
 project: Infra & GPU Ops
-description: "Sharing one 20 GB GPU between nightly gemma4:26b translation for Monash Hub (17 to 19 GB VRAM) and daytime Blender rendering or AI video upscaling: pace.py waiting instead of failing, restoring 8,814 rows from backup, and a rootless flock wrapper with crash recovery."
+description: "At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy."
 ref: shared-20gb-gpu-nightly-translation-and-video
 lang: en
 source_checked: 2026-12-28
-title: "Sharing One 20 GB GPU Between Nightly Local Translation and Daytime Video Renders"
+title: "Night Translation and Daytime Rendering on One 20 GB GPU"
 tags: [GPU, Ollama, Linux, Systemd, Python, Bash]
 image: /assets/og/shared-20gb-gpu-nightly-translation-and-video.png
 ---
@@ -19,7 +19,7 @@ Without coordination, either the video job refuses to start because VRAM is full
 
 On 27 December I added matching yield-and-resume logic on both sides (`monash-hub` #393 on the translation side and a rootless GPU wrapper on the workstation).
 
-## 1. Translation side: treat downtime as waiting, stop at 07:00
+## Waiting for the model to return
 
 Monash Hub's translator was originally written for hosted APIs, where repeated connection errors mean the provider is down and the pass should abort. On a shared workstation, a missing model server usually means a video render is running.
 
@@ -46,7 +46,7 @@ Second, Gemma 4 enables chain-of-thought reasoning by default through Ollama's O
   <figcaption>Sharing 20 GB VRAM: video jobs clear 16+ GB before starting, translation waits silently, and the card returns when video work ends.</figcaption>
 </figure>
 
-## 2. Preventing offline-model overwrites and restoring from backup
+## Restoring translations from backup
 
 Before turning on nightly retranslation, I had to clean up an incident from 17 December: running the CLI without `--engine` defaulted to the offline small model and stamped its engine name across every unit row, even though most sentences inside were still from the chat model.
 
@@ -68,7 +68,7 @@ Rehearsing the restore on a database copy put back `8,814` rows with human rows 
   <figcaption>Left: waiting through renders while alerting after three dead nights. Right: preventing engine downgrade and restoring backups.</figcaption>
 </figure>
 
-## 3. Video side: borrowing the card with `gpu-video` and returning it after crashes
+## Releasing the GPU after a render
 
 On the workstation I wrote a rootless Bash wrapper (called `gpu-video` here) paired with a one-minute user systemd timer:
 
@@ -87,7 +87,7 @@ All state transitions run under a single `flock` file lock:
 
 One Bash pitfall worth keeping in mind: under `set -o pipefail`, running `ps -eo args= | grep -vE ... | grep -q ...` can fail intermittently because `grep -q` exits on the first match, closing the pipe and sending `SIGPIPE` to `ps`. Redirecting a plain `grep -E ... >/dev/null` avoids the false negative.
 
-## 4. Known gaps and what is not yet live-tested
+## Testing a full interruption and restart
 
 - The daytime Ollama service stays running, so a user query arriving mid-render can still load a 5 to 9 GB model onto the card.
 - Always-on containers like ComfyUI cannot be detected by process name alone; scripts submitting jobs to them must wrap the submission with `gpu-video run`.

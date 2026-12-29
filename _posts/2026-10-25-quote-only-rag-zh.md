@@ -2,10 +2,10 @@
 layout: post
 date: 2026-10-25 19:00:00 +0800
 project: Q&A bot
-description: "微信机器人回答签证、考试、选课问题，模型只能从官方页面里挑句子，程序会逐句核对"
+description: "学生问签证或考试时，我让模型挑出资料里的句子，再由程序逐字核对。即使引文完全正确，也可能答错问题。"
 ref: quote-only-rag
 lang: zh-Hans
-title: "只发送原文句子的问答机器人"
+title: "微信机器人怎么核对引文"
 image: /assets/og/quote-only-rag-zh.png
 ---
 

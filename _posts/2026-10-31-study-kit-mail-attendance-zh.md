@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-31 18:00:00 +0800
 project: Study Kit
-description: "Study Kit 可以选择接上学校邮箱和考勤，会改动内容的操作先给你看预览，确认后才执行"
+description: "Study Kit 1.5.0 可以接入学校邮箱和考勤。发送邮件或提交签到前，先给你看具体内容，再等你确认。"
 ref: study-kit-mail-attendance
 lang: zh-Hans
 title: "Study Kit 1.5.0：学校邮箱和考勤"

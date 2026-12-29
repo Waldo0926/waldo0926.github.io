@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-27 10:00:00 +0800
 project: Monash Hub
-description: "Running a full overseas Monash Hub and a China mainland read-only mirror from one main branch, plus why the WeChat mini program lives in its own repo."
+description: "The overseas site and the read-only mainland mirror share a codebase. Hiding a login button still leaves the API to protect."
 ref: hub-readonly-mirror
 lang: en
 source_repo: monash-hub

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-05 15:00:00 +0800
 project: Q&A bot
-description: "问答机器人的评测题从 50 道加到大约 1000 道，记录出题时的检查、评测和线上机器人怎么分 Groq 免费额度，以及每天 token 上限带来的改动"
+description: "原来只有 50 道评测题。扩到约一千道时，最大的麻烦是评测和线上机器人共用免费额度。"
 ref: bot-eval-free-tier
 lang: zh-Hans
 source_checked: 2026-12-05

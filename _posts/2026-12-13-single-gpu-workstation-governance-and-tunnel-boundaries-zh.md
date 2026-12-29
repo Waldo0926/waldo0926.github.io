@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:15:00 +0800
 project: Infra & GPU Ops
-description: "单卡 20 GB 显存工作站跑起十余个团队服务后的治理笔记：不打断在线推理安全调优显存释放、三层公网/内网/VPN 安全边界划分，以及 Nginx 子路径迁移时的 ^~ 优先级坑。"
+description: "一台工作站上有十多个团队服务。想给渲染腾显存，先得知道哪个模型正在被人用。"
 ref: single-gpu-workstation-governance-and-tunnel-boundaries
 lang: zh-Hans
-title: "单卡 20 GB 显存工作站跑 15+ 团队服务：显存争抢、隧道边界与 Nginx 路由排坑"
+title: "十多个服务共用一张显卡时，给渲染腾显存"
 tags: [Linux, Docker, GPU, Nginx, Cloudflare]
 image: /assets/og/single-gpu-workstation-governance-and-tunnel-boundaries-zh.png
 ---
@@ -32,7 +32,7 @@ GPU 算力利用率持续保持在 89% 到 98%，`/api/ps` 里的 `expires_at` �
 1. 先把用户级 systemd 单元里的 `OLLAMA_KEEP_ALIVE` 从 `5m` 改成 `2m`，只跑 `systemctl --user daemon-reload` 不重启进程，让当前推理跑完闲置两分钟后自动释放显存。
 2. 夜间批处理脚本继续套 `flock /tmp/gpu_job.lock` 防止和渲染抢卡，同时清理掉历史遗留处于 `failed` 状态的瞬态单元（`systemctl --user reset-failed`），保持状态监控干净。
 
-## 2. 三层访问边界：谁走公网隧道，谁死锁内网
+## 2. 只在内网开放的服务
 
 <figure class="shot">
   <div class="shot-frame">
@@ -56,7 +56,7 @@ GPU 算力利用率持续保持在 89% 到 98%，`/api/ps` 里的 `expires_at` �
 
 重构门户页面时还发现一个隐藏坑：原来的门户 HTML 直接拿 `location.hostname + ":" + port` 拼接所有卡片链接。这在内网 IP 访问时没问题，一旦门户本身换成 HTTPS 域名打开，内网卡片就会拼出错误的 `https://work.example.com:8097`。正确的写法是公网卡片写死子域名，纯内网卡片显式支持在内网 IP 和 VPN IP 之间一键切换。
 
-## 3. 根路径迁往 `/p/.../` 时的 Nginx `^~` 优先级坑
+## 3. 子路径迁移与 Nginx 匹配顺序
 
 展示网关最初把一套老 3D 场景（**场景 A**）直接挂在根路径 `/`，其余新场景用通用正则动态挂载：
 

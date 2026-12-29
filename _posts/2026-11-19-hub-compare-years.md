@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 10:30:00 +0800
 project: Monash Hub
-description: "Compare requisites, campuses, teaching periods, assessments and exams between two Handbook years. A missing year is shown as unknown."
+description: "Comparing FIT2102 across two years, the hardest part is interpreting a blank. A missing record and an explicit empty prerequisite list mean different things."
 ref: hub-compare-years
 lang: en
 source_repo: monash-hub

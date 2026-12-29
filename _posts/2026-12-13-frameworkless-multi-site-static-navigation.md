@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-13 23:20:00 +0800
 project: Web & Showcase
-description: "Unifying independently built static showcase sites under one domain with a responsive trilingual nav bar, cross-site language persistence, and a ?solo=1 mode that hides cross-links for single-client shares."
+description: "Several sites share a domain under different paths. A few dozen lines of plain JS add shared navigation, and the language setting reads ?lang= before two older localStorage keys, so visitors keep their choice across sites."
 ref: frameworkless-multi-site-static-navigation
 lang: en
-title: "Connecting Multiple Static Showcase Sites Without a Framework: Unified Nav, Cross-Site i18n, and Solo Mode"
+title: "Sharing Navigation and Language Settings Across Static Sites"
 tags: [JavaScript, HTML, CSS, Nginx, UX]
 image: /assets/og/frameworkless-multi-site-static-navigation.png
 ---

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-06 09:30:00 +0800
 project: AI & Data
-description: "Streaming 1,471,793 gzipped tweets through a 63-line Python csv.reader boundary, Unix pipes and base R, plus the edge cases that broke naive shell commands."
+description: "Splitting on commas in awk truncated tweets. I used Python's CSV reader to stream about 1.47 million records into Unix pipelines and R."
 ref: million-row-tweets-streaming-pipeline
 lang: en
 source_repo: million-row-tweet-analysis-bash-r

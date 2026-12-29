@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-26 11:30:00 +0800
 project: Monash Hub
-description: "The page list now comes from two sitemaps, some pages are filtered out, and a failed fetch keeps the old copy of a page."
+description: "Reading both campuses' sitemaps brought the guide count from 662 to about 3,100. When a refresh fails or returns 403, a page keeps its last good copy instead of going offline."
 ref: official-coverage
 lang: en
 preview: official-coverage

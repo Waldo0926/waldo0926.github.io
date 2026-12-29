@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-30 18:00:00 +0800
 project: Study Kit
-description: "ChatGPT 和网页版 Claude 现在也能连 Study Kit，仍然只给一个人用：配对码、固定的回调地址、只读工具"
+description: "我想让网页版 ChatGPT 和 Claude 也能读自己的课件。Study Kit 1.4.0 用配对码授权，远程端只开放查询工具。"
 ref: study-kit-remote
 lang: zh-Hans
 title: "Study Kit 1.4.0：给 ChatGPT 用的远程模式"

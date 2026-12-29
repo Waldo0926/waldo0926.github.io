@@ -2,12 +2,12 @@
 layout: post
 date: 2026-12-13 10:00:00 +0800
 project: Study Kit
-description: "Study Kit 1.22 adds a layered token-budgeted context pack, XML data boundaries with closing-tag escaping for untrusted course text, and a reproducible offline retrieval benchmark."
+description: "When the course materials exceed the available context, Study Kit 1.22’s MCP tool allocates space by source and lists omissions. I tested offline retrieval with 12 synthetic queries."
 ref: study-kit-context-pack-boundaries-eval
 lang: en
 source_repo: monash-study-kit
 source_checked: 2026-12-13
-title: "Study Kit 1.22: layered context packs, XML boundaries and offline search eval"
+title: "Study Kit 1.22: splitting the context budget by source and testing offline search"
 tags: [Python, MCP, Security, Search, Testing]
 image: /assets/og/study-kit-context-pack-boundaries-eval.png
 ---

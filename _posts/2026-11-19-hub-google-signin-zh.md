@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:10:00 +0800
 project: Monash Hub
-description: "账号按邮箱对应，所以登录会检查签名的 state 和已验证的邮箱，会话令牌也不会出现在服务器日志里"
+description: "用 Google 登录时按邮箱找已有账号，所以 Google 没验证过的邮箱一律拒绝。state 参数用 HMAC 签名，回调时再和浏览器里的 cookie 对一遍。"
 ref: hub-google-signin
 lang: zh-Hans
 source_repo: monash-hub

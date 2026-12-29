@@ -2,10 +2,10 @@
 layout: post
 date: 2026-12-09 11:30:00 +0800
 project: Infra & GPU Ops
-description: "Notes from turning a flaky local Ubuntu Docker server into a predictable host: packet captures for LAN faults, static IP with manual DNS, Nginx sub_filter for HTTPS and WSS, silencing Druid idle errors, and enabling UFW without breaking container traffic."
+description: "I needed to serve a local Docker application over HTTPS. Starting from a packet capture, I worked through the static subnet, Nginx sub_filter, Druid and UFW settings."
 ref: ubuntu-docker-server-hardening
 lang: en
-title: "Hardening a Local Ubuntu Docker Server: Static IP, Nginx sub_filter, Druid, and UFW"
+title: "Moving a LAN Docker Service on Ubuntu to HTTPS"
 tags: [Linux, Docker, Nginx, UFW, MySQL]
 image: /assets/og/ubuntu-docker-server-hardening.png
 ---

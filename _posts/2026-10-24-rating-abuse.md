@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:30:00 +0800
 project: Monash Hub
-description: "Students can rate a unit without an account. This post covers how repeat ratings are limited and what the limits still don't stop."
+description: "Students can rate a unit without an account. Each browser gets a random key and the server stores only its HMAC. Rate limits go by network address and stay loose enough for a lecture hall on shared Wi-Fi. The post ends with what these limits can't stop."
 ref: rating-abuse
 lang: en
 preview: rating-abuse

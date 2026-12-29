@@ -2,7 +2,7 @@
 layout: post
 date: 2026-11-19 11:00:00 +0800
 project: Monash Hub
-description: "Monash Hub 有马来西亚 2027 年的学费，但有学费不代表这个入学批次招生，也不代表现在能申请，所以每一行都标了未核实"
+description: "有 2027 年的学费，不代表这个学位开放申请。学费、入学批次和申请状态现在分开核对，只有学位页面自己写明了，才会标成开放或关闭。"
 ref: hub-fees-intake
 lang: zh-Hans
 source_repo: monash-hub

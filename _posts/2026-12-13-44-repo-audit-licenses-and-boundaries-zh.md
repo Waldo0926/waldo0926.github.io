@@ -2,26 +2,26 @@
 layout: post
 date: 2026-12-13 21:40:00 +0800
 project: Web & Showcase
-description: "一次覆盖 44 个 GitHub 仓库与本地工作区的全量体检复盘：公开 Demo 与私有数据的脱敏隔离、MIT / All Rights Reserved / NOTICE 许可边界、轻量静态检查 CI 与跨编译器兼容。"
+description: "年底整理 44 个仓库时，我逐个检查公开演示数据、许可证和构建脚本，也清理了本地重复目录。"
 ref: 44-repo-audit-licenses-and-boundaries
 lang: zh-Hans
 source_repo: waldo0926.github.io
 source_checked: 2026-12-13
-title: "44 个仓库全量体检：许可协议边界、脱敏同步与静态检查 CI"
+title: "年底检查 44 个仓库的许可证、公开数据和 CI"
 tags: [Architecture, Privacy, CI, C++, Refactoring]
 image: /assets/og/44-repo-audit-licenses-and-boundaries-zh.png
 ---
 
 项目攒过几个学期之后，课程重构仓、工具包、线上服务和基础设施模板会散落成几十个仓库，单个项目都能跑通，整体却很容易出现几种积累问题：老仓库缺 `LICENSE` 或说明占位符没改、公开演示仓落后于私有主仓、本地目录留下嵌套文件夹和过期 worktree。
 
-这次把名下 44 个 GitHub 仓库和本地目录集中梳理了一遍，顺手把公开私有边界、协议分工、轻量静态检查 CI 和跨编译器兼容性一起补齐了。
+我把名下 44 个 GitHub 仓库和本地目录过了一遍，先查哪些数据可以公开，再看每个仓库的授权和构建方式。
 
 ## 公开演示与私有业务先划清边界
 
 在同步任何代码之前，先按仓库属性核对脱敏与可见性边界：
 
 - **纯合成 Demo 与私有主仓分离**：[`monash-abroad-tracker-demo`](https://github.com/Waldo0926/monash-abroad-tracker-demo) 在 [PR #5](https://github.com/Waldo0926/monash-abroad-tracker-demo/pull/5) 中从私有仓同步了 12 月的前端交互改进（双行变化卡片、长条件点击展开、统计格下方变化明细、手机端前后对比，以及跨 `signin.html` 保留 `/#changes` 锚点）。提交前逐项核验了 162 条演示数据，确保 100% 保持合成院校，零真实数据泄露。
-- **内部仓补齐入口说明**：私有仓 `Lama-Company-System` 原本已有后端 48 项 pytest 和前端 Vite 构建 CI，但根目录缺少说明文件，通过 [PR #10](https://github.com/Waldo0926/Lama-Company-System/pull/10) 补上内部根目录 `README.md`，不向公开仓混合任何公司业务细节。
+- **内部仓补齐入口说明**：私有仓 `Lama-Company-System` 原本已有后端 48 项 pytest 和前端 Vite 构建 CI，但根目录缺少说明文件，通过内部 PR #10 补上内部根目录 `README.md`，不向公开仓混合任何公司业务细节。
 - **下线多余的旧镜像仓**：确认毕业设计仓库已在 `jsonrar/fyp-secure-file-platform` 与 `Waldo0926/SecureView` 公开对齐后，标记删除历史红灯的私有镜像 `secureview-team-mirror`。
 
 ## 不是所有仓库都要直接加 MIT

@@ -2,7 +2,7 @@
 layout: post
 date: 2026-10-24 17:30:00 +0800
 project: Monash Hub
-description: "不登录也能给课程打分，这篇讲重复打分怎么限制，以及现在还挡不住哪些情况"
+description: "不登录也能给课程打分。每个浏览器生成一个随机密钥，服务器只存它的 HMAC；限流按网络地址算，宽到一整间教室共用 Wi-Fi 也能评。文末写了这些做法挡不住的情况。"
 ref: rating-abuse
 lang: zh-Hans
 title: "不用登录的课程评分和防刷"
