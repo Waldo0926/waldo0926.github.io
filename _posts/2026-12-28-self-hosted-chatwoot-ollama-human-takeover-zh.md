@@ -17,7 +17,7 @@ image: /assets/og/self-hosted-chatwoot-ollama-human-takeover-zh.png
 
 修掉写权限并在 `/api/health` 里加上「`data/` 不可写即返回 `503`」之后，我也改了客服流程：后端用自托管 Chatwoot 4.21（Rails、Sidekiq、带 pgvector 的 PostgreSQL 和 Redis）当人工收件箱，用本地 Ollama 12B 模型回答开放式产品咨询，再用一套状态机和签名 Webhook 把机器人和真人接起来。
 
-## 什么问题交给模型？
+## 先分流，再决定交不交给模型
 
 并不是所有问题都该扔给大模型。我在网站后端 `/api/chat` 前面先做了一层确定性分流：
 
@@ -63,7 +63,7 @@ server {
   <figcaption>整套链路：确定性分流加只放行 <code>/api/chat</code> 的最小模型网关，以及与 Chatwoot 双向同步。</figcaption>
 </figure>
 
-## 同事接手后，机器人什么时候回来？
+## 用会话状态划分机器人和同事
 
 机器人和真人共用一个会话最容易撞车：要么同事已经接手了，机器人还在下面抢答；要么同事处理完了，机器人再也不开口。靠 Chatwoot 自带的三个会话状态（`pending`、`open`、`resolved`）就能把控制权划清楚：
 
@@ -86,7 +86,7 @@ server {
   <figcaption>左：机器人与人工的接管及归还状态机；右：Webhook 验签、去重与每条消息的同步状态机。</figcaption>
 </figure>
 
-## 重复消息怎么处理？
+## 回调验签和去重
 
 网站后端暴露了 `/api/chat/webhook` 和 `/api/chat/agent-bot` 两个回调地址给内部网络上的 Chatwoot 调用。为了防止伪造回调和重试重复写库，两条入口都加了三道检查：
 

@@ -32,7 +32,7 @@ image: /assets/og/mcp-security-and-zero-result-search-zh.png
 
 同时在 `docs/SECURITY-REVIEW-1.5-SCOPE.md` 中明确写出剩余边界：服务端鉴权、预览绑定和单次消费都已有测试保护，但第三方 MCP 客户端是否在弹窗确认前如实展示预览原文，仍取决于客户端自身界面。合入前（`0283485`），`uv run pytest -rs -q` 实测 `852 passed, 15 skipped`，`uvx ruff@0.6.9 check src tests` 与 `check_dist.py 1.23.1`（wheel 83 个文件，sdist 202 个文件）及 10/10 跨平台 GitHub Actions CI 全部通过。
 
-## 2. Monash Hub 怎么统计没有结果的搜索词？
+## 2. Monash Hub 统计没有结果的搜索词
 
 `monash-hub` 此前已经上线过分类式的“缺漏反馈”（`#315`），但线上真实提交数为 `0`，而 `crawler/official/seeds.py` 的官网内容扩充又需要依据学生真实搜不到的词。我需要知道大家搜不到什么，同时绝不能把搜索框变成记录个人查询的日志表。
 

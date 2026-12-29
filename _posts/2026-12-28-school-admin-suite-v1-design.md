@@ -35,7 +35,7 @@ The upside is straightforward. A forgotten `WHERE school_id = ?` can never leak 
 
 The trade-off is equally clear: schema migrations must loop across every school database (`manage.py upgrade`), and the server currently runs as a single `uvicorn` worker because push delivery and roll-call reminders live in-process. The fictional demo school resets itself every morning after 04:00 and runs completely separate from any real school deployment.
 
-## Did the phone receive the alert?
+## Sending absence alerts by Web Push
 
 When a teacher submits morning roll call, parents of absent pupils need to hear about it quickly. SMS costs money per message and requires carrier setup, while a native mobile app forces every parent through an app store. Version one uses standard browser Web Push (VAPID): encrypted end to end, free, and delivered even when the browser tab is closed (requiring HTTPS, plus adding to Home Screen on iOS 16.4 or newer).
 

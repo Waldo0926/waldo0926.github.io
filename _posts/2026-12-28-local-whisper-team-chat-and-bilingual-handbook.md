@@ -37,7 +37,7 @@ I first tried placing `faster-whisper-medium` on the GPU next to Ollama and hit 
 
 The speech service binds strictly to loopback. On the web client, `MediaRecorder` posts 5-second WebM chunks to `POST /api/v1/meetings/{id}/chunk` while keeping a full recording in memory to upload on stop. On the mobile app, installing official `expo-audio` (bumping `native.json` from runtime 1 to runtime 2 and adding `RECORD_AUDIO`) adds both rolling 6-second live translation and uninterrupted full recordings, while letting staff type timestamped notes alongside. Clicking "Generate AI Minutes" sends both the transcript and manual notes to local Ollama so personal action items stay in the summary.
 
-## Who can see attachments and contacts?
+## Access to attachments and contacts
 
 Once internal chat and CRM records go live, missing one indirect endpoint breaks isolation.
 
@@ -59,7 +59,7 @@ An existing AST test (`test_alter_specs_have_no_duplicate_tables`) also caught a
   <figcaption>Top: enforcing chat and CRM boundaries across lists, search, and import probes. Bottom: capturing 40 bilingual handbook pages with zero live data.</figcaption>
 </figure>
 
-## Why did Chinese text appear in English screenshots?
+## Taking clean English screenshots
 
 The first training site stacked Chinese and English text together on every page while keeping Chinese-only screenshots. Once colleagues started using it as a daily reference, English-speaking staff struggled to match English steps to Chinese buttons.
 

@@ -23,7 +23,7 @@ Before the 90-day log purge caught up with late-September records, I exported 46
 
 The largest gap was in abstention. Of 56 real questions the bot should have declined, it declined only 25.
 
-## 1. How far apart were the two sets?
+## 1. The gap between the two sets
 
 Here is my unmodified baseline (`gemma4:26b` answering and judging, `BAAI/bge-m3` retrieval, `bge-reranker-v2-m3` reranking, 1.54s P50) against the 1,177-question synthetic `r10-abstain-opt` run:
 

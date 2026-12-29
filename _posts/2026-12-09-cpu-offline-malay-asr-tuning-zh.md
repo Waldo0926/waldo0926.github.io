@@ -30,7 +30,7 @@ exec python3 server.py
 
 这个服务通过 systemd 监听在 Docker 网桥地址（`172.20.0.1:10097`）上。冷启动时 systemd 偶尔比 Docker 建网桥快一两秒，所以在启动 Python 前加了最多 15 秒的 `ip -4 addr show` 轮询，等网桥 IP 出现再 bind 端口，同时把脚本开头的 CRLF 检查改成检测到 `\r` 才用 `sed -i` 改写自身。
 
-## 2. 六路音频怎么分配线程？
+## 2. 六路音频的线程分配
 
 现场 6 路 16 kHz 单声道 PCM 同时推流。如果不限线程，PyTorch 默认吃满 12 核会让多路互相抢锁。最后把单路推理锁在 4 线程、线程池设 6 个 worker，并给每路加上 30 秒的 `MAX_SEGMENT_BYTES` 环形截断保护。
 

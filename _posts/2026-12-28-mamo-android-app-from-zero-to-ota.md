@@ -15,7 +15,7 @@ After building the Monash Hub website and WeChat mini program, I still wanted an
 
 The app reads the existing Monash Hub API. It tries the overseas server first, remembers the mainland mirror if it needs to switch and uses cached data offline. A layout fix can ship over the air. A new widget also needs native code in the installed APK.
 
-## Can the installed APK run this update?
+## Keeping OTA updates compatible with installed APKs
 
 Asking students to download a fresh APK for every wording tweak or layout fix does not work, and I did not want to pay for hosted update infrastructure for a free student tool. Instead, I serve both the fixed download (`MonashGuide.apk`) and over-the-air JS bundles from static paths under Monash Hub's existing nginx server.
 

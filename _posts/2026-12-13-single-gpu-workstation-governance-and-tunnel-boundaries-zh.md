@@ -32,7 +32,7 @@ GPU 算力利用率持续保持在 89% 到 98%，`/api/ps` 里的 `expires_at` �
 1. 先把用户级 systemd 单元里的 `OLLAMA_KEEP_ALIVE` 从 `5m` 改成 `2m`，只跑 `systemctl --user daemon-reload` 不重启进程，让当前推理跑完闲置两分钟后自动释放显存。
 2. 夜间批处理脚本继续套 `flock /tmp/gpu_job.lock` 防止和渲染抢卡，同时清理掉历史遗留处于 `failed` 状态的瞬态单元（`systemctl --user reset-failed`），保持状态监控干净。
 
-## 2. 哪些服务只在内网开放？
+## 2. 只在内网开放的服务
 
 <figure class="shot">
   <div class="shot-frame">

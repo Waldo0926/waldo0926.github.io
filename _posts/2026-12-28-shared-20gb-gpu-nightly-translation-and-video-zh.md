@@ -68,7 +68,7 @@ image: /assets/og/shared-20gb-gpu-nightly-translation-and-video-zh.png
   <figcaption>左：翻译侧把单次离线视为等待，连断三晚才告警；右：防止小模型盖标与备份回灌。</figcaption>
 </figure>
 
-## 视频脚本退出后怎么归还显卡？
+## 视频任务借用和归还显卡
 
 显卡工作站这边，我写了一个不依赖 root 权限的 Bash 包装脚本（下面用通用名 `gpu-video` 代称）配一个每分钟跑一次的用户级 systemd timer，专门负责把显卡借给视频任务再还回去：
 

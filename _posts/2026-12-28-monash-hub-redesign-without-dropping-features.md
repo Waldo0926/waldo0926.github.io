@@ -48,7 +48,7 @@ The fourth pair hit mobile readability and assessment math (#368, #373). On a 39
 
 One small side effect also showed up in #366: inserting zero-width spaces in the browser so Chinese wraps between words left server HTML and copied text untouched, yet broke three Playwright tests that matched text with regular expressions until I routed them through `e2e/tests/words.ts`.
 
-## Why did search scan the same matches twice?
+## Search scanned the same matches twice
 
 Search was the slowest page on the site. Reading the queries in #378 turned up three repeated costs: matching rows were scanned twice (once for the page slice, once for the count), Chinese titles were looked up repeatedly inside the same query, and every matched row was compared against its full Chinese text even when it could never rank onto the requested page.
 

@@ -39,7 +39,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
 
 语音微服务只监听本机回环地址，不对外暴露端口。网页端用 `MediaRecorder` 每 5 秒把分段发到 `POST /api/v1/meetings/{id}/chunk`，同时在内存里保留整场录音，点停止后再归档。手机端装了官方 `expo-audio`（把 `native.json` 从运行时 1 升到 2 并加上 `RECORD_AUDIO` 权限），支持 6 秒滚动实时三语翻译和整场无间断录制两种模式，开会中途可以切到笔记区随时写带时间戳的待办。散会点生成 AI 纪要时，后端会把转写稿和手打笔记一起交给本地 Ollama 整理，自己记下来的重点不会漏掉。
 
-## 谁能下载附件和查看客户名单？
+## 附件和客户名单的访问权限
 
 聊天和客户管理一上线，只要漏掉一个间接接口，隔离就会失效。
 
@@ -61,7 +61,7 @@ image: /assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png
   <figcaption>上：聊天附件与客户名单在列表、搜索和导入查重上的权限边界；下：不碰生产数据的 40 页双语截图流水线。</figcaption>
 </figure>
 
-## 英文截图里为什么还会有中文？
+## 拍干净的英文截图
 
 最早为了开会投屏省事，团队指南站每一页都把中英文叠在一起，截图清一色是中文界面。拿来当日常手册以后，只看英文的同事对照中文按钮非常吃力。
 

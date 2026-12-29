@@ -38,7 +38,7 @@ image: /assets/og/hub-ssr-dark-mode-design-check-zh.png
 - **精简网络字体（`frontend/app.vue`）**：Google Fonts 从原来的 5 套减到 2 套（`IBM Plex Sans` 和 `Source Serif 4`），中文回退系统字体，数字对齐用 `tabular-nums` 替代第 3 套等宽字体。在国内只读模式（`cnReadonly`）下完全不加载 Google Fonts，避免页面卡在 `fonts.googleapis.com`。
 - **过滤热搜里的长问句和错拼词（`frontend/utils/popularTerms.ts`）**：后端返回的高频搜索里偶尔会冒出整句提问（比如 `"去maybank办银行卡需要带什么材料?"`）或者打错的短词（比如 `"etx"`）。`isCleanPopularTerm` 会直接放行标准课程/学位代码（`CODE_RE`），丢弃带问号、感叹号或句号分号的句子，把中文字符按 2 倍宽度计重、超过 22 的过滤掉，并拦下不在 25 个常用缩写白名单（`ai`、`cs`、`wam`、`gpa`、`wes`、`emgs`、`sst` 等）里的 1 到 3 位小写字母拼写碎片。
 
-## 手机上哪些地方不好用？
+## 手机上改的三处
 
 在 `390x844` 视口逐页验收时，我还改了三处：
 

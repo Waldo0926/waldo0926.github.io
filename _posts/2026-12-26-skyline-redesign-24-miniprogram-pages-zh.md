@@ -25,7 +25,7 @@ image: /assets/og/skyline-redesign-24-miniprogram-pages-zh.png
   <figcaption>从左到右：Skyline 浅色模式下的首页、学业规划与 WAM/GPA 页；最右为 PR #26 后的安卓真机实拍，展示悬浮毛玻璃底栏。</figcaption>
 </figure>
 
-## 1. 首页先放什么？
+## 1. 首页先做减法
 
 改版里最省力也最明显的一步，其实是做减法。
 

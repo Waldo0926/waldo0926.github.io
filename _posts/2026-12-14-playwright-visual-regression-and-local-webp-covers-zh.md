@@ -33,7 +33,7 @@ image: /assets/og/playwright-visual-regression-and-local-webp-covers-zh.png
 * **手机端浮动条重叠与页脚遮挡**：在 `390x844` 屏幕上，勾选两款产品对比时，左下角的对比胶囊（`bottom-16 left-4`）正好被右下角的 AI 助手按钮盖住；滑到最底部时固定快捷栏还会挡住版权声明。把页脚底部留白拉大到 `pb-28 md:pb-0`，并把移动端对比胶囊错层挪到 `bottom-32 left-4` 后彻底互不干扰。
 * **产品重名与按钮中英文混杂**：对照渲染结果发现有两个型号因为早期沿用了同一份规格模板而显示完全相同的标题，另一款大屏型号少拼了一个字母，详情页 3D 体验按钮在英文路径下也残留了中文标签。这些都没有去手工改 JSON，而是全部写进 `sync-catalog.mjs` 的自动去重与三语映射逻辑，并用 Vitest 单测锁死（校验 55 个展示名称唯一且所有 `coverUrl` 存在）。
 
-## 哪些问题可以交给浏览器测试？
+## 把巡检规则写成 Playwright 测试
 
 问题修完不能只靠记忆防回归，于是把巡检规则直接写成 Playwright 端到端测试套件（`e2e/smoke.spec.ts`），作为独立 `e2e` 任务接入 GitHub Actions CI。每次提 PR 都会在真实 Chromium 里拉起编译后的生产服务做五项检查：
 

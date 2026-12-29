@@ -43,7 +43,7 @@ python3 scripts/stream_csv.py data.csv.gz --field text --sentiment 0 \
 
 这份归档并没有按时间全局排序。只看首尾会漏掉 6 月底整整 9 天的数据。`scripts/date_range.py` 会流式扫完所有行，先去掉平台相关的 `PDT` 时区缩写再用 `datetime.strptime` 解析，算出真实的起止时间。
 
-## base R 怎样读出日期和时区？
+## 用 base R 读日期和时区
 
 统计国家提及趋势时，`scripts/extract_mentions.py` 抽取正文包含全词 `Australia` 且排除 `@...australia...` 账号名的记录，在参考数据里找到 `1,286` 条，峰值出现在 `2009-06-06`（`97` 条）。之后 `r/daily_activity.R` 只用 base R 按天聚合出图，不装第三方包。
 

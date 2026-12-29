@@ -51,7 +51,7 @@ def visitor_id(raw: str) -> str:
 
 Rate limits stay simple: one visitor can forward up to five questions per day, matching WeChat, with no global daily cap across visitors so one noisy user cannot block everyone else. Notifications to me about web and app questions are grouped at most once every 10 minutes (`WXBOT_WEB_NOTE_GAP_S`), sending any queued questions together as one list instead of buzzing my phone per message.
 
-## How does a reply reach a student without push?
+## Showing new replies without push
 
 On WeChat I can push a reply as soon as I write it. Anonymous browser tabs have no push channel.
 

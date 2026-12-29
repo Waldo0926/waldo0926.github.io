@@ -18,7 +18,7 @@ image: /assets/og/bot-quote-rag-73-to-83-zh.png
 
 通过 `isolated-local-ai-gateway` PR #2 和 `wechat-bot` PR #128 的四轮迭代，1,081 道可回答题的准确率在本地裁判 `gemma4:26b` 下从 73.08% 升到 82.98%（+137 / -30，McNemar `chi2 = 67.28`），在独立云端裁判 `deepseek-flash` 下从 69.20% 升到 79.56%（+138 / -26，`chi2 = 75.13`）。
 
-## 重排服务为什么会耗尽显存？
+## 重排服务显存不够时退回 CPU
 
 扩大重排候选池之前，得先解决共享 20 GB RTX 4000 Ada 机器上 `/v1/rerank` 偶发 HTTP 500 的问题。只要 `gemma4:26b` 占着约 18.1 至 18.9 GiB 显存，`BAAI/bge-reranker-v2-m3` 按 PyTorch fp16 加载就会触发 `torch.OutOfMemoryError`。
 

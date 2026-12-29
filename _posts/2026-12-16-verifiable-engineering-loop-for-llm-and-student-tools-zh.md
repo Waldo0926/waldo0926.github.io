@@ -12,7 +12,7 @@ image: /assets/og/verifiable-engineering-loop-for-llm-and-student-tools-zh.png
 
 如果模型接口返回 HTTP 200，但正文是损坏的 JSON，机器人还能给学生一个回复吗？我在测试里模拟了这种情况，`wxbot/llm.py` 抛出了原来没处理的异常。
 
-## 五个项目各自测了什么？
+## 五个项目各自的测试
 
 另外四个项目遇到的问题各不相同。例如，成绩计算要核对前后端能否算出相同的结果，写入操作则要检查同一份确认能不能用两次。下面是五个仓库各自跑的测试。
 

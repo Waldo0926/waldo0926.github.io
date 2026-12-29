@@ -17,7 +17,7 @@ While checking a website inquiry form in late December, I discovered it had been
 
 After fixing permissions and making `/api/health` return `503` whenever `data/` is not writable, I replaced the keyword widget with a self-hosted stack: Chatwoot 4.21 (Rails, Sidekiq, PostgreSQL with pgvector, and Redis) as the staff inbox, a local 12B Ollama model for open-ended catalog questions, and a signed webhook bridge managing bot-to-human handoff.
 
-## Which questions go to the model?
+## Routing questions before the model
 
 Most visitor questions should never touch an LLM. Before calling any model, `/api/chat` runs deterministic routing:
 
@@ -61,7 +61,7 @@ server {
   <figcaption>End-to-end flow: deterministic routing, an <code>/api/chat</code>-only Ollama bridge, and two-way sync with Chatwoot.</figcaption>
 </figure>
 
-## When does the bot resume after a handoff?
+## Using conversation status to pass control
 
 Sharing one thread between a bot and human agents fails easily in two ways: the bot keeps talking after an agent jumps in, or never wakes back up after the agent finishes. Mapping ownership onto Chatwoot's built-in conversation statuses (`pending`, `open`, `resolved`) keeps both sides out of each other's way:
 

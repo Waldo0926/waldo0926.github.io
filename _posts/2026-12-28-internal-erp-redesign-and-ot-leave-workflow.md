@@ -43,7 +43,7 @@ Even so, a full sweep right after merging all five stages turned up several real
   <figcaption>Left: five frontend-only redesign stages with zero backend diff. Right: unified approval steps and working-day leave counts.</figcaption>
 </figure>
 
-## How do two overtime shifts add up?
+## Grouping two overtime shifts under one day
 
 Staff often work an hour before shift start and two more hours after shift end on the same day. Previously they had to file separate claims, type times before knowing when they would finish, and leave finance to cross-check attendance logs by hand.
 

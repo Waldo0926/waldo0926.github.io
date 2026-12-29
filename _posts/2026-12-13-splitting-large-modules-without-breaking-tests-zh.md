@@ -29,7 +29,7 @@ image: /assets/og/splitting-large-modules-without-breaking-tests-zh.png
 
 与此同时，`monash-study-kit` 的中英文 README 也从 60 KB 以上精简为各 102 行的入口页，详细命令参考全部收敛到 `docs.sxwen.com/zh-cn/study-kit/`。
 
-## 二、为什么测试里的替换失效了？
+## 二、拆出子模块后，测试里的替换失效了
 
 刚拆出 `cli_moodle.py` 时，全套 852 条 pytest 里有 851 条通过，唯独 `test_cli_submission_detail_and_materials_policy` 失败。原因是测试写的是 `monkeypatch.setattr(cli, 'MoodleClient', ...)`，而拆出去后的 `cli_moodle.py` 在模块顶层提前绑定了 `from .moodlelib import MoodleClient`，导致替换 `cli.MoodleClient` 根本没生效。
 

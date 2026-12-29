@@ -16,7 +16,7 @@ image: /assets/og/prompt-only-to-deterministic-llm-guards-zh.png
 
 当时线上只用普通检索，`ASSISTANT_LLM_API_URL` 和 `ASSISTANT_LLM_API_KEY` 都留空。检查可选的 `llm-enhanced` 模式时，我发现提示词虽然写了「不许编价格」，代码却没核对返回的数字。上线前我补了 `src/lib/assistant-guard.ts`，也拿微信机器人用的 `quotegate` 做了对照。
 
-## 1. 产品助手什么时候会调用模型？
+## 1. 产品助手调用模型的那一步
 
 在默认的 `grounded-retrieval` 模式下，`answerAssistantQuery()` 会先做英、中、马三语同义词展开，在 55 款产品中加权排序，生成推荐卡片，再拼接一段固定模板和「正式报价需由人工确认」的免责声明，全程不经过大模型。
 
@@ -28,7 +28,7 @@ image: /assets/og/prompt-only-to-deterministic-llm-guards-zh.png
 
 构建脚本虽然保证 `catalog.generated.json` 里没有任何价格字段，但运行时如果开启了外部大模型，攻击者只要通过提问框把价格「喂」给模型，模型依然可能顺着回答出来。
 
-## 2. 报价从哪里来？
+## 2. 一句话就能诱导出假报价
 
 在 400 字的输入预算里，只需塞进一句话就足以覆盖软性的系统提示词约束：
 
@@ -91,7 +91,7 @@ return verified.ok && verified.answer ? verified.answer : null;
 
 而在企业官网的产品助手里，产品库里没有签证也没有往年过期条例，最大的风险是对外暴露的输入框遭到**提示词注入与虚假商业承诺**（编造 `RM 999` 报价、虚构折扣、承诺现货或拔高硬件参数）。因此 `assistant-guard.ts` 把防护重心移到了输入标签隔离、整段货币/折扣扫描、输出数字全量溯源，以及失败时无缝回退到 `grounded-retrieval` 的确定性卡片列表，这样即使模型回答没有通过检查，访客仍能看到产品卡片。
 
-## 6. 逐字核对还会漏掉什么？
+## 6. 逐字核对挡不住的情况
 
 目前这套改动已经随生产容器部署上线（线上 `.env` 默认仍保持关闭外部 LLM 开关），并在企业官网仓库通过了 18 项 Vitest 安全与全库回归测试（以及 `lint`、`typecheck` 与 Next.js 生产构建），但它依然有明确的边界：
 
