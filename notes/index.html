@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Writing | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Writing" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Technical articles grouped by project, with technology tags and Chinese translations." />
+<meta property="og:description" content="Technical articles grouped by project, with technology tags and Chinese translations." />
+<link rel="canonical" href="https://sxwen.com/notes/" />
+<meta property="og:url" content="https://sxwen.com/notes/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="twitter:title" content="Writing" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Shuoxun Wen"},"description":"Technical articles grouped by project, with technology tags and Chinese translations.","headline":"Writing","image":"https://sxwen.com/assets/og/site.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/notes/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/notes/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/zh/notes/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="page">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/zh/notes/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="page-head">
+    <h1>Writing</h1>
+    <p class="lede">Trade-offs, debugging and measurements behind the projects, in English and Chinese</p>
+  </header>
+  <div class="chips" id="notes-filter" role="group" aria-label="Filter by project" hidden="">
+  <button type="button" data-project="" aria-pressed="true">All<small>112</small></button>
+  <button type="button" data-project="Monash Hub" aria-pressed="false">Monash Hub<small>24</small></button>
+  <button type="button" data-project="Q&amp;A bot" aria-pressed="false">Q&amp;A bot<small>20</small></button>
+  <button type="button" data-project="Study Kit" aria-pressed="false">Study Kit<small>16</small></button>
+  <button type="button" data-project="Infra &amp; GPU Ops" aria-pressed="false">Infra &amp; GPU Ops<small>16</small></button>
+  <button type="button" data-project="Web &amp; Showcase" aria-pressed="false">Web &amp; Showcase<small>15</small></button>
+  <button type="button" data-project="AI &amp; Data" aria-pressed="false">AI &amp; Data<small>6</small></button>
+  <button type="button" data-project="Monash Tools" aria-pressed="false">Monash Tools<small>6</small></button>
+  <button type="button" data-project="SecureView" aria-pressed="false">SecureView<small>5</small></button>
+  <button type="button" data-project="Algorithms &amp; C++" aria-pressed="false">Algorithms &amp; C++<small>2</small></button>
+  <button type="button" data-project="Internal Tools" aria-pressed="false">Internal Tools<small>2</small></button>
+</div>
+<h2 class="sr-only">Writing</h2>
+<div id="notes-list">
+  <div class="notes-recent">
+    <a class="post-row" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T17:30:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports</span>
+    <span class="post-row-desc">Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports.</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T12:00:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits</span>
+    <span class="post-row-desc">Adding mandatory office Wi-Fi checks, IPv6 NDP hardware MAC resolution behind Cloudflare Tunnel, cross-account device auditing, live-camera-only field visits, and an embedded company attendance view in Expo.</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span>
+    <span class="post-row-desc">Building an Expo mobile companion for a desktop-only 3D radar campus safety platform: fixing a double-encoded 404 FBX model, a reversed locationType enum, Three.js room isolation, and self-hosted OTA signing bugs.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/3d-campus-app-fbx-isolation-and-ota-signing.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/29/worklog-sync-and-auto-ota/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span>
+    <span class="post-row-desc">After submitting my daily work log on the web, the mobile app&#39;s home card still showed To do. Fixing that local key turned up several similar cache mismatches, and I added automatic OTA publishing on merge to main.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/worklog-sync-and-auto-ota.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Meeting Translation, Team Chat and a Bilingual Handbook</span>
+    <span class="post-row-desc">The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/local-whisper-team-chat-and-bilingual-handbook.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</span>
+    <span class="post-row-desc">The site&#39;s chat uses self-hosted Chatwoot 4.21 as the team inbox and a local Ollama model for open product questions, while prices and warranty come straight from the catalog. A state machine decides when staff take over and hand back, and webhooks are verified with HMAC.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/self-hosted-chatwoot-ollama-human-takeover.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/school-admin-suite-v1-design/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Roll Call, Notifications and Grading in a School Prototype</span>
+    <span class="post-row-desc">The prototype gives each school its own SQLite database, sends absence notices by free Web Push and grades scanned sheets with local RapidOCR. While checking the evacuation list I found it counted absent pupils as safe, and fixed that before any school tried it.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/school-admin-suite-v1-design.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-28T07:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving Private CI to My Own Machine After the GitHub Actions Quota Ran Out</span>
+    <span class="post-row-desc">After the GitHub Actions allowance ran out, I moved Linux checks for four private repositories to containers on my own machine with CPU limits, no root and no LAN access. The iOS simulator tests stayed on macOS.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/self-hosted-ci-runners-after-quota-exhausted.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-28T07:00:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Night Translation and Daytime Rendering on One 20 GB GPU</span>
+    <span class="post-row-desc">At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/shared-20gb-gpu-nightly-translation-and-video.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T06:50:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave</span>
+    <span class="post-row-desc">I redesigned 20 pages in five stages, then changed the overtime and leave workflows separately. Leave from Friday to Monday used to cost four days.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/internal-erp-redesign-and-ot-leave-workflow.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/read-only-student-sync-across-three-clients/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Did a Week Disappear from Allocate+ at Year-End?</span>
+    <span class="post-row-desc">At year-end, the old and new Allocate+ sites each showed part of the timetable. The browser extension, Study Kit’s MCP panel and the Android app now combine both years.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/read-only-student-sync-across-three-clients.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/qa-bot-human-handoff-across-three-clients/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-28T06:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Did Asking for a Person Return the Switchboard Number?</span>
+    <span class="post-row-desc">A visitor asked for a person and the bot returned the university switchboard number. I changed how requests are handed off and how web and app users get replies.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/qa-bot-human-handoff-across-three-clients.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+  </div>
+  <details class="month" data-month="2026-12">
+    <summary>
+      <span class="month-name">December 2026</span>
+      <span class="month-count">55 posts</span>
+    </summary>
+    <div>
+      <a class="post-row" href="/2026/12/28/monash-hub-redesign-without-dropping-features/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Redesigning Monash Hub in Four Pull Requests and Speeding Up Search</span>
+    <span class="post-row-desc">The redesign kept every route, API and localStorage key unchanged across four pull requests. Search had been querying the same matches twice. After the fix, two live Chinese searches fell from 1.7 to 1.1 seconds and from 2.3 to 1.3 seconds.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/monash-hub-redesign-without-dropping-features.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/28/mamo-android-app-from-zero-to-ota/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">MUMGuide for Android: Signed OTA Updates and a Native Version Check</span>
+    <span class="post-row-desc">Between December 25 and 27 the MUMGuide Android app went from a new project to version 1.2.4. Interface changes ship as signed over-the-air updates. When native modules change, the runtime version goes up, so older installs stop receiving updates that would crash them.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/mamo-android-app-from-zero-to-ota.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/28/kokoro-tts-and-starlight-mermaid/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-28T02:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Narration and On-Demand Mermaid Diagrams</span>
+    <span class="post-row-desc">Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn&#39;t need a headless browser.</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/kokoro-tts-and-starlight-mermaid.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Where Did the Bottom Bar Go After the Skyline Migration?</span>
+    <span class="post-row-desc">The bottom bar looked fine in WeChat DevTools and disappeared on an Android phone. It was the hardest issue to reproduce in the 24-page Skyline migration.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/skyline-redesign-24-miniprogram-pages.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/24/withdrawal-date-off-by-one/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Monash Hub Showed a Withdrawal Date One Day Late</span>
+    <span class="post-row-desc">In Malaysia, the last day to withdraw with a Withdrawn grade in Semester 2, 2027 was listed as October 4. Monash Hub showed October 5.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/withdrawal-date-off-by-one.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/23/dual-os-smartboard-live-remote-gateway/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Controlling a Dual-OS Meeting Room Display from a Browser</span>
+    <span class="post-row-desc">The meeting room display runs Android and Windows. I brought both screens into a browser and worked through touch and session problems.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/dual-os-smartboard-live-remote-gateway.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/22/erp-role-audit-and-approval-governance/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Checking Approval Rights for 17 Accounts on a SQLite Copy</span>
+    <span class="post-row-desc">After final approval, the finance buttons were still visible. I replayed approval workflows for 17 accounts on an isolated SQLite copy.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/erp-role-audit-and-approval-governance.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving 21 Web Routes and Preparing a VPN Domain Change</span>
+    <span class="post-row-desc">I moved 21 web routes to one domain and added browser access to the NAS. The two-hostname VPN certificate and script were ready, but the switch was still pending.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/zero-downtime-domain-migration-access-and-dual-san-vpn.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-21T13:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Checking Pinyin and Quotes in Code: 11 Local Models and Three QLoRA Runs</span>
+    <span class="post-row-desc">Pinyin and quotes are now checked by Node code. I compared 11 local models on 30 pinyin tasks and 30 document questions. After QLoRA, Qwen3.5-9B went from 10/30 to 27/30 on clean answers, but the checks stay because a model can still explain a sound wrongly.</span>
+    <span class="post-row-topic">AI &amp; Data</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/chinese-qa-deterministic-guards-and-qlora.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/21/real-student-eval-and-narrow-finetuning/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Testing the WeChat Bot on 127 Student Questions</span>
+    <span class="post-row-desc">I tested the bot on 127 real student questions. The baseline got 47 of 71 answerable questions right. A different model declined more questions after fine-tuning, including some it could answer.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/real-student-eval-and-narrow-finetuning.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Making Three 4K Videos with a Mac and One GPU</span>
+    <span class="post-row-desc">I generated and upscaled clips on Linux, then rendered Chinese, English and Malay videos in 4K on a Mac. The first version showed a blank gradient in chat previews.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Nine Model Configurations on One 20 GB GPU</span>
+    <span class="post-row-desc">Higher decoding speed sometimes meant a longer wait. I compared nine local configurations on seven tasks using one 20 GB GPU.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/20gb-gpu-nine-local-llms-benchmark.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why the Bot Crashed on an HTTP 200 Response</span>
+    <span class="post-row-desc">I gave the bot an HTTP 200 response with broken JSON and it threw an exception. In a separate project, I checked that the browser and backend calculated the same WAM for 104 cases.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/verifiable-engineering-loop-for-llm-and-student-tools.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/16/prompt-only-to-deterministic-llm-guards/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Replacing Prompt Rules with Quote and Number Checks</span>
+    <span class="post-row-desc">A model could repeat a price suggested by a visitor even when the catalog gave none. I tried quote and number checks in two Q&amp;A systems.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/prompt-only-to-deterministic-llm-guards.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Refusal Rules: 32 More on the Dev Set, a Net Five on Fresh Questions</span>
+    <span class="post-row-desc">The new refusal rules added 32 appropriate refusals on the development set but a net five on 120 fresh questions. I also found that without HF_HUB_OFFLINE=1 the reranker silently fell back to CPU and lost 56 hits.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/rag-eval-abstention-and-reranker-fallback-trap.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-15T17:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">How One nftables meta skuid Rule Broke IPv6 NDP on My Linux Server</span>
+    <span class="post-row-desc">IPv4 worked on the same cable while IPv6 dropped every few seconds. A packet capture showed the router asking for a neighbour and the server staying silent.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/nftables-skuid-breaking-ipv6-ndp.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-15T01:05:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving Static Sites to Cloudflare Pages, and Checking Nginx Before the DNS Change</span>
+    <span class="post-row-desc">The blog and docs site now serve their prebuilt branches from Cloudflare Pages. Before changing DNS I read the Nginx config and found a private path on the same domain that would have moved too.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">A Fee Table Made the Bot Flag a Correct Answer as Outdated</span>
+    <span class="post-row-desc">A fee breakdown made the bot flag a correct total as outdated. I changed the check and kept a human review step before updating the answer.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/qa-bot-freshness-review-loop-and-mdx-rag.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">14 Missing Images and 41 Product Covers</span>
+    <span class="post-row-desc">Fourteen of 55 products had no cover image, yet the page still requested one. After fixing those 404s, I compressed the remaining 41 images to 1.1 MB in total.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/14/hub-dual-flag-isolation-and-sync/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Showing Consulting Information on a Read-Only Mirror</span>
+    <span class="post-row-desc">The read-only mirror needed to show consulting information while keeping sign-in and posting disabled. I separated the two settings.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:25:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Product Search and Enquiries on a Trilingual Site</span>
+    <span class="post-row-desc">The trilingual site needs product search and enquiry forms while the GPU is busy elsewhere. I used Node&#39;s SQLite support for enquiries and ran search on the CPU.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/frameworkless-multi-site-static-navigation/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T23:20:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Sharing Navigation and Language Settings Across Static Sites</span>
+    <span class="post-row-desc">Several sites share a domain under different paths. A few dozen lines of plain JS add shared navigation, and the language setting reads ?lang= before two older localStorage keys, so visitors keep their choice across sites.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Making Room for Rendering on a Shared GPU</span>
+    <span class="post-row-desc">More than a dozen team services share one workstation. Before freeing GPU memory for rendering, I need to know which models are in use.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/single-gpu-workstation-governance-and-tunnel-boundaries.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/monash-hub-100x-scale-design-note/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">If Monash Hub Traffic Grew 100-Fold: A Design Note</span>
+    <span class="post-row-desc">Working from the current code, Nuxt SSR CPU and PostgreSQL connections would run out first at a hundredfold peak. I would add PgBouncer and a read replica before splitting services. This is a design exercise, not a load test.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/monash-hub-100x-scale-design-note.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/nas-to-trilingual-static-catalog-pipeline/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T23:10:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Trilingual Catalog from NAS Folders</span>
+    <span class="post-row-desc">Turning 55 NAS folders into a trilingual catalog ran into damaged PDFs, a document covering two products and video-only entries. Any extracted specification whose numbers don&#39;t appear in the source is dropped.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/nas-to-trilingual-static-catalog-pipeline.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/compressing-glb-without-changing-gltfloader/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T23:05:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Compressing 40 MB Three.js GLB Scenes to 14 MB Without Touching the Loader</span>
+    <span class="post-row-desc">Two Three.js scenes shrank from 40.43 and 12.24 MiB to 14.13 and 5.50 MiB. The front end still uses the existing GLTFLoader.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/compressing-glb-without-changing-gltfloader.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/splitting-large-modules-without-breaking-tests/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T22:55:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Splitting 1,900-line modules without breaking monkeypatches or CI</span>
+    <span class="post-row-desc">A test failed after I split out a module. It patched the old entry point, but the new call path bypassed it.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/44-repo-audit-licenses-and-boundaries/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T21:40:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Checking 44 Repositories for Licenses, Public Data and CI</span>
+    <span class="post-row-desc">While reviewing 44 repositories, I checked public demo data, licenses and build scripts, then cleaned up duplicate local checkouts.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/evolution-chain-anti-divergence/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-13T21:35:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Fixes That Stayed Downstream and Two Repository Chains That Drifted</span>
+    <span class="post-row-desc">A quote-check fix reached the live bot while the Python package still had the old logic. Two Ed export tools had drifted apart in much the same way.</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/mcp-security-and-zero-result-search/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T21:30:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Testing Repeat Confirmations and Counting Empty Searches</span>
+    <span class="post-row-desc">In Study Kit 1.23.1, two threads submit the same confirmation ticket at once and a SQLite write transaction lets only one of them act. Monash Hub now counts searches with no results by day, without users or IP addresses, and keeps those terms off the popular list.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/loopback-auth-conflict-guards-snapshots/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T18:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Loopback Auth, Conflict Checks and Snapshots Across Five Repositories</span>
+    <span class="post-row-desc">Local services that listen only on 127.0.0.1 now require auth, the bot checks for conflicts before changing an answer, and proposals are snapshotted before they are written. The changes span five repositories, including Study Kit, the local AI gateway and the Q&amp;A bot.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/bot-qa-revisions-structure-budget/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-13T11:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Version History, Chunking and Prompt Size for a Quote-Only Q&amp;A Bot</span>
+    <span class="post-row-desc">I wanted to restore old answers without letting the bot quote outdated policy. I separated revision history from retrieval and changed how long pages are split.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/study-kit-context-pack-boundaries-eval/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T10:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.22: splitting the context budget by source and testing offline search</span>
+    <span class="post-row-desc">When the course materials exceed the available context, Study Kit 1.22’s MCP tool allocates space by source and lists omissions. I tested offline retrieval with 12 synthetic queries.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/10/closed-alarm-platform-gateway-fixes/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-10T17:40:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">An Alarm Platform Without Backend Source: Fixing Playback, Read-Only Accounts and WhatsApp Alerts</span>
+    <span class="post-row-desc">The vendor&#39;s backend couldn&#39;t be changed, so Nginx now asks a small guard container before passing on a write, and read-only accounts can no longer edit rules. Recording playback, internal address rewrites and WhatsApp alerts were fixed at the gateway and front end in the same way.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/closed-alarm-platform-gateway-fixes.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/10/malay-asr-round-two/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-10T17:30:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Malay Keyword Alarms, Round Two: Wind Noise and an Overwritten Script</span>
+    <span class="post-row-desc">Wind triggered alerts while short calls went undetected. After 48 false alarms the next morning, I found that an older script had overwritten the new one.</span>
+    <span class="post-row-topic">AI &amp; Data</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/09/cpu-offline-malay-asr-tuning/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-09T12:00:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Six Offline Malay Speech Streams on a 12-Core CPU</span>
+    <span class="post-row-desc">A 12-core host receives six audio streams. After switching to an offline Malay model, I tuned the detection window for background noise and short calls.</span>
+    <span class="post-row-topic">AI &amp; Data</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/cpu-offline-malay-asr-tuning.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/09/ubuntu-docker-server-hardening/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-09T11:30:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving a LAN Docker Service on Ubuntu to HTTPS</span>
+    <span class="post-row-desc">I needed to serve a local Docker application over HTTPS. Starting from a packet capture, I worked through the static subnet, Nginx sub_filter, Druid and UFW settings.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/07/study-kit-keepalive-update/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-07T09:30:00+08:00">2026-12-07</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.20 and 1.21: background keepalive and update notices</span>
+    <span class="post-row-desc">Closing the AI client used to stop Moodle session renewal. Study Kit 1.20 moved renewal to a scheduled task and 1.21 added update notices.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-keepalive-update.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/07/bot-quote-rag-73-to-83/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-07T07:30:00+08:00">2026-12-07</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Four Rounds of Q&amp;A Tests on 1,081 Answerable Questions</span>
+    <span class="post-row-desc">I tested the WeChat bot’s RAG answers on 1,208 questions. Of these, 1,081 were answerable. Over four rounds, the two judges’ accuracy scores rose from 73.08% to 82.98% and from 69.20% to 79.56%.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/bot-quote-rag-73-to-83.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/hub-ssr-dark-mode-design-check/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-06T18:30:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Fixing the Dark Mode Flash on Monash Hub with SSR</span>
+    <span class="post-row-desc">Dark mode flashed white on refresh. After moving the theme choice to the server, I checked font loading and mobile interactions.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/rtx4000-11-model-benchmark/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-06T16:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Benchmarking 11 local models on a shared 20 GB RTX 4000 Ada</span>
+    <span class="post-row-desc">I tested 11 local models on one RTX 4000 Ada. Some ran fast on short prompts but frequently timed out on longer RAG questions.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/rtx4000-11-model-benchmark.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/bot-speculative-retrieval-reranker/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-06T15:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Speculative retrieval and a remote GPU reranker inside a 4-second budget</span>
+    <span class="post-row-desc">WeChat leaves little time to reply. I started retrieval alongside the rule checks and measured how much time remote reranking took.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/bot-speculative-retrieval-reranker.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/bot-eval-six-fixes/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-06T14:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Six failure modes the 1,208-question bot eval exposed</span>
+    <span class="post-row-desc">The bot quoted the reference answer word for word and the judge marked it wrong. Reviewing 1,208 questions helped me distinguish scoring errors from bot failures.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/hub-403-deferred-vs-failed/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-06T13:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Separating deferred pages from fetch failures after a 403 cleared the fee badges</span>
+    <span class="post-row-desc">A single 403 left all 58 Malaysian fee records unverified. The logs showed that the crawler had never requested either fee page.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/study-kit-ontrack-config-patching/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-06T12:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit Adds OnTrack and Handles the Windows Notepad BOM</span>
+    <span class="post-row-desc">Windows Notepad adds a BOM when it saves a file, and that broke config loading for seven clients. Along with OnTrack and Hermes support, Study Kit now patches YAML config without extra dependencies.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-ontrack-config-patching.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/secureview-deterministic-security-agent/" data-project="SecureView" data-month="2026-12">
+  <time datetime="2026-12-06T11:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView&#39;s Rule-Based Security Agent and a Tamper Drill</span>
+    <span class="post-row-desc">SecureView uses 13 rules to flag incidents. I tested ciphertext corruption in isolation and checked which records the cleanup job could delete.</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/secureview-deterministic-security-agent.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/pattern-recognition-numpy-stability/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T10:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Six Pattern Recognition Algorithms in NumPy</span>
+    <span class="post-row-desc">While implementing six pattern recognition algorithms in NumPy, I spent most of my time on underflow, near-singular matrices and mismatched cluster labels.</span>
+    <span class="post-row-topic">AI &amp; Data</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/million-row-tweets-streaming-pipeline/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T09:30:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Streaming 1.47 million gzipped tweets with Bash, Python csv.reader and base R</span>
+    <span class="post-row-desc">Splitting on commas in awk truncated tweets. I used Python&#39;s CSV reader to stream about 1.47 million records into Unix pipelines and R.</span>
+    <span class="post-row-topic">AI &amp; Data</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/bike-share-cpp17-forensics/" data-project="Algorithms &amp; C++" data-month="2026-12">
+  <time datetime="2026-12-06T09:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Eight bugs I found while rewriting a 2021 MFC C++ coursework project</span>
+    <span class="post-row-desc">A 2021 screenshot showed one station out of service. When I rewrote the bike-share project, I found that the station was the CSV header.</span>
+    <span class="post-row-topic">Algorithms &amp; C++</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/student-performance-leakage-macro-f1/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T08:30:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Student grade classification: moving imputation into CV and checking Macro-F1</span>
+    <span class="post-row-desc">Random Forest had higher overall accuracy but missed nearly four in five students in class A. I moved imputation inside each fold and selected models by macro F1.</span>
+    <span class="post-row-topic">AI &amp; Data</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/attendance-ocr-lato-and-postback/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-06T08:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">When Attendance Helper Misread Z and Mistook a Click for Success</span>
+    <span class="post-row-desc">Attendance Helper read a capital Z as a 7 and counted a click as a successful submission. I traced both failures using course data.</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/05/shared-gpu-isolated-stack/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-05T17:30:00+08:00">2026-12-05</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Isolating a Personal LLM, a Tunnel and Backups on a Shared GPU Host</span>
+    <span class="post-row-desc">A single 20 GB GPU serves team apps, personal models and video renders. I isolated my own instance and tested access from the VPS.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/shared-gpu-isolated-stack.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/05/bot-eval-free-tier/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-05T15:00:00+08:00">2026-12-05</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Preparing 1000 eval questions on a free tier</span>
+    <span class="post-row-desc">I started with 50 test questions. As I expanded the set to about a thousand, the evaluation and the live bot had to share a free quota.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/05/bot-misses-export/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-05T14:40:00+08:00">2026-12-05</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Fixes after reading 225 missed questions</span>
+    <span class="post-row-desc">I reviewed 225 distinct messages from 90 days of logs. Ten bits of small talk had ended up in the reusable Q&amp;A store.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/04/bot-auto-kb-four-bugs/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-04T14:45:00+08:00">2026-12-04</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Four fixes after a week of auto-updating the bot&#39;s KB</span>
+    <span class="post-row-desc">I followed the assistant’s advice to change a trigger phrase for an i-Kad question and ended up overwriting the whole answer.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+    </div>
+  </details>
+  <details class="month" data-month="2026-11">
+    <summary>
+      <span class="month-name">November 2026</span>
+      <span class="month-count">29 posts</span>
+    </summary>
+    <div>
+      <a class="post-row post-row--plain" href="/2026/11/28/bot-web-fallback-auto-kb/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-28T01:40:00+08:00">2026-11-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Searching Monash websites when the KB misses, with a 10 pm review</span>
+    <span class="post-row-desc">When local sources fall short, the bot checks official pages for policy questions and can use a model for everyday ones. I review additions and proposed edits each evening.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/bot-user-rules/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-27T10:40:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Stopping forwards from one user, or staying silent</span>
+    <span class="post-row-desc">I added two controls for an account: stop forwarding its messages or stop replying entirely. Official and personal WeChat identities need separate settings.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/hub-home-layout-and-e2e/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-27T10:30:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Rebalancing the Monash Hub home page, and what Playwright caught</span>
+    <span class="post-row-desc">The home cards stretched on mobile and the parents&#39; link was hard to find. Browser tests caught two regressions while I was fixing the layout.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/bot-context-words/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-27T10:30:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why &#39;how to print at Malaysia campus&#39; matched the student visa answer</span>
+    <span class="post-row-desc">The bot answered a question about printing in Malaysia with visa advice. I tried identifying the campus first and matching the remaining words.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/hub-cross-border-sync/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-27T10:15:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Syncing 18 Public PostgreSQL Tables Across a Lossy Link</span>
+    <span class="post-row-desc">A single SSH connection moved 512 KB in five minutes. With compression and parallel chunks, one later transfer sent and verified all 54 chunks in 503 seconds.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/27/hub-readonly-mirror/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-27T10:00:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">One codebase for Monash Hub, a China read-only mirror and a WeChat mini program</span>
+    <span class="post-row-desc">The overseas site and the read-only mainland mirror share a codebase. Hiding a login button still leaves the API to protect.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/hub-readonly-mirror.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/21/study-kit-download-choices/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-21T11:45:00+08:00">2026-11-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.16.0: download size limit and skipped files list</span>
+    <span class="post-row-desc">Study Kit 1.16.0 can skip a large file during sync. Use monash skipped to see what was omitted and fetch individual files later.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/ssh-home-servers/" data-project="Infra &amp; GPU Ops" data-month="2026-11">
+  <time datetime="2026-11-19T12:15:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SSH to home servers when the IP changes</span>
+    <span class="post-row-desc">A change in my home IP used to break SSH. I now use separate names for LAN and Tailscale access while keeping the existing host key check.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/19/exchange-tracker/" data-project="Monash Tools" data-month="2026-11">
+  <time datetime="2026-11-19T12:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Tracking changes to Monash exchange programs</span>
+    <span class="post-row-desc">Planning exchange, I wanted to know whether a school had just closed applications or had been closed all along. I started recording changes and comparing them with the previous round.</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/exchange-tracker.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/bot-on-the-hub/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-19T11:40:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">The WeChat bot on Monash Hub</span>
+    <span class="post-row-desc">The original Monash Hub panel couldn&#39;t answer a question about library printing. I added the WeChat bot and handled cases where both sources returned the same answer.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/secureview-passphrase/" data-project="SecureView" data-month="2026-11">
+  <time datetime="2026-11-19T11:30:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Passphrase checks in SecureView</span>
+    <span class="post-row-desc">The SecureView server never sees the passphrase. I added browser checks for weak choices and measured how Argon2id settings affect unlock time.</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-uninstall/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T11:20:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.15.0: revoking Google access on uninstall</span>
+    <span class="post-row-desc">Deleting local credentials before revoking Google access makes recovery difficult. Study Kit 1.15.0 changes the uninstall order.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/hub-google-signin/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-19T11:10:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Adding Google sign-in to Monash Hub</span>
+    <span class="post-row-desc">Google sign-in finds existing accounts by email, so unverified Google emails are rejected. The state parameter is signed with HMAC and checked against a browser cookie on callback.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/hub-fees-intake/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-19T11:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Fees, intakes and applications on Monash Hub</span>
+    <span class="post-row-desc">A published 2027 fee doesn&#39;t mean a degree is open. Tuition, intakes and application status are now checked separately, and a degree is marked open or closed only when its own page says so.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/hub-compare-years/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-19T10:30:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Comparing a unit across Handbook years</span>
+    <span class="post-row-desc">Comparing FIT2102 across two years, the hardest part is interpreting a blank. A missing record and an explicit empty prerequisite list mean different things.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-attendance-login/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T10:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.14: attendance login recovery</span>
+    <span class="post-row-desc">Study Kit 1.14 tries to restore attendance access using the local browser session. It stops if the university asks for a password or MFA.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-submissions/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T09:30:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.13: reading your submissions and feedback</span>
+    <span class="post-row-desc">A mark alone tells me little about what went wrong. Study Kit 1.13 lets me read my own or my group&#39;s submission alongside the feedback.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-changes/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T09:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.12: monash changes</span>
+    <span class="post-row-desc">Study Kit 1.12 remembers the files, assignment briefs and deadlines from each sync and lists what changed next time. The first sync only sets a baseline, and it never reports deletions.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/17/hub-electives/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-17T12:00:00+08:00">2026-11-17</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Finding electives on Monash Hub</span>
+    <span class="post-row-desc">The electives page lists units with no exam or prerequisite listed. Not listed only means the Handbook doesn&#39;t mention one, so the page separates what it can confirm from what to check with the faculty.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/17/bot-learns-from-chat/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-17T11:00:00+08:00">2026-11-17</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Teaching the bot with normal messages</span>
+    <span class="post-row-desc">Teaching the bot used to need a fixed format, which I often skipped. It now reads the shape of a normal message to decide whether it is knowledge, and asks me first when it is unsure about anything students will see.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/17/bot-forwarding/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-17T10:00:00+08:00">2026-11-17</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Which messages the bot forwards to me</span>
+    <span class="post-row-desc">The bot forwarded every miss, including small talk. Filtering too aggressively could hide a real question.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/03/study-kit-course-materials/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-03T00:00:00+08:00">2026-11-03</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Exporting a whole unit&#39;s course materials</span>
+    <span class="post-row-desc">I wanted to take a whole unit offline. Alongside Moodle and Ed materials, the export needs to tell me which Google files it missed.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-course-materials.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/11/01/study-kit-ed-export/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-01T18:30:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Zipping a unit&#39;s Ed materials in Study Kit</span>
+    <span class="post-row-desc">When a teacher renames an Ed lesson, Study Kit renames the local file instead of downloading it again. Attachments get a stable id from their URL, and the course zip is built from the database.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-ed-export.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/stateful-alerts/" data-project="Infra &amp; GPU Ops" data-month="2026-11">
+  <time datetime="2026-11-01T07:40:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Server alerts that only report changes</span>
+    <span class="post-row-desc">Repeated disk alerts made it easy to miss a new failure. I changed the monitor to notify me when the state changes.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/mysql-concurrency/" data-project="SecureView" data-month="2026-11">
+  <time datetime="2026-11-01T07:30:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView concurrency testing</span>
+    <span class="post-row-desc">A single upload hid two problems that appeared under concurrency. I used those failures to work out what each regression test needed to reproduce.</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/01/monash-planner-reason/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-01T07:20:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why I built a degree planner for Monash</span>
+    <span class="post-row-desc">The slow part of planning my degree was checking campus, semester and prerequisites for every unit. Monash Hub now links each warning to the Handbook.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/monash-planner-reason.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/blog-build-rollback/" data-project="Web &amp; Showcase" data-month="2026-11">
+  <time datetime="2026-11-01T07:10:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">How this blog is built and served</span>
+    <span class="post-row-desc">GitHub Actions builds the blog with Jekyll. A VPS originally pulled the static files. As of the December 20 update, Cloudflare Pages serves sxwen.com.</span>
+    <span class="post-row-topic">Web &amp; Showcase</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/string-algorithms/" data-project="Algorithms &amp; C++" data-month="2026-11">
+  <time datetime="2026-11-01T04:20:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">String algorithms code I kept after the course</span>
+    <span class="post-row-desc">When I cleaned up my algorithms coursework, I documented the limits of each implementation. This version of Z matching, for example, has a quadratic preprocessing step.</span>
+    <span class="post-row-topic">Algorithms &amp; C++</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/spare-machines/" data-project="Infra &amp; GPU Ops" data-month="2026-11">
+  <time datetime="2026-11-01T04:10:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">What runs on my two J1900 boxes and the N1</span>
+    <span class="post-row-desc">I have two J1900 boxes and an N1 at home, plus a VPS. Public sites stay on the VPS and the home machines handle backups and experiments. Before adding anything, I wrote down what each one would lose if it failed.</span>
+    <span class="post-row-topic">Infra &amp; GPU Ops</span>
+  </span>
+</a>
+
+    </div>
+  </details>
+  <details class="month" data-month="2026-10">
+    <summary>
+      <span class="month-name">October 2026</span>
+      <span class="month-count">16 posts</span>
+    </summary>
+    <div>
+      <a class="post-row post-row--plain" href="/2026/10/31/study-kit-mail-attendance/" data-project="Study Kit" data-month="2026-10">
+  <time datetime="2026-10-31T18:00:00+08:00">2026-10-31</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.5.0: school mail and attendance</span>
+    <span class="post-row-desc">Study Kit 1.5.0 adds optional mail and attendance access. Before sending mail or submitting attendance, it shows the action and waits for confirmation.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/30/study-kit-remote/" data-project="Study Kit" data-month="2026-10">
+  <time datetime="2026-10-30T18:00:00+08:00">2026-10-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.4.0: remote mode for ChatGPT</span>
+    <span class="post-row-desc">I wanted to read my course materials from ChatGPT and Claude in the browser. Study Kit 1.4.0 uses a pairing code and exposes only read tools remotely.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/26/official-coverage/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T11:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub official pages: from 662 to about 3,100</span>
+    <span class="post-row-desc">Reading both campuses&#39; sitemaps brought the guide count from 662 to about 3,100. When a refresh fails or returns 403, a page keeps its last good copy instead of going offline.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/26/quotegate/" data-project="Q&amp;A bot" data-month="2026-10">
+  <time datetime="2026-10-26T11:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Turning the bot&#39;s quote check into a Python package</span>
+    <span class="post-row-desc">Before the bot sends a quote, it checks that the words appear in the source. I pulled that check into a Python package I could test on its own.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/two-campuses/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T10:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Answering for both Monash campuses</span>
+    <span class="post-row-desc">A student asking about a semester off needs different visa advice in Australia and Malaysia. The site and the WeChat bot now cite each campus separately.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/two-campuses.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/plan-code-and-searches/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T10:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Plan codes and popular searches on Monash Hub</span>
+    <span class="post-row-desc">A plan code puts a study plan after the # in a link, so the server never sees it. The popular searches on the home page used to be hard-coded. They now come from daily counts of terms, with no IP addresses or accounts.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/plan-code-and-searches.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/26/offline-app/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T09:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Offline support for Monash Hub</span>
+    <span class="post-row-desc">Monash Hub can be added to the home screen and reopens visited unit and guide pages offline. Every request tries the network first and uses a saved copy only when there is no connection, so it never shows content older than the server&#39;s.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/chrome-store/" data-project="Monash Tools" data-month="2026-10">
+  <time datetime="2026-10-26T09:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Preparing a Chrome extension for the Web Store</span>
+    <span class="post-row-desc">The store scanner could see remote code that the extension would never run. I changed the packaging script and checked how the extension reports attendance.</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/chrome-store.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/ed-web-redesign/" data-project="Monash Tools" data-month="2026-10">
+  <time datetime="2026-10-26T08:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Ed Web redesign: refreshing only changed posts</span>
+    <span class="post-row-desc">Ed Web stores discussion threads in the browser and fetches only changed posts when you reopen a unit. It records when each post was first seen, so new replies and the latest staff answer stand out.</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/ed-web-redesign.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/assignment-sources/" data-project="Study Kit" data-month="2026-10">
+  <time datetime="2026-10-26T08:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Which sources Study Kit uses for assignment questions</span>
+    <span class="post-row-desc">When a teacher&#39;s reply on Ed conflicts with the assignment brief, Study Kit shows both passages and dates so you can check with the teaching team.</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/assignment-sources.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/25/quote-only-rag/" data-project="Q&amp;A bot" data-month="2026-10">
+  <time datetime="2026-10-25T19:00:00+08:00">2026-10-25</time>
+  <span class="post-row-text">
+    <span class="post-row-title">How the WeChat Bot Checks Its Quotes</span>
+    <span class="post-row-desc">For visa and exam questions, the model picks sentences and the program checks each quote word for word. A perfect quote can still answer the wrong question.</span>
+    <span class="post-row-topic">Q&amp;A bot</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/quote-only-rag.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/24/secureview-pool/" data-project="SecureView" data-month="2026-10">
+  <time datetime="2026-10-24T18:20:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView load test: upload failures at 100 users</span>
+    <span class="post-row-desc">With 100 concurrent users on staging, only 23 of 103 uploads succeeded. After the connection pool fix, all 102 uploads in the repeat test succeeded.</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/secureview-pool.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/24/secureview-keys/" data-project="SecureView" data-month="2026-10">
+  <time datetime="2026-10-24T18:00:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">File sharing where the server can&#39;t decrypt the files</span>
+    <span class="post-row-desc">SecureView encrypts files in the browser and the server holds nothing that can decrypt them. Sharing rewraps the file key in the sender&#39;s browser. If you forget the passphrase, only the key file saved at sign-up can reset it.</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/secureview-keys.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/24/rating-abuse/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-24T17:30:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Unit ratings without sign-in, and limiting repeat votes</span>
+    <span class="post-row-desc">Students can rate a unit without an account. Each browser gets a random key and the server stores only its HMAC. Rate limits go by network address and stay loose enough for a lecture hall on shared Wi-Fi. The post ends with what these limits can&#39;t stop.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/10/24/translation-pipeline/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-24T17:00:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Translating the Monash Handbook for free</span>
+    <span class="post-row-desc">A translator rendered census date as a population survey. At Monash, students use that date to work out whether dropping a unit will cost them tuition.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/translation-pipeline.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/24/deploy-rollback/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-24T10:00:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Automatic deploys and rollback for Monash Hub</span>
+    <span class="post-row-desc">Monash Hub deploys only the commit that CI tested and tags the running images as previous before building. Smoke tests check the commit and page rendering, and a failure switches back to the old images.</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+    </div>
+  </details>
+</div>
+<script defer="" src="/assets/notes.js?v=1798642767"></script>
+
+
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

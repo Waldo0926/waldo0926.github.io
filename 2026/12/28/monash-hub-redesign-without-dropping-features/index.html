@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Redesigning Monash Hub in Four Pull Requests and Speeding Up Search | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Redesigning Monash Hub in Four Pull Requests and Speeding Up Search" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="The redesign kept every route, API and localStorage key unchanged across four pull requests. Search had been querying the same matches twice. After the fix, two live Chinese searches fell from 1.7 to 1.1 seconds and from 2.3 to 1.3 seconds." />
+<meta property="og:description" content="The redesign kept every route, API and localStorage key unchanged across four pull requests. Search had been querying the same matches twice. After the fix, two live Chinese searches fell from 1.7 to 1.1 seconds and from 2.3 to 1.3 seconds." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/monash-hub-redesign-without-dropping-features.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:20:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/monash-hub-redesign-without-dropping-features.png" />
+<meta property="twitter:title" content="Redesigning Monash Hub in Four Pull Requests and Speeding Up Search" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:20:00+08:00","datePublished":"2026-12-28T06:20:00+08:00","description":"The redesign kept every route, API and localStorage key unchanged across four pull requests. Search had been querying the same matches twice. After the fix, two live Chinese searches fell from 1.7 to 1.1 seconds and from 2.3 to 1.3 seconds.","headline":"Redesigning Monash Hub in Four Pull Requests and Speeding Up Search","image":"https://sxwen.com/assets/og/monash-hub-redesign-without-dropping-features.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/monash-hub-redesign-without-dropping-features-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Redesigning Monash Hub in Four Pull Requests and Speeding Up Search</h1>
+    <p class="lede">The redesign kept every route, API and localStorage key unchanged across four pull requests. Search had been querying the same matches twice. After the fix, two live Chinese searches fell from 1.7 to 1.1 seconds and from 2.3 to 1.3 seconds.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:20:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>7 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#keeping-track-of-moved-controls">Keeping track of moved controls</a></li><li><a href="#search-scanned-the-same-matches-twice">Search scanned the same matches twice</a></li><li><a href="#search-terms-in-logs-and-memory-limits">Search terms in logs and memory limits</a></li><li><a href="#what-to-check-after-deployment">What to check after deployment</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>On a phone, the tools I used most were buried in a menu while articles appeared first on the home page. On unit pages, tables and floating buttons sometimes got in each other’s way. The overseas site and the mainland mirror share the same interface, so I wanted to make the common tasks easier to reach on both.</p>
+
+<p>Between 25 and 27 December I rebuilt the interface across the whole site and fixed several frontend, SQL, and server issues that surfaced along the way. The changes live in <code class="language-plaintext highlighter-rouge">monash-hub</code> #361, #364, #366 to #371, #373 to #375, #378, #381, #384, #386, and #392.</p>
+
+<h2 id="keeping-track-of-moved-controls">Keeping track of moved controls</h2>
+
+<p>Rewriting dozens of pages in a single pull request makes it too easy to lose links or miss edge cases silently. I split the redesign into four stacked PRs grouped by section:</p>
+
+<ol>
+  <li>#366: colours, desktop header, phone tab bar, footer, home page, and logo. The logo sits in its own commit so reverting one commit restores the old mark.</li>
+  <li>#367: unit list, unit detail, year comparison, degrees, areas of study, search, and electives.</li>
+  <li>#368: course map, saved plans, WAM and GPA calculator, unit tree, key dates, tuition fees, cost estimate, and graduation checklist.</li>
+  <li>#370: parents, official guides, MUMGuide articles, exchange, about, community, auth, profile, notifications, moderation, privacy, and the 404 page.</li>
+</ol>
+
+<p>All four PRs kept three strict rules. No route URL, API contract, SEO tag, or browser <code class="language-plaintext highlighter-rouge">localStorage</code> key (<code class="language-plaintext highlighter-rouge">mh_plans_v1</code>, <code class="language-plaintext highlighter-rouge">mh_marks</code>) changed, so saved student plans and marks kept loading. Every PR carried a live-site versus new-layout placement table accounting for every moved control. Every stage had to pass frontend build, typecheck, design check, Chinese copy check, unit tests (135 at the start, 198 by the end of the week), and Playwright suites (37 desktop and 37 mobile tests, later growing to 53 and 51) across 1440, 915, 768, and 390px in light, dark, English, and mainland builds.</p>
+
+<p>Even with those checks, clicking through real data exposed five concrete issues right after merging:</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/monash-hub-redesign-without-dropping-features/redesign-four-parts-and-fixes-en.webp" type="image/webp" />
+      <img src="/assets/posts/monash-hub-redesign-without-dropping-features/redesign-four-parts-and-fixes-en.png" width="1200" height="680" loading="lazy" alt="Left: the four stacked redesign PRs and regression guards. Right: five bugs caught and fixed afterwards, including the 390px header overflow, swapped faculty field, 200% assessments, Ask button placement, and mobile unit tree scaling." />
+    </picture>
+  </div>
+  <figcaption>Left: the four-part stacked redesign and regression checks. Right: five UI and data bugs fixed right after rollout.</figcaption>
+</figure>
+
+<p>The first was a horizontal overflow in the signed-in phone header (#369). Right after #366 landed, signing in on a 390px phone pushed the top bar roughly 20px past the viewport edge, letting every page drag sideways, and a 360px screen overflowed even before sign-in. I hid the site name next to the logo when space runs tight (up to 460px signed in and 375px signed out) and checked every width from 320px to 461px.</p>
+
+<p>The second was the Ask button, which took three tries (#366, #381, #386). Moving Ask into the header alone meant readers stopped noticing it. Restoring a floating corner button made it cover “Add to plan”, inputs, and right-hand table cells on narrow screens. In #386 I placed a round Ask button in the same row as the phone tab bar (and a smaller round button below 1360px), while keeping the mainland build’s tab bar full width since it has no Ask panel.</p>
+
+<p>The third was a Handbook field mix-up that dumped 105 buttons above unit search (#384). In #367 I rendered the <code class="language-plaintext highlighter-rouge">faculty</code> field as top filter buttons assuming it held the ten faculties. With real data, <code class="language-plaintext highlighter-rouge">faculty</code> turned out to be the teaching department while the ten faculties live in <code class="language-plaintext highlighter-rouge">school</code>, and the sidebar headings for the two groups were swapped too. Replacing the wall of buttons with cascading Faculty and Department dropdowns narrowed Engineering to 479 units and 7 departments without changing any URL parameter.</p>
+
+<p>The fourth pair hit mobile readability and assessment math (#368, #373). On a 390px phone, a fixed horizontal prerequisite graph shrank to 33% scale; letting the page choose horizontal or vertical orientation by whichever fits larger lifted the exact same graph to 84%. Meanwhile, unit pages were listing assessments from multiple semesters or campuses together, so 2026 <code class="language-plaintext highlighter-rouge">FIT1008</code> added up to 200% and called a 100% portfolio the heaviest item for everyone. Sampling 149 units with five or more items found 12 affected units. Returning the raw <code class="language-plaintext highlighter-rouge">offering_scope_raw</code> field let the page show one scope at a time with buttons to switch, defaulting to the reader’s campus. In #374 I also added reverse teach-out notices (<code class="language-plaintext highlighter-rouge">replaces</code>) so new units like <code class="language-plaintext highlighter-rouge">FIT2115</code> name <code class="language-plaintext highlighter-rouge">FIT1008</code> and <code class="language-plaintext highlighter-rouge">FIT2085</code>.</p>
+
+<p>One small side effect also showed up in #366: inserting zero-width spaces in the browser so Chinese wraps between words left server HTML and copied text untouched, yet broke three Playwright tests that matched text with regular expressions until I routed them through <code class="language-plaintext highlighter-rouge">e2e/tests/words.ts</code>.</p>
+
+<h2 id="search-scanned-the-same-matches-twice">Search scanned the same matches twice</h2>
+
+<p>Search was the slowest page on the site. Reading the queries in #378 turned up three repeated costs: matching rows were scanned twice (once for the page slice, once for the count), Chinese titles were looked up repeatedly inside the same query, and every matched row was compared against its full Chinese text even when it could never rank onto the requested page.</p>
+
+<p>Rewriting the query to scan matches once, resolve titles once per row, and run full-text comparison only on rows that can still make the page needed no schema migration. Across 24 queries run through all five search modes, 120 out of 120 outputs matched the old order and counts identically.</p>
+
+<p>Local timings against 16,128 units and 2,906 pages built from real samples show the speedup ratio:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Query</th>
+      <th>Units before</th>
+      <th>Units after</th>
+      <th>Pages before</th>
+      <th>Pages after</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>数据结构</td>
+      <td>518 ms</td>
+      <td>236 ms</td>
+      <td>346 ms</td>
+      <td>166 ms</td>
+    </tr>
+    <tr>
+      <td>心理学</td>
+      <td>644 ms</td>
+      <td>252 ms</td>
+      <td>372 ms</td>
+      <td>173 ms</td>
+    </tr>
+    <tr>
+      <td>学费</td>
+      <td>8 ms</td>
+      <td>7 ms</td>
+      <td>290 ms</td>
+      <td>128 ms</td>
+    </tr>
+    <tr>
+      <td>algorithms</td>
+      <td>93 ms</td>
+      <td>53 ms</td>
+      <td>118 ms</td>
+      <td>60 ms</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>After deploying to the overseas server on 26 December, I repeated two searches. “算法” went from 1.7 s to 1.1 s and “心理学” from 2.3 s to 1.3 s. Those two requests took about 35% and 43% less time respectively.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/monash-hub-redesign-without-dropping-features/search-and-memory-benchmarks-en.webp" type="image/webp" />
+      <img src="/assets/posts/monash-hub-redesign-without-dropping-features/search-and-memory-benchmarks-en.png" width="1200" height="680" loading="lazy" alt="Left: local PostgreSQL search timings before and after the query rewrite across four keywords. Right: API container RSS during a 330-request load test with and without MALLOC_ARENA_MAX=2." />
+    </picture>
+  </div>
+  <figcaption>Left: local search timings on 16,128 units and 2,906 pages. Right: API container memory over about 330 requests, with up to 24 in flight at a time.</figcaption>
+</figure>
+
+<h2 id="search-terms-in-logs-and-memory-limits">Search terms in logs and memory limits</h2>
+
+<p>Two operational issues got fixed in the same stretch.</p>
+
+<p>First, nginx access logs were recording search terms right next to visitor IP addresses (#361). My first attempt disabled access logs completely, which broke the daily visitor stats script because it parses those logs. I added a <code class="language-plaintext highlighter-rouge">monashhub_no_query</code> log format matching <code class="language-plaintext highlighter-rouge">combined</code> except that everything after <code class="language-plaintext highlighter-rouge">?</code> is stripped from both the request URI and the <code class="language-plaintext highlighter-rouge">Referer</code> header. Stripping the referer matters because follow-up requests made from the search page carry the query string inside <code class="language-plaintext highlighter-rouge">Referer</code>.</p>
+
+<p>To be sure stats would not drift, I replayed all 19,628 requests from 23 December through a standalone nginx 1.24 instance writing both formats and ran the stats parser on each. All five daily totals matched, while lines containing <code class="language-plaintext highlighter-rouge">?</code> fell from 4,345 to 0.</p>
+
+<p>Second, the API container had been OOM-killed seven times between 12 November and 23 December at its 1 GB cap (#364). I raised the container limit to 2 GB and added <code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code> to the image so glibc stops creating extra per-thread memory arenas. On the VPS, two disposable containers connected to read-only database sessions each handled roughly 330 requests (degree pages, ask, unit lists, and facets) at up to 24 concurrent requests:</p>
+
+<ul>
+  <li>Default image: 230 MB after the first block, 249 MB after 120 degree pages, 289 MB at the end, 314 MB peak.</li>
+  <li>With <code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code>: 217 MB after the first block, 218 MB after 120 degree pages, 217 MB at the end, 237 MB peak, with similar response times.</li>
+</ul>
+
+<h2 id="what-to-check-after-deployment">What to check after deployment</h2>
+
+<ul>
+  <li>The 2 GB cap and <code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code> went live on 24 December, though the short load test did not reproduce the multi-hour climb to 1 GB, so production memory still needs another check after a few days.</li>
+  <li>Query-free nginx logging was reloaded on the overseas server on 24 December; the mainland node still needs the same manual nginx update if not yet applied.</li>
+  <li>I checked the updated Ask panel (#392) and narrow-screen fixes (#386) in English and Chinese. <a href="/2026/10/24/translation-pipeline/">Japanese and Korean were retired in October</a>. Their old translation tables remain in the code for compatibility.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/28/read-only-student-sync-across-three-clients/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Did a Week Disappear from Allocate+ at Year-End?</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/mamo-android-app-from-zero-to-ota/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">MUMGuide for Android: Signed OTA Updates and a Native Version Check</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Where Did the Bottom Bar Go After the Skyline Migration?</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/mamo-android-app-from-zero-to-ota/"><small>Previous</small><span>MUMGuide for Android: Signed OTA Updates and a Native Version Check</span></a>
+        <a class="post-nav-next" href="/2026/12/28/qa-bot-human-handoff-across-three-clients/"><small>Next</small><span>Why Did Asking for a Person Return the Switchboard Number?</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#keeping-track-of-moved-controls">Keeping track of moved controls</a></li><li><a href="#search-scanned-the-same-matches-twice">Search scanned the same matches twice</a></li><li><a href="#search-terms-in-logs-and-memory-limits">Search terms in logs and memory limits</a></li><li><a href="#what-to-check-after-deployment">What to check after deployment</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

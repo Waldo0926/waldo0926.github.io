@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="The site’s chat uses self-hosted Chatwoot 4.21 as the team inbox and a local Ollama model for open product questions, while prices and warranty come straight from the catalog. A state machine decides when staff take over and hand back, and webhooks are verified with HMAC." />
+<meta property="og:description" content="The site’s chat uses self-hosted Chatwoot 4.21 as the team inbox and a local Ollama model for open product questions, while prices and warranty come straight from the catalog. A state machine decides when staff take over and hand back, and webhooks are verified with HMAC." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/self-hosted-chatwoot-ollama-human-takeover.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T07:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/self-hosted-chatwoot-ollama-human-takeover.png" />
+<meta property="twitter:title" content="Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T07:30:00+08:00","datePublished":"2026-12-28T07:30:00+08:00","description":"The site’s chat uses self-hosted Chatwoot 4.21 as the team inbox and a local Ollama model for open product questions, while prices and warranty come straight from the catalog. A state machine decides when staff take over and hand back, and webhooks are verified with HMAC.","headline":"Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks","image":"https://sxwen.com/assets/og/self-hosted-chatwoot-ollama-human-takeover.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/self-hosted-chatwoot-ollama-human-takeover-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</h1>
+    <p class="lede">The site&#39;s chat uses self-hosted Chatwoot 4.21 as the team inbox and a local Ollama model for open product questions, while prices and warranty come straight from the catalog. A state machine decides when staff take over and hand back, and webhooks are verified with HMAC.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>5 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#routing-questions-before-the-model">Routing questions before the model</a></li><li><a href="#using-conversation-status-to-pass-control">Using conversation status to pass control</a></li><li><a href="#handling-duplicate-messages">Handling duplicate messages</a></li><li><a href="#what-i-tested">What I tested</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: This note covers the engineering design of a self-hosted customer chat and human takeover stack built during my internship. Company names, product names, domains, server aliases, internal ports, real file paths, and private repository details have been removed, and configs are rewritten as generic examples.</p>
+</blockquote>
+
+<p>While checking a website inquiry form in late December, I discovered it had been failing silently for ten days because the application container lacked write permissions on its mounted <code class="language-plaintext highlighter-rouge">data/</code> directory, and <code class="language-plaintext highlighter-rouge">/api/health</code> never tested writability. At the same time, the site’s chat widget only matched static keywords with no way to hand off to staff or give colleagues a shared inbox.</p>
+
+<p>After fixing permissions and making <code class="language-plaintext highlighter-rouge">/api/health</code> return <code class="language-plaintext highlighter-rouge">503</code> whenever <code class="language-plaintext highlighter-rouge">data/</code> is not writable, I replaced the keyword widget with a self-hosted stack: Chatwoot 4.21 (Rails, Sidekiq, PostgreSQL with pgvector, and Redis) as the staff inbox, a local 12B Ollama model for open-ended catalog questions, and a signed webhook bridge managing bot-to-human handoff.</p>
+
+<h2 id="routing-questions-before-the-model">Routing questions before the model</h2>
+
+<p>Most visitor questions should never touch an LLM. Before calling any model, <code class="language-plaintext highlighter-rouge">/api/chat</code> runs deterministic routing:</p>
+
+<ul>
+  <li>Prices, warranty lines, office address, contact info, and FAQs come straight from structured catalog data. If a product has no warranty line in the catalog, the reply says so and offers a person instead of letting a model invent terms.</li>
+  <li>Fault reports, repairs, and explicit “talk to a person” requests return a fixed confirmation and hand off to staff immediately.</li>
+  <li>Open-ended product questions search the catalog and pass context to the local Ollama model behind a verbatim quote guard: the model may only cite verified catalog sentences, falling back to plain search results otherwise. Two unanswered turns in a row also surface a handoff button.</li>
+</ul>
+
+<p>Because Ollama runs on the host loopback, exposing its full port to containers or the office LAN would also expose model pull and delete APIs. Instead, a tiny nginx gateway listens only on the Docker bridge address, accepts only <code class="language-plaintext highlighter-rouge">POST /api/chat</code>, caps request bodies at <code class="language-plaintext highlighter-rouge">256k</code>, and returns <code class="language-plaintext highlighter-rouge">404</code> for everything else:</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">server</span> <span class="p">{</span>
+    <span class="kn">listen</span> <span class="nf">172.17.0.1</span><span class="p">:</span><span class="mi">18080</span><span class="p">;</span>
+    <span class="kn">server_tokens</span> <span class="no">off</span><span class="p">;</span>
+
+    <span class="kn">allow</span> <span class="mi">172</span><span class="s">.16.0.0/12</span><span class="p">;</span>
+    <span class="kn">deny</span> <span class="s">all</span><span class="p">;</span>
+
+    <span class="kn">client_max_body_size</span> <span class="mi">256k</span><span class="p">;</span>
+
+    <span class="kn">location</span> <span class="p">=</span> <span class="n">/api/chat</span> <span class="p">{</span>
+        <span class="kn">limit_except</span> <span class="s">POST</span> <span class="p">{</span> <span class="kn">deny</span> <span class="s">all</span><span class="p">;</span> <span class="p">}</span>
+        <span class="kn">proxy_pass</span> <span class="s">http://127.0.0.1:11434</span><span class="p">;</span>
+        <span class="kn">proxy_http_version</span> <span class="mi">1</span><span class="s">.1</span><span class="p">;</span>
+        <span class="kn">proxy_set_header</span> <span class="s">Host</span> <span class="mi">127</span><span class="s">.0.0.1</span><span class="p">;</span>
+        <span class="kn">proxy_read_timeout</span> <span class="s">60s</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="kn">location</span> <span class="n">/</span> <span class="p">{</span>
+        <span class="kn">return</span> <span class="mi">404</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/self-hosted-chatwoot-ollama-human-takeover/chatwoot-ollama-architecture-en.webp" type="image/webp" />
+      <img src="/assets/posts/self-hosted-chatwoot-ollama-human-takeover/chatwoot-ollama-architecture-en.png" width="1200" height="680" loading="lazy" alt="Self-hosted customer chat architecture: visitor traffic hits deterministic routing and an /api/chat-only Ollama gateway behind a quote guard, syncing to Chatwoot 4.21 over a private Docker network with signed webhooks back to SQLite." />
+    </picture>
+  </div>
+  <figcaption>End-to-end flow: deterministic routing, an <code>/api/chat</code>-only Ollama bridge, and two-way sync with Chatwoot.</figcaption>
+</figure>
+
+<h2 id="using-conversation-status-to-pass-control">Using conversation status to pass control</h2>
+
+<p>Sharing one thread between a bot and human agents fails easily in two ways: the bot keeps talking after an agent jumps in, or never wakes back up after the agent finishes. Mapping ownership onto Chatwoot’s built-in conversation statuses (<code class="language-plaintext highlighter-rouge">pending</code>, <code class="language-plaintext highlighter-rouge">open</code>, <code class="language-plaintext highlighter-rouge">resolved</code>) keeps both sides out of each other’s way:</p>
+
+<ol>
+  <li>Normal bot conversations start in <code class="language-plaintext highlighter-rouge">pending</code>, archived in the inbox without buzzing staff.</li>
+  <li>When a visitor clicks handoff or reports a fault, the conversation flips from <code class="language-plaintext highlighter-rouge">pending</code> to <code class="language-plaintext highlighter-rouge">open</code>, receives a <code class="language-plaintext highlighter-rouge">needs-human</code> label (plus an after-sales label for faults), and attaches a private note carrying the current page URL, locale, and recent messages so staff have full context right away.</li>
+  <li>Staff do not have to wait for a handoff click: any staff reply, self-assignment, or manual switch to <code class="language-plaintext highlighter-rouge">open</code> silences the bot on that thread immediately.</li>
+  <li>Marking the conversation <code class="language-plaintext highlighter-rouge">resolved</code> (or back to <code class="language-plaintext highlighter-rouge">pending</code>) hands control back to the bot and tells the widget the agent has closed the chat.</li>
+</ol>
+
+<p>While staff own a conversation, the widget polls <code class="language-plaintext highlighter-rouge">/api/chat/messages</code> every 4 seconds when open and every 15 seconds when collapsed. A sibling embed script (<code class="language-plaintext highlighter-rouge">/embed/chat.js</code>) serves related static showcase pages with single-origin CORS so every site shares one inbox and locale sync.</p>
+
+<p>If Chatwoot itself goes offline, the bot keeps answering from local data, while clicking handoff reports “not connected” and shows direct fallback contact options rather than pretending a colleague will reply.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/self-hosted-chatwoot-ollama-human-takeover/takeover-state-machine-en.webp" type="image/webp" />
+      <img src="/assets/posts/self-hosted-chatwoot-ollama-human-takeover/takeover-state-machine-en.png" width="1200" height="680" loading="lazy" alt="Left: pending, open, and resolved bot/human ownership state machine plus offline fallback. Right: HMAC-SHA256 5-minute signature verification, X-Chatwoot-Delivery deduplication, and SQLite message sync states." />
+    </picture>
+  </div>
+  <figcaption>Left: bot and human ownership transitions with offline fallback. Right: webhook checks and per-message sync state.</figcaption>
+</figure>
+
+<h2 id="handling-duplicate-messages">Handling duplicate messages</h2>
+
+<p>The web backend exposes <code class="language-plaintext highlighter-rouge">/api/chat/webhook</code> and <code class="language-plaintext highlighter-rouge">/api/chat/agent-bot</code> to Chatwoot over the private Docker network. Both endpoints enforce three safeguards:</p>
+
+<ul>
+  <li>Signature and replay window: Chatwoot signs payloads with <code class="language-plaintext highlighter-rouge">sha256=HMAC(secret, "&lt;timestamp&gt;.&lt;body&gt;")</code> in <code class="language-plaintext highlighter-rouge">X-Chatwoot-Signature</code>. Unsigned requests, bad signatures, or timestamps older than five minutes get a <code class="language-plaintext highlighter-rouge">401</code>.</li>
+  <li>Idempotent delivery: <code class="language-plaintext highlighter-rouge">X-Chatwoot-Delivery</code> IDs are stored in a SQLite <code class="language-plaintext highlighter-rouge">webhook_events</code> table so redelivered webhooks are dropped cleanly instead of duplicating agent replies in the widget.</li>
+  <li>Per-message sync state: visitor and bot messages track <code class="language-plaintext highlighter-rouge">synced</code>, <code class="language-plaintext highlighter-rouge">sync_failed</code>, or <code class="language-plaintext highlighter-rouge">local_only</code> in <code class="language-plaintext highlighter-rouge">chat.sqlite</code>, while staff replies move from <code class="language-plaintext highlighter-rouge">new</code> to <code class="language-plaintext highlighter-rouge">delivered</code>. Finding messages that missed Chatwoot takes one SQL query instead of grepping logs.</li>
+</ul>
+
+<p>Supporting <code class="language-plaintext highlighter-rouge">/api/chat/agent-bot</code> also means any future official messaging channel attached as a Chatwoot inbox inherits the exact same routing and handoff logic. One deployment snag worth noting: running <code class="language-plaintext highlighter-rouge">docker compose run --rm chatwoot-rails bundle exec rails db:chatwoot_prepare</code> inside an SSH-piped script consumes stdin and aborts subsequent commands unless redirected with <code class="language-plaintext highlighter-rouge">&lt; /dev/null</code>.</p>
+
+<h2 id="what-i-tested">What I tested</h2>
+
+<p>Lint, typecheck, production build, and 47 unit tests (14 new for chat and webhooks) passed, and live checks on the running stack confirmed price, warranty, and product answers, handoff with labels and private notes, signed staff replies appearing in the widget, forged webhooks returning <code class="language-plaintext highlighter-rouge">401</code>, duplicate deliveries dropped, and <code class="language-plaintext highlighter-rouge">/api/health</code> verifying both SQLite databases are writable.</p>
+
+<p>Three operational items remain:</p>
+
+<ul>
+  <li>Configuring SMTP so Chatwoot can send invite and offline notification emails.</li>
+  <li>Adding Chatwoot’s PostgreSQL volume and attachment storage to automated backups.</li>
+  <li>Connecting any future messaging channel strictly through official API inboxes rather than unofficial bridges that risk account restrictions.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Meeting Translation, Team Chat and a Bilingual Handbook</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/school-admin-suite-v1-design/"><small>Previous</small><span>Roll Call, Notifications and Grading in a School Prototype</span></a>
+        <a class="post-nav-next" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/"><small>Next</small><span>Local Meeting Translation, Team Chat and a Bilingual Handbook</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#routing-questions-before-the-model">Routing questions before the model</a></li><li><a href="#using-conversation-status-to-pass-control">Using conversation status to pass control</a></li><li><a href="#handling-duplicate-messages">Handling duplicate messages</a></li><li><a href="#what-i-tested">What I tested</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

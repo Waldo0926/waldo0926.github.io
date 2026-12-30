@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports." />
+<meta property="og:description" content="Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports." />
+<link rel="canonical" href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-30T17:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.png" />
+<meta property="twitter:title" content="Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-30T17:30:00+08:00","datePublished":"2026-12-30T17:30:00+08:00","description":"Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports.","headline":"Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports","image":"https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports</h1>
+    <p class="lede">Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-30T17:30:00+08:00">2026-12-30</time>
+      <a href="/notes/?project=Internal+Tools">Internal Tools</a>
+      <span>8 min read</span>
+      <span>Source reviewed 2026-12-30</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#our-sales-order-flow-did-not-match-malaysian-accounting">Our sales order flow did not match Malaysian accounting</a></li><li><a href="#six-document-slots-and-one-notification-instead-of-four">Six document slots and one notification instead of four</a></li><li><a href="#why-the-supplier-quote-pdf-had-a-blank-first-page">Why the supplier quote PDF had a blank first page</a></li><li><a href="#wrapped-excel-cells-and-local-translation-drift">Wrapped Excel cells and local translation drift</a></li><li><a href="#the-one-test-that-only-failed-in-ci">The one test that only failed in CI</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, colleague names, client names, private repository names, and commercial numbers have been removed or replaced with generic examples.</p>
+</blockquote>
+
+<p>In the afternoon, our finance colleague shared a few screenshots while trying out the ERP and asked if we could add more upload slots so she could attach INV, DO, and ORC files together. Looking through the screenshots, I also noticed a supplier quote PDF we had just tested exporting: page 1 was almost blank, the table started on page 2, and one wrapped Chinese cell had turned into <code class="language-plaintext highlighter-rouge">2、线</code> (“2. cable”).</p>
+
+<p>After talking with finance, sales, and the warehouse about how they actually hand off orders day to day, it became clear that the first version of the order flow did not match local accounting practice.</p>
+
+<h2 id="our-sales-order-flow-did-not-match-malaysian-accounting">Our sales order flow did not match Malaysian accounting</h2>
+
+<p>The first version of the ERP treated an order as a flat record: confirm the quote, lock stock, record payment, upload one receipt PDF, ship.</p>
+
+<p>That is not how our finance team works in Malaysia. They issue official documents (<code class="language-plaintext highlighter-rouge">PI</code>, <code class="language-plaintext highlighter-rouge">ORC</code>, <code class="language-plaintext highlighter-rouge">DO</code>, <code class="language-plaintext highlighter-rouge">INV</code>) inside a separate local accounting program (SQL Accounting), not inside our ERP. More importantly, once a formal Tax Invoice (<code class="language-plaintext highlighter-rouge">INV</code>) is issued under local tax rules, there is a 3-day window to file tax. Because of that, finance does not issue a formal <code class="language-plaintext highlighter-rouge">INV</code> when a client pays a deposit, or even after all deliveries are signed if a balance is still unpaid. They send a Proforma Invoice (<code class="language-plaintext highlighter-rouge">PI</code>) first, ship whatever is in stock across one or more Delivery Orders (<code class="language-plaintext highlighter-rouge">DO</code>), wait until every batch is signed and the full amount arrives, and only then issue the formal <code class="language-plaintext highlighter-rouge">INV</code>.</p>
+
+<p>Meanwhile, our To-do Center dumped every unpaid order into one <code class="language-plaintext highlighter-rouge">settlements</code> list. Finance saw the item, uploaded a file, and nothing happened: the to-do did not disappear, the order status did not move, and the salesperson never got notified that the <code class="language-plaintext highlighter-rouge">PI</code> was ready. Worse, the dialog only had one <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> column, so uploading a <code class="language-plaintext highlighter-rouge">DO</code> or <code class="language-plaintext highlighter-rouge">INV</code> silently overwrote the <code class="language-plaintext highlighter-rouge">ORC</code> uploaded ten minutes earlier.</p>
+
+<p>I pulled the whole lifecycle into one helper function on <code class="language-plaintext highlighter-rouge">SalesOrder</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">sales_order_workflow_stage</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">SalesOrder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="o">==</span> <span class="s">"cancelled"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"cancelled"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">is_historical</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"completed"</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="ow">or</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">)</span> <span class="o">==</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">payment_submitted_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"pending_finance_confirm"</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">pi_sent_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"awaiting_payment"</span>
+        <span class="k">return</span> <span class="s">"pending_pi"</span>
+    <span class="n">d_st</span> <span class="o">=</span> <span class="n">o</span><span class="p">.</span><span class="n">delivery_status</span> <span class="ow">or</span> <span class="s">"pending_ship"</span>
+    <span class="k">if</span> <span class="n">d_st</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"pending_ship"</span><span class="p">,</span> <span class="s">"partial_shipped"</span><span class="p">,</span> <span class="s">"shipped"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">d_st</span>
+    <span class="n">bal</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s">"0.00"</span><span class="p">),</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">total_amount</span><span class="p">)</span> <span class="o">-</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">received_amount</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">bal</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_balance"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">final_invoice_at</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_final_invoice"</span>
+    <span class="k">return</span> <span class="s">"completed"</span>
+</code></pre></div></div>
+
+<p>With that in place, I split the To-do Center so an order only sits in the queue of the person who actually needs to act next.</p>
+
+<p>When a salesperson marks a quote as accepted, the new sales order lands in finance’s <code class="language-plaintext highlighter-rouge">pi_requests</code> queue with all customer contact details, address, payment terms, and line items attached. Once finance uploads the SQL <code class="language-plaintext highlighter-rouge">PI</code> PDF, <code class="language-plaintext highlighter-rouge">pi_sent_at</code> is set, the item leaves <code class="language-plaintext highlighter-rouge">pi_requests</code>, and it shows up in the salesperson’s <code class="language-plaintext highlighter-rouge">my_pi_ready</code> queue with a notification.</p>
+
+<p>After sending the <code class="language-plaintext highlighter-rouge">PI</code> and receiving money or a school LO, the salesperson picks the payment type in the order modal (<code class="language-plaintext highlighter-rouge">full_paid</code>, <code class="language-plaintext highlighter-rouge">deposit_paid</code> with amount, <code class="language-plaintext highlighter-rouge">lo_received</code> with LO number, or <code class="language-plaintext highlighter-rouge">cod_credit</code> with an approval note), uploads the bank slip or LO, and submits it to finance. Stock is still untouched at this point. Finance sees the claimed details in a yellow banner at the top of the modal, can click one button to copy them into the verification form, and saves to release stock and upload the <code class="language-plaintext highlighter-rouge">ORC</code>. Separating the salesperson’s claim from finance’s confirmation also surfaced an older bug in the commission workbench, where saving <code class="language-plaintext highlighter-rouge">proforma_only</code> or <code class="language-plaintext highlighter-rouge">cod_credit</code> accidentally copied <code class="language-plaintext highlighter-rouge">grand_total</code> into <code class="language-plaintext highlighter-rouge">received_amount</code>.</p>
+
+<p>When finance releases an order, the backend checks each line’s <code class="language-plaintext highlighter-rouge">backorder_qty</code>. If spot stock is short, it sends a <code class="language-plaintext highlighter-rouge">stock_shortage</code> notification listing the exact ordered, locked, and short counts to purchasing, warehouse, sales, finance, and management right away, while warehouse ships whatever is on hand using <code class="language-plaintext highlighter-rouge">partial_shipped</code> and multiple <code class="language-plaintext highlighter-rouge">DO</code>s.</p>
+
+<p>Anyone who gets the client’s signature (warehouse, sales, or finance) can upload signed <code class="language-plaintext highlighter-rouge">DO</code> photos or PDFs and mark all goods delivered. If <code class="language-plaintext highlighter-rouge">balance_due</code> is still above zero, the order moves into <code class="language-plaintext highlighter-rouge">pending_balance</code> on finance’s balance queue and waits there instead of asking for a Tax Invoice too early. As soon as the final balance is recorded, <code class="language-plaintext highlighter-rouge">balance_due</code> hits zero and the order jumps straight into <code class="language-plaintext highlighter-rouge">final_invoices</code> with a 3-day tax reminder. Uploading the formal <code class="language-plaintext highlighter-rouge">INV</code> notifies the salesperson and marks the order <code class="language-plaintext highlighter-rouge">completed</code>. Finance can still upload an <code class="language-plaintext highlighter-rouge">INV</code> early by hand if a specific government or corporate contract requires invoicing before payment.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-en.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-en.png" width="1200" height="680" loading="lazy" alt="Flow of a sales order from PI upload to payment release, partial DO shipping, balance check, and final Tax Invoice: unpaid delivered orders wait in pending_balance, while fully paid delivered orders move to pending_final_invoice and finish on INV upload." />
+    </picture>
+  </div>
+  <figcaption>Each stage puts the order in one person's queue. Formal Tax Invoice reminders wait until all goods are signed and the balance is zero.</figcaption>
+</figure>
+
+<p>We also added a small after-sales log (<code class="language-plaintext highlighter-rouge">after_sales_json</code>) at the bottom of each order. Sales, warehouse, or tech staff can pick a SKU from that order and log a quality defect, warranty claim, installation issue, or client suggestion. Quality and warranty entries ping purchasing, warehouse, and tech support automatically, and stay open until someone records how it was resolved.</p>
+
+<h2 id="six-document-slots-and-one-notification-instead-of-four">Six document slots and one notification instead of four</h2>
+
+<p>Rather than adding four separate columns to <code class="language-plaintext highlighter-rouge">sales_orders</code>, I stored uploaded files in a <code class="language-plaintext highlighter-rouge">documents_json</code> list (still reading legacy <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> and <code class="language-plaintext highlighter-rouge">signed_do_url</code> values so older orders keep their files) across six slots: <code class="language-plaintext highlighter-rouge">pi</code>, <code class="language-plaintext highlighter-rouge">payment_proof</code>, <code class="language-plaintext highlighter-rouge">orc</code>, <code class="language-plaintext highlighter-rouge">do</code>, <code class="language-plaintext highlighter-rouge">signed_do</code>, and <code class="language-plaintext highlighter-rouge">inv</code>. Each slot takes multiple files at once, enforces role rules on upload and delete, and serves downloads with the original filename via <code class="language-plaintext highlighter-rouge">GET /api/v1/sales-orders/{id}/documents/{doc_id}</code>. In the companion Expo app, I added that route to <code class="language-plaintext highlighter-rouge">exportFileNameFromUrl()</code> so files downloaded from the WebView keep their real <code class="language-plaintext highlighter-rouge">.pdf</code> or <code class="language-plaintext highlighter-rouge">.jpg</code> extension on Android and iOS.</p>
+
+<p>Finance often exports an <code class="language-plaintext highlighter-rouge">ORC</code> and two <code class="language-plaintext highlighter-rouge">DO</code>s from SQL Accounting and uploads them in one sitting. Sending a separate push notification per upload would send several alerts in a row to colleagues. The upload endpoint now accepts <code class="language-plaintext highlighter-rouge">notify_now=false</code> and returns the new document IDs; the modal collects those IDs while it stays open and fires one <code class="language-plaintext highlighter-rouge">POST /notify-documents</code> call (either from the top bar or automatically on Save), sending a single summary notification such as <code class="language-plaintext highlighter-rouge">ORC×1, DO×2</code> to sales and warehouse.</p>
+
+<h2 id="why-the-supplier-quote-pdf-had-a-blank-first-page">Why the supplier quote PDF had a blank first page</h2>
+
+<p>In the same afternoon, we tested importing a real 11-row Chinese/English KTV RFQ workbook into our supplier quote converter. The browser preview looked fine, yet the exported A4 landscape PDF had an almost empty page 1 with just the letterhead and title.</p>
+
+<p>Inspecting the HTML template showed why right away. Every row had <code class="language-plaintext highlighter-rouge">tr.line { page-break-inside: avoid; }</code>, and the table did not set <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>. Row 1 carried a 120-word English remark squeezed into an 8% column, making that single <code class="language-plaintext highlighter-rouge">&lt;tr&gt;</code> taller than the remaining space below the letterhead on page 1. Chromium followed <code class="language-plaintext highlighter-rouge">page-break-inside: avoid</code> literally and pushed the whole table onto page 2.</p>
+
+<p>Switching the table to <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>, widening the remark column to <code class="language-plaintext highlighter-rouge">15.5%</code> (internal) or <code class="language-plaintext highlighter-rouge">18%</code> (client) when long remarks are present, and only putting <code class="language-plaintext highlighter-rouge">page-break-inside: avoid</code> on short <code class="language-plaintext highlighter-rouge">.compact</code> rows fixed page 1 immediately. While editing the template, I also dropped the confusing RMB cost subtotal column so the internal columns read left to right as <code class="language-plaintext highlighter-rouge">Unit Cost (RMB)</code>, <code class="language-plaintext highlighter-rouge">×1.8</code>, <code class="language-plaintext highlighter-rouge">÷1.63 Unit Price (RM)</code>, and <code class="language-plaintext highlighter-rouge">Subtotal (RM)</code>, and centered product names vertically and horizontally in both HTML/PDF and Excel.</p>
+
+<h2 id="wrapped-excel-cells-and-local-translation-drift">Wrapped Excel cells and local translation drift</h2>
+
+<p>The same KTV spreadsheet also turned up ugly text artifacts in the spec and unit columns. Suppliers frequently press Alt+Enter inside Excel cells to wrap lines visually, leaving raw strings like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>音频连接线/音箱插座/专用线材/视频\n线
+12寸两分频全频; 126\n/132dB; 21.3kg
+item /\n项
+</code></pre></div></div>
+
+<p>The old parser split every cell on <code class="language-plaintext highlighter-rouge">\n</code> and numbered each line, which produced <code class="language-plaintext highlighter-rouge">2、线</code>, <code class="language-plaintext highlighter-rouge">5、/132dB</code>, and <code class="language-plaintext highlighter-rouge">1、项目/ 2、项</code> inside the unit column.</p>
+
+<p>I added an <code class="language-plaintext highlighter-rouge">unwrap_text()</code> pass before numbering and translation. Single-line fields (<code class="language-plaintext highlighter-rouge">name</code>, <code class="language-plaintext highlighter-rouge">unit</code>, <code class="language-plaintext highlighter-rouge">title</code>, <code class="language-plaintext highlighter-rouge">brand</code>, <code class="language-plaintext highlighter-rouge">model</code>) merge all soft breaks back onto one line. In <code class="language-plaintext highlighter-rouge">spec</code>, a line merges into the previous one when it continues mid-sentence, touches <code class="language-plaintext highlighter-rouge">/</code> or <code class="language-plaintext highlighter-rouge">;</code>, or is a 1 to 3 character orphan fragment. Bullet numbering is now restricted strictly to <code class="language-plaintext highlighter-rouge">spec</code>, so units never get numbered.</p>
+
+<p>For bilingual cells like <code class="language-plaintext highlighter-rouge">pcs / 只</code> or mixed English/Chinese specs, I wrote a two-pass <code class="language-plaintext highlighter-rouge">/</code> splitter: it checks spaced ` / ` first and only falls back to bare <code class="language-plaintext highlighter-rouge">/</code> when neither side is a digit (<code class="language-plaintext highlighter-rouge">(?&lt;!\d)\s*/\s*(?!\d)</code>). That keeps <code class="language-plaintext highlighter-rouge">126/132dB</code> intact while reducing <code class="language-plaintext highlighter-rouge">pcs / 只</code> to <code class="language-plaintext highlighter-rouge">只</code> and <code class="language-plaintext highlighter-rouge">System Wiring &amp; Accessories / 系统布线及辅材</code> to <code class="language-plaintext highlighter-rouge">系统布线及辅材</code>.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-en.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-en.png" width="1200" height="680" loading="lazy" alt="Before and after comparison of three fixes in the supplier Excel-to-PDF converter: fixing blank page 1 in Playwright, rejoining soft wraps and splitting bilingual cells without breaking 126/132dB, and shrinking Ollama batches from 20 to 10 while keeping client names untranslated." />
+    </picture>
+  </div>
+  <figcaption>Rejoining wrapped cells and stripping bilingual halves before calling Ollama cut down the number of strings sent to the model and stopped garbled bullets.</figcaption>
+</figure>
+
+<p>Two translation bugs showed up on the same import. Sending <code class="language-plaintext highlighter-rouge">to_name</code> (a hotel name) into the translator turned it into a strange phonetic Chinese spelling, and batching 20 mixed strings into one local Ollama request sometimes shifted the returned JSON array by one row, putting a product’s name on the wrong item. Leaving <code class="language-plaintext highlighter-rouge">to_name</code> alone, stripping bilingual pairs deterministically before calling Ollama, and cutting the chunk size from 20 to 10 fixed both. Each quote also caches <code class="language-plaintext highlighter-rouge">orig</code>, <code class="language-plaintext highlighter-rouge">zh</code>, and <code class="language-plaintext highlighter-rouge">en</code> text in place so finance can switch languages from the top bar without touching any prices.</p>
+
+<h2 id="the-one-test-that-only-failed-in-ci">The one test that only failed in CI</h2>
+
+<p>After pushing the PR, 241 of 242 backend tests passed in CI, and my new sales order test failed on a single line: <code class="language-plaintext highlighter-rouge">assert 30 == 31</code>.</p>
+
+<p>It had passed locally when run on its own. In the full suite, <code class="language-plaintext highlighter-rouge">/api/v1/workspace/notifications</code> defaults to returning the latest 30 rows per page. By the time my test ran near the end, earlier tests had already created 30 notifications for the seeded sales user, so adding one more bundled notification still returned 30 items on page 1. Diffing the newly created notification IDs for <code class="language-plaintext highlighter-rouge">link_id == so_id</code> instead of checking total page length fixed it, and all 242 tests went green.</p>
+
+<p>Because SQL Accounting has no local write API, finance still uploads the exported PDFs into the ERP by hand, now in one multi-select batch instead of overwriting a single slot. Everything else, from <code class="language-plaintext highlighter-rouge">PI</code> alerts to stock shortage warnings and the 3-day <code class="language-plaintext highlighter-rouge">INV</code> queue, now runs automatically on both web and mobile.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T12:00:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/"><small>Previous</small><span>Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#our-sales-order-flow-did-not-match-malaysian-accounting">Our sales order flow did not match Malaysian accounting</a></li><li><a href="#six-document-slots-and-one-notification-instead-of-four">Six document slots and one notification instead of four</a></li><li><a href="#why-the-supplier-quote-pdf-had-a-blank-first-page">Why the supplier quote PDF had a blank first page</a></li><li><a href="#wrapped-excel-cells-and-local-translation-drift">Wrapped Excel cells and local translation drift</a></li><li><a href="#the-one-test-that-only-failed-in-ci">The one test that only failed in CI</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

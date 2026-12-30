@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>本地配音与文档站的 Mermaid 按需加载 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="本地配音与文档站的 Mermaid 按需加载" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="中英文配音从在线的 edge-tts 换成本地 Kokoro-82M，马来语暂时还用 edge-tts。文档站的 Mermaid 图改成打开页面时才加载，CI 里不用再装无头浏览器。" />
+<meta property="og:description" content="中英文配音从在线的 edge-tts 换成本地 Kokoro-82M，马来语暂时还用 edge-tts。文档站的 Mermaid 图改成打开页面时才加载，CI 里不用再装无头浏览器。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/kokoro-tts-and-starlight-mermaid-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T02:20:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/kokoro-tts-and-starlight-mermaid-zh.png" />
+<meta property="twitter:title" content="本地配音与文档站的 Mermaid 按需加载" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T02:20:00+08:00","datePublished":"2026-12-28T02:20:00+08:00","description":"中英文配音从在线的 edge-tts 换成本地 Kokoro-82M，马来语暂时还用 edge-tts。文档站的 Mermaid 图改成打开页面时才加载，CI 里不用再装无头浏览器。","headline":"本地配音与文档站的 Mermaid 按需加载","image":"https://sxwen.com/assets/og/kokoro-tts-and-starlight-mermaid-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/kokoro-tts-and-starlight-mermaid/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>本地配音与文档站的 Mermaid 按需加载</h1>
+    <p class="lede">中英文配音从在线的 edge-tts 换成本地 Kokoro-82M，马来语暂时还用 edge-tts。文档站的 Mermaid 图改成打开页面时才加载，CI 里不用再装无头浏览器。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T02:20:00+08:00">2026-12-28</time>
+      <a href="/zh/notes/?project=Monash+Tools">学生小工具</a>
+      <span>约 9 分钟</span>
+      <span>资料核对 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#本地配音遇到的两个安装问题">本地配音遇到的两个安装问题</a></li><li><a href="#为什么马来语还用-edge-tts">为什么马来语还用 edge-tts</a></li><li><a href="#文档打开时才加载-mermaid">文档打开时才加载 Mermaid</a></li><li><a href="#插件迁移和马来语配音">插件迁移和马来语配音</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：文中不涉及具体公司名、产品名与内部目录结构，视频配音链路统一用通用的三语轨道（<code class="language-plaintext highlighter-rouge">zh</code>、<code class="language-plaintext highlighter-rouge">en</code>、<code class="language-plaintext highlighter-rouge">bm</code>）指代；文档站改动来自公开仓库 <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> 的 PR #52。</p>
+</blockquote>
+
+<p>两个攒了一阵子的工具链小毛病正好在同一晚一起处理掉了。我做三语演示视频（中文、英文、马来语）时，配音脚本一直逐句调在线的 <code class="language-plaintext highlighter-rouge">uvx edge-tts</code>，为了防限流和断连，脚本里硬写了 6 档退避重试。另一边，<code class="language-plaintext highlighter-rouge">docs.sxwen.com</code>（Astro Starlight 搭建）里想画几张纯文本数据流向图，但又不想为了 Mermaid 往 GitHub Actions 里塞一套无头浏览器。</p>
+
+<p>于是我把两件事都做了：在本机部署 Kokoro-82M 接管中英文配音，并给 <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> 加上了按需懒加载、自动跟明暗主题重绘的 Mermaid 支持。</p>
+
+<h2 id="本地配音遇到的两个安装问题">本地配音遇到的两个安装问题</h2>
+
+<p>Kokoro-82M 只有 8200 万参数，Apache 2.0 协议。在 Apple Silicon 上直接跑 CPU 速度就够快，省得去踩 MPS 算子兼容性的坑；327 MB 的主权重 <code class="language-plaintext highlighter-rouge">kokoro-v1_0.pth</code> 和音色文件缓存到本地后，断网也能批处理，不会再碰上接口限流。</p>
+
+<p>我用 <code class="language-plaintext highlighter-rouge">uv</code> 单独建了一个 Python 3.12 虚拟环境（<code class="language-plaintext highlighter-rouge">~/.local/share/kokoro-tts</code>），通过 Homebrew 装了 <code class="language-plaintext highlighter-rouge">espeak-ng 1.52.0</code>，再装上 <code class="language-plaintext highlighter-rouge">kokoro==0.9.4</code>、<code class="language-plaintext highlighter-rouge">misaki[zh,en]</code> 和 <code class="language-plaintext highlighter-rouge">soundfile</code>。中文第一遍就出声了，英文却连着报了两次错。</p>
+
+<p>第一次是找不到 spaCy 模型（<code class="language-plaintext highlighter-rouge">OSError: [E050] Can't find model 'en_core_web_sm'</code>）。原因是 <code class="language-plaintext highlighter-rouge">misaki</code> 自动调 <code class="language-plaintext highlighter-rouge">uv</code> 下载模型时，命中了我家目录下另一个默认的 <code class="language-plaintext highlighter-rouge">.venv</code>，没有装进 Kokoro 自己的环境里。指定 <code class="language-plaintext highlighter-rouge">--python ~/.local/share/kokoro-tts/bin/python</code> 直接装 <code class="language-plaintext highlighter-rouge">en_core_web_sm-3.8.0</code> 的 wheel 就解决了。</p>
+
+<p>紧接着第二次报错：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>File ".../curated_transformers/models/output.py", line 9, in &lt;module&gt;
+    @torch.jit.script
+AttributeError: module 'torch.jit' has no attribute 'script'.
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">torch==2.16.0</code> 移除了 <code class="language-plaintext highlighter-rouge">torch.jit.script</code>。虽然 <code class="language-plaintext highlighter-rouge">en_core_web_sm</code> 只是普通 CNN 管线，Kokoro 的 <code class="language-plaintext highlighter-rouge">KPipeline</code> 默认也是 <code class="language-plaintext highlighter-rouge">trf=False</code>，但 spaCy 加载语言类时会把所有已安装的 <code class="language-plaintext highlighter-rouge">spacy_factories</code> 入口都导一遍，结果一启动就撞上了 <code class="language-plaintext highlighter-rouge">spacy-curated-transformers</code>。在 Kokoro 的虚拟环境里卸掉 <code class="language-plaintext highlighter-rouge">spacy-curated-transformers</code> 和 <code class="language-plaintext highlighter-rouge">curated-transformers</code> 后，英文立刻跑通，预热的 4 个常用音色（<code class="language-plaintext highlighter-rouge">zm_yunyang</code>、<code class="language-plaintext highlighter-rouge">zf_xiaoxiao</code>、<code class="language-plaintext highlighter-rouge">am_michael</code>、<code class="language-plaintext highlighter-rouge">af_heart</code>）都正常输出了 24 kHz WAV。</p>
+
+<h2 id="为什么马来语还用-edge-tts">为什么马来语还用 <code class="language-plaintext highlighter-rouge">edge-tts</code></h2>
+
+<p>如果每条字幕都单独起一次 CLI 进程，大部分时间都会耗在反复加载 PyTorch 和 327 MB 权重上。一个 25 句的视频脚本就得重复加载 25 遍。</p>
+
+<p>我给封装脚本 <code class="language-plaintext highlighter-rouge">kokoro-tts</code> 加了 <code class="language-plaintext highlighter-rouge">--batch-json</code> 模式，<code class="language-plaintext highlighter-rouge">synthesize_vo.py</code> 会把同一种语言里待生成的句子打包成一份 JSON 一次传进去。模型只加载一次，顺序合成所有句子（词典预热后两条测试句一共只花了 1 秒左右），再由 <code class="language-plaintext highlighter-rouge">ffmpeg</code> 统一转成 48 kHz 立体声并做 <code class="language-plaintext highlighter-rouge">-15 LUFS</code> 响度标准化。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/kokoro-tts-and-starlight-mermaid/tts-routing-zh.webp" type="image/webp" />
+      <img src="/assets/posts/kokoro-tts-and-starlight-mermaid/tts-routing-zh.png" width="1200" height="680" loading="lazy" alt="三语配音路由示意图：中英文句子走单次加载的本地 kokoro-tts 批量进程，失败自动回退 edge-tts；马来语句子直接走 edge-tts；全部音频汇入 ffmpeg 48 kHz 响度标准化并生成 manifest.json" />
+    </picture>
+  </div>
+  <figcaption><code>synthesize_vo.py</code> 在 <code>--engine auto</code> 下的配音路由。中英文由本地 Kokoro 单次批量合成，马来语保留给 <code>edge-tts</code>。</figcaption>
+</figure>
+
+<p>语言覆盖范围是个硬边界。Kokoro-82M 的中文普通话和英文效果都很稳，但官方目前没有马来语（Bahasa Melayu）权重。把马来语文本硬塞给英文回退规则，读出来的口音完全没法用在演示视频里。</p>
+
+<p>因此 <code class="language-plaintext highlighter-rouge">--engine auto</code> 直接按语言分流：<code class="language-plaintext highlighter-rouge">zh</code> 和 <code class="language-plaintext highlighter-rouge">en</code> 默认走本地 Kokoro（男声默认用 <code class="language-plaintext highlighter-rouge">zm_yunyang</code> 和 <code class="language-plaintext highlighter-rouge">am_michael</code>，可在 <code class="language-plaintext highlighter-rouge">copy/{lang}.json</code> 里覆盖），本地命令异常时自动回退到 <code class="language-plaintext highlighter-rouge">uvx edge-tts</code>；<code class="language-plaintext highlighter-rouge">bm</code> 则直接走 <code class="language-plaintext highlighter-rouge">edge-tts</code>。另外脚本默认保留已有缓存音频，不传 <code class="language-plaintext highlighter-rouge">--force</code> 就不会动已经渲染好的旧轨道，避免把成片时间轴搞乱。</p>
+
+<h2 id="文档打开时才加载-mermaid">文档打开时才加载 Mermaid</h2>
+
+<p><code class="language-plaintext highlighter-rouge">monash-tools-docs</code> 靠 GitHub Actions 跑 <code class="language-plaintext highlighter-rouge">npm ci &amp;&amp; npm run build</code> 后把静态产物推到 <code class="language-plaintext highlighter-rouge">gh-pages</code>。如果用构建期转内联 SVG 的 <code class="language-plaintext highlighter-rouge">rehype-mermaid</code>，就得为了几张流程图在 CI 里拉一整套 Playwright 和 Chromium。</p>
+
+<p>我改成了「构建期占位 + 浏览器按需懒加载」的做法，提在 <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> 的 PR #52 里：</p>
+
+<ol>
+  <li>写了一个 34 行的 remark 插件（<code class="language-plaintext highlighter-rouge">src/plugins/remark-mermaid.mjs</code>），赶在 Expressive Code 做语法高亮之前拦截 <code class="language-plaintext highlighter-rouge">```mermaid</code> 代码块，把它改写成 <code class="language-plaintext highlighter-rouge">&lt;div class="mermaid-diagram" data-mermaid-diagram&gt;&lt;pre class="mermaid"&gt;...&lt;/pre&gt;&lt;/div&gt;</code>，里面的源码做 HTML 转义。</li>
+  <li>在 <code class="language-plaintext highlighter-rouge">Footer.astro</code> 里挂上 <code class="language-plaintext highlighter-rouge">renderMermaidDiagrams()</code>，页面加载和 <code class="language-plaintext highlighter-rouge">astro:page-load</code> 时先查 <code class="language-plaintext highlighter-rouge">.mermaid-diagram</code>。页面里没图就直接返回，根本不会去拉代码拆分出来的 <code class="language-plaintext highlighter-rouge">mermaid</code> 包，普通文档页零额外 JS 开销。</li>
+  <li>页面里有图时，再动态 <code class="language-plaintext highlighter-rouge">await import('mermaid')</code>（直接打在本地 Vite 产物里，不依赖第三方 CDN），把原始图源码存进 <code class="language-plaintext highlighter-rouge">data-mermaid-source</code>，再按 Starlight 当前的 <code class="language-plaintext highlighter-rouge">data-theme</code> 传入配套配色渲染成 SVG。</li>
+</ol>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/kokoro-tts-and-starlight-mermaid/starlight-mermaid-zh.webp" type="image/webp" />
+      <img src="/assets/posts/kokoro-tts-and-starlight-mermaid/starlight-mermaid-zh.png" width="1200" height="680" loading="lazy" alt="Astro Starlight Mermaid 渲染链路图：构建期由 remark 插件改写代码块且不引入 Playwright，浏览器端按需动态加载 mermaid 并通过 MutationObserver 监听 data-theme 切换实时重绘" />
+    </picture>
+  </div>
+  <figcaption><code>monash-tools-docs</code> 里的 Mermaid 渲染链路：构建期只做标签改写，浏览器端按需加载并跟随 <code>data-theme</code> 实时重绘。</figcaption>
+</figure>
+
+<p>明暗主题切换有两个小细节。Starlight 切换主题时会改 <code class="language-plaintext highlighter-rouge">&lt;html&gt;</code> 上的 <code class="language-plaintext highlighter-rouge">data-theme</code> 属性，但 Mermaid 首次渲染会把 <code class="language-plaintext highlighter-rouge">&lt;pre&gt;</code> 替换成 <code class="language-plaintext highlighter-rouge">&lt;svg&gt;</code>，所以我先用 <code class="language-plaintext highlighter-rouge">data-mermaid-source</code> 把原文本留住，再挂一个 <code class="language-plaintext highlighter-rouge">MutationObserver</code> 监听属性变化自动重绘；同时加了一个递增序号 <code class="language-plaintext highlighter-rouge">mermaidRenderSeq</code>，防止读者连续快速切两次主题时，早先未完成的异步渲染把后一次覆盖掉。</p>
+
+<p>改动用在中英文隐私页（<code class="language-plaintext highlighter-rouge">study-kit/privacy.md</code> 和 <code class="language-plaintext highlighter-rouge">zh-cn/study-kit/privacy.md</code>）的数据流转图上。本地跑完 <code class="language-plaintext highlighter-rouge">npm run check</code>（0 错误 0 警告）、<code class="language-plaintext highlighter-rouge">npm run build</code>（64 页耗时 2.88 秒）以及 <code class="language-plaintext highlighter-rouge">scripts/check_links.py</code> 全部通过。</p>
+
+<h2 id="插件迁移和马来语配音">插件迁移和马来语配音</h2>
+
+<p>Astro 7 构建时会给 <code class="language-plaintext highlighter-rouge">markdown.remarkPlugins</code> 打印一条弃用提示，建议改用 <code class="language-plaintext highlighter-rouge">@astrojs/markdown-remark</code> 的 <code class="language-plaintext highlighter-rouge">unified({...})</code> 写法。目前在 Starlight 0.42.7 下，<code class="language-plaintext highlighter-rouge">markdown.remarkPlugins</code> 对 <code class="language-plaintext highlighter-rouge">.md</code> 和 <code class="language-plaintext highlighter-rouge">.mdx</code> 都稳定生效，我准备等 Starlight 对 Astro 7 的文档写法定型后再迁移。配音这边，重做马来语轨道时还是得靠 <code class="language-plaintext highlighter-rouge">edge-tts</code>，以后如果出现质量足够稳的开源本地马来语 TTS，再直接接进这个路由就行。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/13/evolution-chain-anti-divergence-zh/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-13T21:35:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">修复留在下游仓库，两条代码链悄悄分叉了</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/06/attendance-ocr-lato-and-postback-zh/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-06T08:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">签到助手把 Z 读成了 7，还把点击当成了签到成功</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/11/19/exchange-tracker-zh/" data-project="Monash Tools" data-month="2026-11">
+  <time datetime="2026-11-19T12:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">记录 Monash 交换项目的变化</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/"><small>上一篇</small><span>迁到 Skyline 后，安卓真机上的底栏去哪了？</span></a>
+        <a class="post-nav-next" href="/2026/12/28/mamo-android-app-from-zero-to-ota-zh/"><small>下一篇</small><span>马莫百科安卓 App：签名热更新和原生版本检查</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#本地配音遇到的两个安装问题">本地配音遇到的两个安装问题</a></li><li><a href="#为什么马来语还用-edge-tts">为什么马来语还用 edge-tts</a></li><li><a href="#文档打开时才加载-mermaid">文档打开时才加载 Mermaid</a></li><li><a href="#插件迁移和马来语配音">插件迁移和马来语配音</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

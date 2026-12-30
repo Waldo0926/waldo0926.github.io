@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="给一套只有桌面网页后台的校园 3D 雷达安防系统写 Expo 配套手机 App，记录从二次编码 404、locationType 枚举写反、Three.js 分房隔离到自托管 Expo 签名热更新证书排查的过程。" />
+<meta property="og:description" content="给一套只有桌面网页后台的校园 3D 雷达安防系统写 Expo 配套手机 App，记录从二次编码 404、locationType 枚举写反、Three.js 分房隔离到自托管 Expo 签名热更新证书排查的过程。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-30T01:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing-zh.png" />
+<meta property="twitter:title" content="给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-30T01:40:00+08:00","datePublished":"2026-12-30T01:40:00+08:00","description":"给一套只有桌面网页后台的校园 3D 雷达安防系统写 Expo 配套手机 App，记录从二次编码 404、locationType 枚举写反、Three.js 分房隔离到自托管 Expo 签名热更新证书排查的过程。","headline":"给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA","image":"https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA</h1>
+    <p class="lede">给一套只有桌面网页后台的校园 3D 雷达安防系统写 Expo 配套手机 App，记录从二次编码 404、locationType 枚举写反、Three.js 分房隔离到自托管 Expo 签名热更新证书排查的过程。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+      <a href="/zh/notes/?project=Web+%26+Showcase">网站工程</a>
+      <span>约 12 分钟</span>
+      <span>资料核对 2026-12-30</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#先扔掉-webview-套壳把-3d-模型搬进原生页">先扔掉 WebView 套壳，把 3D 模型搬进原生页</a></li><li><a href="#蓝方块枚举写反和-0-被当成空值">蓝方块、枚举写反和 0 被当成空值</a></li><li><a href="#用-threejs-复刻网页端的分房隔离与-3d-设备点位">用 Three.js 复刻网页端的分房隔离与 3D 设备点位</a></li><li><a href="#顺手查出来的几处接口和通知问题">顺手查出来的几处接口和通知问题</a></li><li><a href="#自建-expo-热更新的证书和路径问题">自建 Expo 热更新的证书和路径问题</a></li><li><a href="#离线推送和录音的现状">离线推送和录音的现状</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去实习公司名称、学校名称、服务器域名、内网 IP 与设备编号，代码示例与渲染图均已做通用脱敏处理。</p>
+</blockquote>
+
+<p>公司有一套部署在学校宿舍的隐私区防霸凌安防系统，卫生间、熨衣房、行李房这些不能装摄像头的位置，装的是 60GHz 毫米波雷达和带烟雾、语音关键词识别的环境拾音器。原有系统只有一套桌面 Web 大屏，值班舍监用手机看警报时得来回缩放页面，连登录验证码都很不好点。</p>
+
+<p>我照着公司现有内部 App 的 Expo 架构写了一套配套手机端，把警报处置、触发后 30 秒现场 WAV 录音播放、烟雾实测数值、关键词词库管理、PDF 报表导出、3D 楼栋模型和自托管签名热更新接了进来。代码在离线演示模式下跑通之后，一连上真实学校服务器，真机上立刻冒出了一堆接口和渲染对不上的问题。</p>
+
+<h2 id="先扔掉-webview-套壳把-3d-模型搬进原生页">先扔掉 WebView 套壳，把 3D 模型搬进原生页</h2>
+
+<p>第一版图省事，直接拿 WebView 打开桌面网页端的 3D 总览、轨迹回放和规则管理页，以为在页面加载前注入 token 就能跳过登录。装到真机一试就不行：老网页端在前端路由初始化时会重新核对自己的登录态，点进二级页面还是会跳回带图形验证码的登录框。</p>
+
+<p>与其去绕老前端的路由守卫，不如直接照着后端接口重写成原生页面。拆完之后一共做了楼栋与房间总览、雷达实时画面、轨迹回放、报警规则与语音关键词、用户与角色目录五个页面，登录之后不再套 WebView 打开网页端。</p>
+
+<p>3D 模型这块在 React Native 里留了一个只加载本地 HTML 的轻量 WebView 跑 Three.js（<code class="language-plaintext highlighter-rouge">FBXLoader</code> 加 <code class="language-plaintext highlighter-rouge">OrbitControls</code>），只负责拉取学校静态目录下的 <code class="language-plaintext highlighter-rouge">.fbx</code> 模型文件并接收原生端发来的消息，不碰网页端登录逻辑。</p>
+
+<h2 id="蓝方块枚举写反和-0-被当成空值">蓝方块、枚举写反和 0 被当成空值</h2>
+
+<p>真机第一次打开 3D 页，画面里只出现了一个蓝色方块。看了一眼服务器 Nginx 访问日志就知道原因了：学校真实的 3D 模型文件只有 841 KB，文件名里带中文括号，后端接口返回的 <code class="language-plaintext highlighter-rouge">modelUrl</code> 已经是百分号编码后的路径，客户端的 <code class="language-plaintext highlighter-rouge">resolveModelUrl</code> 又对着它调了一次 <code class="language-plaintext highlighter-rouge">encodeURI()</code>，把 <code class="language-plaintext highlighter-rouge">%E9</code> 编成了 <code class="language-plaintext highlighter-rouge">%25E9</code>。Nginx 直接返回 404，我之前在加载失败分支里随手画了个蓝色占位方块，顺手把 404 吞掉了。</p>
+
+<p>修法很直接，先 <code class="language-plaintext highlighter-rouge">decodeURI()</code> 解一层再 <code class="language-plaintext highlighter-rouge">encodeURI()</code>，同时删掉实网模式下的占位方块回退，模型拉不到就在加载层把真实报错显示出来。</p>
+
+<p>模型出来以后，四个房间并排漂在深蓝背景里。但点具体楼层或者单个房间时，画面里的四个房间纹丝不动，根本不会切过去。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-zh.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-zh.png" width="1200" height="680" loading="lazy" alt="改前与改后对比图：改前因为二次 URL 编码 404、locationType 枚举写反且忽略 0、缺少场景树节点隐藏隔离，点击房间始终同时显示全部四个房间；改后对齐真实枚举 0 楼层、1 房间、4 全部，调用 showOnlySelectedModel 隐藏无关节点并复位 rotationY，再叠加 3D 设备图标与世界坐标人员点位。" />
+    </picture>
+  </div>
+  <figcaption>对比 Nginx 日志和桌面 Web 端源码后定位出的几处原因：二次编码、枚举写反和未隔离 FBX 子树。</figcaption>
+</figure>
+
+<p>把手机 App 和 Chrome 网页端在同一台服务器上的访问日志并排放在一起，差异一眼就能看出来：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>手机 App：  GET /api/location/get/location-shot?locationId=218&amp;locationType=3  -&gt; 200  68 bytes (data: null)
+桌面网页端：GET /api/location/get/location-shot?locationId=218&amp;locationType=0  -&gt; 200 318 bytes (完整相机与偏移)
+桌面网页端：GET /api/sys/device/loc?locationType=0&amp;locationId=218              -&gt; 200 430 bytes (3D 设备坐标)
+</code></pre></div></div>
+
+<p>这套系统的 <code class="language-plaintext highlighter-rouge">locationType</code> 不是按树层级从 1 递增到 4。翻开打包后的桌面端 JS，实际枚举是反着排的：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">0</code> 是楼层（Floor）</li>
+  <li><code class="language-plaintext highlighter-rouge">1</code> 是房间（Room）</li>
+  <li><code class="language-plaintext highlighter-rouge">2</code> 是楼栋（Building）</li>
+  <li><code class="language-plaintext highlighter-rouge">3</code> 是区域（District）</li>
+  <li><code class="language-plaintext highlighter-rouge">4</code> 是全部区域（All Areas）</li>
+</ul>
+
+<p>另外我在 <code class="language-plaintext highlighter-rouge">fetchRadarTrailPoints</code> 里顺手写了 <code class="language-plaintext highlighter-rouge">if (params.locationType)</code>。在 JavaScript 里 <code class="language-plaintext highlighter-rouge">0</code> 会被当成 false，就算把楼层枚举改成 <code class="language-plaintext highlighter-rouge">0</code>，这句判断还是会把 <code class="language-plaintext highlighter-rouge">locationType=0</code> 吞掉。把所有判断改成 <code class="language-plaintext highlighter-rouge">!== undefined &amp;&amp; !== null</code> 之后，视角接口、3D 设备坐标、轨迹回放和全校统计四组接口才全部返回正常数据。统计页以前默认传了 <code class="language-plaintext highlighter-rouge">locationType=1</code>，全校总数一直对不上，改成默认 <code class="language-plaintext highlighter-rouge">locationType=4</code> 并加上全部区域、楼层、房间筛选标签后，数值就和网页端一致了。</p>
+
+<h2 id="用-threejs-复刻网页端的分房隔离与-3d-设备点位">用 Three.js 复刻网页端的分房隔离与 3D 设备点位</h2>
+
+<p>只挪相机位置还不够。读完桌面端代码才知道，四个房间全拼在同一份 FBX 场景树里：</p>
+
+<ul>
+  <li>选全部区域时，<code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> 用的是数据库 <code class="language-plaintext highlighter-rouge">map_model</code> 表里的 <code class="language-plaintext highlighter-rouge">-0.8</code>，整栋模型斜着摆出四个房间。</li>
+  <li>选具体楼层或房间时，网页端先调 <code class="language-plaintext highlighter-rouge">showOnlySelectedModel(mainModel, nodeName)</code>，把整个模型树全部设成 <code class="language-plaintext highlighter-rouge">visible = false</code>，再按原始节点名找到目标节点，把它的子树和所有父节点重新设成 <code class="language-plaintext highlighter-rouge">visible = true</code>。</li>
+  <li>接着把 <code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> 改回当前视角的 <code class="language-plaintext highlighter-rouge">shot.rotationY</code>（测试校里各个楼层和房间都是 <code class="language-plaintext highlighter-rouge">0</code>），再把相机移到 <code class="language-plaintext highlighter-rouge">(cameraX, cameraY, cameraZ)</code>、目标点对准 <code class="language-plaintext highlighter-rouge">(centerX, centerY, centerZ)</code>。</li>
+</ul>
+
+<p>界面上我对房间名做了中英马三语显示，所以把原始 FBX 节点名拆成单独的 <code class="language-plaintext highlighter-rouge">modelNodeName</code> 传给 Three.js，避免翻译后的中文名在场景树里匹配不到节点。</p>
+
+<p>设备图标和实时人员坐标也照着网页端的算法改了一遍。<code class="language-plaintext highlighter-rouge">/api/sys/device/loc</code> 返回 <code class="language-plaintext highlighter-rouge">radarList</code> 和 <code class="language-plaintext highlighter-rouge">sensorList</code>，每台设备自带 <code class="language-plaintext highlighter-rouge">(mapX, mapY, mapZ)</code> 和雷达朝向角 <code class="language-plaintext highlighter-rouge">horizontalAngle</code>，切进房间时直接把拾音器圆盘和带扫描扇区的雷达画在对应位置。雷达推送与历史 <code class="language-plaintext highlighter-rouge">trail_point</code> 表里的 <code class="language-plaintext highlighter-rouge">(posX, posY, posZ)</code> 本身就是世界坐标，直接加上当前视角的 <code class="language-plaintext highlighter-rouge">(trailOffsetX, trailOffsetY, trailOffsetZ)</code> 就能落在房间墙体内，不需要额外缩放。</p>
+
+<p>发包之前我用 Playwright 起了无头 Chromium，直接把 <code class="language-plaintext highlighter-rouge">Model3DViewer.tsx</code> 拼出来的同一份 HTML 模板灌进去，加载真实的 841 KB FBX 模型，依次切换全部区域、底层、一楼双房和单个房间并截图检查。第一遍跑 Playwright 就拦下了一个正则转义报错：模板字符串里的 <code class="language-plaintext highlighter-rouge">\\-</code> 放错位置触发了 <code class="language-plaintext highlighter-rouge">Range out of order in character class</code>。没跑这一步的话，发到真机上整个 3D 页面就会白屏。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-zh.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-zh.png" width="1200" height="680" loading="lazy" alt="四宫格真模型渲染实测图：左上为全部区域四房间并排，右上为底层隔离视图含传感器圆盘、雷达扇区与红色人员目标，左下为一楼双房隔离视图，右下为单房间隔离聚焦与实时走动点位。" />
+    </picture>
+  </div>
+  <figcaption>Playwright 直接渲染组件模板的四组切换结果：节点隔离、旋转角复位、3D 设备图标和世界坐标目标都对上了位置。</figcaption>
+</figure>
+
+<h2 id="顺手查出来的几处接口和通知问题">顺手查出来的几处接口和通知问题</h2>
+
+<p>通读完网页端源码后，又翻出几处离线演示模式测不出来的问题。</p>
+
+<p>后端的 <code class="language-plaintext highlighter-rouge">/web-target-pos-addr</code>、<code class="language-plaintext highlighter-rouge">/web-alarm-msg-addr</code> 和 <code class="language-plaintext highlighter-rouge">/web-sensor-env-data-addr</code> 返回的都不是纯 URL 字符串，而是 <code class="language-plaintext highlighter-rouge">{ host, port, path }</code> 对象，要按当前 HTTPS 门户重写协议与域名并在路径末尾拼上 <code class="language-plaintext highlighter-rouge">userId</code>，连上后再发 <code class="language-plaintext highlighter-rouge">{ deviceSnList }</code> 且每 30 秒发一次 <code class="language-plaintext highlighter-rouge">"ping"</code>。把 <code class="language-plaintext highlighter-rouge">web-sensor-env-data-addr</code> 接进 <code class="language-plaintext highlighter-rouge">DataProvider</code> 后，设备页里的每一台拾音器都能实时显示 <code class="language-plaintext highlighter-rouge">PM2.5</code>、<code class="language-plaintext highlighter-rouge">PM10</code>、<code class="language-plaintext highlighter-rouge">TVOC</code>、<code class="language-plaintext highlighter-rouge">CO2</code>、甲醛和温湿度，不再只显示在线或离线。</p>
+
+<p>报警规则页之前显示 0 条，是因为规则分散在复合规则、原子规则、雷达绑定、传感器绑定和规则组 5 个接口里，之前只调了其中错误的旧路径。轨迹回放页显示没有近期雷达警报，则是因为 <code class="language-plaintext highlighter-rouge">alarm_msg</code> 表压根没有 <code class="language-plaintext highlighter-rouge">device_type</code> 列，前端按 <code class="language-plaintext highlighter-rouge">deviceType === 'radar'</code> 过滤把历史雷达警报全滤空了。改成根据标题关键词、描述和雷达 SN 联合归类后，历史警报就能正常列出来并一键回放。</p>
+
+<p>真实雷达点位是类似 <code class="language-plaintext highlighter-rouge">(-15.28, -33.96)</code> 的世界坐标，原来的 2D 网格把范围写死在 <code class="language-plaintext highlighter-rouge">-3m</code> 到 <code class="language-plaintext highlighter-rouge">+3m</code>，真机切到 2D 视图会把人点全挤在边框角落里。给 2D 视图补了按实际点位自动居中缩放，警报中心底部也补了分页加载更多，不再卡死在 60 条。</p>
+
+<p>本地通知测试时手机只进状态栏、没有弹窗和声音，查下来是最初建通知通道时漏写了 <code class="language-plaintext highlighter-rouge">sound: 'default'</code>，触发本地通知也没指定 <code class="language-plaintext highlighter-rouge">channelId</code>。Android 通知通道建好之后没法原地改声音属性，必须换一个新的通道 ID（<code class="language-plaintext highlighter-rouge">skks_urgent_alarm_v2</code>）并显式设 <code class="language-plaintext highlighter-rouge">MAX</code> 优先级与默认提示音，横幅和响铃才会生效。</p>
+
+<h2 id="自建-expo-热更新的证书和路径问题">自建 Expo 热更新的证书和路径问题</h2>
+
+<p>这套 App 走的是公司 Linux 服务器自托管 Expo Updates，不走 EAS。原生指纹不变时，改完 JS 和资源只要发一份签名 manifest，手机几秒就能热更新。发版时撞上了两个构建期不报错、只在真机拉更新时才暴露的毛病。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-zh.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-zh.png" width="1200" height="680" loading="lazy" alt="自托管 Expo OTA 两个隐蔽故障与防护流程图：一是默认 openssl 自签证书缺少 Digital Signature 与 Code Signing 扩展导致 Android 客户端静默拒收，二是 OTA_BASE_URL 多拼路径前缀导致 launchAsset.url 返回 404；防护手段为单测检查证书扩展以及上线后同时校验 manifest 和真实 .hbc 下载地址。" />
+    </picture>
+  </div>
+  <figcaption>证书扩展缺失会在手机端静默拒收，路径前缀拼重则会导致 manifest 返回 200 但包体 404。</figcaption>
+</figure>
+
+<p>第一版 APK 装到真机后，点检查热更新没有任何提示。翻了 <code class="language-plaintext highlighter-rouge">expo-updates</code> 的 <code class="language-plaintext highlighter-rouge">CertificateChain.kt</code>，客户端强制要求签名证书同时带有两项 X.509v3 关键扩展：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Key Usage: critical, Digital Signature</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Extended Key Usage: critical, Code Signing</code>（OID <code class="language-plaintext highlighter-rouge">1.3.6.1.5.5.7.3.3</code>）</li>
+</ul>
+
+<p>直接跑 <code class="language-plaintext highlighter-rouge">openssl req -x509</code> 签出来的普通证书不带这两项。服务端能正常签名，<code class="language-plaintext highlighter-rouge">curl</code> 看 <code class="language-plaintext highlighter-rouge">expo-signature</code> 也在，但 Android 端验链时直接拒收。重新签发合规证书并升一次原生运行时重打 APK 之后，我把证书字段检查写进了 <code class="language-plaintext highlighter-rouge">tests/otaCert.test.ts</code>，以后每次 PR 都会校验这两项扩展。</p>
+
+<p>发 <code class="language-plaintext highlighter-rouge">v1.3.0</code> 热更新时又遇到一次路径拼重。<code class="language-plaintext highlighter-rouge">scripts/ota.mjs</code> 生成 manifest 时会自动把资源路径拼成 <code class="language-plaintext highlighter-rouge">/uploads/.../ota/files/&lt;hash&gt;.hbc</code>，传环境变量 <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code> 时我顺手把 <code class="language-plaintext highlighter-rouge">/uploads/.../ota</code> 也带了进去，结果 <code class="language-plaintext highlighter-rouge">launchAsset.url</code> 里多出一截重复路径。如果只核对 <code class="language-plaintext highlighter-rouge">GET /update</code> 返回 200 就结束，手机下载 <code class="language-plaintext highlighter-rouge">.hbc</code> 时会直接 404。把 <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code> 改回纯域名重新签名发布，再抽出 manifest 里的 <code class="language-plaintext highlighter-rouge">launchAsset.url</code> 做 <code class="language-plaintext highlighter-rouge">HEAD</code> 确认返回 <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> 和 4.97 MB 包体，手机端才顺利拿到更新。</p>
+
+<h2 id="离线推送和录音的现状">离线推送和录音的现状</h2>
+
+<p>负责熄屏强推（FCM）的轻量 Python sidecar 已经在公司测试环境跑通，生产校端要等现场确认后再接 Nginx 反代，同时还需要在 Firebase 建项目补上 <code class="language-plaintext highlighter-rouge">google-services.json</code> 和服务端凭据。音频回放目前拿的是警报触发后 30 秒的现场录音，触发前的滚动缓冲录音要等硬件侧和后端接口一起开放。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">工作日志首页状态不同步，以及把热更新改成合入自动发</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">本地会议翻译、团队聊天和双语操作指南</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">自托管 Chatwoot 加本地 Ollama：转人工和断线处理</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/29/worklog-sync-and-auto-ota-zh/"><small>上一篇</small><span>工作日志首页状态不同步，以及把热更新改成合入自动发</span></a>
+        <a class="post-nav-next" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/"><small>下一篇</small><span>在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#先扔掉-webview-套壳把-3d-模型搬进原生页">先扔掉 WebView 套壳，把 3D 模型搬进原生页</a></li><li><a href="#蓝方块枚举写反和-0-被当成空值">蓝方块、枚举写反和 0 被当成空值</a></li><li><a href="#用-threejs-复刻网页端的分房隔离与-3d-设备点位">用 Three.js 复刻网页端的分房隔离与 3D 设备点位</a></li><li><a href="#顺手查出来的几处接口和通知问题">顺手查出来的几处接口和通知问题</a></li><li><a href="#自建-expo-热更新的证书和路径问题">自建 Expo 热更新的证书和路径问题</a></li><li><a href="#离线推送和录音的现状">离线推送和录音的现状</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

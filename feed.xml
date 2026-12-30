@@ -1,0 +1,987 @@
+<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><generator uri="https://jekyllrb.com/" version="3.10.0">Jekyll</generator><link href="https://sxwen.com/feed.xml" rel="self" type="application/atom+xml" /><link href="https://sxwen.com/" rel="alternate" type="text/html" hreflang="en" /><updated>2026-12-30T22:59:27+08:00</updated><id>https://sxwen.com/feed.xml</id><title type="html">Shuoxun Wen</title><subtitle>Projects, code and engineering notes from Shuoxun Wen, Computer Science at Monash University Malaysia.</subtitle><author><name>Shuoxun Wen</name></author><entry xml:lang="zh-Hans"><title type="html">销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑</title><link href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/" rel="alternate" type="text/html" title="销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑" /><published>2026-12-30T17:30:00+08:00</published><updated>2026-12-30T17:30:00+08:00</updated><id>https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去公司名称、同事姓名、客户名称、私有仓库名与商业金额，代码与示例均改写为通用数据。</p>
+</blockquote>
+
+<p>下午财务同事在试用系统时发来几张截图，很客气地问能不能在销售单里多加几个上传位置，方便她把平时一起开的 INV、DO 和 ORC 都传上去。我顺着看了一遍，发现旁边刚试导出来的一份报价单 PDF 也有点问题，第一页几乎空白，表格从第二页才开始，里面一行商品参数还被切成了 <code class="language-plaintext highlighter-rouge">2、线</code>。</p>
+
+<p>后来和财务、销售、仓管各自聊了一下平时到底怎么交接单子，才意识到之前按常规思路写的订单流程，跟马来西亚本地的实际做法有几处对不上。</p>
+
+<h2 id="旧版销售单为什么全卡在财务待办里">旧版销售单为什么全卡在财务待办里</h2>
+
+<p>以前销售单的逻辑很简单：销售点成交、扣库存、财务登记回款、传一份收据 PDF、仓管发货。</p>
+
+<p>在马来西亚实际跑起来完全不是这样。财务的正式单据（<code class="language-plaintext highlighter-rouge">PI</code>、<code class="language-plaintext highlighter-rouge">ORC</code>、<code class="language-plaintext highlighter-rouge">DO</code>、<code class="language-plaintext highlighter-rouge">INV</code>）都是在本地 SQL Accounting 软件里开的，不会在 ERP 里重填；更关键的是，本地税务要求正式发票（Tax Invoice，简称 <code class="language-plaintext highlighter-rouge">INV</code>）一旦开出，3 天内就得报税。所以客户只付了定金，或者货虽然发完签收了但尾款还没齐时，财务绝不会开正式 <code class="language-plaintext highlighter-rouge">INV</code>。真实的顺序是先开形式发票（<code class="language-plaintext highlighter-rouge">PI</code>），有现货的先分批开送货单（<code class="language-plaintext highlighter-rouge">DO</code>）发走，等所有批次全部签收并且全款到账，最后才开正式 <code class="language-plaintext highlighter-rouge">INV</code>。</p>
+
+<p>旧版待办中心把所有没结清的订单全塞进了同一个 <code class="language-plaintext highlighter-rouge">settlements</code> 列表。财务传完一份文件，既不会消掉自己的待办，也不会通知销售去下载；弹窗里也只有一个 <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> 字段，刚传完 <code class="language-plaintext highlighter-rouge">ORC</code>，再传 <code class="language-plaintext highlighter-rouge">DO</code> 或 <code class="language-plaintext highlighter-rouge">INV</code> 就把上一份覆盖了。</p>
+
+<p>我先把整张销售单的流转收进了一个状态函数 <code class="language-plaintext highlighter-rouge">sales_order_workflow_stage(o)</code>：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">sales_order_workflow_stage</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">SalesOrder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="o">==</span> <span class="s">"cancelled"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"cancelled"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">is_historical</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"completed"</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="ow">or</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">)</span> <span class="o">==</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">payment_submitted_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"pending_finance_confirm"</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">pi_sent_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"awaiting_payment"</span>
+        <span class="k">return</span> <span class="s">"pending_pi"</span>
+    <span class="n">d_st</span> <span class="o">=</span> <span class="n">o</span><span class="p">.</span><span class="n">delivery_status</span> <span class="ow">or</span> <span class="s">"pending_ship"</span>
+    <span class="k">if</span> <span class="n">d_st</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"pending_ship"</span><span class="p">,</span> <span class="s">"partial_shipped"</span><span class="p">,</span> <span class="s">"shipped"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">d_st</span>
+    <span class="n">bal</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s">"0.00"</span><span class="p">),</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">total_amount</span><span class="p">)</span> <span class="o">-</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">received_amount</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">bal</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_balance"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">final_invoice_at</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_final_invoice"</span>
+    <span class="k">return</span> <span class="s">"completed"</span>
+</code></pre></div></div>
+
+<p>待办中心跟着拆成几个互不重叠的队列，每张单只挂在当前轮到动手的那个人名下。</p>
+
+<p>销售点“客户已确认”后，订单先进财务的 <code class="language-plaintext highlighter-rouge">pi_requests</code>，页面上直接展开客户联系人、电话、邮箱、地址、付款条款和商品明细，方便对照着在 SQL 里开 <code class="language-plaintext highlighter-rouge">PI</code>。财务把 <code class="language-plaintext highlighter-rouge">PI</code> PDF 传上来后，<code class="language-plaintext highlighter-rouge">pi_sent_at</code> 写上时间，财务这边待办自动消掉，订单同时推到销售的 <code class="language-plaintext highlighter-rouge">my_pi_ready</code> 并弹出通知。</p>
+
+<p>销售下载 <code class="language-plaintext highlighter-rouge">PI</code> 发给客户，收到钱或者学校 LO 后，在订单弹窗里选回款方式（全款、定金加实收金额、学校 LO 加编号，或者申请先货后付并写审批人），顺手把客户的汇款截图或 LO 传上去提交。这一步还不扣库存。财务打开弹窗，顶部会亮出销售刚填的回款信息和凭证链接，点一下就能自动填进下面的核实表单；确认保存后才扣库存并上传 <code class="language-plaintext highlighter-rouge">ORC</code>。把销售提报和财务核实拆开后，顺手也修掉了一个老 Bug：以前在提成工作台保存 <code class="language-plaintext highlighter-rouge">proforma_only</code> 或 <code class="language-plaintext highlighter-rouge">cod_credit</code> 时，前端会把订单总额错写进实收金额。</p>
+
+<p>放行扣库存时，如果订单里有商品现货不够（<code class="language-plaintext highlighter-rouge">backorder_qty &gt; 0</code>），后端立刻发一条 <code class="language-plaintext highlighter-rouge">stock_shortage</code> 通知给采购、仓管、销售、财务和管理层，写清楚每个型号需购多少、锁了多少现货、还缺多少，方便马上备货，有货的先按 <code class="language-plaintext highlighter-rouge">partial_shipped</code> 分批开 <code class="language-plaintext highlighter-rouge">DO</code> 发出。</p>
+
+<p>送完货谁拿到客户签字盖章的 <code class="language-plaintext highlighter-rouge">DO</code>（仓管、销售或财务都可以），就拍照或传 PDF 并确认全部已签收。这时候如果 <code class="language-plaintext highlighter-rouge">balance_due &gt; 0</code>，订单落到 <code class="language-plaintext highlighter-rouge">pending_balance</code>，继续挂在财务的待收尾款队列里，不会乱弹正式发票提醒；等尾款收齐清零，待收尾款消失，订单马上进入高优的 <code class="language-plaintext highlighter-rouge">final_invoices</code> 提醒 3 天内开正式 <code class="language-plaintext highlighter-rouge">INV</code>。财务把 SQL 的 <code class="language-plaintext highlighter-rouge">INV</code> 传上来通知销售后，订单才变成 <code class="language-plaintext highlighter-rouge">completed</code>。如果遇到少数必须先开票才能付款的政企合同，财务也依然可以随时手动提前上传 <code class="language-plaintext highlighter-rouge">INV</code>，系统不拦着。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-zh.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-zh.png" width="1200" height="680" loading="lazy" alt="销售单从上传 PI、回款放行、分批 DO 签收到尾款检查与开正式 INV 的流转图：已签收但未收齐全款时停在 pending_balance，全款到齐才进入 pending_final_invoice，上传 INV 后完结。" />
+    </picture>
+  </div>
+  <figcaption>每个阶段只挂在一个人的待办里，全部签收且尾款清零后才触发正式发票提醒。</figcaption>
+</figure>
+
+<p>订单最下面还加了一块售后记录（<code class="language-plaintext highlighter-rouge">after_sales_json</code>）。销售、仓管或技术可以下拉选本单的商品型号，登记质量问题、质保维修、安装问题或客户建议。只要记的是质量或质保，系统会自动发通知给采购、仓管和技术，处理完再补一句结论标成已解决，以后采购看哪批货爱出毛病直接翻记录就行。</p>
+
+<h2 id="六个上传槽位和合并通知">六个上传槽位和合并通知</h2>
+
+<p>为了不往 <code class="language-plaintext highlighter-rouge">sales_orders</code> 里硬塞四五个写死的文件列，我加了一个 <code class="language-plaintext highlighter-rouge">documents_json</code> 数组（老订单的 <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> 和 <code class="language-plaintext highlighter-rouge">signed_do_url</code> 继续兼容读取），分出 6 个槽位：<code class="language-plaintext highlighter-rouge">pi</code>、<code class="language-plaintext highlighter-rouge">payment_proof</code>、<code class="language-plaintext highlighter-rouge">orc</code>、<code class="language-plaintext highlighter-rouge">do</code>、<code class="language-plaintext highlighter-rouge">signed_do</code>、<code class="language-plaintext highlighter-rouge">inv</code>。每个槽位都不限上传份数，支持一次多选，按角色控制上传和删除权限，下载接口 <code class="language-plaintext highlighter-rouge">GET /api/v1/sales-orders/{id}/documents/{doc_id}</code> 原样带上原文件名。手机 App 里也同步改了 <code class="language-plaintext highlighter-rouge">exportFileNameFromUrl()</code>，避免在安卓和 iOS 的 WebView 里下载时丢掉 <code class="language-plaintext highlighter-rouge">.pdf</code> 或 <code class="language-plaintext highlighter-rouge">.jpg</code> 后缀。</p>
+
+<p>财务同事平时经常一次从 SQL 导出一张 <code class="language-plaintext highlighter-rouge">ORC</code> 加两张 <code class="language-plaintext highlighter-rouge">DO</code> 一起传。每传一份就发一条推送会连续弹出好几条提醒打扰同事，所以我给上传接口加了 <code class="language-plaintext highlighter-rouge">notify_now=false</code>，返回刚存好的文件 ID。弹窗开着的时候把新传的文件 ID 攒下来，传完所有槽位点一下按钮（或者直接点底部的保存），调一次 <code class="language-plaintext highlighter-rouge">POST /notify-documents</code>，销售和仓管就只收到一条汇总提醒（比如 <code class="language-plaintext highlighter-rouge">ORC×1、DO×2</code>）。</p>
+
+<h2 id="供应商报价单导出-pdf-第一页为什么是白的">供应商报价单导出 PDF 第一页为什么是白的</h2>
+
+<p>同样是下午，我们拿了一份 11 行的中英混排 KTV 询价 Excel 试导入供应商报价换算工具。浏览器预览没毛病，导出 A4 横向 PDF 后第一页却只剩公司抬头和标题，正文全跑到第二页去了。</p>
+
+<p>翻了一下渲染出来的 HTML 就看出原因了：每行商品都写了 <code class="language-plaintext highlighter-rouge">tr.line { page-break-inside: avoid; }</code>，表格还没加 <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>。这份表第一行的备注列里有一段 120 个词的英文介绍，被挤在 8% 宽的窄列里，把第一行撑得比第一页抬头下面的剩余空间还高。Chromium 按照规则执行“行内不分页”，直接把表头和第一行整块推到了第二页。</p>
+
+<p>我给表格加上 <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>，碰到长备注时把备注列动态放宽到 <code class="language-plaintext highlighter-rouge">15.5%</code>（内部版）或 <code class="language-plaintext highlighter-rouge">18%</code>（客户版），并把 <code class="language-plaintext highlighter-rouge">page-break-inside: avoid</code> 改成只加在短行 <code class="language-plaintext highlighter-rouge">.compact</code> 上，第一页空白立刻没了。顺手也把内部核算表里那列容易看混的“成本小计 (RMB)”删掉，让列顺序从左到右直接排成 <code class="language-plaintext highlighter-rouge">成本单价 (RMB)</code>、<code class="language-plaintext highlighter-rouge">×1.8</code>、<code class="language-plaintext highlighter-rouge">÷1.63 单价 (RM)</code>、<code class="language-plaintext highlighter-rouge">小计 (RM)</code>，同时把产品名称列在网页、PDF 和 Excel 里都改成水平垂直居中。</p>
+
+<h2 id="excel-软换行乱编号和本地小模型翻译错行">Excel 软换行乱编号和本地小模型翻译错行</h2>
+
+<p>同一份 KTV 表格还暴露了两个文本清洗的毛病。供应商习惯在 Excel 格子里按 Alt+Enter 硬敲换行对齐，读出来的原文长这样：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>音频连接线/音箱插座/专用线材/视频\n线
+12寸两分频全频; 126\n/132dB; 21.3kg
+item /\n项
+</code></pre></div></div>
+
+<p>旧代码直接按 <code class="language-plaintext highlighter-rouge">\n</code> 拆行再顺手加 <code class="language-plaintext highlighter-rouge">1、</code>、<code class="language-plaintext highlighter-rouge">2、</code>，结果变成了 <code class="language-plaintext highlighter-rouge">2、线</code>、<code class="language-plaintext highlighter-rouge">5、/132dB</code>，连单位列都冒出来 <code class="language-plaintext highlighter-rouge">1、项目/ 2、项</code>。</p>
+
+<p>我在编号和翻译前面加了一层 <code class="language-plaintext highlighter-rouge">unwrap_text()</code>。产品名、单位、标题、品牌、型号这些单行字段直接把所有软换行拼回一行；技术参数 <code class="language-plaintext highlighter-rouge">spec</code> 里，只要上一行没写完句子、首尾粘着 <code class="language-plaintext highlighter-rouge">/</code> 或 <code class="language-plaintext highlighter-rouge">;</code>，或者下一行只剩 1 到 3 个字，就拼回上一行。要点编号也改成只给 <code class="language-plaintext highlighter-rouge">spec</code> 用，单位列永远不再加序号。</p>
+
+<p>碰到 <code class="language-plaintext highlighter-rouge">pcs / 只</code> 或中英各写一遍的技术参数时，我把 <code class="language-plaintext highlighter-rouge">/</code> 拆分成两步：先找两边带空格的 ` / <code class="language-plaintext highlighter-rouge">，找不到再找两边都不是数字的 </code>/<code class="language-plaintext highlighter-rouge">（</code>(?&lt;!\d)\s<em>/\s</em>(?!\d)<code class="language-plaintext highlighter-rouge">）。这样 </code>126/132dB<code class="language-plaintext highlighter-rouge"> 这种比值不会被劈开，</code>pcs / 只<code class="language-plaintext highlighter-rouge"> 和 </code>System Wiring &amp; Accessories / 系统布线及辅材` 都能干净留下一边。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-zh.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-zh.png" width="1200" height="680" loading="lazy" alt="供应商 Excel 转 PDF 三处修复的前后对比：修复 Playwright 第一页空白、合并软换行并保护 126/132dB 同时拆开双语单位与参数、跳过客户名称并把本地 Ollama 翻译批次从 20 降到 10。" />
+    </picture>
+  </div>
+  <figcaption>先把软换行和双语重复在规则层清干净，送进本地模型的话少了一大半，也避免了怪编号。</figcaption>
+</figure>
+
+<p>翻译这块还踩了两个坑。一个是把抬头里的客户名 <code class="language-plaintext highlighter-rouge">to_name</code>（一家酒店名）也送进了模型，结果被音译成了一个怪名字；另一个是把 20 条混排文本打包一次发给本地 Ollama 小模型，返回数组偶尔少一行，后面几行的产品名称就全串位了。把 <code class="language-plaintext highlighter-rouge">to_name</code> 挪出翻译列表、先跑完上面的双语剥离、再把单批条数从 20 降到 10，这两个问题都没再出现。每张报价单里还会缓存 <code class="language-plaintext highlighter-rouge">orig</code>、<code class="language-plaintext highlighter-rouge">zh</code>、<code class="language-plaintext highlighter-rouge">en</code> 三个版本，顶部随时切语言，不会动到任何马币价格。</p>
+
+<h2 id="本地全过上了-ci-才挂的一条断言">本地全过、上了 CI 才挂的一条断言</h2>
+
+<p>推上 PR 后，全量 242 个后端测试过了 241 个，唯独我新写的合并通知测试挂在了一行：<code class="language-plaintext highlighter-rouge">assert 30 == 31</code>。</p>
+
+<p>在本地单独跑这个测试文件时明明是绿的。翻了一下日志才反应过来，<code class="language-plaintext highlighter-rouge">/api/v1/workspace/notifications</code> 默认每页最多返 30 条。跑全量套件时，前面的测试用例早就往测试销售账号里塞满了 30 条通知，我再发一条合并通知，第一页长度照样是 30。改成按 <code class="language-plaintext highlighter-rouge">link_id == so_id</code> 比对新增通知的 ID 差集以后，242 个测试全部变绿。</p>
+
+<p>因为 SQL Accounting 没有开放本地写入接口，财务同事现在还是需要把导出的 PDF 上传到 ERP，不过多选上传加合并回传已经把动作压成了一次。剩下的 <code class="language-plaintext highlighter-rouge">PI</code> 提醒、缺货备货通知和全款后的 3 天开票提醒，网页端和手机 App 现在都能自动流转起来了。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Vue" /><category term="State Machine" /><category term="Playwright" /><category term="Excel" /><summary type="html"><![CDATA[跟财务同事一起试用内部 ERP 时，发现销售单流转和马来西亚本地的 SQL 会计、3 天报税习惯对不上，供应商 Excel 转 PDF 也有几处排版和断行问题。记录这次重做销售单流转、多文件回传和 PDF 导出的过程。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports</title><link href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/" rel="alternate" type="text/html" title="Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports" /><published>2026-12-30T17:30:00+08:00</published><updated>2026-12-30T17:30:00+08:00</updated><id>https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup</id><content type="html" xml:base="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Company names, colleague names, client names, private repository names, and commercial numbers have been removed or replaced with generic examples.</p>
+</blockquote>
+
+<p>In the afternoon, our finance colleague shared a few screenshots while trying out the ERP and asked if we could add more upload slots so she could attach INV, DO, and ORC files together. Looking through the screenshots, I also noticed a supplier quote PDF we had just tested exporting: page 1 was almost blank, the table started on page 2, and one wrapped Chinese cell had turned into <code class="language-plaintext highlighter-rouge">2、线</code> (“2. cable”).</p>
+
+<p>After talking with finance, sales, and the warehouse about how they actually hand off orders day to day, it became clear that the first version of the order flow did not match local accounting practice.</p>
+
+<h2 id="our-sales-order-flow-did-not-match-malaysian-accounting">Our sales order flow did not match Malaysian accounting</h2>
+
+<p>The first version of the ERP treated an order as a flat record: confirm the quote, lock stock, record payment, upload one receipt PDF, ship.</p>
+
+<p>That is not how our finance team works in Malaysia. They issue official documents (<code class="language-plaintext highlighter-rouge">PI</code>, <code class="language-plaintext highlighter-rouge">ORC</code>, <code class="language-plaintext highlighter-rouge">DO</code>, <code class="language-plaintext highlighter-rouge">INV</code>) inside a separate local accounting program (SQL Accounting), not inside our ERP. More importantly, once a formal Tax Invoice (<code class="language-plaintext highlighter-rouge">INV</code>) is issued under local tax rules, there is a 3-day window to file tax. Because of that, finance does not issue a formal <code class="language-plaintext highlighter-rouge">INV</code> when a client pays a deposit, or even after all deliveries are signed if a balance is still unpaid. They send a Proforma Invoice (<code class="language-plaintext highlighter-rouge">PI</code>) first, ship whatever is in stock across one or more Delivery Orders (<code class="language-plaintext highlighter-rouge">DO</code>), wait until every batch is signed and the full amount arrives, and only then issue the formal <code class="language-plaintext highlighter-rouge">INV</code>.</p>
+
+<p>Meanwhile, our To-do Center dumped every unpaid order into one <code class="language-plaintext highlighter-rouge">settlements</code> list. Finance saw the item, uploaded a file, and nothing happened: the to-do did not disappear, the order status did not move, and the salesperson never got notified that the <code class="language-plaintext highlighter-rouge">PI</code> was ready. Worse, the dialog only had one <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> column, so uploading a <code class="language-plaintext highlighter-rouge">DO</code> or <code class="language-plaintext highlighter-rouge">INV</code> silently overwrote the <code class="language-plaintext highlighter-rouge">ORC</code> uploaded ten minutes earlier.</p>
+
+<p>I pulled the whole lifecycle into one helper function on <code class="language-plaintext highlighter-rouge">SalesOrder</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">sales_order_workflow_stage</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">SalesOrder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="o">==</span> <span class="s">"cancelled"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"cancelled"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">is_historical</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"completed"</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="ow">or</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">)</span> <span class="o">==</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">payment_submitted_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"pending_finance_confirm"</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">pi_sent_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"awaiting_payment"</span>
+        <span class="k">return</span> <span class="s">"pending_pi"</span>
+    <span class="n">d_st</span> <span class="o">=</span> <span class="n">o</span><span class="p">.</span><span class="n">delivery_status</span> <span class="ow">or</span> <span class="s">"pending_ship"</span>
+    <span class="k">if</span> <span class="n">d_st</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"pending_ship"</span><span class="p">,</span> <span class="s">"partial_shipped"</span><span class="p">,</span> <span class="s">"shipped"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">d_st</span>
+    <span class="n">bal</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s">"0.00"</span><span class="p">),</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">total_amount</span><span class="p">)</span> <span class="o">-</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">received_amount</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">bal</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_balance"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">final_invoice_at</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_final_invoice"</span>
+    <span class="k">return</span> <span class="s">"completed"</span>
+</code></pre></div></div>
+
+<p>With that in place, I split the To-do Center so an order only sits in the queue of the person who actually needs to act next.</p>
+
+<p>When a salesperson marks a quote as accepted, the new sales order lands in finance’s <code class="language-plaintext highlighter-rouge">pi_requests</code> queue with all customer contact details, address, payment terms, and line items attached. Once finance uploads the SQL <code class="language-plaintext highlighter-rouge">PI</code> PDF, <code class="language-plaintext highlighter-rouge">pi_sent_at</code> is set, the item leaves <code class="language-plaintext highlighter-rouge">pi_requests</code>, and it shows up in the salesperson’s <code class="language-plaintext highlighter-rouge">my_pi_ready</code> queue with a notification.</p>
+
+<p>After sending the <code class="language-plaintext highlighter-rouge">PI</code> and receiving money or a school LO, the salesperson picks the payment type in the order modal (<code class="language-plaintext highlighter-rouge">full_paid</code>, <code class="language-plaintext highlighter-rouge">deposit_paid</code> with amount, <code class="language-plaintext highlighter-rouge">lo_received</code> with LO number, or <code class="language-plaintext highlighter-rouge">cod_credit</code> with an approval note), uploads the bank slip or LO, and submits it to finance. Stock is still untouched at this point. Finance sees the claimed details in a yellow banner at the top of the modal, can click one button to copy them into the verification form, and saves to release stock and upload the <code class="language-plaintext highlighter-rouge">ORC</code>. Separating the salesperson’s claim from finance’s confirmation also surfaced an older bug in the commission workbench, where saving <code class="language-plaintext highlighter-rouge">proforma_only</code> or <code class="language-plaintext highlighter-rouge">cod_credit</code> accidentally copied <code class="language-plaintext highlighter-rouge">grand_total</code> into <code class="language-plaintext highlighter-rouge">received_amount</code>.</p>
+
+<p>When finance releases an order, the backend checks each line’s <code class="language-plaintext highlighter-rouge">backorder_qty</code>. If spot stock is short, it sends a <code class="language-plaintext highlighter-rouge">stock_shortage</code> notification listing the exact ordered, locked, and short counts to purchasing, warehouse, sales, finance, and management right away, while warehouse ships whatever is on hand using <code class="language-plaintext highlighter-rouge">partial_shipped</code> and multiple <code class="language-plaintext highlighter-rouge">DO</code>s.</p>
+
+<p>Anyone who gets the client’s signature (warehouse, sales, or finance) can upload signed <code class="language-plaintext highlighter-rouge">DO</code> photos or PDFs and mark all goods delivered. If <code class="language-plaintext highlighter-rouge">balance_due</code> is still above zero, the order moves into <code class="language-plaintext highlighter-rouge">pending_balance</code> on finance’s balance queue and waits there instead of asking for a Tax Invoice too early. As soon as the final balance is recorded, <code class="language-plaintext highlighter-rouge">balance_due</code> hits zero and the order jumps straight into <code class="language-plaintext highlighter-rouge">final_invoices</code> with a 3-day tax reminder. Uploading the formal <code class="language-plaintext highlighter-rouge">INV</code> notifies the salesperson and marks the order <code class="language-plaintext highlighter-rouge">completed</code>. Finance can still upload an <code class="language-plaintext highlighter-rouge">INV</code> early by hand if a specific government or corporate contract requires invoicing before payment.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-en.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-en.png" width="1200" height="680" loading="lazy" alt="Flow of a sales order from PI upload to payment release, partial DO shipping, balance check, and final Tax Invoice: unpaid delivered orders wait in pending_balance, while fully paid delivered orders move to pending_final_invoice and finish on INV upload." />
+    </picture>
+  </div>
+  <figcaption>Each stage puts the order in one person's queue. Formal Tax Invoice reminders wait until all goods are signed and the balance is zero.</figcaption>
+</figure>
+
+<p>We also added a small after-sales log (<code class="language-plaintext highlighter-rouge">after_sales_json</code>) at the bottom of each order. Sales, warehouse, or tech staff can pick a SKU from that order and log a quality defect, warranty claim, installation issue, or client suggestion. Quality and warranty entries ping purchasing, warehouse, and tech support automatically, and stay open until someone records how it was resolved.</p>
+
+<h2 id="six-document-slots-and-one-notification-instead-of-four">Six document slots and one notification instead of four</h2>
+
+<p>Rather than adding four separate columns to <code class="language-plaintext highlighter-rouge">sales_orders</code>, I stored uploaded files in a <code class="language-plaintext highlighter-rouge">documents_json</code> list (still reading legacy <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> and <code class="language-plaintext highlighter-rouge">signed_do_url</code> values so older orders keep their files) across six slots: <code class="language-plaintext highlighter-rouge">pi</code>, <code class="language-plaintext highlighter-rouge">payment_proof</code>, <code class="language-plaintext highlighter-rouge">orc</code>, <code class="language-plaintext highlighter-rouge">do</code>, <code class="language-plaintext highlighter-rouge">signed_do</code>, and <code class="language-plaintext highlighter-rouge">inv</code>. Each slot takes multiple files at once, enforces role rules on upload and delete, and serves downloads with the original filename via <code class="language-plaintext highlighter-rouge">GET /api/v1/sales-orders/{id}/documents/{doc_id}</code>. In the companion Expo app, I added that route to <code class="language-plaintext highlighter-rouge">exportFileNameFromUrl()</code> so files downloaded from the WebView keep their real <code class="language-plaintext highlighter-rouge">.pdf</code> or <code class="language-plaintext highlighter-rouge">.jpg</code> extension on Android and iOS.</p>
+
+<p>Finance often exports an <code class="language-plaintext highlighter-rouge">ORC</code> and two <code class="language-plaintext highlighter-rouge">DO</code>s from SQL Accounting and uploads them in one sitting. Sending a separate push notification per upload would send several alerts in a row to colleagues. The upload endpoint now accepts <code class="language-plaintext highlighter-rouge">notify_now=false</code> and returns the new document IDs; the modal collects those IDs while it stays open and fires one <code class="language-plaintext highlighter-rouge">POST /notify-documents</code> call (either from the top bar or automatically on Save), sending a single summary notification such as <code class="language-plaintext highlighter-rouge">ORC×1, DO×2</code> to sales and warehouse.</p>
+
+<h2 id="why-the-supplier-quote-pdf-had-a-blank-first-page">Why the supplier quote PDF had a blank first page</h2>
+
+<p>In the same afternoon, we tested importing a real 11-row Chinese/English KTV RFQ workbook into our supplier quote converter. The browser preview looked fine, yet the exported A4 landscape PDF had an almost empty page 1 with just the letterhead and title.</p>
+
+<p>Inspecting the HTML template showed why right away. Every row had <code class="language-plaintext highlighter-rouge">tr.line { page-break-inside: avoid; }</code>, and the table did not set <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>. Row 1 carried a 120-word English remark squeezed into an 8% column, making that single <code class="language-plaintext highlighter-rouge">&lt;tr&gt;</code> taller than the remaining space below the letterhead on page 1. Chromium followed <code class="language-plaintext highlighter-rouge">page-break-inside: avoid</code> literally and pushed the whole table onto page 2.</p>
+
+<p>Switching the table to <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>, widening the remark column to <code class="language-plaintext highlighter-rouge">15.5%</code> (internal) or <code class="language-plaintext highlighter-rouge">18%</code> (client) when long remarks are present, and only putting <code class="language-plaintext highlighter-rouge">page-break-inside: avoid</code> on short <code class="language-plaintext highlighter-rouge">.compact</code> rows fixed page 1 immediately. While editing the template, I also dropped the confusing RMB cost subtotal column so the internal columns read left to right as <code class="language-plaintext highlighter-rouge">Unit Cost (RMB)</code>, <code class="language-plaintext highlighter-rouge">×1.8</code>, <code class="language-plaintext highlighter-rouge">÷1.63 Unit Price (RM)</code>, and <code class="language-plaintext highlighter-rouge">Subtotal (RM)</code>, and centered product names vertically and horizontally in both HTML/PDF and Excel.</p>
+
+<h2 id="wrapped-excel-cells-and-local-translation-drift">Wrapped Excel cells and local translation drift</h2>
+
+<p>The same KTV spreadsheet also turned up ugly text artifacts in the spec and unit columns. Suppliers frequently press Alt+Enter inside Excel cells to wrap lines visually, leaving raw strings like:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>音频连接线/音箱插座/专用线材/视频\n线
+12寸两分频全频; 126\n/132dB; 21.3kg
+item /\n项
+</code></pre></div></div>
+
+<p>The old parser split every cell on <code class="language-plaintext highlighter-rouge">\n</code> and numbered each line, which produced <code class="language-plaintext highlighter-rouge">2、线</code>, <code class="language-plaintext highlighter-rouge">5、/132dB</code>, and <code class="language-plaintext highlighter-rouge">1、项目/ 2、项</code> inside the unit column.</p>
+
+<p>I added an <code class="language-plaintext highlighter-rouge">unwrap_text()</code> pass before numbering and translation. Single-line fields (<code class="language-plaintext highlighter-rouge">name</code>, <code class="language-plaintext highlighter-rouge">unit</code>, <code class="language-plaintext highlighter-rouge">title</code>, <code class="language-plaintext highlighter-rouge">brand</code>, <code class="language-plaintext highlighter-rouge">model</code>) merge all soft breaks back onto one line. In <code class="language-plaintext highlighter-rouge">spec</code>, a line merges into the previous one when it continues mid-sentence, touches <code class="language-plaintext highlighter-rouge">/</code> or <code class="language-plaintext highlighter-rouge">;</code>, or is a 1 to 3 character orphan fragment. Bullet numbering is now restricted strictly to <code class="language-plaintext highlighter-rouge">spec</code>, so units never get numbered.</p>
+
+<p>For bilingual cells like <code class="language-plaintext highlighter-rouge">pcs / 只</code> or mixed English/Chinese specs, I wrote a two-pass <code class="language-plaintext highlighter-rouge">/</code> splitter: it checks spaced ` / ` first and only falls back to bare <code class="language-plaintext highlighter-rouge">/</code> when neither side is a digit (<code class="language-plaintext highlighter-rouge">(?&lt;!\d)\s*/\s*(?!\d)</code>). That keeps <code class="language-plaintext highlighter-rouge">126/132dB</code> intact while reducing <code class="language-plaintext highlighter-rouge">pcs / 只</code> to <code class="language-plaintext highlighter-rouge">只</code> and <code class="language-plaintext highlighter-rouge">System Wiring &amp; Accessories / 系统布线及辅材</code> to <code class="language-plaintext highlighter-rouge">系统布线及辅材</code>.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-en.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-en.png" width="1200" height="680" loading="lazy" alt="Before and after comparison of three fixes in the supplier Excel-to-PDF converter: fixing blank page 1 in Playwright, rejoining soft wraps and splitting bilingual cells without breaking 126/132dB, and shrinking Ollama batches from 20 to 10 while keeping client names untranslated." />
+    </picture>
+  </div>
+  <figcaption>Rejoining wrapped cells and stripping bilingual halves before calling Ollama cut down the number of strings sent to the model and stopped garbled bullets.</figcaption>
+</figure>
+
+<p>Two translation bugs showed up on the same import. Sending <code class="language-plaintext highlighter-rouge">to_name</code> (a hotel name) into the translator turned it into a strange phonetic Chinese spelling, and batching 20 mixed strings into one local Ollama request sometimes shifted the returned JSON array by one row, putting a product’s name on the wrong item. Leaving <code class="language-plaintext highlighter-rouge">to_name</code> alone, stripping bilingual pairs deterministically before calling Ollama, and cutting the chunk size from 20 to 10 fixed both. Each quote also caches <code class="language-plaintext highlighter-rouge">orig</code>, <code class="language-plaintext highlighter-rouge">zh</code>, and <code class="language-plaintext highlighter-rouge">en</code> text in place so finance can switch languages from the top bar without touching any prices.</p>
+
+<h2 id="the-one-test-that-only-failed-in-ci">The one test that only failed in CI</h2>
+
+<p>After pushing the PR, 241 of 242 backend tests passed in CI, and my new sales order test failed on a single line: <code class="language-plaintext highlighter-rouge">assert 30 == 31</code>.</p>
+
+<p>It had passed locally when run on its own. In the full suite, <code class="language-plaintext highlighter-rouge">/api/v1/workspace/notifications</code> defaults to returning the latest 30 rows per page. By the time my test ran near the end, earlier tests had already created 30 notifications for the seeded sales user, so adding one more bundled notification still returned 30 items on page 1. Diffing the newly created notification IDs for <code class="language-plaintext highlighter-rouge">link_id == so_id</code> instead of checking total page length fixed it, and all 242 tests went green.</p>
+
+<p>Because SQL Accounting has no local write API, finance still uploads the exported PDFs into the ERP by hand, now in one multi-select batch instead of overwriting a single slot. Everything else, from <code class="language-plaintext highlighter-rouge">PI</code> alerts to stock shortage warnings and the 3-day <code class="language-plaintext highlighter-rouge">INV</code> queue, now runs automatically on both web and mobile.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Vue" /><category term="State Machine" /><category term="Playwright" /><category term="Excel" /><summary type="html"><![CDATA[Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.png" /><media:content medium="image" url="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图</title><link href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/" rel="alternate" type="text/html" title="在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图" /><published>2026-12-30T12:00:00+08:00</published><updated>2026-12-30T12:00:00+08:00</updated><id>https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去公司名称、同事姓名、办公地点、私有仓库名、内网地址段细节与真实公网 IP/MAC，所有网络地址均替换为 RFC 3849 / RFC 5737 文档示例段。</p>
+</blockquote>
+
+<p>早上有人反映考勤记录有点异常：两位同事几乎在同一分钟打了公司上班卡，但其中一位九点多才进办公室，看起来很像有人拿另一台手机替她提前打了卡。</p>
+
+<p>我没有直接靠猜下结论，先去翻了服务器上的 SQLite 考勤表、设备心跳表和登录审计日志。把时间线拼出来以后，真实情况和一开始的怀疑完全不一样。</p>
+
+<p>当天早上 <code class="language-plaintext highlighter-rouge">08:37:30</code>，那位迟到的同事从运营商公网 IP（示例 <code class="language-plaintext highlighter-rouge">198.51.100.42</code>）登录了系统；半秒后，她两天前首次安装的本人安卓手机上报了设备心跳，设备 ID 和另一位同事的手机完全不同。紧接着 <code class="language-plaintext highlighter-rouge">08:38:03</code>，她提交了公司上班打卡，GPS 坐标落在离办公室 7.6 公里外的居民区。当时之所以能打成功，是因为拦截异地打公司卡的新版本是在上午十点多才部署上线的，八点半线上还是只标异常不拦截的旧版本。她打完后在 25 秒内又点了一次下班签退，随后在 <code class="language-plaintext highlighter-rouge">08:56</code> 和 <code class="language-plaintext highlighter-rouge">09:16</code> 连续两次“撤回下班打卡”，把记录状态重新拉回在岗中，上班时间就一直停在了 <code class="language-plaintext highlighter-rouge">08:38</code>。另一位同事当时其实在 4.8 公里外的仓库先误点了公司卡，两分钟后又补了带现场照片的外勤卡，两人当时相距超过 4.6 公里。</p>
+
+<p>查清事情之后，需要堵住的漏洞就很具体了：只靠 GPS 围栏挡不住定位模拟软件，公司上班打卡还得强制校验是否真的连在公司 Wi-Fi 上；外勤打卡必须强制现场拍照，不能留图库上传的口子；登录和打卡需要记录 IP、MAC、客户端类型和设备标识，有人换设备或用同事手机/网页代打时一眼就能看出来；另外财务、业务主管和管理层希望直接在手机 App 的打卡页面里看全公司考勤，不用每次切回网页端。</p>
+
+<h2 id="为什么不能让手机直接请求内网-http">为什么不能让手机直接请求内网 HTTP</h2>
+
+<p>公司内部服务器就在办公室局域网里，公网访问统一走 Cloudflare Tunnel。最直观的想法是让手机在打卡前发一个请求到内网地址（比如 <code class="language-plaintext highlighter-rouge">http://192.168.1.50:16888</code>），能通就说明在公司 Wi-Fi 上，顺便查一下 IPv4 ARP 表就能拿到硬件 MAC。</p>
+
+<p>我很快排除了这条路，原因有两个。第一，浏览器在 HTTPS 页面里请求 <code class="language-plaintext highlighter-rouge">http://192.168.x.x</code> 会直接被 Mixed Content 和私有网络访问策略拦掉。第二，手机端生产包在构建配置里关闭了 Android 的 <code class="language-plaintext highlighter-rouge">usesCleartextTraffic</code>，只发 JS 热更新没法修改原生清单，现有的安卓客户端同样发不出明文 HTTP 请求。</p>
+
+<p>卡住的时候，我翻了一眼登录审计日志里的客户端 IP，发现一个很有用的现象：办公室所有连在公司 Wi-Fi 上的设备，经过 Cloudflare Tunnel 回到后端时，<code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> 里带的全是同一个 IPv6 <code class="language-plaintext highlighter-rouge">/64</code> 前缀（文档示例 <code class="language-plaintext highlighter-rouge">2001:db8:4b00::/64</code>），而跑在办公室机房里的那台 Linux 服务器自己网卡上拿到的全局 IPv6 地址，也在这个 <code class="language-plaintext highlighter-rouge">/64</code> 里。</p>
+
+<p>这说明服务器和所有连在公司 Wi-Fi 上的手机、电脑处在同一块二层广播域。我登录服务器试了一段脚本，对着日志里某个同事的公网 IPv6 地址发了一个空的非阻塞 UDP 包到端口 9，停了 250 毫秒再查内核邻居表，直接返回了真实的硬件 MAC：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ ip -6 neigh show dev eth0
+2001:db8:4b00::8120 lladdr aa:bb:cc:dd:ee:01 REACHABLE
+</code></pre></div></div>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-zh.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-zh.png" width="1200" height="680" loading="lazy" alt="Cloudflare Tunnel 后端校验公司 Wi-Fi 与解析 IPv6 NDP 硬件 MAC 的流程图：连在公司 Wi-Fi 的手机经 HTTPS 隧道回源携带同网段 IPv6，后端匹配本机全局 /64 前缀并查询内核邻居表得到真实 MAC；外网流量与模拟 GPS 命中失败直接返回 HTTP 400 并引导转外勤；局域网直连和纯 IPv4 出口通过 ARP 与动态公网 IPv4 缓存兼容。" />
+    </picture>
+  </div>
+  <figcaption>全程保持 HTTPS 经隧道回源，不触碰浏览器 Mixed Content 限制，也不需要重新打手机原生安装包。</figcaption>
+</figure>
+
+<p>这样一来，后端判断“当前请求是否来自公司 Wi-Fi”就可以完全在服务端完成，按顺序走三条规则：</p>
+
+<p>第一条是局域网直连。如果请求没有 <code class="language-plaintext highlighter-rouge">X-Forwarded-For</code> 或 <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> 代理头，且直接来源地址落在配置好的内网段里，直接认定在公司 Wi-Fi 上，并用 <code class="language-plaintext highlighter-rouge">ip -4 neigh show</code> 取出硬件 MAC。</p>
+
+<p>第二条是同二层 IPv6 <code class="language-plaintext highlighter-rouge">/64</code> 匹配。后端每 60 秒读一次本机非容器网卡上的全局 IPv6 地址，自动算出当前有效的 <code class="language-plaintext highlighter-rouge">/64</code> 前缀（运营商拨号重连换前缀时也不用手工改配置）。只要客户端的 <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> 落在这个前缀里，就认定在公司 Wi-Fi 上，紧接着发一次非阻塞 UDP 探测并读 <code class="language-plaintext highlighter-rouge">ip -6 neigh show</code>，拿到对应的真实硬件 MAC。</p>
+
+<p>第三条是纯 IPv4 NAT 兜底。有些旧设备只走 IPv4 出口，后端每 5 分钟刷新一次服务器自身的公网 IPv4 出口地址（同时也支持在后台设置可选的公网 IP 或 CIDR 白名单）。命中公司出口 IPv4 时放行，如果该员工近期有已绑定的局域网 Wi-Fi 设备在线，顺带关联上那台设备的 MAC。</p>
+
+<p>把公司上班打卡的围栏半径从 500 米放宽到 1 公里以后，提交前必须同时通过“GPS 距公司不超过 1 公里”和“已连接公司 Wi-Fi”两项检查。即使有人在家里开定位模拟软件把坐标钉在公司门口，公网出口 IP 过不了 Wi-Fi 核验，请求依然会被 HTTP 400 拦住并提示改用外勤打卡。后台公司设置里保留了开关，万一哪天办公室宽带或路由器故障，管理员可以临时关掉避免卡住全员考勤。</p>
+
+<h2 id="堵住外勤图库上传与跨账号代打">堵住外勤图库上传与跨账号代打</h2>
+
+<p>检查网页端外勤打卡组件时，我发现一个之前留下的兼容性隐患：为了照顾打不开 <code class="language-plaintext highlighter-rouge">getUserMedia</code> 的老浏览器或内置浏览器，组件下面放了一个“调用手机相机”按钮，背后是 <code class="language-plaintext highlighter-rouge">&lt;input type="file" accept="image/*" capture="environment"&gt;</code>。在桌面浏览器和不少手机系统里，这个输入框依然会弹出相册和文件选择器，员工可以选一张以前的旧图传上来。</p>
+
+<p>我在拍照组件里加了 <code class="language-plaintext highlighter-rouge">strictLiveOnly</code> 开关，外勤签到和外勤签退场景直接隐藏文件输入框，只保留网页实时相机；如果当前浏览器屏蔽了相机权限，就提示用户在浏览器开启权限或者改用原生 App 现场拍照。后端也同步加上校验，外勤模式只要 <code class="language-plaintext highlighter-rouge">photo_source</code> 不是 <code class="language-plaintext highlighter-rouge">live_camera</code> 就直接返回 400，防止旧缓存页面或手动构造请求绕过前端。</p>
+
+<p>设备审计这块，我在考勤表上补了签到和签退的 IP、MAC、客户端类型、设备 ID、设备型号、Wi-Fi 核验状态和冲突说明字段，通过启动时的安全 <code class="language-plaintext highlighter-rouge">ALTER TABLE</code> 自动迁移，同时写进登录审计日志和考勤 Excel 导出表。</p>
+
+<p>Web 端在 <code class="language-plaintext highlighter-rouge">localStorage</code> 里持久化一个随机浏览器设备 ID，结合 <code class="language-plaintext highlighter-rouge">User-Agent</code> 拼出可读的浏览器与系统名称；手机 App 直接复用本地生成的 <code class="language-plaintext highlighter-rouge">install_id</code> 和系统机型，通过 <code class="language-plaintext highlighter-rouge">X-Client-Type</code>、<code class="language-plaintext highlighter-rouge">X-Device-Id</code>、<code class="language-plaintext highlighter-rouge">X-Device-Name</code> 三个请求头随每次接口一起发到后端。</p>
+
+<p>写回归测试时顺手踩了一个坑：我一开始在浏览器设备名里拼了一个中文间隔号 <code class="language-plaintext highlighter-rouge">·</code>，跑 <code class="language-plaintext highlighter-rouge">pytest</code> 时 <code class="language-plaintext highlighter-rouge">httpx</code> 直接抛了 <code class="language-plaintext highlighter-rouge">UnicodeEncodeError</code>，因为 HTTP 请求头值要求纯 ASCII / ISO-8859-1。还好测试当场拦住了，如果发到线上，某些带中文设备名的手机会直接请求失败。后来我把两端拼出来的 <code class="language-plaintext highlighter-rouge">X-Device-Name</code> 都改成纯 ASCII 格式并做了非 ASCII 字符过滤。</p>
+
+<p>每次有人打卡，后端会做两项跨记录比对。如果当前设备 ID 或 MAC 在最近 30 天内出现在其他同事的 App 设备表、Wi-Fi 绑定表或考勤记录里，自动加上 <code class="language-plaintext highlighter-rouge">shared_device</code>（疑似代打/共用设备）标红提醒，并把冲突同事的名字写进说明字段。如果该员工自己以前有固定打卡设备，而这次换成了从未见过的设备 ID，则标黄 <code class="language-plaintext highlighter-rouge">new_device</code>（更换新设备）。网页端打的卡还会明确标出“网页端”徽标，方便区分是手机 App 还是借别人电脑网页登录。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-zh.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-zh.png" width="1200" height="680" loading="lazy" alt="三层考勤防代打与移动端角色视图结构图：第一层为入口硬拦截，公司打卡要求公司 Wi-Fi 加 1 公里 GPS，外勤仅限实时相机并由服务端烧录水印；第二层为设备与跨账号审计，通过纯 ASCII 设备头与 IP/MAC 自动标记共用设备与新设备；第三层为按角色嵌入 App 打卡模块的视图，普通员工看个人打卡，财务与业务主管获首页及打卡页快捷入口，管理层默认进入全公司考勤。" />
+    </picture>
+  </div>
+  <figcaption>前端入口、后端防代打审计和移动端分角色视图共用同一套接口字段，App 端通过热更新直接下发。</figcaption>
+</figure>
+
+<h2 id="把全公司考勤直接嵌进-app-打卡模块">把全公司考勤直接嵌进 App 打卡模块</h2>
+
+<p>以前全公司考勤只有网页端能看，手机 App 的打卡页只拉 <code class="language-plaintext highlighter-rouge">scope=mine</code>，而且后端把全公司查看权限限制在了管理层和财务，漏掉了需要统筹团队考勤的业务主管。</p>
+
+<p>我先在后端统一抽了 <code class="language-plaintext highlighter-rouge">can_view_all_attendance</code> 权限函数，并在 <code class="language-plaintext highlighter-rouge">/auth/me</code> 里下发布尔标志，然后直接在 App 的打卡标签页内部嵌入了全公司考勤视图，没有另起一个藏在二级菜单里的新入口。</p>
+
+<p>界面按角色做了区分。普通员工打开打卡页，看到的依然是原来的个人打卡卡片、公司 Wi-Fi 实时状态标签和自己的历史记录，不会被多余的按钮干扰。财务和业务主管在首页和“我的打卡”顶部都能看到一张“全公司今日打卡”统计卡，写着今日已打卡人数、未打卡人数和异常条数，点一下或者切顶部分段条就能进全公司视图。最高管理层平时很少自己打卡，主要看全局出勤，所以进入打卡页时默认停在全公司视图，需要时也能一键切回个人打卡。</p>
+
+<p>全公司视图里做了今天、近 7 天、本月三档时间切换，支持按公司/外勤、只看异常和指定同事筛选，顶部两张数字卡直接展示已打卡与未打卡人数，未打卡名单可以点击展开或收起。每条记录卡片里除了到达离开时间、地图链接和可全屏放大查看的水印照片，还会把客户端来源、设备型号、IP、MAC 和代打冲突提醒一起列出来。因为这次改动没有引入任何新的原生依赖，原生指纹保持不变，合并后直接走自托管 Expo OTA 热更新推到了大家的手机上。</p>
+
+<h2 id="目前还没彻底堵死的边界情况">目前还没彻底堵死的边界情况</h2>
+
+<p>这套方案上线后，日常用 4G/5G 在家打公司卡或者找同事拿同一台手机代打都已经能直接拦住或标红，但还有三个现实边界需要注意。第一，如果公司内网出口恰好切回纯 IPv4 且员工没有登记过局域网 Wi-Fi 设备，虽然仍能验证“走的是公司公网出口”，但拿不到单台设备的二层 MAC。第二，iPhone 和新版 Android 默认开启“随机 MAC”，只要员工把 Wi-Fi 设置改成该 SSID 下固定 MAC，邻居表记录才会稳定；如果开启轮替，MAC 跨天比对的作用会打折扣，这时主要还是靠稳定的 <code class="language-plaintext highlighter-rouge">install_id</code> 来抓同机代打。第三，如果有人在外地连上公司自建 VPN 再配合 GPS 模拟软件，IPv4 出口会落到公司公网 IP 上；后续如果真出现这类情况，可以把公司 VPN 出口和办公 Wi-Fi 拆成独立路由，或者要求纯 IPv4 客户端必须同时命中局域网 ARP 在线记录。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Networking" /><category term="IPv6" /><category term="React Native" /><category term="Security" /><summary type="html"><![CDATA[给内部考勤系统补齐公司 Wi-Fi 强制校验、IPv6 NDP 硬件 MAC 解析、跨账号设备比对与纯实时相机外勤打卡，并记录一次排查“疑似代打卡”事件的完整日志还原。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp;amp; Device Audits</title><link href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/" rel="alternate" type="text/html" title="Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp;amp; Device Audits" /><published>2026-12-30T12:00:00+08:00</published><updated>2026-12-30T12:00:00+08:00</updated><id>https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance</id><content type="html" xml:base="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Company names, colleague names, office locations, private repository names, and real public IPs/MACs have been removed. All network addresses below use RFC 3849 and RFC 5737 documentation ranges.</p>
+</blockquote>
+
+<p>One morning someone flagged a suspicious pair of attendance records: two colleagues clocked in within the same minute, even though one of them did not walk into the office until after 9:00 AM. At first glance it looked like one person had signed into the other’s account on a spare phone to clock in for them.</p>
+
+<p>Before jumping to conclusions, I queried the SQLite attendance table, device heartbeats, and login audit logs. Once the timestamps lined up, the real sequence turned out to be quite different.</p>
+
+<p>At <code class="language-plaintext highlighter-rouge">08:37:30</code>, the late colleague signed in from a mobile carrier IPv4 address (example <code class="language-plaintext highlighter-rouge">198.51.100.42</code>). Half a second later, her own Android phone sent a heartbeat using the same <code class="language-plaintext highlighter-rouge">install_id</code> created two days earlier, completely different from the other colleague’s device. At <code class="language-plaintext highlighter-rouge">08:38:03</code>, she submitted an office clock-in from a residential street 7.6 km from the office. It went through only because the new server release that blocks out-of-radius office clock-ins was deployed after 10:00 AM that morning. Twenty-five seconds later she tapped clock-out, then tapped “Undo clock-out” at <code class="language-plaintext highlighter-rouge">08:56</code> and again at <code class="language-plaintext highlighter-rouge">09:16</code>, keeping her status open with the original <code class="language-plaintext highlighter-rouge">08:38</code> timestamp. Meanwhile, the second colleague was at a warehouse 4.8 km away, accidentally tapped Office Clock-In first, and submitted a Field Visit photo two minutes later. The two phones were more than 4.6 km apart.</p>
+
+<p>The investigation left four concrete gaps to close. GPS geofencing alone cannot stop location-spoofing apps, so office clock-ins also needed to verify office Wi-Fi presence. Field visits had to block gallery uploads completely. Logins and check-ins needed IP, MAC, client type, and device IDs to catch shared-device proxy clock-ins or browser logins. Finally, finance, managers, and leadership wanted to review full-company attendance directly inside the mobile app’s Check-in tab instead of switching to a desktop browser.</p>
+
+<h2 id="why-probing-a-lan-http-url-from-the-phone-did-not-work">Why probing a LAN HTTP URL from the phone did not work</h2>
+
+<p>The internal ERP server sits on the office LAN while public traffic enters through Cloudflare Tunnel. The obvious way to prove office Wi-Fi presence is to have the client call a LAN address such as <code class="language-plaintext highlighter-rouge">http://192.168.1.50:16888</code>, then read the IPv4 ARP table for the phone’s MAC.</p>
+
+<p>That ran into two roadblocks right away. Browsers on an HTTPS page block fetches to <code class="language-plaintext highlighter-rouge">http://192.168.x.x</code> under Mixed Content and Private Network Access rules. On mobile, my production Android build has <code class="language-plaintext highlighter-rouge">usesCleartextTraffic</code> turned off, and an over-the-air JS update cannot change <code class="language-plaintext highlighter-rouge">AndroidManifest.xml</code>.</p>
+
+<p>Checking the login audit logs gave me a much cleaner path. Every phone and laptop on office Wi-Fi arrived through Cloudflare Tunnel with a <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> inside the exact same IPv6 <code class="language-plaintext highlighter-rouge">/64</code> prefix (example <code class="language-plaintext highlighter-rouge">2001:db8:4b00::/64</code>), and the Linux server sitting on that office Ethernet segment held a global IPv6 address in the same <code class="language-plaintext highlighter-rouge">/64</code>.</p>
+
+<p>Because the server and the phones share one L2 broadcast domain, I tested sending a single non-blocking empty UDP packet to port 9 of a colleague’s public IPv6 address from the server, waiting 250 ms, and reading the kernel neighbor table:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ ip -6 neigh show dev eth0
+2001:db8:4b00::8120 lladdr aa:bb:cc:dd:ee:01 REACHABLE
+</code></pre></div></div>
+
+<p>It returned the phone’s real hardware MAC over standard HTTPS through Cloudflare Tunnel, with no mixed-content error and no native APK rebuild.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-en.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-en.png" width="1200" height="680" loading="lazy" alt="Diagram of office Wi-Fi verification and IPv6 NDP MAC resolution behind Cloudflare Tunnel: phones on office Wi-Fi reach the backend over HTTPS with a matching /64 IPv6 address, triggering kernel NDP lookup to resolve the real hardware MAC. Mobile data or spoofed GPS requests fail the check with HTTP 400. Direct LAN and IPv4-only NAT traffic fall back gracefully to IPv4 ARP and cached office public IPv4." />
+    </picture>
+  </div>
+  <figcaption>Everything stays on normal HTTPS through the tunnel, avoiding browser Mixed Content errors and requiring no APK reinstall.</figcaption>
+</figure>
+
+<p>With that verified, I implemented server-side office Wi-Fi detection in three tiers. First, direct LAN requests without <code class="language-plaintext highlighter-rouge">X-Forwarded-For</code> or <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> whose socket peer sits inside the configured office subnet pass immediately and resolve the MAC from <code class="language-plaintext highlighter-rouge">ip -4 neigh show</code>.</p>
+
+<p>Second, the backend refreshes the host’s non-container global IPv6 <code class="language-plaintext highlighter-rouge">/64</code> prefixes every 60 seconds, which tracks dynamic ISP prefix rotations automatically. When <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> matches an active office <code class="language-plaintext highlighter-rouge">/64</code>, the request passes as office Wi-Fi and a short UDP knock plus <code class="language-plaintext highlighter-rouge">ip -6 neigh show</code> records the L2 MAC.</p>
+
+<p>Third, for IPv4-only devices behind office NAT, the backend caches its own public IPv4 egress address every five minutes (plus an optional IP/CIDR allowlist in settings). Matching clients pass and attach the MAC of any recently seen bound Wi-Fi device for that user.</p>
+
+<p>After widening the office geofence default from 500 m to 1 km, manual office clock-in now requires both office Wi-Fi and a GPS fix within 1 km. Spoofing office coordinates over cellular data still hits HTTP 400 and prompts the user to switch to Field Visit check-in. The Wi-Fi toggle remains configurable in Company Settings in case the office router ever goes down.</p>
+
+<h2 id="blocking-gallery-uploads-and-flagging-shared-devices">Blocking gallery uploads and flagging shared devices</h2>
+
+<p>While auditing the web camera component, I found a leftover fallback button labeled “Use Device Camera” backed by <code class="language-plaintext highlighter-rouge">&lt;input type="file" accept="image/*" capture="environment"&gt;</code>. On desktop browsers and many mobile browsers, that input still opens the photo gallery and lets people upload old photos.</p>
+
+<p>I added a <code class="language-plaintext highlighter-rouge">strictLiveOnly</code> prop to the Vue camera component so Field Visit check-in and check-out remove the file input completely and only allow live <code class="language-plaintext highlighter-rouge">getUserMedia</code> capture (directing users whose browser blocks camera access to allow permissions or use the native app). On the FastAPI side, any <code class="language-plaintext highlighter-rouge">field_visit</code> check-in or check-out whose <code class="language-plaintext highlighter-rouge">photo_source</code> is not <code class="language-plaintext highlighter-rouge">live_camera</code> is now rejected with HTTP 400.</p>
+
+<p>For device auditing, I added check-in and check-out IP, MAC, client type (<code class="language-plaintext highlighter-rouge">app</code>, <code class="language-plaintext highlighter-rouge">web</code>, or <code class="language-plaintext highlighter-rouge">wifi</code>), device ID, device model, Wi-Fi verification flag, and device conflict notes to <code class="language-plaintext highlighter-rouge">attendance_records</code> via startup <code class="language-plaintext highlighter-rouge">ALTER TABLE</code> migrations, and wired them into login audit logs and Excel exports. The web frontend persists a random browser device ID in <code class="language-plaintext highlighter-rouge">localStorage</code>, while the Expo app sends its existing <code class="language-plaintext highlighter-rouge">install_id</code> and device model via <code class="language-plaintext highlighter-rouge">X-Client-Type</code>, <code class="language-plaintext highlighter-rouge">X-Device-Id</code>, and <code class="language-plaintext highlighter-rouge">X-Device-Name</code> headers on every request.</p>
+
+<p>Writing the backend regression test caught a subtle bug before deployment. I initially formatted the web device name with a Unicode middle dot (<code class="language-plaintext highlighter-rouge">·</code>), and <code class="language-plaintext highlighter-rouge">httpx</code> immediately threw <code class="language-plaintext highlighter-rouge">UnicodeEncodeError</code> because HTTP header values must be ASCII/Latin-1. Sanitizing <code class="language-plaintext highlighter-rouge">X-Device-Name</code> to pure ASCII on both Web and React Native prevents non-ASCII phone names from breaking requests in production.</p>
+
+<p>On each check-in, the backend cross-checks the incoming device ID and MAC against the last 30 days of attendance records, registered app devices, and Wi-Fi devices. Matching another colleague triggers a red <code class="language-plaintext highlighter-rouge">shared_device</code> flag and records the colleague’s name in the conflict note. Seeing an unfamiliar device ID for a user who has prior device history triggers a <code class="language-plaintext highlighter-rouge">new_device</code> warning, and browser check-ins display a clear Web badge.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-en.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-en.png" width="1200" height="680" loading="lazy" alt="Diagram of the three-layer anti-proxy design and role-aware mobile view: layer 1 enforces office Wi-Fi plus 1 km GPS for office clock-in and live-camera-only watermarked photos for field visits; layer 2 checks pure-ASCII device headers plus IP/MAC to flag shared_device and new_device; layer 3 embeds Company Attendance inside the Expo Check-in tab with tailored entry points for staff, finance/managers, and executives." />
+    </picture>
+  </div>
+  <figcaption>Entry guards, device conflict checks, and the role-aware mobile Check-in tab all read from the same backend fields, shipped over the air.</figcaption>
+</figure>
+
+<h2 id="embedding-company-attendance-inside-the-mobile-check-in-tab">Embedding company attendance inside the mobile Check-in tab</h2>
+
+<p>Previously, company-wide attendance existed only on the web app, and backend access excluded a manager role that also needed oversight. I centralized the permission check in <code class="language-plaintext highlighter-rouge">can_view_all_attendance</code>, exposed it on <code class="language-plaintext highlighter-rouge">/auth/me</code>, and embedded the company view directly inside the Expo Check-in tab instead of hiding it in a secondary menu.</p>
+
+<p>The layout adapts to each role. Regular staff still see only their personal clock card, a live Office Wi-Fi status pill, and their own check-in history. Finance and managers get a live “Company check-ins today” summary card on both Home and Check-in showing checked-in, missing, and flagged counts, with a top segmented control to switch into the company view. Executives who rarely clock in personally land directly on the company view by default and can switch to personal check-in in one tap.</p>
+
+<p>Inside the embedded company view, I added Today, 7-day, and Month windows, mode and anomaly filter pills, a bottom-sheet staff picker, a collapsible missing-staff list, full-screen watermark photo viewing, and the per-record client/device/IP/MAC audit block. Because no native modules changed, the Expo runtime stayed on version 4 and the update went out over the air right after merge.</p>
+
+<h2 id="edge-cases-that-remain">Edge cases that remain</h2>
+
+<p>Cellular remote clock-ins and shared-phone proxy attempts are now blocked or flagged, though three practical edge cases stay on my radar. Pure IPv4 NAT clients without a previously bound Wi-Fi device still prove office router egress, yet they cannot yield a per-device L2 MAC. Modern iOS and Android devices enable randomized Wi-Fi MACs by default; unless staff disable rotation for the office SSID, cross-day MAC correlation is weaker and detection leans mostly on the persistent <code class="language-plaintext highlighter-rouge">install_id</code>. Finally, someone on a home network connected to a company-hosted VPN could share the office public IPv4 egress while spoofing GPS; if that ever becomes an issue, splitting VPN egress from office Wi-Fi or requiring a live ARP match for IPv4 clients will close that gap too.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Networking" /><category term="IPv6" /><category term="React Native" /><category term="Security" /><summary type="html"><![CDATA[Adding mandatory office Wi-Fi checks, IPv6 NDP hardware MAC resolution behind Cloudflare Tunnel, cross-account device auditing, live-camera-only field visits, and an embedded company attendance view in Expo.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance.png" /><media:content medium="image" url="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA</title><link href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/" rel="alternate" type="text/html" title="给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA" /><published>2026-12-30T01:40:00+08:00</published><updated>2026-12-30T01:40:00+08:00</updated><id>https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去实习公司名称、学校名称、服务器域名、内网 IP 与设备编号，代码示例与渲染图均已做通用脱敏处理。</p>
+</blockquote>
+
+<p>公司有一套部署在学校宿舍的隐私区防霸凌安防系统，卫生间、熨衣房、行李房这些不能装摄像头的位置，装的是 60GHz 毫米波雷达和带烟雾、语音关键词识别的环境拾音器。原有系统只有一套桌面 Web 大屏，值班舍监用手机看警报时得来回缩放页面，连登录验证码都很不好点。</p>
+
+<p>我照着公司现有内部 App 的 Expo 架构写了一套配套手机端，把警报处置、触发后 30 秒现场 WAV 录音播放、烟雾实测数值、关键词词库管理、PDF 报表导出、3D 楼栋模型和自托管签名热更新接了进来。代码在离线演示模式下跑通之后，一连上真实学校服务器，真机上立刻冒出了一堆接口和渲染对不上的问题。</p>
+
+<h2 id="先扔掉-webview-套壳把-3d-模型搬进原生页">先扔掉 WebView 套壳，把 3D 模型搬进原生页</h2>
+
+<p>第一版图省事，直接拿 WebView 打开桌面网页端的 3D 总览、轨迹回放和规则管理页，以为在页面加载前注入 token 就能跳过登录。装到真机一试就不行：老网页端在前端路由初始化时会重新核对自己的登录态，点进二级页面还是会跳回带图形验证码的登录框。</p>
+
+<p>与其去绕老前端的路由守卫，不如直接照着后端接口重写成原生页面。拆完之后一共做了楼栋与房间总览、雷达实时画面、轨迹回放、报警规则与语音关键词、用户与角色目录五个页面，登录之后不再套 WebView 打开网页端。</p>
+
+<p>3D 模型这块在 React Native 里留了一个只加载本地 HTML 的轻量 WebView 跑 Three.js（<code class="language-plaintext highlighter-rouge">FBXLoader</code> 加 <code class="language-plaintext highlighter-rouge">OrbitControls</code>），只负责拉取学校静态目录下的 <code class="language-plaintext highlighter-rouge">.fbx</code> 模型文件并接收原生端发来的消息，不碰网页端登录逻辑。</p>
+
+<h2 id="蓝方块枚举写反和-0-被当成空值">蓝方块、枚举写反和 0 被当成空值</h2>
+
+<p>真机第一次打开 3D 页，画面里只出现了一个蓝色方块。看了一眼服务器 Nginx 访问日志就知道原因了：学校真实的 3D 模型文件只有 841 KB，文件名里带中文括号，后端接口返回的 <code class="language-plaintext highlighter-rouge">modelUrl</code> 已经是百分号编码后的路径，客户端的 <code class="language-plaintext highlighter-rouge">resolveModelUrl</code> 又对着它调了一次 <code class="language-plaintext highlighter-rouge">encodeURI()</code>，把 <code class="language-plaintext highlighter-rouge">%E9</code> 编成了 <code class="language-plaintext highlighter-rouge">%25E9</code>。Nginx 直接返回 404，我之前在加载失败分支里随手画了个蓝色占位方块，顺手把 404 吞掉了。</p>
+
+<p>修法很直接，先 <code class="language-plaintext highlighter-rouge">decodeURI()</code> 解一层再 <code class="language-plaintext highlighter-rouge">encodeURI()</code>，同时删掉实网模式下的占位方块回退，模型拉不到就在加载层把真实报错显示出来。</p>
+
+<p>模型出来以后，四个房间并排漂在深蓝背景里。但点具体楼层或者单个房间时，画面里的四个房间纹丝不动，根本不会切过去。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-zh.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-zh.png" width="1200" height="680" loading="lazy" alt="改前与改后对比图：改前因为二次 URL 编码 404、locationType 枚举写反且忽略 0、缺少场景树节点隐藏隔离，点击房间始终同时显示全部四个房间；改后对齐真实枚举 0 楼层、1 房间、4 全部，调用 showOnlySelectedModel 隐藏无关节点并复位 rotationY，再叠加 3D 设备图标与世界坐标人员点位。" />
+    </picture>
+  </div>
+  <figcaption>对比 Nginx 日志和桌面 Web 端源码后定位出的几处原因：二次编码、枚举写反和未隔离 FBX 子树。</figcaption>
+</figure>
+
+<p>把手机 App 和 Chrome 网页端在同一台服务器上的访问日志并排放在一起，差异一眼就能看出来：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>手机 App：  GET /api/location/get/location-shot?locationId=218&amp;locationType=3  -&gt; 200  68 bytes (data: null)
+桌面网页端：GET /api/location/get/location-shot?locationId=218&amp;locationType=0  -&gt; 200 318 bytes (完整相机与偏移)
+桌面网页端：GET /api/sys/device/loc?locationType=0&amp;locationId=218              -&gt; 200 430 bytes (3D 设备坐标)
+</code></pre></div></div>
+
+<p>这套系统的 <code class="language-plaintext highlighter-rouge">locationType</code> 不是按树层级从 1 递增到 4。翻开打包后的桌面端 JS，实际枚举是反着排的：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">0</code> 是楼层（Floor）</li>
+  <li><code class="language-plaintext highlighter-rouge">1</code> 是房间（Room）</li>
+  <li><code class="language-plaintext highlighter-rouge">2</code> 是楼栋（Building）</li>
+  <li><code class="language-plaintext highlighter-rouge">3</code> 是区域（District）</li>
+  <li><code class="language-plaintext highlighter-rouge">4</code> 是全部区域（All Areas）</li>
+</ul>
+
+<p>另外我在 <code class="language-plaintext highlighter-rouge">fetchRadarTrailPoints</code> 里顺手写了 <code class="language-plaintext highlighter-rouge">if (params.locationType)</code>。在 JavaScript 里 <code class="language-plaintext highlighter-rouge">0</code> 会被当成 false，就算把楼层枚举改成 <code class="language-plaintext highlighter-rouge">0</code>，这句判断还是会把 <code class="language-plaintext highlighter-rouge">locationType=0</code> 吞掉。把所有判断改成 <code class="language-plaintext highlighter-rouge">!== undefined &amp;&amp; !== null</code> 之后，视角接口、3D 设备坐标、轨迹回放和全校统计四组接口才全部返回正常数据。统计页以前默认传了 <code class="language-plaintext highlighter-rouge">locationType=1</code>，全校总数一直对不上，改成默认 <code class="language-plaintext highlighter-rouge">locationType=4</code> 并加上全部区域、楼层、房间筛选标签后，数值就和网页端一致了。</p>
+
+<h2 id="用-threejs-复刻网页端的分房隔离与-3d-设备点位">用 Three.js 复刻网页端的分房隔离与 3D 设备点位</h2>
+
+<p>只挪相机位置还不够。读完桌面端代码才知道，四个房间全拼在同一份 FBX 场景树里：</p>
+
+<ul>
+  <li>选全部区域时，<code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> 用的是数据库 <code class="language-plaintext highlighter-rouge">map_model</code> 表里的 <code class="language-plaintext highlighter-rouge">-0.8</code>，整栋模型斜着摆出四个房间。</li>
+  <li>选具体楼层或房间时，网页端先调 <code class="language-plaintext highlighter-rouge">showOnlySelectedModel(mainModel, nodeName)</code>，把整个模型树全部设成 <code class="language-plaintext highlighter-rouge">visible = false</code>，再按原始节点名找到目标节点，把它的子树和所有父节点重新设成 <code class="language-plaintext highlighter-rouge">visible = true</code>。</li>
+  <li>接着把 <code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> 改回当前视角的 <code class="language-plaintext highlighter-rouge">shot.rotationY</code>（测试校里各个楼层和房间都是 <code class="language-plaintext highlighter-rouge">0</code>），再把相机移到 <code class="language-plaintext highlighter-rouge">(cameraX, cameraY, cameraZ)</code>、目标点对准 <code class="language-plaintext highlighter-rouge">(centerX, centerY, centerZ)</code>。</li>
+</ul>
+
+<p>界面上我对房间名做了中英马三语显示，所以把原始 FBX 节点名拆成单独的 <code class="language-plaintext highlighter-rouge">modelNodeName</code> 传给 Three.js，避免翻译后的中文名在场景树里匹配不到节点。</p>
+
+<p>设备图标和实时人员坐标也照着网页端的算法改了一遍。<code class="language-plaintext highlighter-rouge">/api/sys/device/loc</code> 返回 <code class="language-plaintext highlighter-rouge">radarList</code> 和 <code class="language-plaintext highlighter-rouge">sensorList</code>，每台设备自带 <code class="language-plaintext highlighter-rouge">(mapX, mapY, mapZ)</code> 和雷达朝向角 <code class="language-plaintext highlighter-rouge">horizontalAngle</code>，切进房间时直接把拾音器圆盘和带扫描扇区的雷达画在对应位置。雷达推送与历史 <code class="language-plaintext highlighter-rouge">trail_point</code> 表里的 <code class="language-plaintext highlighter-rouge">(posX, posY, posZ)</code> 本身就是世界坐标，直接加上当前视角的 <code class="language-plaintext highlighter-rouge">(trailOffsetX, trailOffsetY, trailOffsetZ)</code> 就能落在房间墙体内，不需要额外缩放。</p>
+
+<p>发包之前我用 Playwright 起了无头 Chromium，直接把 <code class="language-plaintext highlighter-rouge">Model3DViewer.tsx</code> 拼出来的同一份 HTML 模板灌进去，加载真实的 841 KB FBX 模型，依次切换全部区域、底层、一楼双房和单个房间并截图检查。第一遍跑 Playwright 就拦下了一个正则转义报错：模板字符串里的 <code class="language-plaintext highlighter-rouge">\\-</code> 放错位置触发了 <code class="language-plaintext highlighter-rouge">Range out of order in character class</code>。没跑这一步的话，发到真机上整个 3D 页面就会白屏。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-zh.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-zh.png" width="1200" height="680" loading="lazy" alt="四宫格真模型渲染实测图：左上为全部区域四房间并排，右上为底层隔离视图含传感器圆盘、雷达扇区与红色人员目标，左下为一楼双房隔离视图，右下为单房间隔离聚焦与实时走动点位。" />
+    </picture>
+  </div>
+  <figcaption>Playwright 直接渲染组件模板的四组切换结果：节点隔离、旋转角复位、3D 设备图标和世界坐标目标都对上了位置。</figcaption>
+</figure>
+
+<h2 id="顺手查出来的几处接口和通知问题">顺手查出来的几处接口和通知问题</h2>
+
+<p>通读完网页端源码后，又翻出几处离线演示模式测不出来的问题。</p>
+
+<p>后端的 <code class="language-plaintext highlighter-rouge">/web-target-pos-addr</code>、<code class="language-plaintext highlighter-rouge">/web-alarm-msg-addr</code> 和 <code class="language-plaintext highlighter-rouge">/web-sensor-env-data-addr</code> 返回的都不是纯 URL 字符串，而是 <code class="language-plaintext highlighter-rouge">{ host, port, path }</code> 对象，要按当前 HTTPS 门户重写协议与域名并在路径末尾拼上 <code class="language-plaintext highlighter-rouge">userId</code>，连上后再发 <code class="language-plaintext highlighter-rouge">{ deviceSnList }</code> 且每 30 秒发一次 <code class="language-plaintext highlighter-rouge">"ping"</code>。把 <code class="language-plaintext highlighter-rouge">web-sensor-env-data-addr</code> 接进 <code class="language-plaintext highlighter-rouge">DataProvider</code> 后，设备页里的每一台拾音器都能实时显示 <code class="language-plaintext highlighter-rouge">PM2.5</code>、<code class="language-plaintext highlighter-rouge">PM10</code>、<code class="language-plaintext highlighter-rouge">TVOC</code>、<code class="language-plaintext highlighter-rouge">CO2</code>、甲醛和温湿度，不再只显示在线或离线。</p>
+
+<p>报警规则页之前显示 0 条，是因为规则分散在复合规则、原子规则、雷达绑定、传感器绑定和规则组 5 个接口里，之前只调了其中错误的旧路径。轨迹回放页显示没有近期雷达警报，则是因为 <code class="language-plaintext highlighter-rouge">alarm_msg</code> 表压根没有 <code class="language-plaintext highlighter-rouge">device_type</code> 列，前端按 <code class="language-plaintext highlighter-rouge">deviceType === 'radar'</code> 过滤把历史雷达警报全滤空了。改成根据标题关键词、描述和雷达 SN 联合归类后，历史警报就能正常列出来并一键回放。</p>
+
+<p>真实雷达点位是类似 <code class="language-plaintext highlighter-rouge">(-15.28, -33.96)</code> 的世界坐标，原来的 2D 网格把范围写死在 <code class="language-plaintext highlighter-rouge">-3m</code> 到 <code class="language-plaintext highlighter-rouge">+3m</code>，真机切到 2D 视图会把人点全挤在边框角落里。给 2D 视图补了按实际点位自动居中缩放，警报中心底部也补了分页加载更多，不再卡死在 60 条。</p>
+
+<p>本地通知测试时手机只进状态栏、没有弹窗和声音，查下来是最初建通知通道时漏写了 <code class="language-plaintext highlighter-rouge">sound: 'default'</code>，触发本地通知也没指定 <code class="language-plaintext highlighter-rouge">channelId</code>。Android 通知通道建好之后没法原地改声音属性，必须换一个新的通道 ID（<code class="language-plaintext highlighter-rouge">skks_urgent_alarm_v2</code>）并显式设 <code class="language-plaintext highlighter-rouge">MAX</code> 优先级与默认提示音，横幅和响铃才会生效。</p>
+
+<h2 id="自建-expo-热更新的证书和路径问题">自建 Expo 热更新的证书和路径问题</h2>
+
+<p>这套 App 走的是公司 Linux 服务器自托管 Expo Updates，不走 EAS。原生指纹不变时，改完 JS 和资源只要发一份签名 manifest，手机几秒就能热更新。发版时撞上了两个构建期不报错、只在真机拉更新时才暴露的毛病。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-zh.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-zh.png" width="1200" height="680" loading="lazy" alt="自托管 Expo OTA 两个隐蔽故障与防护流程图：一是默认 openssl 自签证书缺少 Digital Signature 与 Code Signing 扩展导致 Android 客户端静默拒收，二是 OTA_BASE_URL 多拼路径前缀导致 launchAsset.url 返回 404；防护手段为单测检查证书扩展以及上线后同时校验 manifest 和真实 .hbc 下载地址。" />
+    </picture>
+  </div>
+  <figcaption>证书扩展缺失会在手机端静默拒收，路径前缀拼重则会导致 manifest 返回 200 但包体 404。</figcaption>
+</figure>
+
+<p>第一版 APK 装到真机后，点检查热更新没有任何提示。翻了 <code class="language-plaintext highlighter-rouge">expo-updates</code> 的 <code class="language-plaintext highlighter-rouge">CertificateChain.kt</code>，客户端强制要求签名证书同时带有两项 X.509v3 关键扩展：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Key Usage: critical, Digital Signature</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Extended Key Usage: critical, Code Signing</code>（OID <code class="language-plaintext highlighter-rouge">1.3.6.1.5.5.7.3.3</code>）</li>
+</ul>
+
+<p>直接跑 <code class="language-plaintext highlighter-rouge">openssl req -x509</code> 签出来的普通证书不带这两项。服务端能正常签名，<code class="language-plaintext highlighter-rouge">curl</code> 看 <code class="language-plaintext highlighter-rouge">expo-signature</code> 也在，但 Android 端验链时直接拒收。重新签发合规证书并升一次原生运行时重打 APK 之后，我把证书字段检查写进了 <code class="language-plaintext highlighter-rouge">tests/otaCert.test.ts</code>，以后每次 PR 都会校验这两项扩展。</p>
+
+<p>发 <code class="language-plaintext highlighter-rouge">v1.3.0</code> 热更新时又遇到一次路径拼重。<code class="language-plaintext highlighter-rouge">scripts/ota.mjs</code> 生成 manifest 时会自动把资源路径拼成 <code class="language-plaintext highlighter-rouge">/uploads/.../ota/files/&lt;hash&gt;.hbc</code>，传环境变量 <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code> 时我顺手把 <code class="language-plaintext highlighter-rouge">/uploads/.../ota</code> 也带了进去，结果 <code class="language-plaintext highlighter-rouge">launchAsset.url</code> 里多出一截重复路径。如果只核对 <code class="language-plaintext highlighter-rouge">GET /update</code> 返回 200 就结束，手机下载 <code class="language-plaintext highlighter-rouge">.hbc</code> 时会直接 404。把 <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code> 改回纯域名重新签名发布，再抽出 manifest 里的 <code class="language-plaintext highlighter-rouge">launchAsset.url</code> 做 <code class="language-plaintext highlighter-rouge">HEAD</code> 确认返回 <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> 和 4.97 MB 包体，手机端才顺利拿到更新。</p>
+
+<h2 id="离线推送和录音的现状">离线推送和录音的现状</h2>
+
+<p>负责熄屏强推（FCM）的轻量 Python sidecar 已经在公司测试环境跑通，生产校端要等现场确认后再接 Nginx 反代，同时还需要在 Firebase 建项目补上 <code class="language-plaintext highlighter-rouge">google-services.json</code> 和服务端凭据。音频回放目前拿的是警报触发后 30 秒的现场录音，触发前的滚动缓冲录音要等硬件侧和后端接口一起开放。</p>]]></content><author><name>Shuoxun Wen</name></author><category term="React Native" /><category term="Expo" /><category term="Three.js" /><category term="WebSocket" /><category term="OTA" /><summary type="html"><![CDATA[给一套只有桌面网页后台的校园 3D 雷达安防系统写 Expo 配套手机 App，记录从二次编码 404、locationType 枚举写反、Three.js 分房隔离到自托管 Expo 签名热更新证书排查的过程。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</title><link href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" rel="alternate" type="text/html" title="Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA" /><published>2026-12-30T01:40:00+08:00</published><updated>2026-12-30T01:40:00+08:00</updated><id>https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing</id><content type="html" xml:base="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Company names, school names, server domains, LAN IPs, and device serial numbers have been removed. Code snippets and renders are anonymized examples.</p>
+</blockquote>
+
+<p>Our company maintains an anti-bullying safety platform installed in school dormitories. Restrooms, ironing rooms, and bag storage rooms cannot use cameras, so they rely on 60GHz mmWave radars and environmental audio sensors with smoke and voice keyword detection. The existing product only had a desktop web dashboard, which forced night wardens to pinch-zoom a desktop page on their phones just to read an alert or type a captcha.</p>
+
+<p>Following our internal Expo app setup, I built a mobile companion covering alert handling, 30-second post-trigger WAV audio playback, smoke telemetry, voice keyword management, PDF report export, 3D building views, and self-hosted signed OTA updates. Everything ran fine against offline mock data, and then connecting to a live school server broke several screens right away.</p>
+
+<h2 id="dropping-the-webview-wrapper-and-moving-3d-into-native-screens">Dropping the WebView wrapper and moving 3D into native screens</h2>
+
+<p>For the first version, I wrapped the 3D campus view, trace replay, and rules pages inside a WebView and injected the auth token to skip login. On an Android phone that broke immediately: the legacy web frontend checks its own login state during router initialization and redirected every sub-route back to the captcha login screen.</p>
+
+<p>Instead of fighting the legacy SPA’s route guards, I read the REST APIs and WebSockets directly and rebuilt all five modules natively: campus and rooms, live radar, trace replay, alert rules and voice keywords, and the user directory.</p>
+
+<p>For the 3D building model, I kept a minimal local-HTML WebView running Three.js (<code class="language-plaintext highlighter-rouge">FBXLoader</code> plus <code class="language-plaintext highlighter-rouge">OrbitControls</code>). It only downloads the static <code class="language-plaintext highlighter-rouge">.fbx</code> file and talks to React Native over <code class="language-plaintext highlighter-rouge">postMessage</code>, without touching the web app’s login flow.</p>
+
+<h2 id="the-blue-box-a-reversed-enum-and-falsy-zero">The blue box, a reversed enum, and falsy zero</h2>
+
+<p>The first time I opened the 3D screen on my phone, it drew a plain blue box. Looking at the server’s Nginx access log showed why: the real school model was an 841 KB <code class="language-plaintext highlighter-rouge">.fbx</code> file with non-ASCII characters in its filename. The backend already returned a percent-encoded <code class="language-plaintext highlighter-rouge">modelUrl</code> (<code class="language-plaintext highlighter-rouge">%E9...</code>), and my <code class="language-plaintext highlighter-rouge">resolveModelUrl</code> helper called <code class="language-plaintext highlighter-rouge">encodeURI()</code> on it again, turning <code class="language-plaintext highlighter-rouge">%E9</code> into <code class="language-plaintext highlighter-rouge">%25E9</code>. Nginx returned 404, and a placeholder fallback box I had left in the viewer hid the failure.</p>
+
+<p>Decoding once with <code class="language-plaintext highlighter-rouge">decodeURI()</code> before running <code class="language-plaintext highlighter-rouge">encodeURI()</code> fixed the 404, and removing the placeholder fallback on live servers made load errors show up on screen instead of drawing fake geometry.</p>
+
+<p>Once the real model loaded, all four dormitory rooms appeared on a dark navy canvas. Tapping a specific floor or room still did nothing, though: all four rooms stayed on screen together.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-en.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-en.png" width="1200" height="680" loading="lazy" alt="Before and after architecture diagram: previously double URL encoding returned 404, reversed locationType values plus falsy zero returned empty 68-byte camera payloads, and missing scene-graph isolation left all four rooms visible. After aligning with the real enum (0 Floor, 1 Room, 2 Building, 3 District, 4 All), showOnlySelectedModel isolates the target node, resets rotationY, renders 3D devices, and maps world-space targets." />
+    </picture>
+  </div>
+  <figcaption>Comparing Nginx logs against the desktop web chunks showed the causes: double encoding, a reversed enum, and missing FBX subtree isolation.</figcaption>
+</figure>
+
+<p>Putting the Android app’s Nginx log lines next to Chrome’s requests on the same server made the mismatch clear:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mobile app:  GET /api/location/get/location-shot?locationId=218&amp;locationType=3  -&gt; 200  68 bytes (data: null)
+Desktop web: GET /api/location/get/location-shot?locationId=218&amp;locationType=0  -&gt; 200 318 bytes (camera &amp; offset)
+Desktop web: GET /api/sys/device/loc?locationType=0&amp;locationId=218              -&gt; 200 430 bytes (3D device coords)
+</code></pre></div></div>
+
+<p>The backend’s <code class="language-plaintext highlighter-rouge">locationType</code> enum does not count up from 1 to 4 down the tree. Reading the bundled desktop JS showed the actual mapping:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">0</code> = Floor</li>
+  <li><code class="language-plaintext highlighter-rouge">1</code> = Room</li>
+  <li><code class="language-plaintext highlighter-rouge">2</code> = Building</li>
+  <li><code class="language-plaintext highlighter-rouge">3</code> = District</li>
+  <li><code class="language-plaintext highlighter-rouge">4</code> = All Areas</li>
+</ul>
+
+<p>On top of that, <code class="language-plaintext highlighter-rouge">fetchRadarTrailPoints</code> had an <code class="language-plaintext highlighter-rouge">if (params.locationType)</code> check. Because <code class="language-plaintext highlighter-rouge">0</code> is falsy in JavaScript, even fixing the floor enum dropped <code class="language-plaintext highlighter-rouge">locationType=0</code> from query strings. Switching every guard to <code class="language-plaintext highlighter-rouge">!== undefined &amp;&amp; !== null</code> fixed four endpoints together: camera shots, 3D device placements, trace replay, and overall campus statistics. The reports tab had previously sent <code class="language-plaintext highlighter-rouge">locationType=1</code> by default, which is why the campus totals looked wrong; changing the default to <code class="language-plaintext highlighter-rouge">4</code> and adding Campus, Floor, and Room filters matched the web dashboard.</p>
+
+<h2 id="matching-the-web-clients-threejs-room-isolation-and-3d-device-markers">Matching the web client’s Three.js room isolation and 3D device markers</h2>
+
+<p>Moving the camera alone leaves neighboring rooms on screen. In the desktop JS, all rooms sit inside one FBX scene graph:</p>
+
+<ul>
+  <li>On All Areas, <code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> uses <code class="language-plaintext highlighter-rouge">-0.8</code> from the <code class="language-plaintext highlighter-rouge">map_model</code> table so all four rooms sit angled in frame.</li>
+  <li>When selecting a floor or room, the web client calls <code class="language-plaintext highlighter-rouge">showOnlySelectedModel(mainModel, nodeName)</code>, setting <code class="language-plaintext highlighter-rouge">visible = false</code> on every node in the tree, then re-enabling only the matched node’s subtree and parent chain.</li>
+  <li>It then sets <code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> to <code class="language-plaintext highlighter-rouge">shot.rotationY</code> (<code class="language-plaintext highlighter-rouge">0</code> for every floor and room on our test campus) and moves the camera to <code class="language-plaintext highlighter-rouge">(cameraX, cameraY, cameraZ)</code> targeting <code class="language-plaintext highlighter-rouge">(centerX, centerY, centerZ)</code>.</li>
+</ul>
+
+<p>Because the mobile UI translates room labels across Malay, English, and Chinese, I kept the raw FBX name in a separate <code class="language-plaintext highlighter-rouge">modelNodeName</code> field so localized labels do not break scene-graph lookup.</p>
+
+<p>I also wired <code class="language-plaintext highlighter-rouge">/api/sys/device/loc</code> to place 3D radar units (with directional FOV cones rotated by <code class="language-plaintext highlighter-rouge">horizontalAngle</code>) and ceiling sensor discs at their saved <code class="language-plaintext highlighter-rouge">(mapX, mapY, mapZ)</code> coordinates. Inspecting <code class="language-plaintext highlighter-rouge">trail_point</code> rows showed that <code class="language-plaintext highlighter-rouge">(posX, posY, posZ)</code> are already in Three.js world space, so adding <code class="language-plaintext highlighter-rouge">(trailOffsetX, trailOffsetY, trailOffsetZ)</code> places live and replayed human avatars directly inside the room walls without extra scaling.</p>
+
+<p>Before pushing another release to my phone, I ran headless Playwright directly against the HTML template produced by <code class="language-plaintext highlighter-rouge">Model3DViewer.tsx</code> with the real 841 KB FBX file, switching across All Areas, Ground Floor, Level 1, and a single room while capturing screenshots. The first Playwright run caught a syntax error right away: a <code class="language-plaintext highlighter-rouge">\\-</code> inside a character class in my template string threw <code class="language-plaintext highlighter-rouge">Range out of order in character class</code>. Without that check, the 3D view would have rendered blank on Android.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-en.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-en.png" width="1200" height="680" loading="lazy" alt="Four-panel Playwright render of the real 841 KB FBX model: All Areas with four rooms side by side, Ground Floor isolated with 3D sensor disc, radar cone, and live red target avatar, Level 1 showing only its two rooms, and a single isolated room with a live walker near the doorway." />
+    </picture>
+  </div>
+  <figcaption>Playwright renders from the actual WebView template across four views: subtree isolation, rotationY reset, 3D device markers, and world-space targets lined up.</figcaption>
+</figure>
+
+<h2 id="other-api-and-notification-mismatches">Other API and notification mismatches</h2>
+
+<p>Reading through the remaining web chunks turned up a few more gaps that never showed up in demo mode.</p>
+
+<p><code class="language-plaintext highlighter-rouge">/web-target-pos-addr</code>, <code class="language-plaintext highlighter-rouge">/web-alarm-msg-addr</code>, and <code class="language-plaintext highlighter-rouge">/web-sensor-env-data-addr</code> return a <code class="language-plaintext highlighter-rouge">{ host, port, path }</code> object instead of a URL string, expect <code class="language-plaintext highlighter-rouge">userId</code> appended to the path, and require sending <code class="language-plaintext highlighter-rouge">{ deviceSnList }</code> plus a 30-second <code class="language-plaintext highlighter-rouge">"ping"</code> heartbeat. Wiring <code class="language-plaintext highlighter-rouge">web-sensor-env-data-addr</code> into <code class="language-plaintext highlighter-rouge">DataProvider</code> put live <code class="language-plaintext highlighter-rouge">PM2.5</code>, <code class="language-plaintext highlighter-rouge">PM10</code>, <code class="language-plaintext highlighter-rouge">TVOC</code>, <code class="language-plaintext highlighter-rouge">CO2</code>, formaldehyde, temperature, and humidity readings onto every sensor card in the Devices tab instead of showing only online or offline.</p>
+
+<p>The Rules screen had shown zero items because rules live across five endpoints (complex rules, atomic rules, radar bindings, sensor bindings, and rule groups) and I had called an outdated path. Trace replay showed no recent radar alerts because the <code class="language-plaintext highlighter-rouge">alarm_msg</code> table has no <code class="language-plaintext highlighter-rouge">device_type</code> column, so filtering on <code class="language-plaintext highlighter-rouge">deviceType === 'radar'</code> dropped every historical radar alert. Inferring device categories from rule titles, descriptions, and radar serial numbers brought the history list back.</p>
+
+<p>Live radar coordinates sit in world space such as <code class="language-plaintext highlighter-rouge">(-15.28, -33.96)</code>, so the 2D fallback grid’s fixed <code class="language-plaintext highlighter-rouge">-3m</code> to <code class="language-plaintext highlighter-rouge">+3m</code> bounds pinned real targets against the corner wall. Auto-centering the 2D mapper around incoming coordinates fixed that, and adding a Load More button removed the 60-alert cap on the Alerts tab.</p>
+
+<p>When testing local notifications, alerts went silently into the Android shade with no banner or chime. The initial notification channel omitted <code class="language-plaintext highlighter-rouge">sound: 'default'</code> and local triggers did not specify <code class="language-plaintext highlighter-rouge">channelId</code>. Because Android channels cannot change sound settings after creation, creating a new <code class="language-plaintext highlighter-rouge">skks_urgent_alarm_v2</code> channel with <code class="language-plaintext highlighter-rouge">MAX</code> importance and explicit sound fixed both banners and audio.</p>
+
+<h2 id="certificate-and-path-issues-in-self-hosted-ota">Certificate and path issues in self-hosted OTA</h2>
+
+<p>The app uses self-hosted Expo Updates on a company Linux host so JS and UI updates ship in a few seconds without reinstalling APKs. Two bugs passed build time and only failed when a real phone checked for updates.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-en.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-en.png" width="1200" height="680" loading="lazy" alt="Diagram of two self-hosted Expo OTA pitfalls and guardrails: first, default openssl x509 certs omit Digital Signature Key Usage and Code Signing EKU, causing silent Android rejection; second, passing a path in OTA_BASE_URL duplicates the upload prefix in launchAsset.url. Guardrails include a CI certificate test and verifying HTTP 200 on both the manifest and the extracted .hbc bundle URL." />
+    </picture>
+  </div>
+  <figcaption>Missing X.509v3 extensions fail silently on Android, while a duplicated base path leaves the manifest 200 and the bundle 404.</figcaption>
+</figure>
+
+<p>After installing the first signed APK, tapping “Check for Hot Update” did nothing. Comparing <code class="language-plaintext highlighter-rouge">certs/ota.pem</code> against <code class="language-plaintext highlighter-rouge">expo-updates</code>’s <code class="language-plaintext highlighter-rouge">CertificateChain.kt</code> showed that Android requires two X.509v3 extensions:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Key Usage: critical, Digital Signature</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Extended Key Usage: critical, Code Signing</code> (OID <code class="language-plaintext highlighter-rouge">1.3.6.1.5.5.7.3.3</code>)</li>
+</ul>
+
+<p>A plain <code class="language-plaintext highlighter-rouge">openssl req -x509</code> cert lacks both. Server-side signing succeeded and <code class="language-plaintext highlighter-rouge">curl</code> returned an <code class="language-plaintext highlighter-rouge">expo-signature</code> header, yet the phone rejected the chain without surfacing an error. After regenerating the certificate, bumping the runtime once for a fresh APK, and confirming OTA worked on the phone, I added <code class="language-plaintext highlighter-rouge">tests/otaCert.test.ts</code> so CI parses <code class="language-plaintext highlighter-rouge">certs/ota.pem</code> and fails if either extension is missing.</p>
+
+<p>While publishing <code class="language-plaintext highlighter-rouge">v1.3.0</code>, I also duplicated a path prefix. <code class="language-plaintext highlighter-rouge">scripts/ota.mjs</code> already appends <code class="language-plaintext highlighter-rouge">/uploads/.../ota/files/&lt;hash&gt;.hbc</code> to <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code>, and passing a URL that included <code class="language-plaintext highlighter-rouge">/uploads/.../ota</code> doubled the prefix inside <code class="language-plaintext highlighter-rouge">launchAsset.url</code>. Checking only <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> on <code class="language-plaintext highlighter-rouge">GET /update</code> would have missed a 404 bundle download. Switching <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code> back to the bare origin and running a <code class="language-plaintext highlighter-rouge">HEAD</code> request against the extracted <code class="language-plaintext highlighter-rouge">launchAsset.url</code> (confirming <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> and the 4.97 MB bundle) caught the mistake before the phone pulled the update.</p>
+
+<h2 id="current-status-of-offline-push-and-audio">Current status of offline push and audio</h2>
+
+<p>The lightweight Python push sidecar for background FCM lock-screen alerts is running in our office test environment, while production school deployment waits on site approval plus Firebase project credentials (<code class="language-plaintext highlighter-rouge">google-services.json</code> and a service account key). Audio playback covers the 30 seconds after an alert triggers; pre-trigger rolling audio clips still depend on firmware and backend support.</p>]]></content><author><name>Shuoxun Wen</name></author><category term="React Native" /><category term="Expo" /><category term="Three.js" /><category term="WebSocket" /><category term="OTA" /><summary type="html"><![CDATA[Building an Expo mobile companion for a desktop-only 3D radar campus safety platform: fixing a double-encoded 404 FBX model, a reversed locationType enum, Three.js room isolation, and self-hosted OTA signing bugs.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing.png" /><media:content medium="image" url="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">工作日志首页状态不同步，以及把热更新改成合入自动发</title><link href="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota-zh/" rel="alternate" type="text/html" title="工作日志首页状态不同步，以及把热更新改成合入自动发" /><published>2026-12-29T23:30:00+08:00</published><updated>2026-12-29T23:30:00+08:00</updated><id>https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去实习公司名称、人员姓名、服务器地址、内部路径与私有仓库信息，代码与示意图均改写为通用示例。</p>
+</blockquote>
+
+<p>晚上十点多，我交完当天的工作日志，切回配套的 Expo 手机 App 首页一看，工作日志那张卡片还是粉红色的“未写”。点进列表页，今天刚交的那条日报其实已经躺在最上面了。</p>
+
+<h2 id="首页只认手机里的一条本地记录">首页只认手机里的一条本地记录</h2>
+
+<p>翻了一下首页代码，卡片压根没问后端，只读了 AsyncStorage 里的本地键 <code class="language-plaintext highlighter-rouge">worklog:sent</code>：</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">[</span><span class="nx">logSentDay</span><span class="p">,</span> <span class="nx">setLogSentDay</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="kr">string</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="nx">useFocusEffect</span><span class="p">(</span>
+  <span class="nx">useCallback</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">readJson</span><span class="o">&lt;</span><span class="kr">string</span><span class="o">&gt;</span><span class="p">(</span><span class="dl">'</span><span class="s1">worklog:sent</span><span class="dl">'</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">setLogSentDay</span><span class="p">).</span><span class="k">catch</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{});</span>
+  <span class="p">},</span> <span class="p">[]),</span>
+<span class="p">);</span>
+<span class="kd">const</span> <span class="nx">wroteLogToday</span> <span class="o">=</span> <span class="nb">Boolean</span><span class="p">(</span><span class="nx">attendance</span><span class="p">?.</span><span class="nx">today</span> <span class="o">&amp;&amp;</span> <span class="nx">logSentDay</span> <span class="o">===</span> <span class="nx">attendance</span><span class="p">.</span><span class="nx">today</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>整个 App 里只有原生编辑页提交日报时会写 <code class="language-plaintext highlighter-rouge">worklog:sent</code>。当天如果是在电脑网页版交的、带富文本跳进 WebView 交的，或者交完在手机上退登过一次（退出登录会删掉 <code class="language-plaintext highlighter-rouge">worklog:sent</code>），首页就会一直显示“未写”。点进列表页看得到，是因为列表页直接拉 <code class="language-plaintext highlighter-rouge">/work-logs?scope=mine</code>，但拉完没有把结果写回本地。</p>
+
+<p>我搜了一遍前端里的 <code class="language-plaintext highlighter-rouge">worklog:sent</code>，发现每天下班前的本地写日志提醒也在读它。哪怕人已经交完日志，手机到点照样会弹提醒。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/worklog-sync-and-auto-ota/worklog-state-sync-zh.webp" type="image/webp" />
+      <img src="/assets/posts/worklog-sync-and-auto-ota/worklog-state-sync-zh.png" width="1200" height="680" loading="lazy" alt="改前与改后对比图：改前首页卡片和本地提醒只读手机本地键 worklog:sent，网页提交或重登后状态失准；改后改为从 /workspace/todos 读取当天的 wrote_worklog_today，本地键只做即时更新和离线兜底。" />
+    </picture>
+  </div>
+  <figcaption>上：只认本地标记时，网页提交或重登会让首页和本地提醒一起失准。下：以接口返回为准，旧版后端自动回退查列表。</figcaption>
+</figure>
+
+<p>后端原本每 45 秒和切回前台都会刷一次 <code class="language-plaintext highlighter-rouge">GET /api/v1/workspace/todos</code>。我在返回结果的顶层补了 <code class="language-plaintext highlighter-rouge">today</code>（UTC+8 日期）和 <code class="language-plaintext highlighter-rouge">wrote_worklog_today</code> 两个字段，没塞进 <code class="language-plaintext highlighter-rouge">counts</code> 里，免得把 <code class="language-plaintext highlighter-rouge">counts.total</code> 算多一条。<code class="language-plaintext highlighter-rouge">/work-logs/summary</code> 也补了 <code class="language-plaintext highlighter-rouge">today</code> 和 <code class="language-plaintext highlighter-rouge">mine_submitted_today</code>。</p>
+
+<p>App 端把判断收进 <code class="language-plaintext highlighter-rouge">DataProvider</code>，写了一个 <code class="language-plaintext highlighter-rouge">resolveWroteWorkLogToday()</code> 给首页卡片和本地提醒共用：</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">function</span> <span class="nx">resolveWroteWorkLogToday</span><span class="p">({</span> <span class="nx">today</span><span class="p">,</span> <span class="nx">todos</span><span class="p">,</span> <span class="nx">localSentDay</span><span class="p">,</span> <span class="nx">isFinance</span> <span class="p">})</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">isFinance</span> <span class="o">||</span> <span class="o">!</span><span class="nx">today</span><span class="p">)</span> <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span><span class="k">typeof</span> <span class="nx">todos</span><span class="p">?.</span><span class="nx">wrote_worklog_today</span> <span class="o">===</span> <span class="dl">'</span><span class="s1">boolean</span><span class="dl">'</span> <span class="o">&amp;&amp;</span> <span class="p">(</span><span class="o">!</span><span class="nx">todos</span><span class="p">.</span><span class="nx">today</span> <span class="o">||</span> <span class="nx">todos</span><span class="p">.</span><span class="nx">today</span> <span class="o">===</span> <span class="nx">today</span><span class="p">))</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">todos</span><span class="p">.</span><span class="nx">wrote_worklog_today</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="nx">localSentDay</span> <span class="o">===</span> <span class="nx">today</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>这里多核了一句 <code class="language-plaintext highlighter-rouge">todos.today === today</code>。App 启动时会先把上次存下来的 <code class="language-plaintext highlighter-rouge">cache:todos</code> 画出来，不比日期的话，第二天早上刚打开 App，昨天缓存的 <code class="language-plaintext highlighter-rouge">true</code> 会短暂把今天标成“已交”。连上还没发版的旧后端时，接口里没有 <code class="language-plaintext highlighter-rouge">wrote_worklog_today</code>，<code class="language-plaintext highlighter-rouge">DataProvider</code> 会多查一次 <code class="language-plaintext highlighter-rouge">/work-logs?scope=mine&amp;date_from=&lt;today&gt;</code> 再写回本地，这样后端和 App 谁先上线都能用。</p>
+
+<p>服务端的未交提醒红点也一起改了。到了提醒时间，后端会给没交日志的员工发一条 <code class="language-plaintext highlighter-rouge">worklog_reminder</code> 通知，以前补交完这条红点还挂在消息铃铛里。现在提交日志（以及 <code class="language-plaintext highlighter-rouge">/workspace/todos</code> 的通知清理）会自动把本人当天的 <code class="language-plaintext highlighter-rouge">wl_remind:{today}:{user_id}</code> 标成已读，只消本人那条，不动发给主管和终审人的团队汇总。</p>
+
+<h2 id="顺着本地缓存翻出来的几处同类问题">顺着本地缓存翻出来的几处同类问题</h2>
+
+<p>首页因为本地状态和后端脱节出过一次错，我就把 App 里所有 <code class="language-plaintext highlighter-rouge">readJson</code>、<code class="language-plaintext highlighter-rouge">writeJson</code>、<code class="language-plaintext highlighter-rouge">removeKey</code> 和日期函数过了一遍，翻出几处类似的毛病。</p>
+
+<p>退出登录时，<code class="language-plaintext highlighter-rouge">session.tsx</code> 清了 <code class="language-plaintext highlighter-rouge">cache:todos</code>、<code class="language-plaintext highlighter-rouge">cache:attendance</code> 和 <code class="language-plaintext highlighter-rouge">worklog:sent</code>，漏了 <code class="language-plaintext highlighter-rouge">cache:announcements</code> 和 <code class="language-plaintext highlighter-rouge">cache:hours</code>。同一台测试机切账号，新账号一进去会短暂看到上一个人缓存的未读公告数和发布按钮。现在把这几个用户缓存归到 <code class="language-plaintext highlighter-rouge">clearUserCaches()</code> 里，退出和重新登录前都清一遍。</p>
+
+<p>有几个二级页面改完数据后没有让全局 <code class="language-plaintext highlighter-rouge">DataProvider</code> 刷新。团队聊天最明显，点进群聊把消息都读完了，退回首页顶栏的聊天未读角标还挂着，要等最多 45 秒的下一次定时刷新才消。请假申请和问题反馈提交后也一样。我在聊天拉消息、WebSocket 标已读、请假提交、反馈提交和回复里都补了 <code class="language-plaintext highlighter-rouge">refresh()</code>，另外给首页、待办和应用三个标签页加了带 15 秒间隔的 <code class="language-plaintext highlighter-rouge">refreshIfStale()</code>，切回标签时如果数据已经旧了就后台拉一次。</p>
+
+<p>日期口径有一处没对齐。考勤、日志列表和请假都按 UTC+8 算“今天”，新建培训页里却直接写了 <code class="language-plaintext highlighter-rouge">new Date()</code> 取手机本地日期。手机在别的时区跨午夜时，默认培训日期会错一天。我把 UTC+8 取日期抽成一个共用函数，三个页面都换掉。日志详情页底部以前只显示终审人看没看，列表页却把主管和终审人都列出来了，这次也一起补齐。</p>
+
+<h2 id="全天请假和半天请假">全天请假和半天请假</h2>
+
+<p>看后端日志汇总时，发现 <code class="language-plaintext highlighter-rouge">missing_today_staff</code>（今日未交日报名单）和考勤里的今日未打卡名单都没有排除请假的人。定时提醒脚本 <code class="language-plaintext highlighter-rouge">reminders_service.py</code> 倒是排除了已批准请假，但只查了 <code class="language-plaintext highlighter-rouge">start_date &lt;= today &lt;= end_date</code>，没看半天假。请了半天假、另外半天正常上班的同事不该从名单里漏掉，请了整天年假或病假的同事也不该继续挂在未打卡和未交日报名单里。</p>
+
+<p>我把判断抽成 <code class="language-plaintext highlighter-rouge">full_day_leave_user_ids(db, day)</code>，单日请假只排除 <code class="language-plaintext highlighter-rouge">start_session</code> 和 <code class="language-plaintext highlighter-rouge">end_session</code> 都是 <code class="language-plaintext highlighter-rouge">full</code> 的记录，跨多天请假则分别检查首尾两天是不是全天。日志汇总、考勤汇总和未交提醒三处改成调同一个函数。</p>
+
+<h2 id="测试在本地全过上了-ci-才撞库">测试在本地全过，上了 CI 才撞库</h2>
+
+<p>本地改完后端，我跑了新写的 <code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> 加上 <code class="language-plaintext highlighter-rouge">test_workspace.py</code>、<code class="language-plaintext highlighter-rouge">test_attendance.py</code> 等 50 项测试，全部通过。推上 PR 后，GitHub Actions 跑全量 231 项测试，<code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> 里的三个用例全挂了：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FAILED tests/test_worklog_sync.py::test_workspace_todos_and_worklog_summary_track_today_submission_status - assert True is False
+FAILED tests/test_worklog_sync.py::test_submitting_worklog_auto_closes_personal_missing_reminder_only - assert 0 == 1
+FAILED tests/test_worklog_sync.py::test_missing_today_staff_excludes_approved_full_day_leave_only - assert 10 in {3, 4, 5, 7, 11, 12, ...}
+</code></pre></div></div>
+
+<p>全套测试共用同一个临时 SQLite 文件，pytest 按文件名字母序执行，<code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> 排在很后面。前面 <code class="language-plaintext highlighter-rouge">test_attendance.py</code> 和全角色模拟测试已经用内置演示账号交过今天的日报了，轮到我测“提交前应为 <code class="language-plaintext highlighter-rouge">False</code>”时，库里早就有了记录。改成每个用例临时建随机用户、在 <code class="language-plaintext highlighter-rouge">finally</code> 里删掉关联数据，全量 231 项测试就一次过了。</p>
+
+<p>手机 App 的 PR 在 CI 上也拦下了一个 lint 报错。请假页里原本把 <code class="language-plaintext highlighter-rouge">const today = getOfficeToday()</code> 直接写在组件顶层，再放进 <code class="language-plaintext highlighter-rouge">useCallback</code> 的依赖数组里，React Compiler 的 <code class="language-plaintext highlighter-rouge">preserve-manual-memoization</code> 规则直接报 error。改成 <code class="language-plaintext highlighter-rouge">const [today] = useState(() =&gt; getOfficeToday())</code> 固定初始值，再补上聊天 WebSocket <code class="language-plaintext highlighter-rouge">useEffect</code> 里漏掉的 <code class="language-plaintext highlighter-rouge">refresh</code> 依赖，lint 和 57 项单测就全绿了。</p>
+
+<h2 id="合进-main-后把热更新改成自动发">合进 main 后把热更新改成自动发</h2>
+
+<p>两个 PR 合并后，后端靠<a href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/">之前搭好的独立部署 runner</a> 自动上线了，手机 App 却还得手动 SSH 到服务器跑 <code class="language-plaintext highlighter-rouge">deploy/publish-ota.sh</code>。每次改完几行页面代码都要手动发一遍，很容易忘了，手机上拿到的就还是旧包。</p>
+
+<p>跑 App 检查的容器没有挂载宿主机的 RSA 私钥，也不能写静态上传目录。我照着后端的做法，在宿主机上给 App 仓库单独注册了一个常驻 systemd user 服务跑部署 runner，再往 <code class="language-plaintext highlighter-rouge">.github/workflows/ci.yml</code> 里补了 <code class="language-plaintext highlighter-rouge">deploy_ota</code> 任务。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/worklog-sync-and-auto-ota/auto-ota-pipeline-zh.webp" type="image/webp" />
+      <img src="/assets/posts/worklog-sync-and-auto-ota/auto-ota-pipeline-zh.png" width="1200" height="680" loading="lazy" alt="自建热更新双 runner 流程图：PR 阶段只跑隔离测试容器做类型检查、lint、单测、原生指纹和打包预演；仅在合入 main 后由宿主机部署 runner 比对运行时版本，一致时签名并原子替换热更新清单，运行时升高时自动跳过等待新 APK。" />
+    </picture>
+  </div>
+  <figcaption>测试继续留在无私钥的隔离容器里，宿主机部署 runner 只在合入 main 后按运行时版本决定是否发 OTA。</figcaption>
+</figure>
+
+<p>发布前加了七行版本比对：</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">RUNTIME</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'s/.*"runtime": "\([0-9]*\)".*/\1/p'</span> native.json<span class="si">)</span><span class="s2">"</span>
+<span class="nv">INSTALLED</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'s/.*"runtime": "\([0-9]*\)".*/\1/p'</span> <span class="s2">"</span><span class="nv">$UPLOADS</span><span class="s2">/version.json"</span> 2&gt;/dev/null <span class="o">||</span> <span class="nb">true</span><span class="si">)</span><span class="s2">"</span>
+<span class="k">if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$RUNTIME</span><span class="s2">"</span> <span class="o">!=</span> <span class="s2">"</span><span class="nv">$INSTALLED</span><span class="s2">"</span> <span class="o">]</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">echo</span> <span class="s2">"Published APK runtime is </span><span class="k">${</span><span class="nv">INSTALLED</span><span class="k">:-</span><span class="nv">none</span><span class="k">}</span><span class="s2">, code requires </span><span class="nv">$RUNTIME</span><span class="s2">. Skipping auto-OTA until a new APK is released."</span>
+  <span class="nb">exit </span>0
+<span class="k">fi
+</span>bash deploy/publish-ota.sh
+</code></pre></div></div>
+
+<p>合进 <code class="language-plaintext highlighter-rouge">main</code> 并且 <code class="language-plaintext highlighter-rouge">CI / check</code> 通过后，<code class="language-plaintext highlighter-rouge">deploy_ota</code> 先核对 <code class="language-plaintext highlighter-rouge">native.json</code> 和线上 <code class="language-plaintext highlighter-rouge">version.json</code> 的运行时版本。一致就导出双平台 bundle，用宿主机私钥签名并原子替换清单文件；如果这次改动升了原生运行时（比如加了原生模块或权限），就跳过热更新正常退出，不把主干标红，等新 APK 发布后再恢复自动推送。部署任务设了 <code class="language-plaintext highlighter-rouge">cancel-in-progress: false</code>，防止连续合两个 PR 时同时写同一份清单。</p>
+
+<p>这次修复的热更新是我先在服务器上手动发出去的，用 <code class="language-plaintext highlighter-rouge">curl</code> 带 <code class="language-plaintext highlighter-rouge">expo-platform: android</code> 和 <code class="language-plaintext highlighter-rouge">expo-runtime-version: 4</code> 请求线上更新接口，拿到的已经是新版本号。加上 <code class="language-plaintext highlighter-rouge">deploy_ota</code> 的那个 PR 也过了 <code class="language-plaintext highlighter-rouge">CI / check</code>，并且在 PR 阶段按预期跳过了部署，等合并到 <code class="language-plaintext highlighter-rouge">main</code> 后再看第一次自动发布的实际执行情况。</p>
+
+<h2 id="还没自动化的部分">还没自动化的部分</h2>
+
+<ul>
+  <li>涉及原生插件、权限或 SDK 升级的改动，仍然需要在服务器上手动构建和发布新的 APK，自动任务只处理纯 JS 和资源的 OTA。</li>
+  <li>如果手机一直停在首页不切标签、不切后台也不下拉刷新，另一台设备刚交的日志还是要等最多 45 秒的下一次轮询才会更新卡片。</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="React Native" /><category term="Expo" /><category term="FastAPI" /><category term="GitHub Actions" /><category term="OTA" /><summary type="html"><![CDATA[在网页端交完当天的工作日志，手机 App 首页的卡片还是显示未写。顺着这个本地缓存键查完前后端几处状态不同步的问题，也给自建 Expo 热更新补上了合入 main 后自动发布。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/worklog-sync-and-auto-ota-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/worklog-sync-and-auto-ota-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</title><link href="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/" rel="alternate" type="text/html" title="Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge" /><published>2026-12-29T23:30:00+08:00</published><updated>2026-12-29T23:30:00+08:00</updated><id>https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota</id><content type="html" xml:base="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Company names, staff names, server addresses, internal paths, and private repository details have been removed. Code snippets and diagrams are rewritten as generic examples.</p>
+</blockquote>
+
+<p>Past ten at night, I finished submitting my daily work log on the web and switched back to the companion Expo app. The work log card on the home screen was still pink and still said “To do”. When I tapped into the list screen, today’s report was sitting right at the top.</p>
+
+<h2 id="the-home-card-only-checked-a-local-flag">The home card only checked a local flag</h2>
+
+<p>The home screen never asked the server whether I had submitted today’s log. It only read one AsyncStorage key, <code class="language-plaintext highlighter-rouge">worklog:sent</code>:</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">[</span><span class="nx">logSentDay</span><span class="p">,</span> <span class="nx">setLogSentDay</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="kr">string</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="nx">useFocusEffect</span><span class="p">(</span>
+  <span class="nx">useCallback</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">readJson</span><span class="o">&lt;</span><span class="kr">string</span><span class="o">&gt;</span><span class="p">(</span><span class="dl">'</span><span class="s1">worklog:sent</span><span class="dl">'</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">setLogSentDay</span><span class="p">).</span><span class="k">catch</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{});</span>
+  <span class="p">},</span> <span class="p">[]),</span>
+<span class="p">);</span>
+<span class="kd">const</span> <span class="nx">wroteLogToday</span> <span class="o">=</span> <span class="nb">Boolean</span><span class="p">(</span><span class="nx">attendance</span><span class="p">?.</span><span class="nx">today</span> <span class="o">&amp;&amp;</span> <span class="nx">logSentDay</span> <span class="o">===</span> <span class="nx">attendance</span><span class="p">.</span><span class="nx">today</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Only the phone’s native editor wrote <code class="language-plaintext highlighter-rouge">worklog:sent</code> on submit. Submitting from the desktop web app, editing a rich-text log inside the embedded WebView, or signing out and back in (sign-out deletes <code class="language-plaintext highlighter-rouge">worklog:sent</code>) all left that key empty. The list screen still showed the report because it fetches <code class="language-plaintext highlighter-rouge">/work-logs?scope=mine</code> directly, yet it never wrote that result back to local storage.</p>
+
+<p>Grepping for <code class="language-plaintext highlighter-rouge">worklog:sent</code> turned up a second caller: the phone’s local end-of-day reminder. Anyone who submitted on the web would still get nudged to write a log they had already sent.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/worklog-sync-and-auto-ota/worklog-state-sync-en.webp" type="image/webp" />
+      <img src="/assets/posts/worklog-sync-and-auto-ota/worklog-state-sync-en.png" width="1200" height="680" loading="lazy" alt="Before and after diagram: previously the mobile home card and daily reminder only read local key worklog:sent, drifting whenever a log was submitted on the web or after sign-out. After the fix, /workspace/todos returns today and wrote_worklog_today, with local storage kept only for instant UI updates and offline fallback." />
+    </picture>
+  </div>
+  <figcaption>Top: checking only a local key breaks as soon as a log is submitted on the web or after re-login. Bottom: reading today's flag from the server with a fallback for older backends.</figcaption>
+</figure>
+
+<p>The app already polls <code class="language-plaintext highlighter-rouge">GET /api/v1/workspace/todos</code> every 45 seconds and on foreground resume. I added top-level <code class="language-plaintext highlighter-rouge">today</code> (in the company’s UTC+8 timezone) and <code class="language-plaintext highlighter-rouge">wrote_worklog_today</code> fields there, outside <code class="language-plaintext highlighter-rouge">counts</code> so <code class="language-plaintext highlighter-rouge">counts.total</code> does not change. <code class="language-plaintext highlighter-rouge">/work-logs/summary</code> got matching <code class="language-plaintext highlighter-rouge">today</code> and <code class="language-plaintext highlighter-rouge">mine_submitted_today</code> fields.</p>
+
+<p>In the app, <code class="language-plaintext highlighter-rouge">DataProvider</code> now exposes one <code class="language-plaintext highlighter-rouge">wroteLogToday</code> boolean computed by <code class="language-plaintext highlighter-rouge">resolveWroteWorkLogToday()</code> for both the home card and local reminders:</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">function</span> <span class="nx">resolveWroteWorkLogToday</span><span class="p">({</span> <span class="nx">today</span><span class="p">,</span> <span class="nx">todos</span><span class="p">,</span> <span class="nx">localSentDay</span><span class="p">,</span> <span class="nx">isFinance</span> <span class="p">})</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">isFinance</span> <span class="o">||</span> <span class="o">!</span><span class="nx">today</span><span class="p">)</span> <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span><span class="k">typeof</span> <span class="nx">todos</span><span class="p">?.</span><span class="nx">wrote_worklog_today</span> <span class="o">===</span> <span class="dl">'</span><span class="s1">boolean</span><span class="dl">'</span> <span class="o">&amp;&amp;</span> <span class="p">(</span><span class="o">!</span><span class="nx">todos</span><span class="p">.</span><span class="nx">today</span> <span class="o">||</span> <span class="nx">todos</span><span class="p">.</span><span class="nx">today</span> <span class="o">===</span> <span class="nx">today</span><span class="p">))</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">todos</span><span class="p">.</span><span class="nx">wrote_worklog_today</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="nx">localSentDay</span> <span class="o">===</span> <span class="nx">today</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">todos.today === today</code> check matters on cold start. When the app opens, it paints yesterday’s cached <code class="language-plaintext highlighter-rouge">cache:todos</code> before the network replies; without matching the date, yesterday’s <code class="language-plaintext highlighter-rouge">true</code> would briefly mark today as done. If the app talks to an older backend that does not return <code class="language-plaintext highlighter-rouge">wrote_worklog_today</code> yet, <code class="language-plaintext highlighter-rouge">DataProvider</code> falls back to <code class="language-plaintext highlighter-rouge">/work-logs?scope=mine&amp;date_from=&lt;today&gt;</code> so the deploy order between app and backend does not matter.</p>
+
+<p>I also cleared the server-side reminder badge. When the scheduled check sends a personal <code class="language-plaintext highlighter-rouge">worklog_reminder</code> alert, submitting the log previously left that unread dot in the bell inbox. Now submitting a log (and the cleanup pass in <code class="language-plaintext highlighter-rouge">/workspace/todos</code>) marks that user’s <code class="language-plaintext highlighter-rouge">wl_remind:{today}:{user_id}</code> notification as read while leaving supervisor and final-approver team summaries untouched.</p>
+
+<h2 id="other-places-where-local-state-drifted">Other places where local state drifted</h2>
+
+<p>Since one local key had drifted from the server, I checked every <code class="language-plaintext highlighter-rouge">readJson</code>, <code class="language-plaintext highlighter-rouge">writeJson</code>, <code class="language-plaintext highlighter-rouge">removeKey</code>, and date helper in the app and found a few more bugs of the same shape.</p>
+
+<p>Sign-out in <code class="language-plaintext highlighter-rouge">session.tsx</code> deleted <code class="language-plaintext highlighter-rouge">cache:todos</code>, <code class="language-plaintext highlighter-rouge">cache:attendance</code>, and <code class="language-plaintext highlighter-rouge">worklog:sent</code>, but missed <code class="language-plaintext highlighter-rouge">cache:announcements</code> and <code class="language-plaintext highlighter-rouge">cache:hours</code>. Switching accounts on a shared test phone briefly flashed the previous user’s unread notice count and publish button. I moved all per-user keys into <code class="language-plaintext highlighter-rouge">clearUserCaches()</code> and called it on both sign-out and fresh sign-in.</p>
+
+<p>Several detail screens never told <code class="language-plaintext highlighter-rouge">DataProvider</code> to refresh after changing data. Opening a team chat room marked messages read on the server, yet returning to the home tab left the chat badge stuck until the next 45-second poll. Submitting leave requests and feedback behaved the same way. I added <code class="language-plaintext highlighter-rouge">refresh()</code> after chat reads, leave submission, feedback changes, and work log edits, plus a debounced 15-second <code class="language-plaintext highlighter-rouge">refreshIfStale()</code> when the Home, To-do, or Apps tabs regain focus.</p>
+
+<p>Date math had one outlier too. Attendance, leave, and work logs all computed “today” in UTC+8, while the training creation screen called <code class="language-plaintext highlighter-rouge">new Date()</code> in the phone’s local timezone. Crossing midnight in another timezone shifted the default date by a day. I extracted one shared UTC+8 date helper and switched all three screens to it. The work log detail screen also only showed whether the final approver had read the log, while the list showed both the supervisor and final approver, so I aligned the footer.</p>
+
+<h2 id="full-day-leave-versus-half-day-leave">Full-day leave versus half-day leave</h2>
+
+<p>While reading the backend work log summary, I noticed that <code class="language-plaintext highlighter-rouge">missing_today_staff</code> in both the work log summary and the attendance summary did not exclude staff on approved leave. The scheduled reminder job in <code class="language-plaintext highlighter-rouge">reminders_service.py</code> did exclude them, but only checked <code class="language-plaintext highlighter-rouge">start_date &lt;= today &lt;= end_date</code> without looking at half-day sessions. Someone taking a morning off and working the afternoon should stay on the list; someone on full-day annual or medical leave should not.</p>
+
+<p>I extracted <code class="language-plaintext highlighter-rouge">full_day_leave_user_ids(db, day)</code> to check <code class="language-plaintext highlighter-rouge">start_session</code> and <code class="language-plaintext highlighter-rouge">end_session</code> on single-day and boundary dates, and reused it across the work log summary, attendance summary, and missing-log reminder job.</p>
+
+<h2 id="the-tests-passed-locally-and-failed-in-ci">The tests passed locally and failed in CI</h2>
+
+<p>Running the new <code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> alongside <code class="language-plaintext highlighter-rouge">test_workspace.py</code>, <code class="language-plaintext highlighter-rouge">test_attendance.py</code>, and related suites passed all 50 tests locally. When GitHub Actions ran the full 231-test backend suite on the PR, all three new tests failed:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FAILED tests/test_worklog_sync.py::test_workspace_todos_and_worklog_summary_track_today_submission_status - assert True is False
+FAILED tests/test_worklog_sync.py::test_submitting_worklog_auto_closes_personal_missing_reminder_only - assert 0 == 1
+FAILED tests/test_worklog_sync.py::test_missing_today_staff_excludes_approved_full_day_leave_only - assert 10 in {3, 4, 5, 7, 11, 12, ...}
+</code></pre></div></div>
+
+<p>The whole suite shares one temporary SQLite file and runs alphabetically by filename, putting <code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> near the end. Earlier tests had already submitted today’s logs for the seeded demo accounts, so checking that today’s flag started as <code class="language-plaintext highlighter-rouge">False</code> hit leftover rows. Switching those three tests to create isolated temporary users and delete their rows in <code class="language-plaintext highlighter-rouge">finally</code> made all 231 tests pass.</p>
+
+<p>The mobile app PR caught one lint error in CI as well. In the leave form, <code class="language-plaintext highlighter-rouge">const today = getOfficeToday()</code> ran in render and sat in a <code class="language-plaintext highlighter-rouge">useCallback</code> dependency array, tripping React Compiler’s <code class="language-plaintext highlighter-rouge">preserve-manual-memoization</code> rule. Holding it in <code class="language-plaintext highlighter-rouge">useState(() =&gt; getOfficeToday())</code> and adding the missing <code class="language-plaintext highlighter-rouge">refresh</code> dependency to the chat WebSocket <code class="language-plaintext highlighter-rouge">useEffect</code> cleared lint and all 57 Vitest tests.</p>
+
+<h2 id="making-ota-publish-on-merge">Making OTA publish on merge</h2>
+
+<p>After both PRs merged, the backend deployed automatically through <a href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/">the dedicated deploy runner I set up earlier</a>, while the mobile app still required SSHing into the Linux host to run <code class="language-plaintext highlighter-rouge">deploy/publish-ota.sh</code> by hand. Running that step manually after every small JS fix is easy to forget, leaving phones on the previous bundle.</p>
+
+<p>The Docker container that runs mobile PR checks has no access to the host’s RSA signing key or the static upload folder. I kept it that way, registered a separate host-side systemd user runner for the mobile repo, and added a <code class="language-plaintext highlighter-rouge">deploy_ota</code> job to <code class="language-plaintext highlighter-rouge">.github/workflows/ci.yml</code> that runs only on <code class="language-plaintext highlighter-rouge">push</code> to <code class="language-plaintext highlighter-rouge">main</code> (or manual dispatch) after <code class="language-plaintext highlighter-rouge">check</code> passes.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/worklog-sync-and-auto-ota/auto-ota-pipeline-en.webp" type="image/webp" />
+      <img src="/assets/posts/worklog-sync-and-auto-ota/auto-ota-pipeline-en.png" width="1200" height="680" loading="lazy" alt="Two-runner OTA pipeline diagram: PRs run inside an isolated CI container with no signing keys or LAN access; merges to main trigger a dedicated host deploy runner that compares native.json against the published APK runtime, publishing signed OTA manifests when they match or skipping cleanly when a new APK is needed." />
+    </picture>
+  </div>
+  <figcaption>PR checks stay inside the keyless container; the host runner publishes signed OTA updates only after merge to main when runtimes match.</figcaption>
+</figure>
+
+<p>The runtime guard before publishing is seven lines of shell:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">RUNTIME</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'s/.*"runtime": "\([0-9]*\)".*/\1/p'</span> native.json<span class="si">)</span><span class="s2">"</span>
+<span class="nv">INSTALLED</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'s/.*"runtime": "\([0-9]*\)".*/\1/p'</span> <span class="s2">"</span><span class="nv">$UPLOADS</span><span class="s2">/version.json"</span> 2&gt;/dev/null <span class="o">||</span> <span class="nb">true</span><span class="si">)</span><span class="s2">"</span>
+<span class="k">if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$RUNTIME</span><span class="s2">"</span> <span class="o">!=</span> <span class="s2">"</span><span class="nv">$INSTALLED</span><span class="s2">"</span> <span class="o">]</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">echo</span> <span class="s2">"Published APK runtime is </span><span class="k">${</span><span class="nv">INSTALLED</span><span class="k">:-</span><span class="nv">none</span><span class="k">}</span><span class="s2">, code requires </span><span class="nv">$RUNTIME</span><span class="s2">. Skipping auto-OTA until a new APK is released."</span>
+  <span class="nb">exit </span>0
+<span class="k">fi
+</span>bash deploy/publish-ota.sh
+</code></pre></div></div>
+
+<p>When <code class="language-plaintext highlighter-rouge">native.json</code> matches the live APK’s <code class="language-plaintext highlighter-rouge">version.json</code>, the runner exports both bundles, signs the manifests with the host RSA key, and swaps <code class="language-plaintext highlighter-rouge">android-&lt;runtime&gt;.json</code> and <code class="language-plaintext highlighter-rouge">ios-&lt;runtime&gt;.json</code> atomically. When a PR bumps the runtime for a native change, <code class="language-plaintext highlighter-rouge">deploy_ota</code> prints a note and exits 0 instead of marking <code class="language-plaintext highlighter-rouge">main</code> red. Setting <code class="language-plaintext highlighter-rouge">cancel-in-progress: false</code> on the deploy concurrency group keeps back-to-back merges from writing manifests at the same time.</p>
+
+<p>I published the sync-fix bundle manually once first and verified with <code class="language-plaintext highlighter-rouge">curl</code> (<code class="language-plaintext highlighter-rouge">expo-platform: android</code>, <code class="language-plaintext highlighter-rouge">expo-runtime-version: 4</code>) that the live update endpoint served the new version. The PR adding <code class="language-plaintext highlighter-rouge">deploy_ota</code> passed <code class="language-plaintext highlighter-rouge">CI / check</code> and skipped deployment on the pull request as expected; its first automatic publish will run once that PR is merged to <code class="language-plaintext highlighter-rouge">main</code>.</p>
+
+<h2 id="what-is-still-manual">What is still manual</h2>
+
+<ul>
+  <li>Any change that adds a native plugin, permission, or SDK upgrade still needs a manual APK build and publish on the host. Auto-deploy only covers JS and asset OTA updates.</li>
+  <li>If a phone stays parked on the Home tab without switching tabs, backgrounding, or pulling to refresh, a log submitted on another device still waits up to 45 seconds for the next poll.</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="React Native" /><category term="Expo" /><category term="FastAPI" /><category term="GitHub Actions" /><category term="OTA" /><summary type="html"><![CDATA[After submitting my daily work log on the web, the mobile app's home card still showed To do. Fixing that local key turned up several similar cache mismatches, and I added automatic OTA publishing on merge to main.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/worklog-sync-and-auto-ota.png" /><media:content medium="image" url="https://sxwen.com/assets/og/worklog-sync-and-auto-ota.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="zh-Hans"><title type="html">本地会议翻译、团队聊天和双语操作指南</title><link href="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/" rel="alternate" type="text/html" title="本地会议翻译、团队聊天和双语操作指南" /><published>2026-12-28T07:40:00+08:00</published><updated>2026-12-28T07:40:00+08:00</updated><id>https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh</id><content type="html" xml:base="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/"><![CDATA[<blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去实习公司名称、产品名、人员姓名、服务器地址、内部端口、真实路径与私有仓库信息，角色和示例数据均已泛化处理。</p>
+</blockquote>
+
+<p>团队培训结束后，同事想在开会时边看翻译边记待办，散会后再生成纪要。会议里会切换中文、英文和马来语，助手得自己识别。</p>
+
+<p>我当时在维护一套 FastAPI、Vue 3 的内部管理系统和配套的 Expo React Native 手机 App。同事还希望工作附件能在内部聊天里发送，各自的客户名单分开保存，培训指南也要拆成两份，截图和正文用同一种语言。</p>
+
+<p>这些功能都不能引入额外的付费云 API，而且服务器只有一张 20 GB 显存的显卡，平时还要跑本地 Ollama（<code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>）和视频渲染。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/local-ai-meeting-pipeline-zh.webp" type="image/webp" />
+      <img src="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/local-ai-meeting-pipeline-zh.png" width="1200" height="680" loading="lazy" alt="本地会议助手流水线图：浏览器 5 秒分段与手机端 6 秒原生录音经回环 CPU int8 Whisper 转写，再送入 GPU Ollama 做三语翻译并与手打笔记合并生成纪要；下方列出 PyAV 报错、静态 ffmpeg 权限和缺少 CUDA 库三个部署问题。" />
+    </picture>
+  </div>
+  <figcaption>网页与手机端音频先走 CPU int8 转写，再交回 GPU 跑翻译与纪要，避免两个模型抢 20 GB 显存。</figcaption>
+</figure>
+
+<h2 id="把语音识别放到-cpu-上">把语音识别放到 CPU 上</h2>
+
+<p>一开始我也想把 <code class="language-plaintext highlighter-rouge">faster-whisper-medium</code> 塞进显卡里和 Ollama 一起跑，结果十分钟内连续撞了三个问题：</p>
+
+<ol>
+  <li>PyAV 19.1.0 和 <code class="language-plaintext highlighter-rouge">faster-whisper==1.2.1</code> 不兼容。发一段 1 秒测试 WAV 过去直接报 <code class="language-plaintext highlighter-rouge">open() got an unexpected keyword argument 'metadata_errors'</code>。我没有去回退旧版 PyAV，直接绕开它，改用子进程调 <code class="language-plaintext highlighter-rouge">ffmpeg</code> 把上传音频解成 16 kHz 单声道 float32 numpy 数组再喂给模型。</li>
+  <li>借用宿主机别处的静态 <code class="language-plaintext highlighter-rouge">ffmpeg</code> 遇到 <code class="language-plaintext highlighter-rouge">Permission denied</code>，另一个目录里的二进制没有执行权限。最后直接在语音服务的独立虚拟环境里装了 <code class="language-plaintext highlighter-rouge">imageio-ffmpeg</code>，不再依赖宿主机环境。</li>
+  <li>虚拟环境里缺 CUDA 12 的 <code class="language-plaintext highlighter-rouge">libcublas.so.12</code>，而且就算补齐动态库，多常驻一个语音模型也会和 Ollama 及视频任务争抢 20 GB 显存。改成 <code class="language-plaintext highlighter-rouge">WHISPER_DEVICE=cpu</code> 加 <code class="language-plaintext highlighter-rouge">WHISPER_COMPUTE_TYPE=int8</code>，配合 Silero VAD 静音过滤和 5 分钟空闲自动卸载线程后，显存占用变成 0，每 5 到 6 秒分段识别速度够用，不开会时内存也会自己释放。</li>
+</ol>
+
+<p>语音微服务只监听本机回环地址，不对外暴露端口。网页端用 <code class="language-plaintext highlighter-rouge">MediaRecorder</code> 每 5 秒把分段发到 <code class="language-plaintext highlighter-rouge">POST /api/v1/meetings/{id}/chunk</code>，同时在内存里保留整场录音，点停止后再归档。手机端装了官方 <code class="language-plaintext highlighter-rouge">expo-audio</code>（把 <code class="language-plaintext highlighter-rouge">native.json</code> 从运行时 1 升到 2 并加上 <code class="language-plaintext highlighter-rouge">RECORD_AUDIO</code> 权限），支持 6 秒滚动实时三语翻译和整场无间断录制两种模式，开会中途可以切到笔记区随时写带时间戳的待办。散会点生成 AI 纪要时，后端会把转写稿和手打笔记一起交给本地 Ollama 整理，自己记下来的重点不会漏掉。</p>
+
+<h2 id="附件和客户名单的访问权限">附件和客户名单的访问权限</h2>
+
+<p>聊天和客户管理一上线，只要漏掉一个间接接口，隔离就会失效。</p>
+
+<p>内部系统原本就有一份 <code class="language-plaintext highlighter-rouge">PRIVATE_UPLOADS</code> 清单，清单里的目录直接访问 <code class="language-plaintext highlighter-rouge">/uploads/&lt;folder&gt;/</code> 一律返回 404。把 <code class="language-plaintext highlighter-rouge">chat</code>（以及 <code class="language-plaintext highlighter-rouge">feedback</code>、<code class="language-plaintext highlighter-rouge">meetings</code>）加进去后，聊天里的图片、视频和 PDF 全部走 <code class="language-plaintext highlighter-rouge">GET /api/v1/chat/files/{stored_name}</code> 下载，后端逐条核验调用者是不是系统管理员、上传者本人，或者包含该附件且未撤回消息的群成员。实时消息靠 FastAPI 进程内 WebSocket 连接池分发，握手时检查 JWT 和 <code class="language-plaintext highlighter-rouge">token_version</code>，手机端保留 15 秒断线降级轮询，切 Wi-Fi 或 4G 时不丢消息。</p>
+
+<p>客户通讯录这边，业务同事不愿把联系人录进系统，主要担心别的同事翻看或导出。我给 <code class="language-plaintext highlighter-rouge">Customer</code> 表补上 <code class="language-plaintext highlighter-rouge">owner_user_id</code>，在启动迁移里按「创建审计日志优先，其次最早报价单与跟进记录」回填历史归属，再由 <code class="language-plaintext highlighter-rouge">can_view_all_customers</code> 统一判断全量可见权限：只有终审人、部门主管、财务、仓管（发货需要）和系统管理员能看全部客户，其余账号只能看自己名下的记录。</p>
+
+<p>这里有一个很容易漏掉的侧信道：批量导入查重。如果只过滤了 <code class="language-plaintext highlighter-rouge">GET /api/v1/customers</code>，同事 B 把某个机构名或手机号贴进导入解析框，接口只要返回「与现有记录重复」，就等于间接告诉 B 这个客户已经在同事 A 名下了。把 <code class="language-plaintext highlighter-rouge">_annotate_duplicates</code> 和 <code class="language-plaintext highlighter-rouge">/import/commit</code> 的查重范围一起限制在当前账号可见列表内，同时过滤客户概览、详情、编辑、跟进、漏斗和全局搜索，才算真正堵住。</p>
+
+<p>写迁移时，仓库里一条老单测 <code class="language-plaintext highlighter-rouge">test_alter_specs_have_no_duplicate_tables</code> 帮我找到了一个错误。我往 <code class="language-plaintext highlighter-rouge">main.py</code> 的 <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> 字典末尾追加了一个 <code class="language-plaintext highlighter-rouge">"customers"</code> 键，没注意到上面已经有一个同名的 <code class="language-plaintext highlighter-rouge">"customers"</code>，Python 字典会静默覆盖前者。这条基于 AST 的测试在 CI 里报错，把 <code class="language-plaintext highlighter-rouge">owner_user_id</code> 并回原来的键之后，216 项后端测试全部通过。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/privacy-chat-and-handbook-zh.webp" type="image/webp" />
+      <img src="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/privacy-chat-and-handbook-zh.png" width="1200" height="680" loading="lazy" alt="上方对比聊天附件鉴权与客户名单隔离在列表、搜索、批量导入查重上的权限矩阵；下方展示用一次性测试库、Playwright 拦截 JSON 汉转英和 Expo Web 导出自动生成 40 页双语指南截图的三步流水线。" />
+    </picture>
+  </div>
+  <figcaption>上：聊天附件与客户名单在列表、搜索和导入查重上的权限边界；下：不碰生产数据的 40 页双语截图流水线。</figcaption>
+</figure>
+
+<h2 id="拍干净的英文截图">拍干净的英文截图</h2>
+
+<p>最早为了开会投屏省事，团队指南站每一页都把中英文叠在一起，截图清一色是中文界面。拿来当日常手册以后，只看英文的同事对照中文按钮非常吃力。</p>
+
+<p>把静态页（<code class="language-plaintext highlighter-rouge">index.html</code>、<code class="language-plaintext highlighter-rouge">app.js</code>、<code class="language-plaintext highlighter-rouge">styles.css</code>、<code class="language-plaintext highlighter-rouge">slides.js</code>）改成顶栏切换语言、支持 <code class="language-plaintext highlighter-rouge">?lang=zh</code> 和 <code class="language-plaintext highlighter-rouge">?lang=en</code> 直链并记在 <code class="language-plaintext highlighter-rouge">localStorage</code> 里很快，真正花精力的是把 40 页对应的纯英文截图拍干净：</p>
+
+<p>第一是不碰生产库。我把最新代码打进服务器的临时目录，用一次性 SQLite 库在本地临时端口拉起隔离实例，灌入虚构机构、会议字幕、聊天和单据，经 SSH 隧道用 Playwright 拍完 19 张英文页面图和 6 张更新后的中文图，拍完直接停进程删目录。</p>
+
+<p>第二是处理英文界面里混进中文示范数据的问题。学校原型演示站切到英文后，按钮和标题全变英文了，但库里的班级名和虚构学生名原本存的是中文。一开始我在页面渲染完去改 DOM 文本，经常撞上 Vue 响应式重绘，还会漏掉长词。后来改在 Playwright 里用 <code class="language-plaintext highlighter-rouge">page.route('**/api/**', ...)</code> 拦截接口 JSON，在数据进前端前把中文示范字段直接映射成英文，截出来的图才彻底干净。</p>
+
+<p>第三是手机端截图不拉模拟器。用 <code class="language-plaintext highlighter-rouge">npx expo export --platform web</code> 导出静态包，拿一段 30 行 Node 代理脚本挂上现有的 <code class="language-plaintext highlighter-rouge">e2e/fixtures.json</code> 模拟数据，在手机视口下点底部导航栏切换页面，15 秒就把全部英文 App 截图拍齐了。</p>
+
+<h2 id="长时间录音和并发翻译">长时间录音和并发翻译</h2>
+
+<ul>
+  <li>手机端接入 <code class="language-plaintext highlighter-rouge">expo-audio</code> 后运行时从 1 升到了 2，需要重新打 APK 安装包，目前只通过了类型检查、lint 和 48 项单元测试，还没在真手机上实测长时间录音和 6 秒实时翻译。</li>
+  <li>CPU int8 跑 Whisper 在单场会议 1 秒测试音频上返回正常，但多间会议室同时开实时翻译时的 CPU 排队延迟还没有压测。</li>
+  <li>双语指南目前靠手工触发脚本重拍，以后再加新模块时需要记得一起更新灌库脚本里的虚构数据。</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Expo" /><category term="Whisper" /><category term="Ollama" /><category term="WebSocket" /><category term="Playwright" /><summary type="html"><![CDATA[会议助手把 int8 Whisper 放在 CPU 上转写，显卡留给 Ollama 做三语翻译。内部聊天的附件和客户名单按成员和账号检查权限，中英文操作指南的 40 页截图改成用 Playwright 自动生成。]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png" /><media:content medium="image" url="https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook-zh.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry><entry xml:lang="en"><title type="html">Local Meeting Translation, Team Chat and a Bilingual Handbook</title><link href="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" rel="alternate" type="text/html" title="Local Meeting Translation, Team Chat and a Bilingual Handbook" /><published>2026-12-28T07:40:00+08:00</published><updated>2026-12-28T07:40:00+08:00</updated><id>https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook</id><content type="html" xml:base="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/"><![CDATA[<blockquote>
+  <p><strong>Anonymization note</strong>: Company names, product names, staff names, server addresses, internal ports, real file paths, and private repository details have been removed. Roles and sample data are rewritten generically.</p>
+</blockquote>
+
+<p>During my internship I maintain an internal FastAPI and Vue 3 management system alongside an Expo React Native mobile app. After a team training session, four requests arrived together: a meeting assistant that detects and translates Chinese, English, and Malay live while letting staff type their own to-dos and generate AI minutes; an internal team chat so work images and documents stop sitting in personal messaging apps; per-account customer directory privacy so colleagues do not worry about others browsing their leads; and splitting a mixed bilingual training guide into separate Chinese and English editions with matching screenshots.</p>
+
+<p>None of these could add paid cloud API bills, and the Linux host has only one 20 GB GPU already busy running local Ollama (<code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>) and occasional video renders.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/local-ai-meeting-pipeline-en.webp" type="image/webp" />
+      <img src="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/local-ai-meeting-pipeline-en.png" width="1200" height="680" loading="lazy" alt="Local meeting assistant pipeline: browser 5-second WebM and mobile 6-second expo-audio chunks go to loopback CPU int8 Whisper (0 VRAM), then GPU Ollama for trilingual translation and merged minutes, with three deployment bugs listed below." />
+    </picture>
+  </div>
+  <figcaption>Audio transcription stays on CPU int8 while GPU VRAM remains free for Ollama translation and minutes.</figcaption>
+</figure>
+
+<h2 id="running-speech-recognition-on-the-cpu">Running speech recognition on the CPU</h2>
+
+<p>I first tried placing <code class="language-plaintext highlighter-rouge">faster-whisper-medium</code> on the GPU next to Ollama and hit three problems in ten minutes:</p>
+
+<ol>
+  <li>PyAV 19.1.0 broke <code class="language-plaintext highlighter-rouge">faster-whisper==1.2.1</code> audio decoding. A 1-second test WAV immediately raised <code class="language-plaintext highlighter-rouge">open() got an unexpected keyword argument 'metadata_errors'</code>. Instead of pinning an older PyAV wheel, I bypassed PyAV and decoded uploads to 16 kHz mono float32 numpy arrays through an <code class="language-plaintext highlighter-rouge">ffmpeg</code> subprocess pipe.</li>
+  <li>Reusing a static <code class="language-plaintext highlighter-rouge">ffmpeg</code> binary from another service directory hit <code class="language-plaintext highlighter-rouge">Permission denied</code> because it lacked execute bits. Installing <code class="language-plaintext highlighter-rouge">imageio-ffmpeg</code> inside the speech service’s own virtualenv removed any dependence on host PATH setup.</li>
+  <li>The virtualenv lacked CUDA 12’s <code class="language-plaintext highlighter-rouge">libcublas.so.12</code>, and even with cublas installed, keeping a second model resident would fight Ollama and video jobs for 20 GB of VRAM. Switching to <code class="language-plaintext highlighter-rouge">WHISPER_DEVICE=cpu</code> and <code class="language-plaintext highlighter-rouge">WHISPER_COMPUTE_TYPE=int8</code>, paired with Silero VAD and a 5-minute idle unload thread, brought VRAM usage to zero, stayed responsive for 5 to 6 second live chunks, and freed RAM between meetings.</li>
+</ol>
+
+<p>The speech service binds strictly to loopback. On the web client, <code class="language-plaintext highlighter-rouge">MediaRecorder</code> posts 5-second WebM chunks to <code class="language-plaintext highlighter-rouge">POST /api/v1/meetings/{id}/chunk</code> while keeping a full recording in memory to upload on stop. On the mobile app, installing official <code class="language-plaintext highlighter-rouge">expo-audio</code> (bumping <code class="language-plaintext highlighter-rouge">native.json</code> from runtime 1 to runtime 2 and adding <code class="language-plaintext highlighter-rouge">RECORD_AUDIO</code>) adds both rolling 6-second live translation and uninterrupted full recordings, while letting staff type timestamped notes alongside. Clicking “Generate AI Minutes” sends both the transcript and manual notes to local Ollama so personal action items stay in the summary.</p>
+
+<h2 id="access-to-attachments-and-contacts">Access to attachments and contacts</h2>
+
+<p>Once internal chat and CRM records go live, missing one indirect endpoint breaks isolation.</p>
+
+<p>The backend already kept a <code class="language-plaintext highlighter-rouge">PRIVATE_UPLOADS</code> list so direct requests to <code class="language-plaintext highlighter-rouge">/uploads/&lt;folder&gt;/</code> always return 404. Adding <code class="language-plaintext highlighter-rouge">chat</code> (alongside <code class="language-plaintext highlighter-rouge">feedback</code> and <code class="language-plaintext highlighter-rouge">meetings</code>) forces every image, video, and PDF through <code class="language-plaintext highlighter-rouge">GET /api/v1/chat/files/{stored_name}</code>, which verifies that the caller is a system admin, the uploader, or a member of a <code class="language-plaintext highlighter-rouge">ChatRoom</code> containing a non-recalled message referencing that file. Real-time delivery runs on an in-process FastAPI WebSocket map authenticated by JWT plus <code class="language-plaintext highlighter-rouge">token_version</code>, backed by a 15-second poll fallback on mobile for Wi-Fi to cellular handovers.</p>
+
+<p>For the customer directory, sales staff hesitate to log contacts when peers can browse or export them. I added <code class="language-plaintext highlighter-rouge">owner_user_id</code> to <code class="language-plaintext highlighter-rouge">Customer</code>, backfilled existing records from creation audit logs first and earliest quotations or activities second, and checked full-directory access through one helper (<code class="language-plaintext highlighter-rouge">can_view_all_customers</code>): only the executive approver, department manager, finance, warehouse (for dispatch), and system admin see all customers, while regular accounts see only their own.</p>
+
+<p>One easy side channel to miss is bulk import duplicate detection. If you only filter <code class="language-plaintext highlighter-rouge">GET /api/v1/customers</code>, colleague B can paste an organization name or phone number into the import parser and learn from a “duplicate of existing record” warning that colleague A already owns that contact. Scoping <code class="language-plaintext highlighter-rouge">_annotate_duplicates</code> and <code class="language-plaintext highlighter-rouge">/import/commit</code> to the caller’s visible customer query, alongside overview, detail, edit, activities, funnel analytics, and global search, closed that leak.</p>
+
+<p>An existing AST test (<code class="language-plaintext highlighter-rouge">test_alter_specs_have_no_duplicate_tables</code>) also caught a subtle migration mistake in CI. I had appended a second <code class="language-plaintext highlighter-rouge">"customers"</code> key to the bottom of <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> in <code class="language-plaintext highlighter-rouge">main.py</code>, which silently overwrites the first entry in Python. Merging <code class="language-plaintext highlighter-rouge">owner_user_id</code> into the original <code class="language-plaintext highlighter-rouge">"customers"</code> block brought all 216 backend tests green.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/privacy-chat-and-handbook-en.webp" type="image/webp" />
+      <img src="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/privacy-chat-and-handbook-en.png" width="1200" height="680" loading="lazy" alt="Top: access isolation matrix across chat attachments, CRM lists, global search, and import duplicate checks. Bottom: three-stage screenshot pipeline from throwaway SQLite and Playwright JSON interception to 40 pure-language handbook pages." />
+    </picture>
+  </div>
+  <figcaption>Top: enforcing chat and CRM boundaries across lists, search, and import probes. Bottom: capturing 40 bilingual handbook pages with zero live data.</figcaption>
+</figure>
+
+<h2 id="taking-clean-english-screenshots">Taking clean English screenshots</h2>
+
+<p>The first training site stacked Chinese and English text together on every page while keeping Chinese-only screenshots. Once colleagues started using it as a daily reference, English-speaking staff struggled to match English steps to Chinese buttons.</p>
+
+<p>Splitting the static site (<code class="language-plaintext highlighter-rouge">index.html</code>, <code class="language-plaintext highlighter-rouge">app.js</code>, <code class="language-plaintext highlighter-rouge">styles.css</code>, <code class="language-plaintext highlighter-rouge">slides.js</code>) into a header switcher with <code class="language-plaintext highlighter-rouge">?lang=zh</code> and <code class="language-plaintext highlighter-rouge">?lang=en</code> deep links persisted in <code class="language-plaintext highlighter-rouge">localStorage</code> took under an hour. Capturing 40 pages of clean English screenshots took three specific tricks:</p>
+
+<p>First, zero live data. I packed the latest build into a throwaway temporary directory on the server with a fresh SQLite file on a local temporary port, seeded fictional organizations, transcripts, chats, and records, captured 19 English pages and 6 updated Chinese pages over an SSH tunnel with Playwright, and deleted the temporary directory immediately.</p>
+
+<p>Second, fixing Chinese seed names inside English screenshots. Switching a separate school prototype preview to English translated every button and heading, yet seeded class names and fictional student names in the database stayed in Chinese. Editing DOM text after render raced with Vue reactivity and missed longer phrases. Intercepting API responses in Playwright via <code class="language-plaintext highlighter-rouge">page.route('**/api/**', ...)</code> and mapping those fictional strings before Vue mounted produced clean English screenshots every time.</p>
+
+<p>Third, capturing mobile screenshots without booting an emulator. Exporting the Expo app once with <code class="language-plaintext highlighter-rouge">npx expo export --platform web</code>, serving it behind a 30-line Node proxy backed by <code class="language-plaintext highlighter-rouge">e2e/fixtures.json</code>, and clicking bottom tabs at phone viewport width captured the full English mobile set in 15 seconds.</p>
+
+<h2 id="long-recordings-and-simultaneous-meetings">Long recordings and simultaneous meetings</h2>
+
+<ul>
+  <li>Adding <code class="language-plaintext highlighter-rouge">expo-audio</code> bumped the mobile app from runtime 1 to runtime 2 and requires a new APK build. Typecheck, lint, and 48 unit tests pass, while long recordings and 6-second live translation have not yet been tried on a physical phone.</li>
+  <li>CPU int8 Whisper responded cleanly on a 1-second test clip, though queuing latency when several meetings stream chunks simultaneously has not been load-tested yet.</li>
+  <li>Handbook screenshots still run on demand via script, so new modules require keeping the demo seed script up to date.</li>
+</ul>]]></content><author><name>Shuoxun Wen</name></author><category term="FastAPI" /><category term="Expo" /><category term="Whisper" /><category term="Ollama" /><category term="WebSocket" /><category term="Playwright" /><summary type="html"><![CDATA[The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots.]]></summary><media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook.png" /><media:content medium="image" url="https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook.png" xmlns:media="http://search.yahoo.com/mrss/" /></entry></feed>

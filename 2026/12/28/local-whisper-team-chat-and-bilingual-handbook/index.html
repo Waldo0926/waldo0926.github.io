@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Local Meeting Translation, Team Chat and a Bilingual Handbook | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Local Meeting Translation, Team Chat and a Bilingual Handbook" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots." />
+<meta property="og:description" content="The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T07:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook.png" />
+<meta property="twitter:title" content="Local Meeting Translation, Team Chat and a Bilingual Handbook" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T07:40:00+08:00","datePublished":"2026-12-28T07:40:00+08:00","description":"The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots.","headline":"Local Meeting Translation, Team Chat and a Bilingual Handbook","image":"https://sxwen.com/assets/og/local-whisper-team-chat-and-bilingual-handbook.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Local Meeting Translation, Team Chat and a Bilingual Handbook</h1>
+    <p class="lede">The meeting assistant transcribes with int8 Whisper on the CPU and leaves the GPU to Ollama for translation. Chat attachments and client lists now check membership and account, and Playwright takes the 40 pages of Chinese and English handbook screenshots.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>5 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#running-speech-recognition-on-the-cpu">Running speech recognition on the CPU</a></li><li><a href="#access-to-attachments-and-contacts">Access to attachments and contacts</a></li><li><a href="#taking-clean-english-screenshots">Taking clean English screenshots</a></li><li><a href="#long-recordings-and-simultaneous-meetings">Long recordings and simultaneous meetings</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, product names, staff names, server addresses, internal ports, real file paths, and private repository details have been removed. Roles and sample data are rewritten generically.</p>
+</blockquote>
+
+<p>During my internship I maintain an internal FastAPI and Vue 3 management system alongside an Expo React Native mobile app. After a team training session, four requests arrived together: a meeting assistant that detects and translates Chinese, English, and Malay live while letting staff type their own to-dos and generate AI minutes; an internal team chat so work images and documents stop sitting in personal messaging apps; per-account customer directory privacy so colleagues do not worry about others browsing their leads; and splitting a mixed bilingual training guide into separate Chinese and English editions with matching screenshots.</p>
+
+<p>None of these could add paid cloud API bills, and the Linux host has only one 20 GB GPU already busy running local Ollama (<code class="language-plaintext highlighter-rouge">qwen3.5:9b</code>) and occasional video renders.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/local-ai-meeting-pipeline-en.webp" type="image/webp" />
+      <img src="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/local-ai-meeting-pipeline-en.png" width="1200" height="680" loading="lazy" alt="Local meeting assistant pipeline: browser 5-second WebM and mobile 6-second expo-audio chunks go to loopback CPU int8 Whisper (0 VRAM), then GPU Ollama for trilingual translation and merged minutes, with three deployment bugs listed below." />
+    </picture>
+  </div>
+  <figcaption>Audio transcription stays on CPU int8 while GPU VRAM remains free for Ollama translation and minutes.</figcaption>
+</figure>
+
+<h2 id="running-speech-recognition-on-the-cpu">Running speech recognition on the CPU</h2>
+
+<p>I first tried placing <code class="language-plaintext highlighter-rouge">faster-whisper-medium</code> on the GPU next to Ollama and hit three problems in ten minutes:</p>
+
+<ol>
+  <li>PyAV 19.1.0 broke <code class="language-plaintext highlighter-rouge">faster-whisper==1.2.1</code> audio decoding. A 1-second test WAV immediately raised <code class="language-plaintext highlighter-rouge">open() got an unexpected keyword argument 'metadata_errors'</code>. Instead of pinning an older PyAV wheel, I bypassed PyAV and decoded uploads to 16 kHz mono float32 numpy arrays through an <code class="language-plaintext highlighter-rouge">ffmpeg</code> subprocess pipe.</li>
+  <li>Reusing a static <code class="language-plaintext highlighter-rouge">ffmpeg</code> binary from another service directory hit <code class="language-plaintext highlighter-rouge">Permission denied</code> because it lacked execute bits. Installing <code class="language-plaintext highlighter-rouge">imageio-ffmpeg</code> inside the speech service’s own virtualenv removed any dependence on host PATH setup.</li>
+  <li>The virtualenv lacked CUDA 12’s <code class="language-plaintext highlighter-rouge">libcublas.so.12</code>, and even with cublas installed, keeping a second model resident would fight Ollama and video jobs for 20 GB of VRAM. Switching to <code class="language-plaintext highlighter-rouge">WHISPER_DEVICE=cpu</code> and <code class="language-plaintext highlighter-rouge">WHISPER_COMPUTE_TYPE=int8</code>, paired with Silero VAD and a 5-minute idle unload thread, brought VRAM usage to zero, stayed responsive for 5 to 6 second live chunks, and freed RAM between meetings.</li>
+</ol>
+
+<p>The speech service binds strictly to loopback. On the web client, <code class="language-plaintext highlighter-rouge">MediaRecorder</code> posts 5-second WebM chunks to <code class="language-plaintext highlighter-rouge">POST /api/v1/meetings/{id}/chunk</code> while keeping a full recording in memory to upload on stop. On the mobile app, installing official <code class="language-plaintext highlighter-rouge">expo-audio</code> (bumping <code class="language-plaintext highlighter-rouge">native.json</code> from runtime 1 to runtime 2 and adding <code class="language-plaintext highlighter-rouge">RECORD_AUDIO</code>) adds both rolling 6-second live translation and uninterrupted full recordings, while letting staff type timestamped notes alongside. Clicking “Generate AI Minutes” sends both the transcript and manual notes to local Ollama so personal action items stay in the summary.</p>
+
+<h2 id="access-to-attachments-and-contacts">Access to attachments and contacts</h2>
+
+<p>Once internal chat and CRM records go live, missing one indirect endpoint breaks isolation.</p>
+
+<p>The backend already kept a <code class="language-plaintext highlighter-rouge">PRIVATE_UPLOADS</code> list so direct requests to <code class="language-plaintext highlighter-rouge">/uploads/&lt;folder&gt;/</code> always return 404. Adding <code class="language-plaintext highlighter-rouge">chat</code> (alongside <code class="language-plaintext highlighter-rouge">feedback</code> and <code class="language-plaintext highlighter-rouge">meetings</code>) forces every image, video, and PDF through <code class="language-plaintext highlighter-rouge">GET /api/v1/chat/files/{stored_name}</code>, which verifies that the caller is a system admin, the uploader, or a member of a <code class="language-plaintext highlighter-rouge">ChatRoom</code> containing a non-recalled message referencing that file. Real-time delivery runs on an in-process FastAPI WebSocket map authenticated by JWT plus <code class="language-plaintext highlighter-rouge">token_version</code>, backed by a 15-second poll fallback on mobile for Wi-Fi to cellular handovers.</p>
+
+<p>For the customer directory, sales staff hesitate to log contacts when peers can browse or export them. I added <code class="language-plaintext highlighter-rouge">owner_user_id</code> to <code class="language-plaintext highlighter-rouge">Customer</code>, backfilled existing records from creation audit logs first and earliest quotations or activities second, and checked full-directory access through one helper (<code class="language-plaintext highlighter-rouge">can_view_all_customers</code>): only the executive approver, department manager, finance, warehouse (for dispatch), and system admin see all customers, while regular accounts see only their own.</p>
+
+<p>One easy side channel to miss is bulk import duplicate detection. If you only filter <code class="language-plaintext highlighter-rouge">GET /api/v1/customers</code>, colleague B can paste an organization name or phone number into the import parser and learn from a “duplicate of existing record” warning that colleague A already owns that contact. Scoping <code class="language-plaintext highlighter-rouge">_annotate_duplicates</code> and <code class="language-plaintext highlighter-rouge">/import/commit</code> to the caller’s visible customer query, alongside overview, detail, edit, activities, funnel analytics, and global search, closed that leak.</p>
+
+<p>An existing AST test (<code class="language-plaintext highlighter-rouge">test_alter_specs_have_no_duplicate_tables</code>) also caught a subtle migration mistake in CI. I had appended a second <code class="language-plaintext highlighter-rouge">"customers"</code> key to the bottom of <code class="language-plaintext highlighter-rouge">ALTER_SPECS</code> in <code class="language-plaintext highlighter-rouge">main.py</code>, which silently overwrites the first entry in Python. Merging <code class="language-plaintext highlighter-rouge">owner_user_id</code> into the original <code class="language-plaintext highlighter-rouge">"customers"</code> block brought all 216 backend tests green.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/privacy-chat-and-handbook-en.webp" type="image/webp" />
+      <img src="/assets/posts/local-whisper-team-chat-and-bilingual-handbook/privacy-chat-and-handbook-en.png" width="1200" height="680" loading="lazy" alt="Top: access isolation matrix across chat attachments, CRM lists, global search, and import duplicate checks. Bottom: three-stage screenshot pipeline from throwaway SQLite and Playwright JSON interception to 40 pure-language handbook pages." />
+    </picture>
+  </div>
+  <figcaption>Top: enforcing chat and CRM boundaries across lists, search, and import probes. Bottom: capturing 40 bilingual handbook pages with zero live data.</figcaption>
+</figure>
+
+<h2 id="taking-clean-english-screenshots">Taking clean English screenshots</h2>
+
+<p>The first training site stacked Chinese and English text together on every page while keeping Chinese-only screenshots. Once colleagues started using it as a daily reference, English-speaking staff struggled to match English steps to Chinese buttons.</p>
+
+<p>Splitting the static site (<code class="language-plaintext highlighter-rouge">index.html</code>, <code class="language-plaintext highlighter-rouge">app.js</code>, <code class="language-plaintext highlighter-rouge">styles.css</code>, <code class="language-plaintext highlighter-rouge">slides.js</code>) into a header switcher with <code class="language-plaintext highlighter-rouge">?lang=zh</code> and <code class="language-plaintext highlighter-rouge">?lang=en</code> deep links persisted in <code class="language-plaintext highlighter-rouge">localStorage</code> took under an hour. Capturing 40 pages of clean English screenshots took three specific tricks:</p>
+
+<p>First, zero live data. I packed the latest build into a throwaway temporary directory on the server with a fresh SQLite file on a local temporary port, seeded fictional organizations, transcripts, chats, and records, captured 19 English pages and 6 updated Chinese pages over an SSH tunnel with Playwright, and deleted the temporary directory immediately.</p>
+
+<p>Second, fixing Chinese seed names inside English screenshots. Switching a separate school prototype preview to English translated every button and heading, yet seeded class names and fictional student names in the database stayed in Chinese. Editing DOM text after render raced with Vue reactivity and missed longer phrases. Intercepting API responses in Playwright via <code class="language-plaintext highlighter-rouge">page.route('**/api/**', ...)</code> and mapping those fictional strings before Vue mounted produced clean English screenshots every time.</p>
+
+<p>Third, capturing mobile screenshots without booting an emulator. Exporting the Expo app once with <code class="language-plaintext highlighter-rouge">npx expo export --platform web</code>, serving it behind a 30-line Node proxy backed by <code class="language-plaintext highlighter-rouge">e2e/fixtures.json</code>, and clicking bottom tabs at phone viewport width captured the full English mobile set in 15 seconds.</p>
+
+<h2 id="long-recordings-and-simultaneous-meetings">Long recordings and simultaneous meetings</h2>
+
+<ul>
+  <li>Adding <code class="language-plaintext highlighter-rouge">expo-audio</code> bumped the mobile app from runtime 1 to runtime 2 and requires a new APK build. Typecheck, lint, and 48 unit tests pass, while long recordings and 6-second live translation have not yet been tried on a physical phone.</li>
+  <li>CPU int8 Whisper responded cleanly on a 1-second test clip, though queuing latency when several meetings stream chunks simultaneously has not been load-tested yet.</li>
+  <li>Handbook screenshots still run on demand via script, so new modules require keeping the demo seed script up to date.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/"><small>Previous</small><span>Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</span></a>
+        <a class="post-nav-next" href="/2026/12/29/worklog-sync-and-auto-ota/"><small>Next</small><span>Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#running-speech-recognition-on-the-cpu">Running speech recognition on the CPU</a></li><li><a href="#access-to-attachments-and-contacts">Access to attachments and contacts</a></li><li><a href="#taking-clean-english-screenshots">Taking clean English screenshots</a></li><li><a href="#long-recordings-and-simultaneous-meetings">Long recordings and simultaneous meetings</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

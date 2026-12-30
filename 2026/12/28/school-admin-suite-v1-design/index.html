@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Roll Call, Notifications and Grading in a School Prototype | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Roll Call, Notifications and Grading in a School Prototype" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="The prototype gives each school its own SQLite database, sends absence notices by free Web Push and grades scanned sheets with local RapidOCR. While checking the evacuation list I found it counted absent pupils as safe, and fixed that before any school tried it." />
+<meta property="og:description" content="The prototype gives each school its own SQLite database, sends absence notices by free Web Push and grades scanned sheets with local RapidOCR. While checking the evacuation list I found it counted absent pupils as safe, and fixed that before any school tried it." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/school-admin-suite-v1-design/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/school-admin-suite-v1-design/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/school-admin-suite-v1-design.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T07:20:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/school-admin-suite-v1-design.png" />
+<meta property="twitter:title" content="Roll Call, Notifications and Grading in a School Prototype" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T07:20:00+08:00","datePublished":"2026-12-28T07:20:00+08:00","description":"The prototype gives each school its own SQLite database, sends absence notices by free Web Push and grades scanned sheets with local RapidOCR. While checking the evacuation list I found it counted absent pupils as safe, and fixed that before any school tried it.","headline":"Roll Call, Notifications and Grading in a School Prototype","image":"https://sxwen.com/assets/og/school-admin-suite-v1-design.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/school-admin-suite-v1-design/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/school-admin-suite-v1-design/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/school-admin-suite-v1-design/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/school-admin-suite-v1-design-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/school-admin-suite-v1-design-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Roll Call, Notifications and Grading in a School Prototype</h1>
+    <p class="lede">The prototype gives each school its own SQLite database, sends absence notices by free Web Push and grades scanned sheets with local RapidOCR. While checking the evacuation list I found it counted absent pupils as safe, and fixed that before any school tried it.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T07:20:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>6 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#a-database-for-each-school">A database for each school</a></li><li><a href="#sending-absence-alerts-by-web-push">Sending absence alerts by Web Push</a></li><li><a href="#one-coordinate-system-for-print-and-scan">One coordinate system for print and scan</a></li><li><a href="#linking-leave-requests-to-roll-call">Linking leave requests to roll call</a></li><li><a href="#three-problems-found-in-the-prototype">Three problems found in the prototype</a></li><li><a href="#phones-scanners-and-handwriting">Phones, scanners and handwriting</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: This note covers the engineering design of a school administration prototype built during my internship. Company names, hardware product names, server addresses, ports, private repository details, and real school details have been removed. The system is an unlaunched prototype running only on fictional demo data.</p>
+</blockquote>
+
+<p>Between 26 and 27 December I built the first working prototype of a K-12 school administration and teaching system with FastAPI, SQLAlchemy, SQLite, and Vue 3. It supports three interface languages, nine staff and family roles (principal, office, finance, nurse, library, counselor, teacher, parent, student), and a dedicated classroom display mode.</p>
+
+<p>When I checked the evacuation list, the prototype counted absent pupils as safe. That made me look again at how roll call, leave requests and the evacuation list fit together.</p>
+
+<h2 id="a-database-for-each-school">A database for each school</h2>
+
+<p>Most multi-school backends put every tenant in one shared database with a <code class="language-plaintext highlighter-rouge">school_id</code> column on every table. For version one I chose the opposite: each school owns its own <code class="language-plaintext highlighter-rouge">school.db</code> inside a validated per-school directory, initialized on every connection with four pragmas:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">pragma</span> <span class="ow">in</span> <span class="p">(</span>
+    <span class="s">"foreign_keys=ON"</span><span class="p">,</span>
+    <span class="s">"journal_mode=WAL"</span><span class="p">,</span>
+    <span class="s">"busy_timeout=5000"</span><span class="p">,</span>
+    <span class="s">"synchronous=NORMAL"</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="n">cur</span><span class="p">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s">"PRAGMA </span><span class="si">{</span><span class="n">pragma</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The upside is straightforward. A forgotten <code class="language-plaintext highlighter-rouge">WHERE school_id = ?</code> can never leak one school’s pupil records to another, backing up or moving a single school is just copying one folder, and SQLite in WAL mode handles single-school concurrency without operating a separate database cluster.</p>
+
+<p>The trade-off is equally clear: schema migrations must loop across every school database (<code class="language-plaintext highlighter-rouge">manage.py upgrade</code>), and the server currently runs as a single <code class="language-plaintext highlighter-rouge">uvicorn</code> worker because push delivery and roll-call reminders live in-process. The fictional demo school resets itself every morning after 04:00 and runs completely separate from any real school deployment.</p>
+
+<h2 id="sending-absence-alerts-by-web-push">Sending absence alerts by Web Push</h2>
+
+<p>When a teacher submits morning roll call, parents of absent pupils need to hear about it quickly. SMS costs money per message and requires carrier setup, while a native mobile app forces every parent through an app store. Version one uses standard browser Web Push (VAPID): encrypted end to end, free, and delivered even when the browser tab is closed (requiring HTTPS, plus adding to Home Screen on iOS 16.4 or newer).</p>
+
+<p>Three details mattered beyond the basic library call:</p>
+
+<ol>
+  <li>Strict endpoint allowlisting against SSRF. Push subscription URLs come from the user’s browser. Calling <code class="language-plaintext highlighter-rouge">POST</code> blindly on an untrusted URL turns the server into an internal network scanner. The sender checks <code class="language-plaintext highlighter-rouge">https</code>, port 443 only, no embedded credentials, <code class="language-plaintext highlighter-rouge">max_redirects = 0</code>, and allows only known push hosts (Google FCM, Apple Push, Mozilla Push, and Windows Push).</li>
+  <li>Persistent VAPID key and backoff. The server generates one <code class="language-plaintext highlighter-rouge">push-key.pem</code> on first start (mode <code class="language-plaintext highlighter-rouge">0600</code>, written atomically). Losing that file forces every phone to re-enable notifications, so <code class="language-plaintext highlighter-rouge">manage.py backup</code> includes it. Failed pushes retry at <code class="language-plaintext highlighter-rouge">30s</code>, <code class="language-plaintext highlighter-rouge">120s</code>, and <code class="language-plaintext highlighter-rouge">600s</code>, while <code class="language-plaintext highlighter-rouge">404</code> or <code class="language-plaintext highlighter-rouge">410</code> deletes stale subscriptions immediately.</li>
+  <li>Gateway HTTP 200 does not mean the phone received it. Push providers only acknowledge accepting the payload. On the office dashboard, an absence notice only flips to “reached phone” after the parent’s service worker receives the push and sends back an explicit delivery receipt.</li>
+</ol>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/school-admin-suite-v1-design/school-v1-architecture-and-push-en.webp" type="image/webp" />
+      <img src="/assets/posts/school-admin-suite-v1-design/school-v1-architecture-and-push-en.png" width="1200" height="680" loading="lazy" alt="Left: per-school SQLite isolation, nine roles, and 8-digit classroom display pairing. Right: SSRF-filtered Web Push with explicit service-worker delivery confirmation." />
+    </picture>
+  </div>
+  <figcaption>Left: per-school SQLite files and 8-digit classroom pairing. Right: SSRF-checked Web Push with phone-side receipt confirmation.</figcaption>
+</figure>
+
+<h2 id="one-coordinate-system-for-print-and-scan">One coordinate system for print and scan</h2>
+
+<p>Teachers can build a short worksheet, print it on A4 paper, and scan or photograph completed sheets back in. To keep scan alignment predictable, both layout generation and image reading live in one file (<code class="language-plaintext highlighter-rouge">services/sheets.py</code>) sharing exact millimeter coordinates (<code class="language-plaintext highlighter-rouge">210 x 297 mm</code>, straightened at <code class="language-plaintext highlighter-rouge">8 px/mm</code>):</p>
+
+<ul>
+  <li>Four 6 mm black corner squares and a QR code frame each page. During reading, local adaptive thresholding (<code class="language-plaintext highlighter-rouge">ADAPTIVE_THRESH_MEAN_C</code>) keeps corner detection working even when a shadow covers half a phone photo.</li>
+  <li>Text recognition runs locally through bundled RapidOCR models so student homework images never leave the school server.</li>
+  <li>Auto-grading stays conservative on purpose. Only multiple-choice bubbles and numeric answers that match the key with confidence <code class="language-plaintext highlighter-rouge">&gt;= 0.9</code> receive automatic marks. Chinese, English, and Malay words only produce suggestions for the teacher to verify, because OCR regularly accepts a character missing a stroke. Long answers only display extracted text for manual grading, and parents see nothing until the teacher publishes results.</li>
+</ul>
+
+<p>So far I tested printing, computer-simulated answers, and scan read-back on 24 Chinese sheets and 24 numeric sheets.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/school-admin-suite-v1-design/worksheet-ocr-and-safety-fixes-en.webp" type="image/webp" />
+      <img src="/assets/posts/school-admin-suite-v1-design/worksheet-ocr-and-safety-fixes-en.png" width="1200" height="680" loading="lazy" alt="Left: A4 millimeter-grid printing, corner-mark rectification, local RapidOCR, and three conservative grading tiers. Right: the emergency headcount fix and classroom display privacy fix." />
+    </picture>
+  </div>
+  <figcaption>Left: shared millimeter coordinates and conservative three-tier grading. Right: two safety and privacy bugs fixed in review.</figcaption>
+</figure>
+
+<h2 id="linking-leave-requests-to-roll-call">Linking leave requests to roll call</h2>
+
+<p>The second pass linked the daily loop end to end:</p>
+
+<ul>
+  <li>Leave feeds straight into roll call. A parent submits a full-day, late, or early leave request (optionally with a photo of a medical letter), the class teacher approves it, and morning roll call pre-fills that pupil so families never receive a false absence alarm. Before submitting roll call, the screen lists exactly whose parents will be notified, and editing a mistake notifies them of the correction too.</li>
+  <li>Pairing a classroom display. Office staff generate a short 8-digit pairing code that binds a classroom browser to display mode (roll call, whiteboard, random picker, timer, pickup calls, emergency notices) without leaving an admin account signed in on a shared screen.</li>
+  <li>Permission-scoped global search. <code class="language-plaintext highlighter-rouge">Ctrl+K</code> on desktop or a button on phones searches pupils (including pinyin), staff, library books, and pages, returning only records the signed-in role is already allowed to see.</li>
+</ul>
+
+<h2 id="three-problems-found-in-the-prototype">Three problems found in the prototype</h2>
+
+<p>Even before any live trial, testing and reviewing every role caught three serious defects:</p>
+
+<ol>
+  <li>Emergency headcount started from the whole class roster, counting already-absent pupils as accounted for. It now starts strictly from pupils actually present in school and tracks missing names explicitly.</li>
+  <li>The classroom display rendered a pupil’s health reminder line on the shared screen visible to the whole room. Medical notes belong to teachers and the school nurse, never on a public board, so that line was removed from display views.</li>
+  <li>Behind a reverse tunnel on the demo deployment, failed login throttling counted all visitors together so one person mistyping a password could lock everyone out. Throttling now tracks per visitor, and demo accounts block password changes, resets, and account deactivation.</li>
+</ol>
+
+<h2 id="phones-scanners-and-handwriting">Phones, scanners and handwriting</h2>
+
+<p>102 backend tests (including a full route matrix across all nine roles and an upgrade test for migration <code class="language-plaintext highlighter-rouge">0002</code>), frontend builds, and a Chromium service-worker delivery confirmation test all pass. Several pieces remain ahead:</p>
+
+<ul>
+  <li>Web Push has not been tested on physical iPhones or Android phones yet, and classroom boards and document scanners have not been tried on real hardware.</li>
+  <li>Sheet scanning has only run on computer-generated handwriting, not real primary-school handwriting.</li>
+  <li>Online payment, SMS gateways, lecture recording, and campus gate cards are feature switches or placeholders only.</li>
+  <li>Nothing is deployed with real school data.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Meeting Translation, Team Chat and a Bilingual Handbook</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/"><small>Previous</small><span>Moving Private CI to My Own Machine After the GitHub Actions Quota Ran Out</span></a>
+        <a class="post-nav-next" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/"><small>Next</small><span>Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#a-database-for-each-school">A database for each school</a></li><li><a href="#sending-absence-alerts-by-web-push">Sending absence alerts by Web Push</a></li><li><a href="#one-coordinate-system-for-print-and-scan">One coordinate system for print and scan</a></li><li><a href="#linking-leave-requests-to-roll-call">Linking leave requests to roll call</a></li><li><a href="#three-problems-found-in-the-prototype">Three problems found in the prototype</a></li><li><a href="#phones-scanners-and-handwriting">Phones, scanners and handwriting</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Why Did Asking for a Person Return the Switchboard Number? | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Why Did Asking for a Person Return the Switchboard Number?" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="A visitor asked for a person and the bot returned the university switchboard number. I changed how requests are handed off and how web and app users get replies." />
+<meta property="og:description" content="A visitor asked for a person and the bot returned the university switchboard number. I changed how requests are handed off and how web and app users get replies." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/qa-bot-human-handoff-across-three-clients.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/qa-bot-human-handoff-across-three-clients.png" />
+<meta property="twitter:title" content="Why Did Asking for a Person Return the Switchboard Number?" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:30:00+08:00","datePublished":"2026-12-28T06:30:00+08:00","description":"A visitor asked for a person and the bot returned the university switchboard number. I changed how requests are handed off and how web and app users get replies.","headline":"Why Did Asking for a Person Return the Switchboard Number?","image":"https://sxwen.com/assets/og/qa-bot-human-handoff-across-three-clients.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Why Did Asking for a Person Return the Switchboard Number?</h1>
+    <p class="lede">A visitor asked for a person and the bot returned the university switchboard number. I changed how requests are handed off and how web and app users get replies.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:30:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Q%26A+bot">Q&A bot</a>
+      <span>5 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#recognising-a-request-for-a-person">Recognising a request for a person</a></li><li><a href="#showing-new-replies-without-push">Showing new replies without push</a></li><li><a href="#mock-replies-and-phone-notifications">Mock replies and phone notifications</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>The MUMGuide Q&amp;A bot started inside a WeChat Official Account. Whenever it missed a question, it placed the message in my pending queue, and my reply went straight back to the student over WeChat.</p>
+
+<p>Once I wired the same bot into the Monash Hub web Ask panel and the Android app via <code class="language-plaintext highlighter-rouge">POST /web/ask</code>, two gaps showed up right away. Unanswered questions on the website or app just told the student to ask again on WeChat. Worse, typing “转人工” (talk to a person) in the Ask panel ran a normal knowledge search and returned the university switchboard phone number.</p>
+
+<p>On 27 December I changed <code class="language-plaintext highlighter-rouge">wechat-bot</code> (#171, #172), <code class="language-plaintext highlighter-rouge">monash-hub</code> (#390, #391, #392) and the Android app so all three could send questions to the same queue.</p>
+
+<h2 id="recognising-a-request-for-a-person">Recognising a request for a person</h2>
+
+<p>I wanted all three clients to share the same pending queue without breaking older app installs already on phones. <code class="language-plaintext highlighter-rouge">POST /web/ask</code> is only called server-to-server by Monash Hub with a bearer secret (<code class="language-plaintext highlighter-rouge">WXBOT_WEB_SECRET</code>), never directly from a browser. I added three opt-in fields that default to off:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">forward: true</code>: when nothing answers (<code class="language-plaintext highlighter-rouge">route == "miss"</code>), store the question in my pending queue and return <code class="language-plaintext highlighter-rouge">route: "forwarded"</code>. Older apps omit it and keep their previous behaviour, so the bot can deploy first.</li>
+  <li><code class="language-plaintext highlighter-rouge">human: true</code>: sent when the student taps “Ask the author” or “Still stuck? Ask the author” under a reply. It skips retrieval and model calls completely and forwards the text as written.</li>
+  <li><code class="language-plaintext highlighter-rouge">replies: true</code>: returns any replies I wrote for that visitor ID within the last 30 days, plus a <code class="language-plaintext highlighter-rouge">waiting</code> boolean showing whether an unanswered question is still open.</li>
+</ul>
+
+<p>I also moved <code class="language-plaintext highlighter-rouge">human_request()</code> ahead of every search step so explicit requests for a person never touch the knowledge base:</p>
+
+<ul>
+  <li>Sending “转人工” followed by the actual question forwards it directly.</li>
+  <li>Sending only “转人工” on the website or app returns <code class="language-plaintext highlighter-rouge">route: "human"</code> asking the student to write their question first. In WeChat, sending only “转人工” with no previous question forwards the very next message they type.</li>
+  <li>Small talk, noise, adverts, and greetings like “Who are you?” are never forwarded. Greetings return <code class="language-plaintext highlighter-rouge">route: "intro"</code> with no body so the web and app panels introduce themselves in the page’s language instead of pasting a WeChat-specific blurb.</li>
+  <li>Replies sent back to web and app clients pass through <code class="language-plaintext highlighter-rouge">for_web()</code>, which strips WeChat-only tails such as the “reply 人工” hint and links telling Monash Hub readers to visit Monash Hub.</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/qa-bot-human-handoff-across-three-clients/three-client-handoff-flow-en.webp" type="image/webp" />
+      <img src="/assets/posts/qa-bot-human-handoff-across-three-clients/three-client-handoff-flow-en.png" width="1200" height="680" loading="lazy" alt="Architecture diagram showing WeChat, Monash Hub web panel, and Android app feeding one pending queue with SHA-256 visitor hashing, 5-per-day limits, 10-minute owner batching, and channel-specific reply delivery." />
+    </picture>
+  </div>
+  <figcaption>WeChat, web, and Android share one pending queue, separated by hashed visitor IDs and returning replies over each client's own channel.</figcaption>
+</figure>
+
+<p>Browsers and the Android app do not have a WeChat <code class="language-plaintext highlighter-rouge">openid</code>; each generates a random local visitor ID. To keep raw client strings out of logs and prevent collisions with WeChat IDs, <code class="language-plaintext highlighter-rouge">wechat-bot</code> hashes them with a prefix:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">visitor_id</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s">"web:"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">encode</span><span class="p">()).</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>Rate limits stay simple: one visitor can forward up to five questions per day, matching WeChat, with no global daily cap across visitors so one noisy user cannot block everyone else. Notifications to me about web and app questions are grouped at most once every 10 minutes (<code class="language-plaintext highlighter-rouge">WXBOT_WEB_NOTE_GAP_S</code>), sending any queued questions together as one list instead of buzzing my phone per message.</p>
+
+<h2 id="showing-new-replies-without-push">Showing new replies without push</h2>
+
+<p>On WeChat I can push a reply as soon as I write it. Anonymous browser tabs have no push channel.</p>
+
+<p>On Monash Hub (#390, #391), I added <code class="language-plaintext highlighter-rouge">POST /api/v1/assistant/replies</code> (rate-limited at 600 requests per hour per IP). Forwarded questions and replies live in <code class="language-plaintext highlighter-rouge">localStorage</code> for 30 days. While an unread reply exists, the Ask button carries a red dot, and the forwarded confirmation card spells out the three steps (sent, waiting for a reply, red dot on Ask) alongside a copyable WeChat ID.</p>
+
+<p>While restyling the Ask panel in #392, I caught a subtle UI bug: clicking Retry on a failed message to the author had been resending it as a normal search instead of keeping <code class="language-plaintext highlighter-rouge">human: true</code>. That is fixed now too.</p>
+
+<p>For the Android app, polling runs on launch, on returning to the foreground, and once a minute while the Ask screen is open. I also wanted a local notification when the app is closed, so I added <code class="language-plaintext highlighter-rouge">expo-background-task</code> and <code class="language-plaintext highlighter-rouge">expo-task-manager</code> (bumping native runtime from 4 to 5 in APK <code class="language-plaintext highlighter-rouge">1.2.0</code>). Only phones that have actually forwarded a question register the background task, at a minimum 30-minute interval, and notification permission is requested only if the student taps “Notify me when there is a reply”.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/qa-bot-human-handoff-across-three-clients/human-route-and-bg-task-en.webp" type="image/webp" />
+      <img src="/assets/posts/qa-bot-human-handoff-across-three-clients/human-route-and-bg-task-en.png" width="1200" height="680" loading="lazy" alt="Left: how typing talk to a person previously fell into search vs being intercepted first. Right: why registering React Native background tasks inside a screen fails on cold wake-up and must happen in index.js." />
+    </picture>
+  </div>
+  <figcaption>Left: intercepting manual handoff ahead of search. Right: why background task handlers must be registered in <code>index.js</code>.</figcaption>
+</figure>
+
+<p>That brought up an easy React Native trap. If you define and register a background task inside the Ask screen component, it works fine while the app stays in memory. Once Android kills the process and later wakes the JS runtime in the background, the screen never mounts and the task handler does not exist. Moving task registration to the top-level <code class="language-plaintext highlighter-rouge">index.js</code> entrypoint fixed it. On an Android 15 emulator against a mock reply endpoint, killing the app still fired a local notification that opened straight to the Ask screen.</p>
+
+<h2 id="mock-replies-and-phone-notifications">Mock replies and phone notifications</h2>
+
+<ul>
+  <li>Unit tests in <code class="language-plaintext highlighter-rouge">wechat-bot</code>, Playwright suites (<code class="language-plaintext highlighter-rouge">inbox.spec.ts</code>, <code class="language-plaintext highlighter-rouge">ask.spec.ts</code>) on Monash Hub, and the emulator kill-and-notify test all pass, though the web and app tests ran against mocked bot endpoints.</li>
+  <li>After publishing this I tried the background reply notification on my own OnePlus 12 and it came through (added 30 December). If a phone stops background tasks, the local alert will not fire, while the red dot and saved thread inside the app still update on open.</li>
+  <li>I also ran the whole handoff on the OnePlus 12: I asked in the app, got the question in my private WeChat chat, replied there, and the reply came back to the app (added 30 December).</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/21/real-student-eval-and-narrow-finetuning/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Testing the WeChat Bot on 127 Student Questions</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why the Bot Crashed on an HTTP 200 Response</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Refusal Rules: 32 More on the Dev Set, a Net Five on Fresh Questions</span>
+    <span class="post-row-topic">Q&A bot</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/monash-hub-redesign-without-dropping-features/"><small>Previous</small><span>Redesigning Monash Hub in Four Pull Requests and Speeding Up Search</span></a>
+        <a class="post-nav-next" href="/2026/12/28/read-only-student-sync-across-three-clients/"><small>Next</small><span>Why Did a Week Disappear from Allocate+ at Year-End?</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#recognising-a-request-for-a-person">Recognising a request for a person</a></li><li><a href="#showing-new-replies-without-push">Showing new replies without push</a></li><li><a href="#mock-replies-and-phone-notifications">Mock replies and phone notifications</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Night Translation and Daytime Rendering on One 20 GB GPU | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Night Translation and Daytime Rendering on One 20 GB GPU" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy." />
+<meta property="og:description" content="At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/shared-20gb-gpu-nightly-translation-and-video.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T07:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/shared-20gb-gpu-nightly-translation-and-video.png" />
+<meta property="twitter:title" content="Night Translation and Daytime Rendering on One 20 GB GPU" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T07:00:00+08:00","datePublished":"2026-12-28T07:00:00+08:00","description":"At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy.","headline":"Night Translation and Daytime Rendering on One 20 GB GPU","image":"https://sxwen.com/assets/og/shared-20gb-gpu-nightly-translation-and-video.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/shared-20gb-gpu-nightly-translation-and-video-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Night Translation and Daytime Rendering on One 20 GB GPU</h1>
+    <p class="lede">At night gemma4:26b translates for Monash Hub, and by day the GPU goes to rendering. When the model is stopped, the translation job checks every five minutes and resumes instead of marking the batch as failed. A restore script recovered 8,814 rows on a database copy.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T07:00:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Infra+%26+GPU+Ops">Infra & GPU Ops</a>
+      <span>5 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#waiting-for-the-model-to-return">Waiting for the model to return</a></li><li><a href="#restoring-translations-from-backup">Restoring translations from backup</a></li><li><a href="#releasing-the-gpu-after-a-render">Releasing the GPU after a render</a></li><li><a href="#testing-a-full-interruption-and-restart">Testing a full interruption and restart</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: This note involves a shared 20 GB GPU workstation used during my internship. Company names, server aliases, internal domains, real file paths, and private repository details have been removed, and scripts or service names are rewritten as generic examples.</p>
+</blockquote>
+
+<p>A single 20 GB GPU workstation has to serve two incompatible jobs. During the day it runs Blender renders and AI video upscaling, where the upscaler checks free VRAM once at startup and needs at least 16 GB free, alongside a lighter Ollama service that loads 5 to 9 GB models on demand for daytime text queries. At night I wanted the same card to translate Monash Hub Handbook units and official pages locally with <code class="language-plaintext highlighter-rouge">gemma4:26b</code>, which holds 17 to 19 GB of VRAM once loaded.</p>
+
+<p>Without coordination, either the video job refuses to start because VRAM is full, or stopping the batch model server causes the translation pipeline to hit connection refused and mark an entire hour of sentences as untranslatable.</p>
+
+<p>On 27 December I added matching yield-and-resume logic on both sides (<code class="language-plaintext highlighter-rouge">monash-hub</code> #393 on the translation side and a rootless GPU wrapper on the workstation).</p>
+
+<h2 id="waiting-for-the-model-to-return">Waiting for the model to return</h2>
+
+<p>Monash Hub’s translator was originally written for hosted APIs, where repeated connection errors mean the provider is down and the pass should abort. On a shared workstation, a missing model server usually means a video render is running.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">monash-hub</code> #393 I added <code class="language-plaintext highlighter-rouge">crawler/translate/pace.py</code> (enabled with <code class="language-plaintext highlighter-rouge">TRANSLATE_LOCAL_GPU=1</code>) and <code class="language-plaintext highlighter-rouge">deployment/nightly-translate.sh</code> driven by a systemd timer starting at <code class="language-plaintext highlighter-rouge">00:30</code>:</p>
+
+<ul>
+  <li>Before translating a target, <code class="language-plaintext highlighter-rouge">pace.wait()</code> checks Ollama’s <code class="language-plaintext highlighter-rouge">/api/ps</code> (which responds without loading any model) and caches a healthy result for 20 seconds.</li>
+  <li>When the model server is gone, the translator does not fail the string. It logs once, sleeps five minutes, and retries until the server returns, losing no sentences.</li>
+  <li>The nightly script reads <code class="language-plaintext highlighter-rouge">TRANSLATE_NIGHT_ENDS</code> (default <code class="language-plaintext highlighter-rouge">07:00</code>) and passes the remaining budget as <code class="language-plaintext highlighter-rouge">--max-minutes</code>. When time expires, <code class="language-plaintext highlighter-rouge">OutOfTime</code> ends the pass cleanly between targets so the next night picks up where it left off.</li>
+  <li>One night without the GPU can just be a long render. The wrapper counts consecutive unavailable nights in <code class="language-plaintext highlighter-rouge">nights-without-model</code> and only emails an alert on the third straight night (<code class="language-plaintext highlighter-rouge">nights == 3</code>).</li>
+</ul>
+
+<p>Two real Ollama and model quirks came up right away:</p>
+
+<p>First, Ollama 0.40 misreported GPU memory in <code class="language-plaintext highlighter-rouge">/api/ps</code>. I initially planned to inspect the VRAM fraction returned by <code class="language-plaintext highlighter-rouge">/api/ps</code>, yet for <code class="language-plaintext highlighter-rouge">gemma4:26b</code> Ollama reported <code class="language-plaintext highlighter-rouge">0.95 of 1.28 GB</code> while the card was holding 18 GB. <code class="language-plaintext highlighter-rouge">_ready()</code> now checks only that <code class="language-plaintext highlighter-rouge">/api/ps</code> returns valid JSON and ignores the memory ratio.</p>
+
+<p>Second, Gemma 4 enables chain-of-thought reasoning by default through Ollama’s OpenAI-compatible endpoint. Matching <code class="language-plaintext highlighter-rouge">gemma-?4</code> now sends <code class="language-plaintext highlighter-rouge">reasoning_effort="none"</code>, with a <code class="language-plaintext highlighter-rouge">&lt;think&gt;...&lt;/think&gt;</code> stripper kept as fallback.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/shared-20gb-gpu-nightly-translation-and-video/gpu-vram-time-sharing-en.webp" type="image/webp" />
+      <img src="/assets/posts/shared-20gb-gpu-nightly-translation-and-video/gpu-vram-time-sharing-en.png" width="1200" height="680" loading="lazy" alt="Timeline of 20 GB VRAM sharing: nightly 00:30 to 07:00 translation, video preemption stopping the batch model and unloading idle models while translation waits in 5-minute intervals, and automatic restoration after exit or crash." />
+    </picture>
+  </div>
+  <figcaption>Sharing 20 GB VRAM: video jobs clear 16+ GB before starting, translation waits silently, and the card returns when video work ends.</figcaption>
+</figure>
+
+<h2 id="restoring-translations-from-backup">Restoring translations from backup</h2>
+
+<p>Before turning on nightly retranslation, I had to clean up an incident from 17 December: running the CLI without <code class="language-plaintext highlighter-rouge">--engine</code> defaulted to the offline small model and stamped its engine name across every unit row, even though most sentences inside were still from the chat model.</p>
+
+<p>PR #393 added three safeguards:</p>
+
+<ul>
+  <li>The offline model can no longer overwrite rows translated by a chat model.</li>
+  <li><code class="language-plaintext highlighter-rouge">--upgrade</code> records the specific string IDs (<code class="language-plaintext highlighter-rouge">data["others"]</code>) produced by another engine and retranslates only those strings instead of redoing good chat-model sentences.</li>
+  <li><code class="language-plaintext highlighter-rouge">crawler.translate.restore</code> reloads machine translations from a JSONL database backup without touching human-edited rows, marking any strings absent from the backup in <code class="language-plaintext highlighter-rouge">others</code> for the next <code class="language-plaintext highlighter-rouge">--upgrade</code> run.</li>
+</ul>
+
+<p>Rehearsing the restore on a database copy put back <code class="language-plaintext highlighter-rouge">8,814</code> rows with human rows untouched. A real-GPU dry run on 27 December translated <code class="language-plaintext highlighter-rouge">562</code> strings from 12 units and 3 official pages in about <code class="language-plaintext highlighter-rouge">160</code> seconds without writing to production.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/shared-20gb-gpu-nightly-translation-and-video/translation-guard-and-restore-en.webp" type="image/webp" />
+      <img src="/assets/posts/shared-20gb-gpu-nightly-translation-and-video/translation-guard-and-restore-en.png" width="1200" height="680" loading="lazy" alt="Left: how pace.py separates temporary GPU preemption from a three-night outage. Right: protecting chat-model rows, tracking others string IDs for --upgrade, and restoring 8,814 rows from backup." />
+    </picture>
+  </div>
+  <figcaption>Left: waiting through renders while alerting after three dead nights. Right: preventing engine downgrade and restoring backups.</figcaption>
+</figure>
+
+<h2 id="releasing-the-gpu-after-a-render">Releasing the GPU after a render</h2>
+
+<p>On the workstation I wrote a rootless Bash wrapper (called <code class="language-plaintext highlighter-rouge">gpu-video</code> here) paired with a one-minute user systemd timer:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>gpu-video run blender <span class="nt">-b</span> scene.blend <span class="nt">-a</span>
+gpu-video status
+</code></pre></div></div>
+
+<p>All state transitions run under a single <code class="language-plaintext highlighter-rouge">flock</code> file lock:</p>
+
+<ol>
+  <li>Job tracking with start times: each run writes <code class="language-plaintext highlighter-rouge">ps -o lstart= -p $$</code> into a state directory. Checking active jobs compares both PID and start time so a recycled PID is never mistaken for a still-running render.</li>
+  <li>Marker file before stopping: <code class="language-plaintext highlighter-rouge">stop_service()</code> touches <code class="language-plaintext highlighter-rouge">stopped-by-gpu-video</code> <strong>before</strong> calling <code class="language-plaintext highlighter-rouge">systemctl --user stop ollama-batch</code>. If the wrapper dies mid-stop, the next timer check still knows it was stopped automatically. Conversely, if someone stops the service by hand, the marker does not exist and the timer leaves it stopped.</li>
+  <li>Unloading idle daytime models: the lighter daytime Ollama stays up, while <code class="language-plaintext highlighter-rouge">gpu-video</code> lists loaded models via <code class="language-plaintext highlighter-rouge">/api/ps</code>, sends <code class="language-plaintext highlighter-rouge">keep_alive: 0</code> for each, and polls up to 10 seconds until VRAM clears so the upscaler sees 16+ GB free at startup.</li>
+  <li>Process-group signal forwarding: turning on job control (<code class="language-plaintext highlighter-rouge">set -m</code>) puts the wrapped command in its own process group and forwards <code class="language-plaintext highlighter-rouge">TERM</code>, <code class="language-plaintext highlighter-rouge">INT</code>, and <code class="language-plaintext highlighter-rouge">HUP</code> to <code class="language-plaintext highlighter-rouge">-$child</code>, preventing Ctrl+C from leaving orphan render processes behind.</li>
+  <li>One-minute fallback timer: <code class="language-plaintext highlighter-rouge">gpu-video check</code> detects background Blender or upscaler commands launched without <code class="language-plaintext highlighter-rouge">gpu-video run</code>, and restarts <code class="language-plaintext highlighter-rouge">ollama-batch</code> once all video work finishes, even after a crash or <code class="language-plaintext highlighter-rouge">kill -9</code>.</li>
+</ol>
+
+<p>One Bash pitfall worth keeping in mind: under <code class="language-plaintext highlighter-rouge">set -o pipefail</code>, running <code class="language-plaintext highlighter-rouge">ps -eo args= | grep -vE ... | grep -q ...</code> can fail intermittently because <code class="language-plaintext highlighter-rouge">grep -q</code> exits on the first match, closing the pipe and sending <code class="language-plaintext highlighter-rouge">SIGPIPE</code> to <code class="language-plaintext highlighter-rouge">ps</code>. Redirecting a plain <code class="language-plaintext highlighter-rouge">grep -E ... &gt;/dev/null</code> avoids the false negative.</p>
+
+<h2 id="testing-a-full-interruption-and-restart">Testing a full interruption and restart</h2>
+
+<ul>
+  <li>The daytime Ollama service stays running, so a user query arriving mid-render can still load a 5 to 9 GB model onto the card.</li>
+  <li>Always-on containers like ComfyUI cannot be detected by process name alone; scripts submitting jobs to them must wrap the submission with <code class="language-plaintext highlighter-rouge">gpu-video run</code>.</li>
+  <li>On the evening of 27 December, the overseas server enabled the model gateway and nightly <code class="language-plaintext highlighter-rouge">00:30</code> to <code class="language-plaintext highlighter-rouge">07:00</code> translation timer (the mainland build carries the same code with the timer left off), and the GPU workstation enabled the one-minute <code class="language-plaintext highlighter-rouge">gpu-video</code> timer wired into the upscaler with one live stop-and-restart check verified. A full end-to-end mid-run preemption during a live nightly translation pass still needs to be observed over the next few nights.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-28T07:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving Private CI to My Own Machine After the GitHub Actions Quota Ran Out</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/23/dual-os-smartboard-live-remote-gateway/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Controlling a Dual-OS Meeting Room Display from a Browser</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Moving 21 Web Routes and Preparing a VPN Domain Change</span>
+    <span class="post-row-topic">Infra & GPU Ops</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/"><small>Previous</small><span>Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave</span></a>
+        <a class="post-nav-next" href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/"><small>Next</small><span>Moving Private CI to My Own Machine After the GitHub Actions Quota Ran Out</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#waiting-for-the-model-to-return">Waiting for the model to return</a></li><li><a href="#restoring-translations-from-backup">Restoring translations from backup</a></li><li><a href="#releasing-the-gpu-after-a-render">Releasing the GPU after a render</a></li><li><a href="#testing-a-full-interruption-and-restart">Testing a full interruption and restart</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Adding mandatory office Wi-Fi checks, IPv6 NDP hardware MAC resolution behind Cloudflare Tunnel, cross-account device auditing, live-camera-only field visits, and an embedded company attendance view in Expo." />
+<meta property="og:description" content="Adding mandatory office Wi-Fi checks, IPv6 NDP hardware MAC resolution behind Cloudflare Tunnel, cross-account device auditing, live-camera-only field visits, and an embedded company attendance view in Expo." />
+<link rel="canonical" href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-30T12:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance.png" />
+<meta property="twitter:title" content="Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-30T12:00:00+08:00","datePublished":"2026-12-30T12:00:00+08:00","description":"Adding mandatory office Wi-Fi checks, IPv6 NDP hardware MAC resolution behind Cloudflare Tunnel, cross-account device auditing, live-camera-only field visits, and an embedded company attendance view in Expo.","headline":"Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits","image":"https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits</h1>
+    <p class="lede">Adding mandatory office Wi-Fi checks, IPv6 NDP hardware MAC resolution behind Cloudflare Tunnel, cross-account device auditing, live-camera-only field visits, and an embedded company attendance view in Expo.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-30T12:00:00+08:00">2026-12-30</time>
+      <a href="/notes/?project=Internal+Tools">Internal Tools</a>
+      <span>7 min read</span>
+      <span>Source reviewed 2026-12-30</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#why-probing-a-lan-http-url-from-the-phone-did-not-work">Why probing a LAN HTTP URL from the phone did not work</a></li><li><a href="#blocking-gallery-uploads-and-flagging-shared-devices">Blocking gallery uploads and flagging shared devices</a></li><li><a href="#embedding-company-attendance-inside-the-mobile-check-in-tab">Embedding company attendance inside the mobile Check-in tab</a></li><li><a href="#edge-cases-that-remain">Edge cases that remain</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, colleague names, office locations, private repository names, and real public IPs/MACs have been removed. All network addresses below use RFC 3849 and RFC 5737 documentation ranges.</p>
+</blockquote>
+
+<p>One morning someone flagged a suspicious pair of attendance records: two colleagues clocked in within the same minute, even though one of them did not walk into the office until after 9:00 AM. At first glance it looked like one person had signed into the other’s account on a spare phone to clock in for them.</p>
+
+<p>Before jumping to conclusions, I queried the SQLite attendance table, device heartbeats, and login audit logs. Once the timestamps lined up, the real sequence turned out to be quite different.</p>
+
+<p>At <code class="language-plaintext highlighter-rouge">08:37:30</code>, the late colleague signed in from a mobile carrier IPv4 address (example <code class="language-plaintext highlighter-rouge">198.51.100.42</code>). Half a second later, her own Android phone sent a heartbeat using the same <code class="language-plaintext highlighter-rouge">install_id</code> created two days earlier, completely different from the other colleague’s device. At <code class="language-plaintext highlighter-rouge">08:38:03</code>, she submitted an office clock-in from a residential street 7.6 km from the office. It went through only because the new server release that blocks out-of-radius office clock-ins was deployed after 10:00 AM that morning. Twenty-five seconds later she tapped clock-out, then tapped “Undo clock-out” at <code class="language-plaintext highlighter-rouge">08:56</code> and again at <code class="language-plaintext highlighter-rouge">09:16</code>, keeping her status open with the original <code class="language-plaintext highlighter-rouge">08:38</code> timestamp. Meanwhile, the second colleague was at a warehouse 4.8 km away, accidentally tapped Office Clock-In first, and submitted a Field Visit photo two minutes later. The two phones were more than 4.6 km apart.</p>
+
+<p>The investigation left four concrete gaps to close. GPS geofencing alone cannot stop location-spoofing apps, so office clock-ins also needed to verify office Wi-Fi presence. Field visits had to block gallery uploads completely. Logins and check-ins needed IP, MAC, client type, and device IDs to catch shared-device proxy clock-ins or browser logins. Finally, finance, managers, and leadership wanted to review full-company attendance directly inside the mobile app’s Check-in tab instead of switching to a desktop browser.</p>
+
+<h2 id="why-probing-a-lan-http-url-from-the-phone-did-not-work">Why probing a LAN HTTP URL from the phone did not work</h2>
+
+<p>The internal ERP server sits on the office LAN while public traffic enters through Cloudflare Tunnel. The obvious way to prove office Wi-Fi presence is to have the client call a LAN address such as <code class="language-plaintext highlighter-rouge">http://192.168.1.50:16888</code>, then read the IPv4 ARP table for the phone’s MAC.</p>
+
+<p>That ran into two roadblocks right away. Browsers on an HTTPS page block fetches to <code class="language-plaintext highlighter-rouge">http://192.168.x.x</code> under Mixed Content and Private Network Access rules. On mobile, my production Android build has <code class="language-plaintext highlighter-rouge">usesCleartextTraffic</code> turned off, and an over-the-air JS update cannot change <code class="language-plaintext highlighter-rouge">AndroidManifest.xml</code>.</p>
+
+<p>Checking the login audit logs gave me a much cleaner path. Every phone and laptop on office Wi-Fi arrived through Cloudflare Tunnel with a <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> inside the exact same IPv6 <code class="language-plaintext highlighter-rouge">/64</code> prefix (example <code class="language-plaintext highlighter-rouge">2001:db8:4b00::/64</code>), and the Linux server sitting on that office Ethernet segment held a global IPv6 address in the same <code class="language-plaintext highlighter-rouge">/64</code>.</p>
+
+<p>Because the server and the phones share one L2 broadcast domain, I tested sending a single non-blocking empty UDP packet to port 9 of a colleague’s public IPv6 address from the server, waiting 250 ms, and reading the kernel neighbor table:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ ip -6 neigh show dev eth0
+2001:db8:4b00::8120 lladdr aa:bb:cc:dd:ee:01 REACHABLE
+</code></pre></div></div>
+
+<p>It returned the phone’s real hardware MAC over standard HTTPS through Cloudflare Tunnel, with no mixed-content error and no native APK rebuild.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-en.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-en.png" width="1200" height="680" loading="lazy" alt="Diagram of office Wi-Fi verification and IPv6 NDP MAC resolution behind Cloudflare Tunnel: phones on office Wi-Fi reach the backend over HTTPS with a matching /64 IPv6 address, triggering kernel NDP lookup to resolve the real hardware MAC. Mobile data or spoofed GPS requests fail the check with HTTP 400. Direct LAN and IPv4-only NAT traffic fall back gracefully to IPv4 ARP and cached office public IPv4." />
+    </picture>
+  </div>
+  <figcaption>Everything stays on normal HTTPS through the tunnel, avoiding browser Mixed Content errors and requiring no APK reinstall.</figcaption>
+</figure>
+
+<p>With that verified, I implemented server-side office Wi-Fi detection in three tiers. First, direct LAN requests without <code class="language-plaintext highlighter-rouge">X-Forwarded-For</code> or <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> whose socket peer sits inside the configured office subnet pass immediately and resolve the MAC from <code class="language-plaintext highlighter-rouge">ip -4 neigh show</code>.</p>
+
+<p>Second, the backend refreshes the host’s non-container global IPv6 <code class="language-plaintext highlighter-rouge">/64</code> prefixes every 60 seconds, which tracks dynamic ISP prefix rotations automatically. When <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> matches an active office <code class="language-plaintext highlighter-rouge">/64</code>, the request passes as office Wi-Fi and a short UDP knock plus <code class="language-plaintext highlighter-rouge">ip -6 neigh show</code> records the L2 MAC.</p>
+
+<p>Third, for IPv4-only devices behind office NAT, the backend caches its own public IPv4 egress address every five minutes (plus an optional IP/CIDR allowlist in settings). Matching clients pass and attach the MAC of any recently seen bound Wi-Fi device for that user.</p>
+
+<p>After widening the office geofence default from 500 m to 1 km, manual office clock-in now requires both office Wi-Fi and a GPS fix within 1 km. Spoofing office coordinates over cellular data still hits HTTP 400 and prompts the user to switch to Field Visit check-in. The Wi-Fi toggle remains configurable in Company Settings in case the office router ever goes down.</p>
+
+<h2 id="blocking-gallery-uploads-and-flagging-shared-devices">Blocking gallery uploads and flagging shared devices</h2>
+
+<p>While auditing the web camera component, I found a leftover fallback button labeled “Use Device Camera” backed by <code class="language-plaintext highlighter-rouge">&lt;input type="file" accept="image/*" capture="environment"&gt;</code>. On desktop browsers and many mobile browsers, that input still opens the photo gallery and lets people upload old photos.</p>
+
+<p>I added a <code class="language-plaintext highlighter-rouge">strictLiveOnly</code> prop to the Vue camera component so Field Visit check-in and check-out remove the file input completely and only allow live <code class="language-plaintext highlighter-rouge">getUserMedia</code> capture (directing users whose browser blocks camera access to allow permissions or use the native app). On the FastAPI side, any <code class="language-plaintext highlighter-rouge">field_visit</code> check-in or check-out whose <code class="language-plaintext highlighter-rouge">photo_source</code> is not <code class="language-plaintext highlighter-rouge">live_camera</code> is now rejected with HTTP 400.</p>
+
+<p>For device auditing, I added check-in and check-out IP, MAC, client type (<code class="language-plaintext highlighter-rouge">app</code>, <code class="language-plaintext highlighter-rouge">web</code>, or <code class="language-plaintext highlighter-rouge">wifi</code>), device ID, device model, Wi-Fi verification flag, and device conflict notes to <code class="language-plaintext highlighter-rouge">attendance_records</code> via startup <code class="language-plaintext highlighter-rouge">ALTER TABLE</code> migrations, and wired them into login audit logs and Excel exports. The web frontend persists a random browser device ID in <code class="language-plaintext highlighter-rouge">localStorage</code>, while the Expo app sends its existing <code class="language-plaintext highlighter-rouge">install_id</code> and device model via <code class="language-plaintext highlighter-rouge">X-Client-Type</code>, <code class="language-plaintext highlighter-rouge">X-Device-Id</code>, and <code class="language-plaintext highlighter-rouge">X-Device-Name</code> headers on every request.</p>
+
+<p>Writing the backend regression test caught a subtle bug before deployment. I initially formatted the web device name with a Unicode middle dot (<code class="language-plaintext highlighter-rouge">·</code>), and <code class="language-plaintext highlighter-rouge">httpx</code> immediately threw <code class="language-plaintext highlighter-rouge">UnicodeEncodeError</code> because HTTP header values must be ASCII/Latin-1. Sanitizing <code class="language-plaintext highlighter-rouge">X-Device-Name</code> to pure ASCII on both Web and React Native prevents non-ASCII phone names from breaking requests in production.</p>
+
+<p>On each check-in, the backend cross-checks the incoming device ID and MAC against the last 30 days of attendance records, registered app devices, and Wi-Fi devices. Matching another colleague triggers a red <code class="language-plaintext highlighter-rouge">shared_device</code> flag and records the colleague’s name in the conflict note. Seeing an unfamiliar device ID for a user who has prior device history triggers a <code class="language-plaintext highlighter-rouge">new_device</code> warning, and browser check-ins display a clear Web badge.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-en.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-en.png" width="1200" height="680" loading="lazy" alt="Diagram of the three-layer anti-proxy design and role-aware mobile view: layer 1 enforces office Wi-Fi plus 1 km GPS for office clock-in and live-camera-only watermarked photos for field visits; layer 2 checks pure-ASCII device headers plus IP/MAC to flag shared_device and new_device; layer 3 embeds Company Attendance inside the Expo Check-in tab with tailored entry points for staff, finance/managers, and executives." />
+    </picture>
+  </div>
+  <figcaption>Entry guards, device conflict checks, and the role-aware mobile Check-in tab all read from the same backend fields, shipped over the air.</figcaption>
+</figure>
+
+<h2 id="embedding-company-attendance-inside-the-mobile-check-in-tab">Embedding company attendance inside the mobile Check-in tab</h2>
+
+<p>Previously, company-wide attendance existed only on the web app, and backend access excluded a manager role that also needed oversight. I centralized the permission check in <code class="language-plaintext highlighter-rouge">can_view_all_attendance</code>, exposed it on <code class="language-plaintext highlighter-rouge">/auth/me</code>, and embedded the company view directly inside the Expo Check-in tab instead of hiding it in a secondary menu.</p>
+
+<p>The layout adapts to each role. Regular staff still see only their personal clock card, a live Office Wi-Fi status pill, and their own check-in history. Finance and managers get a live “Company check-ins today” summary card on both Home and Check-in showing checked-in, missing, and flagged counts, with a top segmented control to switch into the company view. Executives who rarely clock in personally land directly on the company view by default and can switch to personal check-in in one tap.</p>
+
+<p>Inside the embedded company view, I added Today, 7-day, and Month windows, mode and anomaly filter pills, a bottom-sheet staff picker, a collapsible missing-staff list, full-screen watermark photo viewing, and the per-record client/device/IP/MAC audit block. Because no native modules changed, the Expo runtime stayed on version 4 and the update went out over the air right after merge.</p>
+
+<h2 id="edge-cases-that-remain">Edge cases that remain</h2>
+
+<p>Cellular remote clock-ins and shared-phone proxy attempts are now blocked or flagged, though three practical edge cases stay on my radar. Pure IPv4 NAT clients without a previously bound Wi-Fi device still prove office router egress, yet they cannot yield a per-device L2 MAC. Modern iOS and Android devices enable randomized Wi-Fi MACs by default; unless staff disable rotation for the office SSID, cross-day MAC correlation is weaker and detection leans mostly on the persistent <code class="language-plaintext highlighter-rouge">install_id</code>. Finally, someone on a home network connected to a company-hosted VPN could share the office public IPv4 egress while spoofing GPS; if that ever becomes an issue, splitting VPN egress from office Wi-Fi or requiring a live ARP match for IPv4 clients will close that gap too.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T17:30:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/"><small>Previous</small><span>Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span></a>
+        <a class="post-nav-next" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/"><small>Next</small><span>Why Finance Got Stuck on Our ERP Orders, and Fixing Supplier Excel-to-PDF Exports</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#why-probing-a-lan-http-url-from-the-phone-did-not-work">Why probing a LAN HTTP URL from the phone did not work</a></li><li><a href="#blocking-gallery-uploads-and-flagging-shared-devices">Blocking gallery uploads and flagging shared devices</a></li><li><a href="#embedding-company-attendance-inside-the-mobile-check-in-tab">Embedding company attendance inside the mobile Check-in tab</a></li><li><a href="#edge-cases-that-remain">Edge cases that remain</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

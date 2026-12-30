@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="I redesigned 20 pages in five stages, then changed the overtime and leave workflows separately. Leave from Friday to Monday used to cost four days." />
+<meta property="og:description" content="I redesigned 20 pages in five stages, then changed the overtime and leave workflows separately. Leave from Friday to Monday used to cost four days." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/internal-erp-redesign-and-ot-leave-workflow.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:50:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/internal-erp-redesign-and-ot-leave-workflow.png" />
+<meta property="twitter:title" content="Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:50:00+08:00","datePublished":"2026-12-28T06:50:00+08:00","description":"I redesigned 20 pages in five stages, then changed the overtime and leave workflows separately. Leave from Friday to Monday used to cost four days.","headline":"Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave","image":"https://sxwen.com/assets/og/internal-erp-redesign-and-ot-leave-workflow.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Redesigning an Internal System in Five Stages, Then Fixing Overtime and Leave</h1>
+    <p class="lede">I redesigned 20 pages in five stages, then changed the overtime and leave workflows separately. Leave from Friday to Monday used to cost four days.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:50:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>6 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#the-interface-changes-came-first">The interface changes came first</a></li><li><a href="#grouping-two-overtime-shifts-under-one-day">Grouping two overtime shifts under one day</a></li><li><a href="#leave-days-and-the-next-approver">Leave days and the next approver</a></li><li><a href="#remaining-form-changes">Remaining form changes</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, product names, staff names, server addresses, internal paths, document numbers, amounts, and private repository details have been removed. Code snippets and diagrams are rewritten as generic examples covering the engineering approach only.</p>
+</blockquote>
+
+<p>After <a href="/2026/12/22/erp-role-audit-and-approval-governance/">auditing approval rights for 17 accounts</a>, I went back to the forms my colleagues used every day. The approval log showed who had signed, but it didn’t say who was next. On a phone, even reading the full table took a horizontal swipe.</p>
+
+<p>From 24 to 26 December I redesigned 20 views in five stages. I then changed the overtime, leave and approval rules separately and updated the mobile app to match.</p>
+
+<h2 id="the-interface-changes-came-first">The interface changes came first</h2>
+
+<p>The five interface stages were frontend-only. I kept <code class="language-plaintext highlighter-rouge">backend/</code>, the routing parameters (<code class="language-plaintext highlighter-rouge">?view=</code>, <code class="language-plaintext highlighter-rouge">&amp;id=</code>, <code class="language-plaintext highlighter-rouge">embed=1</code>), the UI and chart libraries and the translation keys intact during those stages.</p>
+
+<p>The five stages split cleanly by area:</p>
+
+<ol>
+  <li>Style tokens and shell: broke one large stylesheet into tokens, UI-kit overrides, layout, and components; grouped the sidebar into six role-ordered collapsible sections saved in <code class="language-plaintext highlighter-rouge">localStorage</code>; lowered the mobile collapse breakpoint to <code class="language-plaintext highlighter-rouge">&lt;= 768px</code> so <code class="language-plaintext highlighter-rouge">915px</code> half-screen desktop windows keep the full text sidebar; preserved <code class="language-plaintext highlighter-rouge">embed=1</code> (hiding header, sidebar, and tabbar) for the mobile app’s WebView.</li>
+  <li>Shared primitives, Todo split view, and Dashboard: built <code class="language-plaintext highlighter-rouge">PageHeader</code> (tucking long policy text into a <code class="language-plaintext highlighter-rouge">?</code> popover beside the title), <code class="language-plaintext highlighter-rouge">StatCard</code>, <code class="language-plaintext highlighter-rouge">FilterBar</code>, <code class="language-plaintext highlighter-rouge">DataTable</code>, <code class="language-plaintext highlighter-rouge">StatusTag</code>, and <code class="language-plaintext highlighter-rouge">EmptyState</code>; moved desktop Todo into a list-and-detail split view that auto-advances after an action; removed four redundant KPI boxes above the mobile Todo list so pending items show immediately.</li>
+  <li>Operations views: unified filter bars with mobile filter drawers and fixed overlapping sticky columns at <code class="language-plaintext highlighter-rouge">1440px</code>.</li>
+  <li>Shared <code class="language-plaintext highlighter-rouge">ApprovalListShell</code>: brought reimbursements, leave, and overtime under one list shell without altering any form, calendar, bulk action, or export.</li>
+  <li>Remaining ten views and dead CSS removal: consolidated settings into three tabs and removed unused legacy selectors, trimming <code class="language-plaintext highlighter-rouge">index.css</code> from <code class="language-plaintext highlighter-rouge">67.09 kB</code> down to <code class="language-plaintext highlighter-rouge">64.06 kB</code>.</li>
+</ol>
+
+<p>Each stage ran Playwright checks against an isolated temporary SQLite database across five generic roles (admin, final approver, sales, finance, HR manager) at <code class="language-plaintext highlighter-rouge">1440</code>, <code class="language-plaintext highlighter-rouge">1024</code>, <code class="language-plaintext highlighter-rouge">915</code>, <code class="language-plaintext highlighter-rouge">390px</code>, and <code class="language-plaintext highlighter-rouge">embed=1</code> to confirm menu parity and zero horizontal overflow.</p>
+
+<p>Even so, a full sweep right after merging all five stages turned up several real bugs that took a dedicated fix pass: approvers with pending reimbursements saw “No to-dos”, the global search modal lost its CSS and rendered as plain text, one top toolbar link disappeared during the refactor, wide tables still clipped at <code class="language-plaintext highlighter-rouge">915px</code>, and copying document numbers picked up invisible characters.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ui-stages-and-approval-steps-en.webp" type="image/webp" />
+      <img src="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ui-stages-and-approval-steps-en.png" width="1200" height="680" loading="lazy" alt="Left: five frontend-only redesign stages verified across five roles and four viewport widths. Right: unified four-step approval timeline and Monday-to-Friday leave calculation." />
+    </picture>
+  </div>
+  <figcaption>Left: five frontend-only redesign stages with zero backend diff. Right: unified approval steps and working-day leave counts.</figcaption>
+</figure>
+
+<h2 id="grouping-two-overtime-shifts-under-one-day">Grouping two overtime shifts under one day</h2>
+
+<p>Staff often work an hour before shift start and two more hours after shift end on the same day. Previously they had to file separate claims, type times before knowing when they would finish, and leave finance to cross-check attendance logs by hand.</p>
+
+<p>I reworked overtime in four increments, growing the backend suite from 172 to 200 passing tests:</p>
+
+<p>First, day-grouped multi-segment forms. Date, multiplier, first-level reviewer, and location are entered once per day card, with a button to add more time segments on the same day or copy the whole card to the next day (recalculating the rate from the holiday calendar). Underneath, each segment still saves as an <code class="language-plaintext highlighter-rouge">ot_entries</code> row, requiring zero schema changes and keeping printouts and exports compatible. Time inputs parse paper-form shorthand (<code class="language-plaintext highlighter-rouge">6.00pm</code>, <code class="language-plaintext highlighter-rouge">8am</code>, <code class="language-plaintext highlighter-rouge">1800</code>, <code class="language-plaintext highlighter-rouge">18</code> -&gt; <code class="language-plaintext highlighter-rouge">18:00</code>) on both client and server, while rejecting overlapping segments across midnight and blocking double claims against any non-cancelled request.</p>
+
+<p>Second, syncing from clock-in records and attaching proof. Staff can now clock in and out normally, then click “Sync from clock-in” over a date range to populate pre-shift, post-shift, and rest-day segments automatically. Approvers see per segment whether it matches attendance (<code class="language-plaintext highlighter-rouge">verified</code>, <code class="language-plaintext highlighter-rouge">exceeded</code>, or <code class="language-plaintext highlighter-rouge">no clock-in</code>), alongside clock-in/out photos and up to 10 uploaded image (15 MB) or video (50 MB) attachments served with HTTP <code class="language-plaintext highlighter-rouge">Range</code> support and restricted strictly to people allowed to view that request.</p>
+
+<p>Wiring sync uncovered two silent attendance bugs: the default office start time had been saved as <code class="language-plaintext highlighter-rouge">09:15</code> instead of <code class="language-plaintext highlighter-rouge">09:00</code>, and weekend or public-holiday clock-ins were receiving late and early flags. It also caught a <code class="language-plaintext highlighter-rouge">MultipleResultsFound</code> crash when two segments on the same day shared one location photo, plus 403 errors when first-level reviewers opened same-day clock-in photos.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ot-clockin-and-rounding-en.webp" type="image/webp" />
+      <img src="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ot-clockin-and-rounding-en.png" width="1200" height="680" loading="lazy" alt="Overtime workflow diagram: reading clock-in/out timestamps, splitting pre-shift/post-shift/rest-day segments, rounding per segment at the 30-minute boundary, and displaying actual minutes alongside paid hours and verification status." />
+    </picture>
+  </div>
+  <figcaption>Overtime flow from clock-in sync and per-segment rounding to side-by-side actual and paid hours for approvers.</figcaption>
+</figure>
+
+<p>Third, whole-hour billing per segment and simplifying the reason box. Finance pays overtime in whole hours per segment: anything over 30 minutes past the hour rounds up by one hour, while 30 minutes or less is dropped. Clocked timestamps stay untouched:</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Segment</th>
+      <th>Actual length</th>
+      <th>Paid hours</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>18:00 to 20:30</td>
+      <td>2h 30m</td>
+      <td>2</td>
+      <td>Exactly 30m is dropped</td>
+    </tr>
+    <tr>
+      <td>18:00 to 20:31</td>
+      <td>2h 31m</td>
+      <td>3</td>
+      <td>Over 30m rounds up</td>
+    </tr>
+    <tr>
+      <td>08:20 to 09:00</td>
+      <td>40m</td>
+      <td>1</td>
+      <td>Tagged “before work” so early arrivals can remove it</td>
+    </tr>
+    <tr>
+      <td>08:30 to 09:00</td>
+      <td>30m</td>
+      <td>0</td>
+      <td>Blocked with a prompt to remove the 0-hour segment</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The helper is five lines of Python, and both web and mobile approval screens display actual minutes next to paid hours:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">paid_hours</span><span class="p">(</span><span class="n">actual_minutes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">hours</span><span class="p">,</span> <span class="n">rem</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">actual_minutes</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">hours</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">rem</span> <span class="o">&gt;</span> <span class="mi">30</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>One quick lesson from real feedback: I first added a required “what did you do” input under every segment while keeping the daily reason box below it. Colleagues immediately found two boxes confusing, so the next day I dropped the per-segment box and merged both into one daily description (minimum five characters), while keeping earlier per-segment notes readable on existing records.</p>
+
+<h2 id="leave-days-and-the-next-approver">Leave days and the next approver</h2>
+
+<p>Approval detail views previously showed only a flat history log, leaving everyone guessing who had to act next.</p>
+
+<p>I unified overtime, reimbursement, and leave details onto one step timeline (horizontal on desktop, vertical on phones) showing every step’s person, signed or waiting state, and timestamp, with first-step reviewers or project owners listed explicitly. Intern overtime and leave had also been routing to the work-log supervisor instead of the department manager; I aligned the routing and ran a one-time startup migration that moved unchecked legacy intern requests to the right reviewer with a history note, leaving checked or completed requests untouched.</p>
+
+<p>Leave day calculation had a classic bug too: subtracting dates counted Saturdays and Sundays, turning a Friday-to-Monday request into four days instead of two. Both the backend and companion mobile app now count Monday through Friday only (two full weeks drop from 14 days to 10, weekend-only ranges are blocked, and default annual-leave dates shift to Monday), without retroactively changing already-submitted requests.</p>
+
+<p>Because the companion mobile app already ships self-hosted signed OTA updates guarded by a <code class="language-plaintext highlighter-rouge">native.json</code> fingerprint check, the step timeline, actual-versus-paid overtime labels, clock-in badges, and working-day leave math all went out as JS-only updates with no APK reinstall. Real-device dark-mode testing also led to brightening muddy pastel cards and removing an unwanted red <code class="language-plaintext highlighter-rouge">0</code> badge on Android tabs.</p>
+
+<h2 id="remaining-form-changes">Remaining form changes</h2>
+
+<ul>
+  <li>Responsive web verification ran in headless Chromium rather than physical iPhones and Android devices, and the latest mobile animations and working-day leave form passed web previews and 43 unit tests without a real-phone pass yet.</li>
+  <li>Public holidays that fall on Monday through Friday still count as leave days for now until holiday-table subtraction is added.</li>
+  <li>Uploaded overtime photos or videos from abandoned draft forms stay in storage until a periodic cleanup job is added.</li>
+  <li>Finance bulk approve and mark-paid actions are live, while returning claims or editing amounts intentionally stays one-by-one.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Meeting Translation, Team Chat and a Bilingual Handbook</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/read-only-student-sync-across-three-clients/"><small>Previous</small><span>Why Did a Week Disappear from Allocate+ at Year-End?</span></a>
+        <a class="post-nav-next" href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video/"><small>Next</small><span>Night Translation and Daytime Rendering on One 20 GB GPU</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#the-interface-changes-came-first">The interface changes came first</a></li><li><a href="#grouping-two-overtime-shifts-under-one-day">Grouping two overtime shifts under one day</a></li><li><a href="#leave-days-and-the-next-approver">Leave days and the next approver</a></li><li><a href="#remaining-form-changes">Remaining form changes</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

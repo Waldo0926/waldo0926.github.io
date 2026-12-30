@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="After submitting my daily work log on the web, the mobile app’s home card still showed To do. Fixing that local key turned up several similar cache mismatches, and I added automatic OTA publishing on merge to main." />
+<meta property="og:description" content="After submitting my daily work log on the web, the mobile app’s home card still showed To do. Fixing that local key turned up several similar cache mismatches, and I added automatic OTA publishing on merge to main." />
+<link rel="canonical" href="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/worklog-sync-and-auto-ota.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-29T23:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/worklog-sync-and-auto-ota.png" />
+<meta property="twitter:title" content="Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-29T23:30:00+08:00","datePublished":"2026-12-29T23:30:00+08:00","description":"After submitting my daily work log on the web, the mobile app’s home card still showed To do. Fixing that local key turned up several similar cache mismatches, and I added automatic OTA publishing on merge to main.","headline":"Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge","image":"https://sxwen.com/assets/og/worklog-sync-and-auto-ota.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/29/worklog-sync-and-auto-ota-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/29/worklog-sync-and-auto-ota-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</h1>
+    <p class="lede">After submitting my daily work log on the web, the mobile app&#39;s home card still showed To do. Fixing that local key turned up several similar cache mismatches, and I added automatic OTA publishing on merge to main.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>7 min read</span>
+      <span>Source reviewed 2026-12-29</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#the-home-card-only-checked-a-local-flag">The home card only checked a local flag</a></li><li><a href="#other-places-where-local-state-drifted">Other places where local state drifted</a></li><li><a href="#full-day-leave-versus-half-day-leave">Full-day leave versus half-day leave</a></li><li><a href="#the-tests-passed-locally-and-failed-in-ci">The tests passed locally and failed in CI</a></li><li><a href="#making-ota-publish-on-merge">Making OTA publish on merge</a></li><li><a href="#what-is-still-manual">What is still manual</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, staff names, server addresses, internal paths, and private repository details have been removed. Code snippets and diagrams are rewritten as generic examples.</p>
+</blockquote>
+
+<p>Past ten at night, I finished submitting my daily work log on the web and switched back to the companion Expo app. The work log card on the home screen was still pink and still said “To do”. When I tapped into the list screen, today’s report was sitting right at the top.</p>
+
+<h2 id="the-home-card-only-checked-a-local-flag">The home card only checked a local flag</h2>
+
+<p>The home screen never asked the server whether I had submitted today’s log. It only read one AsyncStorage key, <code class="language-plaintext highlighter-rouge">worklog:sent</code>:</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">[</span><span class="nx">logSentDay</span><span class="p">,</span> <span class="nx">setLogSentDay</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="kr">string</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="nx">useFocusEffect</span><span class="p">(</span>
+  <span class="nx">useCallback</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">readJson</span><span class="o">&lt;</span><span class="kr">string</span><span class="o">&gt;</span><span class="p">(</span><span class="dl">'</span><span class="s1">worklog:sent</span><span class="dl">'</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">setLogSentDay</span><span class="p">).</span><span class="k">catch</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{});</span>
+  <span class="p">},</span> <span class="p">[]),</span>
+<span class="p">);</span>
+<span class="kd">const</span> <span class="nx">wroteLogToday</span> <span class="o">=</span> <span class="nb">Boolean</span><span class="p">(</span><span class="nx">attendance</span><span class="p">?.</span><span class="nx">today</span> <span class="o">&amp;&amp;</span> <span class="nx">logSentDay</span> <span class="o">===</span> <span class="nx">attendance</span><span class="p">.</span><span class="nx">today</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Only the phone’s native editor wrote <code class="language-plaintext highlighter-rouge">worklog:sent</code> on submit. Submitting from the desktop web app, editing a rich-text log inside the embedded WebView, or signing out and back in (sign-out deletes <code class="language-plaintext highlighter-rouge">worklog:sent</code>) all left that key empty. The list screen still showed the report because it fetches <code class="language-plaintext highlighter-rouge">/work-logs?scope=mine</code> directly, yet it never wrote that result back to local storage.</p>
+
+<p>Grepping for <code class="language-plaintext highlighter-rouge">worklog:sent</code> turned up a second caller: the phone’s local end-of-day reminder. Anyone who submitted on the web would still get nudged to write a log they had already sent.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/worklog-sync-and-auto-ota/worklog-state-sync-en.webp" type="image/webp" />
+      <img src="/assets/posts/worklog-sync-and-auto-ota/worklog-state-sync-en.png" width="1200" height="680" loading="lazy" alt="Before and after diagram: previously the mobile home card and daily reminder only read local key worklog:sent, drifting whenever a log was submitted on the web or after sign-out. After the fix, /workspace/todos returns today and wrote_worklog_today, with local storage kept only for instant UI updates and offline fallback." />
+    </picture>
+  </div>
+  <figcaption>Top: checking only a local key breaks as soon as a log is submitted on the web or after re-login. Bottom: reading today's flag from the server with a fallback for older backends.</figcaption>
+</figure>
+
+<p>The app already polls <code class="language-plaintext highlighter-rouge">GET /api/v1/workspace/todos</code> every 45 seconds and on foreground resume. I added top-level <code class="language-plaintext highlighter-rouge">today</code> (in the company’s UTC+8 timezone) and <code class="language-plaintext highlighter-rouge">wrote_worklog_today</code> fields there, outside <code class="language-plaintext highlighter-rouge">counts</code> so <code class="language-plaintext highlighter-rouge">counts.total</code> does not change. <code class="language-plaintext highlighter-rouge">/work-logs/summary</code> got matching <code class="language-plaintext highlighter-rouge">today</code> and <code class="language-plaintext highlighter-rouge">mine_submitted_today</code> fields.</p>
+
+<p>In the app, <code class="language-plaintext highlighter-rouge">DataProvider</code> now exposes one <code class="language-plaintext highlighter-rouge">wroteLogToday</code> boolean computed by <code class="language-plaintext highlighter-rouge">resolveWroteWorkLogToday()</code> for both the home card and local reminders:</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">function</span> <span class="nx">resolveWroteWorkLogToday</span><span class="p">({</span> <span class="nx">today</span><span class="p">,</span> <span class="nx">todos</span><span class="p">,</span> <span class="nx">localSentDay</span><span class="p">,</span> <span class="nx">isFinance</span> <span class="p">})</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="nx">isFinance</span> <span class="o">||</span> <span class="o">!</span><span class="nx">today</span><span class="p">)</span> <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+  <span class="k">if</span> <span class="p">(</span><span class="k">typeof</span> <span class="nx">todos</span><span class="p">?.</span><span class="nx">wrote_worklog_today</span> <span class="o">===</span> <span class="dl">'</span><span class="s1">boolean</span><span class="dl">'</span> <span class="o">&amp;&amp;</span> <span class="p">(</span><span class="o">!</span><span class="nx">todos</span><span class="p">.</span><span class="nx">today</span> <span class="o">||</span> <span class="nx">todos</span><span class="p">.</span><span class="nx">today</span> <span class="o">===</span> <span class="nx">today</span><span class="p">))</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="nx">todos</span><span class="p">.</span><span class="nx">wrote_worklog_today</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="nx">localSentDay</span> <span class="o">===</span> <span class="nx">today</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">todos.today === today</code> check matters on cold start. When the app opens, it paints yesterday’s cached <code class="language-plaintext highlighter-rouge">cache:todos</code> before the network replies; without matching the date, yesterday’s <code class="language-plaintext highlighter-rouge">true</code> would briefly mark today as done. If the app talks to an older backend that does not return <code class="language-plaintext highlighter-rouge">wrote_worklog_today</code> yet, <code class="language-plaintext highlighter-rouge">DataProvider</code> falls back to <code class="language-plaintext highlighter-rouge">/work-logs?scope=mine&amp;date_from=&lt;today&gt;</code> so the deploy order between app and backend does not matter.</p>
+
+<p>I also cleared the server-side reminder badge. When the scheduled check sends a personal <code class="language-plaintext highlighter-rouge">worklog_reminder</code> alert, submitting the log previously left that unread dot in the bell inbox. Now submitting a log (and the cleanup pass in <code class="language-plaintext highlighter-rouge">/workspace/todos</code>) marks that user’s <code class="language-plaintext highlighter-rouge">wl_remind:{today}:{user_id}</code> notification as read while leaving supervisor and final-approver team summaries untouched.</p>
+
+<h2 id="other-places-where-local-state-drifted">Other places where local state drifted</h2>
+
+<p>Since one local key had drifted from the server, I checked every <code class="language-plaintext highlighter-rouge">readJson</code>, <code class="language-plaintext highlighter-rouge">writeJson</code>, <code class="language-plaintext highlighter-rouge">removeKey</code>, and date helper in the app and found a few more bugs of the same shape.</p>
+
+<p>Sign-out in <code class="language-plaintext highlighter-rouge">session.tsx</code> deleted <code class="language-plaintext highlighter-rouge">cache:todos</code>, <code class="language-plaintext highlighter-rouge">cache:attendance</code>, and <code class="language-plaintext highlighter-rouge">worklog:sent</code>, but missed <code class="language-plaintext highlighter-rouge">cache:announcements</code> and <code class="language-plaintext highlighter-rouge">cache:hours</code>. Switching accounts on a shared test phone briefly flashed the previous user’s unread notice count and publish button. I moved all per-user keys into <code class="language-plaintext highlighter-rouge">clearUserCaches()</code> and called it on both sign-out and fresh sign-in.</p>
+
+<p>Several detail screens never told <code class="language-plaintext highlighter-rouge">DataProvider</code> to refresh after changing data. Opening a team chat room marked messages read on the server, yet returning to the home tab left the chat badge stuck until the next 45-second poll. Submitting leave requests and feedback behaved the same way. I added <code class="language-plaintext highlighter-rouge">refresh()</code> after chat reads, leave submission, feedback changes, and work log edits, plus a debounced 15-second <code class="language-plaintext highlighter-rouge">refreshIfStale()</code> when the Home, To-do, or Apps tabs regain focus.</p>
+
+<p>Date math had one outlier too. Attendance, leave, and work logs all computed “today” in UTC+8, while the training creation screen called <code class="language-plaintext highlighter-rouge">new Date()</code> in the phone’s local timezone. Crossing midnight in another timezone shifted the default date by a day. I extracted one shared UTC+8 date helper and switched all three screens to it. The work log detail screen also only showed whether the final approver had read the log, while the list showed both the supervisor and final approver, so I aligned the footer.</p>
+
+<h2 id="full-day-leave-versus-half-day-leave">Full-day leave versus half-day leave</h2>
+
+<p>While reading the backend work log summary, I noticed that <code class="language-plaintext highlighter-rouge">missing_today_staff</code> in both the work log summary and the attendance summary did not exclude staff on approved leave. The scheduled reminder job in <code class="language-plaintext highlighter-rouge">reminders_service.py</code> did exclude them, but only checked <code class="language-plaintext highlighter-rouge">start_date &lt;= today &lt;= end_date</code> without looking at half-day sessions. Someone taking a morning off and working the afternoon should stay on the list; someone on full-day annual or medical leave should not.</p>
+
+<p>I extracted <code class="language-plaintext highlighter-rouge">full_day_leave_user_ids(db, day)</code> to check <code class="language-plaintext highlighter-rouge">start_session</code> and <code class="language-plaintext highlighter-rouge">end_session</code> on single-day and boundary dates, and reused it across the work log summary, attendance summary, and missing-log reminder job.</p>
+
+<h2 id="the-tests-passed-locally-and-failed-in-ci">The tests passed locally and failed in CI</h2>
+
+<p>Running the new <code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> alongside <code class="language-plaintext highlighter-rouge">test_workspace.py</code>, <code class="language-plaintext highlighter-rouge">test_attendance.py</code>, and related suites passed all 50 tests locally. When GitHub Actions ran the full 231-test backend suite on the PR, all three new tests failed:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FAILED tests/test_worklog_sync.py::test_workspace_todos_and_worklog_summary_track_today_submission_status - assert True is False
+FAILED tests/test_worklog_sync.py::test_submitting_worklog_auto_closes_personal_missing_reminder_only - assert 0 == 1
+FAILED tests/test_worklog_sync.py::test_missing_today_staff_excludes_approved_full_day_leave_only - assert 10 in {3, 4, 5, 7, 11, 12, ...}
+</code></pre></div></div>
+
+<p>The whole suite shares one temporary SQLite file and runs alphabetically by filename, putting <code class="language-plaintext highlighter-rouge">test_worklog_sync.py</code> near the end. Earlier tests had already submitted today’s logs for the seeded demo accounts, so checking that today’s flag started as <code class="language-plaintext highlighter-rouge">False</code> hit leftover rows. Switching those three tests to create isolated temporary users and delete their rows in <code class="language-plaintext highlighter-rouge">finally</code> made all 231 tests pass.</p>
+
+<p>The mobile app PR caught one lint error in CI as well. In the leave form, <code class="language-plaintext highlighter-rouge">const today = getOfficeToday()</code> ran in render and sat in a <code class="language-plaintext highlighter-rouge">useCallback</code> dependency array, tripping React Compiler’s <code class="language-plaintext highlighter-rouge">preserve-manual-memoization</code> rule. Holding it in <code class="language-plaintext highlighter-rouge">useState(() =&gt; getOfficeToday())</code> and adding the missing <code class="language-plaintext highlighter-rouge">refresh</code> dependency to the chat WebSocket <code class="language-plaintext highlighter-rouge">useEffect</code> cleared lint and all 57 Vitest tests.</p>
+
+<h2 id="making-ota-publish-on-merge">Making OTA publish on merge</h2>
+
+<p>After both PRs merged, the backend deployed automatically through <a href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/">the dedicated deploy runner I set up earlier</a>, while the mobile app still required SSHing into the Linux host to run <code class="language-plaintext highlighter-rouge">deploy/publish-ota.sh</code> by hand. Running that step manually after every small JS fix is easy to forget, leaving phones on the previous bundle.</p>
+
+<p>The Docker container that runs mobile PR checks has no access to the host’s RSA signing key or the static upload folder. I kept it that way, registered a separate host-side systemd user runner for the mobile repo, and added a <code class="language-plaintext highlighter-rouge">deploy_ota</code> job to <code class="language-plaintext highlighter-rouge">.github/workflows/ci.yml</code> that runs only on <code class="language-plaintext highlighter-rouge">push</code> to <code class="language-plaintext highlighter-rouge">main</code> (or manual dispatch) after <code class="language-plaintext highlighter-rouge">check</code> passes.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/worklog-sync-and-auto-ota/auto-ota-pipeline-en.webp" type="image/webp" />
+      <img src="/assets/posts/worklog-sync-and-auto-ota/auto-ota-pipeline-en.png" width="1200" height="680" loading="lazy" alt="Two-runner OTA pipeline diagram: PRs run inside an isolated CI container with no signing keys or LAN access; merges to main trigger a dedicated host deploy runner that compares native.json against the published APK runtime, publishing signed OTA manifests when they match or skipping cleanly when a new APK is needed." />
+    </picture>
+  </div>
+  <figcaption>PR checks stay inside the keyless container; the host runner publishes signed OTA updates only after merge to main when runtimes match.</figcaption>
+</figure>
+
+<p>The runtime guard before publishing is seven lines of shell:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">RUNTIME</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'s/.*"runtime": "\([0-9]*\)".*/\1/p'</span> native.json<span class="si">)</span><span class="s2">"</span>
+<span class="nv">INSTALLED</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'s/.*"runtime": "\([0-9]*\)".*/\1/p'</span> <span class="s2">"</span><span class="nv">$UPLOADS</span><span class="s2">/version.json"</span> 2&gt;/dev/null <span class="o">||</span> <span class="nb">true</span><span class="si">)</span><span class="s2">"</span>
+<span class="k">if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$RUNTIME</span><span class="s2">"</span> <span class="o">!=</span> <span class="s2">"</span><span class="nv">$INSTALLED</span><span class="s2">"</span> <span class="o">]</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">echo</span> <span class="s2">"Published APK runtime is </span><span class="k">${</span><span class="nv">INSTALLED</span><span class="k">:-</span><span class="nv">none</span><span class="k">}</span><span class="s2">, code requires </span><span class="nv">$RUNTIME</span><span class="s2">. Skipping auto-OTA until a new APK is released."</span>
+  <span class="nb">exit </span>0
+<span class="k">fi
+</span>bash deploy/publish-ota.sh
+</code></pre></div></div>
+
+<p>When <code class="language-plaintext highlighter-rouge">native.json</code> matches the live APK’s <code class="language-plaintext highlighter-rouge">version.json</code>, the runner exports both bundles, signs the manifests with the host RSA key, and swaps <code class="language-plaintext highlighter-rouge">android-&lt;runtime&gt;.json</code> and <code class="language-plaintext highlighter-rouge">ios-&lt;runtime&gt;.json</code> atomically. When a PR bumps the runtime for a native change, <code class="language-plaintext highlighter-rouge">deploy_ota</code> prints a note and exits 0 instead of marking <code class="language-plaintext highlighter-rouge">main</code> red. Setting <code class="language-plaintext highlighter-rouge">cancel-in-progress: false</code> on the deploy concurrency group keeps back-to-back merges from writing manifests at the same time.</p>
+
+<p>I published the sync-fix bundle manually once first and verified with <code class="language-plaintext highlighter-rouge">curl</code> (<code class="language-plaintext highlighter-rouge">expo-platform: android</code>, <code class="language-plaintext highlighter-rouge">expo-runtime-version: 4</code>) that the live update endpoint served the new version. The PR adding <code class="language-plaintext highlighter-rouge">deploy_ota</code> passed <code class="language-plaintext highlighter-rouge">CI / check</code> and skipped deployment on the pull request as expected; its first automatic publish will run once that PR is merged to <code class="language-plaintext highlighter-rouge">main</code>.</p>
+
+<h2 id="what-is-still-manual">What is still manual</h2>
+
+<ul>
+  <li>Any change that adds a native plugin, permission, or SDK upgrade still needs a manual APK build and publish on the host. Auto-deploy only covers JS and asset OTA updates.</li>
+  <li>If a phone stays parked on the Home tab without switching tabs, backgrounding, or pulling to refresh, a log submitted on another device still waits up to 45 seconds for the next poll.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Meeting Translation, Team Chat and a Bilingual Handbook</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/"><small>Previous</small><span>Local Meeting Translation, Team Chat and a Bilingual Handbook</span></a>
+        <a class="post-nav-next" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/"><small>Next</small><span>Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#the-home-card-only-checked-a-local-flag">The home card only checked a local flag</a></li><li><a href="#other-places-where-local-state-drifted">Other places where local state drifted</a></li><li><a href="#full-day-leave-versus-half-day-leave">Full-day leave versus half-day leave</a></li><li><a href="#the-tests-passed-locally-and-failed-in-ci">The tests passed locally and failed in CI</a></li><li><a href="#making-ota-publish-on-merge">Making OTA publish on merge</a></li><li><a href="#what-is-still-manual">What is still manual</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

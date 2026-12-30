@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Building an Expo mobile companion for a desktop-only 3D radar campus safety platform: fixing a double-encoded 404 FBX model, a reversed locationType enum, Three.js room isolation, and self-hosted OTA signing bugs." />
+<meta property="og:description" content="Building an Expo mobile companion for a desktop-only 3D radar campus safety platform: fixing a double-encoded 404 FBX model, a reversed locationType enum, Three.js room isolation, and self-hosted OTA signing bugs." />
+<link rel="canonical" href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-30T01:40:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing.png" />
+<meta property="twitter:title" content="Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-30T01:40:00+08:00","datePublished":"2026-12-30T01:40:00+08:00","description":"Building an Expo mobile companion for a desktop-only 3D radar campus safety platform: fixing a double-encoded 404 FBX model, a reversed locationType enum, Three.js room isolation, and self-hosted OTA signing bugs.","headline":"Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA","image":"https://sxwen.com/assets/og/3d-campus-app-fbx-isolation-and-ota-signing.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Building a Mobile Companion for a 3D Radar Safety Platform: FBX Room Isolation, Reversed Enums, and Signed OTA</h1>
+    <p class="lede">Building an Expo mobile companion for a desktop-only 3D radar campus safety platform: fixing a double-encoded 404 FBX model, a reversed locationType enum, Three.js room isolation, and self-hosted OTA signing bugs.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+      <a href="/notes/?project=Web+%26+Showcase">Web & Showcase</a>
+      <span>7 min read</span>
+      <span>Source reviewed 2026-12-30</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#dropping-the-webview-wrapper-and-moving-3d-into-native-screens">Dropping the WebView wrapper and moving 3D into native screens</a></li><li><a href="#the-blue-box-a-reversed-enum-and-falsy-zero">The blue box, a reversed enum, and falsy zero</a></li><li><a href="#matching-the-web-clients-threejs-room-isolation-and-3d-device-markers">Matching the web client’s Three.js room isolation and 3D device markers</a></li><li><a href="#other-api-and-notification-mismatches">Other API and notification mismatches</a></li><li><a href="#certificate-and-path-issues-in-self-hosted-ota">Certificate and path issues in self-hosted OTA</a></li><li><a href="#current-status-of-offline-push-and-audio">Current status of offline push and audio</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Company names, school names, server domains, LAN IPs, and device serial numbers have been removed. Code snippets and renders are anonymized examples.</p>
+</blockquote>
+
+<p>Our company maintains an anti-bullying safety platform installed in school dormitories. Restrooms, ironing rooms, and bag storage rooms cannot use cameras, so they rely on 60GHz mmWave radars and environmental audio sensors with smoke and voice keyword detection. The existing product only had a desktop web dashboard, which forced night wardens to pinch-zoom a desktop page on their phones just to read an alert or type a captcha.</p>
+
+<p>Following our internal Expo app setup, I built a mobile companion covering alert handling, 30-second post-trigger WAV audio playback, smoke telemetry, voice keyword management, PDF report export, 3D building views, and self-hosted signed OTA updates. Everything ran fine against offline mock data, and then connecting to a live school server broke several screens right away.</p>
+
+<h2 id="dropping-the-webview-wrapper-and-moving-3d-into-native-screens">Dropping the WebView wrapper and moving 3D into native screens</h2>
+
+<p>For the first version, I wrapped the 3D campus view, trace replay, and rules pages inside a WebView and injected the auth token to skip login. On an Android phone that broke immediately: the legacy web frontend checks its own login state during router initialization and redirected every sub-route back to the captcha login screen.</p>
+
+<p>Instead of fighting the legacy SPA’s route guards, I read the REST APIs and WebSockets directly and rebuilt all five modules natively: campus and rooms, live radar, trace replay, alert rules and voice keywords, and the user directory.</p>
+
+<p>For the 3D building model, I kept a minimal local-HTML WebView running Three.js (<code class="language-plaintext highlighter-rouge">FBXLoader</code> plus <code class="language-plaintext highlighter-rouge">OrbitControls</code>). It only downloads the static <code class="language-plaintext highlighter-rouge">.fbx</code> file and talks to React Native over <code class="language-plaintext highlighter-rouge">postMessage</code>, without touching the web app’s login flow.</p>
+
+<h2 id="the-blue-box-a-reversed-enum-and-falsy-zero">The blue box, a reversed enum, and falsy zero</h2>
+
+<p>The first time I opened the 3D screen on my phone, it drew a plain blue box. Looking at the server’s Nginx access log showed why: the real school model was an 841 KB <code class="language-plaintext highlighter-rouge">.fbx</code> file with non-ASCII characters in its filename. The backend already returned a percent-encoded <code class="language-plaintext highlighter-rouge">modelUrl</code> (<code class="language-plaintext highlighter-rouge">%E9...</code>), and my <code class="language-plaintext highlighter-rouge">resolveModelUrl</code> helper called <code class="language-plaintext highlighter-rouge">encodeURI()</code> on it again, turning <code class="language-plaintext highlighter-rouge">%E9</code> into <code class="language-plaintext highlighter-rouge">%25E9</code>. Nginx returned 404, and a placeholder fallback box I had left in the viewer hid the failure.</p>
+
+<p>Decoding once with <code class="language-plaintext highlighter-rouge">decodeURI()</code> before running <code class="language-plaintext highlighter-rouge">encodeURI()</code> fixed the 404, and removing the placeholder fallback on live servers made load errors show up on screen instead of drawing fake geometry.</p>
+
+<p>Once the real model loaded, all four dormitory rooms appeared on a dark navy canvas. Tapping a specific floor or room still did nothing, though: all four rooms stayed on screen together.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-en.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-isolation-enum-fix-en.png" width="1200" height="680" loading="lazy" alt="Before and after architecture diagram: previously double URL encoding returned 404, reversed locationType values plus falsy zero returned empty 68-byte camera payloads, and missing scene-graph isolation left all four rooms visible. After aligning with the real enum (0 Floor, 1 Room, 2 Building, 3 District, 4 All), showOnlySelectedModel isolates the target node, resets rotationY, renders 3D devices, and maps world-space targets." />
+    </picture>
+  </div>
+  <figcaption>Comparing Nginx logs against the desktop web chunks showed the causes: double encoding, a reversed enum, and missing FBX subtree isolation.</figcaption>
+</figure>
+
+<p>Putting the Android app’s Nginx log lines next to Chrome’s requests on the same server made the mismatch clear:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Mobile app:  GET /api/location/get/location-shot?locationId=218&amp;locationType=3  -&gt; 200  68 bytes (data: null)
+Desktop web: GET /api/location/get/location-shot?locationId=218&amp;locationType=0  -&gt; 200 318 bytes (camera &amp; offset)
+Desktop web: GET /api/sys/device/loc?locationType=0&amp;locationId=218              -&gt; 200 430 bytes (3D device coords)
+</code></pre></div></div>
+
+<p>The backend’s <code class="language-plaintext highlighter-rouge">locationType</code> enum does not count up from 1 to 4 down the tree. Reading the bundled desktop JS showed the actual mapping:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">0</code> = Floor</li>
+  <li><code class="language-plaintext highlighter-rouge">1</code> = Room</li>
+  <li><code class="language-plaintext highlighter-rouge">2</code> = Building</li>
+  <li><code class="language-plaintext highlighter-rouge">3</code> = District</li>
+  <li><code class="language-plaintext highlighter-rouge">4</code> = All Areas</li>
+</ul>
+
+<p>On top of that, <code class="language-plaintext highlighter-rouge">fetchRadarTrailPoints</code> had an <code class="language-plaintext highlighter-rouge">if (params.locationType)</code> check. Because <code class="language-plaintext highlighter-rouge">0</code> is falsy in JavaScript, even fixing the floor enum dropped <code class="language-plaintext highlighter-rouge">locationType=0</code> from query strings. Switching every guard to <code class="language-plaintext highlighter-rouge">!== undefined &amp;&amp; !== null</code> fixed four endpoints together: camera shots, 3D device placements, trace replay, and overall campus statistics. The reports tab had previously sent <code class="language-plaintext highlighter-rouge">locationType=1</code> by default, which is why the campus totals looked wrong; changing the default to <code class="language-plaintext highlighter-rouge">4</code> and adding Campus, Floor, and Room filters matched the web dashboard.</p>
+
+<h2 id="matching-the-web-clients-threejs-room-isolation-and-3d-device-markers">Matching the web client’s Three.js room isolation and 3D device markers</h2>
+
+<p>Moving the camera alone leaves neighboring rooms on screen. In the desktop JS, all rooms sit inside one FBX scene graph:</p>
+
+<ul>
+  <li>On All Areas, <code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> uses <code class="language-plaintext highlighter-rouge">-0.8</code> from the <code class="language-plaintext highlighter-rouge">map_model</code> table so all four rooms sit angled in frame.</li>
+  <li>When selecting a floor or room, the web client calls <code class="language-plaintext highlighter-rouge">showOnlySelectedModel(mainModel, nodeName)</code>, setting <code class="language-plaintext highlighter-rouge">visible = false</code> on every node in the tree, then re-enabling only the matched node’s subtree and parent chain.</li>
+  <li>It then sets <code class="language-plaintext highlighter-rouge">mainModel.rotation.y</code> to <code class="language-plaintext highlighter-rouge">shot.rotationY</code> (<code class="language-plaintext highlighter-rouge">0</code> for every floor and room on our test campus) and moves the camera to <code class="language-plaintext highlighter-rouge">(cameraX, cameraY, cameraZ)</code> targeting <code class="language-plaintext highlighter-rouge">(centerX, centerY, centerZ)</code>.</li>
+</ul>
+
+<p>Because the mobile UI translates room labels across Malay, English, and Chinese, I kept the raw FBX name in a separate <code class="language-plaintext highlighter-rouge">modelNodeName</code> field so localized labels do not break scene-graph lookup.</p>
+
+<p>I also wired <code class="language-plaintext highlighter-rouge">/api/sys/device/loc</code> to place 3D radar units (with directional FOV cones rotated by <code class="language-plaintext highlighter-rouge">horizontalAngle</code>) and ceiling sensor discs at their saved <code class="language-plaintext highlighter-rouge">(mapX, mapY, mapZ)</code> coordinates. Inspecting <code class="language-plaintext highlighter-rouge">trail_point</code> rows showed that <code class="language-plaintext highlighter-rouge">(posX, posY, posZ)</code> are already in Three.js world space, so adding <code class="language-plaintext highlighter-rouge">(trailOffsetX, trailOffsetY, trailOffsetZ)</code> places live and replayed human avatars directly inside the room walls without extra scaling.</p>
+
+<p>Before pushing another release to my phone, I ran headless Playwright directly against the HTML template produced by <code class="language-plaintext highlighter-rouge">Model3DViewer.tsx</code> with the real 841 KB FBX file, switching across All Areas, Ground Floor, Level 1, and a single room while capturing screenshots. The first Playwright run caught a syntax error right away: a <code class="language-plaintext highlighter-rouge">\\-</code> inside a character class in my template string threw <code class="language-plaintext highlighter-rouge">Range out of order in character class</code>. Without that check, the 3D view would have rendered blank on Android.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-en.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/3d-fbx-room-isolation-en.png" width="1200" height="680" loading="lazy" alt="Four-panel Playwright render of the real 841 KB FBX model: All Areas with four rooms side by side, Ground Floor isolated with 3D sensor disc, radar cone, and live red target avatar, Level 1 showing only its two rooms, and a single isolated room with a live walker near the doorway." />
+    </picture>
+  </div>
+  <figcaption>Playwright renders from the actual WebView template across four views: subtree isolation, rotationY reset, 3D device markers, and world-space targets lined up.</figcaption>
+</figure>
+
+<h2 id="other-api-and-notification-mismatches">Other API and notification mismatches</h2>
+
+<p>Reading through the remaining web chunks turned up a few more gaps that never showed up in demo mode.</p>
+
+<p><code class="language-plaintext highlighter-rouge">/web-target-pos-addr</code>, <code class="language-plaintext highlighter-rouge">/web-alarm-msg-addr</code>, and <code class="language-plaintext highlighter-rouge">/web-sensor-env-data-addr</code> return a <code class="language-plaintext highlighter-rouge">{ host, port, path }</code> object instead of a URL string, expect <code class="language-plaintext highlighter-rouge">userId</code> appended to the path, and require sending <code class="language-plaintext highlighter-rouge">{ deviceSnList }</code> plus a 30-second <code class="language-plaintext highlighter-rouge">"ping"</code> heartbeat. Wiring <code class="language-plaintext highlighter-rouge">web-sensor-env-data-addr</code> into <code class="language-plaintext highlighter-rouge">DataProvider</code> put live <code class="language-plaintext highlighter-rouge">PM2.5</code>, <code class="language-plaintext highlighter-rouge">PM10</code>, <code class="language-plaintext highlighter-rouge">TVOC</code>, <code class="language-plaintext highlighter-rouge">CO2</code>, formaldehyde, temperature, and humidity readings onto every sensor card in the Devices tab instead of showing only online or offline.</p>
+
+<p>The Rules screen had shown zero items because rules live across five endpoints (complex rules, atomic rules, radar bindings, sensor bindings, and rule groups) and I had called an outdated path. Trace replay showed no recent radar alerts because the <code class="language-plaintext highlighter-rouge">alarm_msg</code> table has no <code class="language-plaintext highlighter-rouge">device_type</code> column, so filtering on <code class="language-plaintext highlighter-rouge">deviceType === 'radar'</code> dropped every historical radar alert. Inferring device categories from rule titles, descriptions, and radar serial numbers brought the history list back.</p>
+
+<p>Live radar coordinates sit in world space such as <code class="language-plaintext highlighter-rouge">(-15.28, -33.96)</code>, so the 2D fallback grid’s fixed <code class="language-plaintext highlighter-rouge">-3m</code> to <code class="language-plaintext highlighter-rouge">+3m</code> bounds pinned real targets against the corner wall. Auto-centering the 2D mapper around incoming coordinates fixed that, and adding a Load More button removed the 60-alert cap on the Alerts tab.</p>
+
+<p>When testing local notifications, alerts went silently into the Android shade with no banner or chime. The initial notification channel omitted <code class="language-plaintext highlighter-rouge">sound: 'default'</code> and local triggers did not specify <code class="language-plaintext highlighter-rouge">channelId</code>. Because Android channels cannot change sound settings after creation, creating a new <code class="language-plaintext highlighter-rouge">skks_urgent_alarm_v2</code> channel with <code class="language-plaintext highlighter-rouge">MAX</code> importance and explicit sound fixed both banners and audio.</p>
+
+<h2 id="certificate-and-path-issues-in-self-hosted-ota">Certificate and path issues in self-hosted OTA</h2>
+
+<p>The app uses self-hosted Expo Updates on a company Linux host so JS and UI updates ship in a few seconds without reinstalling APKs. Two bugs passed build time and only failed when a real phone checked for updates.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-en.webp" type="image/webp" />
+      <img src="/assets/posts/3d-campus-app-fbx-isolation-and-ota-signing/ota-cert-and-manifest-en.png" width="1200" height="680" loading="lazy" alt="Diagram of two self-hosted Expo OTA pitfalls and guardrails: first, default openssl x509 certs omit Digital Signature Key Usage and Code Signing EKU, causing silent Android rejection; second, passing a path in OTA_BASE_URL duplicates the upload prefix in launchAsset.url. Guardrails include a CI certificate test and verifying HTTP 200 on both the manifest and the extracted .hbc bundle URL." />
+    </picture>
+  </div>
+  <figcaption>Missing X.509v3 extensions fail silently on Android, while a duplicated base path leaves the manifest 200 and the bundle 404.</figcaption>
+</figure>
+
+<p>After installing the first signed APK, tapping “Check for Hot Update” did nothing. Comparing <code class="language-plaintext highlighter-rouge">certs/ota.pem</code> against <code class="language-plaintext highlighter-rouge">expo-updates</code>’s <code class="language-plaintext highlighter-rouge">CertificateChain.kt</code> showed that Android requires two X.509v3 extensions:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Key Usage: critical, Digital Signature</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Extended Key Usage: critical, Code Signing</code> (OID <code class="language-plaintext highlighter-rouge">1.3.6.1.5.5.7.3.3</code>)</li>
+</ul>
+
+<p>A plain <code class="language-plaintext highlighter-rouge">openssl req -x509</code> cert lacks both. Server-side signing succeeded and <code class="language-plaintext highlighter-rouge">curl</code> returned an <code class="language-plaintext highlighter-rouge">expo-signature</code> header, yet the phone rejected the chain without surfacing an error. After regenerating the certificate, bumping the runtime once for a fresh APK, and confirming OTA worked on the phone, I added <code class="language-plaintext highlighter-rouge">tests/otaCert.test.ts</code> so CI parses <code class="language-plaintext highlighter-rouge">certs/ota.pem</code> and fails if either extension is missing.</p>
+
+<p>While publishing <code class="language-plaintext highlighter-rouge">v1.3.0</code>, I also duplicated a path prefix. <code class="language-plaintext highlighter-rouge">scripts/ota.mjs</code> already appends <code class="language-plaintext highlighter-rouge">/uploads/.../ota/files/&lt;hash&gt;.hbc</code> to <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code>, and passing a URL that included <code class="language-plaintext highlighter-rouge">/uploads/.../ota</code> doubled the prefix inside <code class="language-plaintext highlighter-rouge">launchAsset.url</code>. Checking only <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> on <code class="language-plaintext highlighter-rouge">GET /update</code> would have missed a 404 bundle download. Switching <code class="language-plaintext highlighter-rouge">OTA_BASE_URL</code> back to the bare origin and running a <code class="language-plaintext highlighter-rouge">HEAD</code> request against the extracted <code class="language-plaintext highlighter-rouge">launchAsset.url</code> (confirming <code class="language-plaintext highlighter-rouge">HTTP/2 200</code> and the 4.97 MB bundle) caught the mistake before the phone pulled the update.</p>
+
+<h2 id="current-status-of-offline-push-and-audio">Current status of offline push and audio</h2>
+
+<p>The lightweight Python push sidecar for background FCM lock-screen alerts is running in our office test environment, while production school deployment waits on site approval plus Firebase project credentials (<code class="language-plaintext highlighter-rouge">google-services.json</code> and a service account key). Audio playback covers the 30 seconds after an alert triggers; pre-trigger rolling audio clips still depend on firmware and backend support.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Local Meeting Translation, Team Chat and a Bilingual Handbook</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Self-Hosted Chatwoot with Local Ollama: Human Handoff and Offline Fallbacks</span>
+    <span class="post-row-topic">Web & Showcase</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/29/worklog-sync-and-auto-ota/"><small>Previous</small><span>Work Log Status Sync Across Devices and Auto-Publishing Expo OTA on Merge</span></a>
+        <a class="post-nav-next" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/"><small>Next</small><span>Office Wi-Fi Check-Ins Behind Cloudflare Tunnel: IPv6 NDP MAC &amp; Device Audits</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#dropping-the-webview-wrapper-and-moving-3d-into-native-screens">Dropping the WebView wrapper and moving 3D into native screens</a></li><li><a href="#the-blue-box-a-reversed-enum-and-falsy-zero">The blue box, a reversed enum, and falsy zero</a></li><li><a href="#matching-the-web-clients-threejs-room-isolation-and-3d-device-markers">Matching the web client’s Three.js room isolation and 3D device markers</a></li><li><a href="#other-api-and-notification-mismatches">Other API and notification mismatches</a></li><li><a href="#certificate-and-path-issues-in-self-hosted-ota">Certificate and path issues in self-hosted OTA</a></li><li><a href="#current-status-of-offline-push-and-audio">Current status of offline push and audio</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

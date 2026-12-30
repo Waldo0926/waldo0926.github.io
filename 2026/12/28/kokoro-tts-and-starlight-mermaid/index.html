@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Local Narration and On-Demand Mermaid Diagrams | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Local Narration and On-Demand Mermaid Diagrams" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn’t need a headless browser." />
+<meta property="og:description" content="Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn’t need a headless browser." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/kokoro-tts-and-starlight-mermaid.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T02:20:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/kokoro-tts-and-starlight-mermaid.png" />
+<meta property="twitter:title" content="Local Narration and On-Demand Mermaid Diagrams" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T02:20:00+08:00","datePublished":"2026-12-28T02:20:00+08:00","description":"Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn’t need a headless browser.","headline":"Local Narration and On-Demand Mermaid Diagrams","image":"https://sxwen.com/assets/og/kokoro-tts-and-starlight-mermaid.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>Local Narration and On-Demand Mermaid Diagrams</h1>
+    <p class="lede">Chinese and English narration moved from edge-tts to a local Kokoro-82M model, while Malay stays on edge-tts for now. Mermaid diagrams on the docs site load when a page opens, so CI doesn&#39;t need a headless browser.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T02:20:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Monash+Tools">Monash Tools</a>
+      <span>5 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#installing-kokoro-on-apple-silicon">Installing Kokoro on Apple Silicon</a></li><li><a href="#why-malay-still-uses-edge-tts">Why Malay still uses edge-tts</a></li><li><a href="#loading-mermaid-only-when-a-page-needs-it">Loading Mermaid only when a page needs it</a></li><li><a href="#plugin-migration-and-malay-narration">Plugin migration and Malay narration</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>Anonymization note</strong>: Product names, client material, and internal video folders are omitted. The voiceover pipeline described here uses generic language tracks (<code class="language-plaintext highlighter-rouge">zh</code>, <code class="language-plaintext highlighter-rouge">en</code>, <code class="language-plaintext highlighter-rouge">bm</code>), and the documentation changes live in the public <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> repository (PR #52).</p>
+</blockquote>
+
+<p>Two small tooling annoyances finally lined up on the same night. My trilingual demo video scripts (<code class="language-plaintext highlighter-rouge">zh</code>, <code class="language-plaintext highlighter-rouge">en</code>, <code class="language-plaintext highlighter-rouge">bm</code>) were still calling <code class="language-plaintext highlighter-rouge">uvx edge-tts</code> line by line over the network, complete with six backoff intervals because online endpoints occasionally throttle or drop connections. On the documentation side, <code class="language-plaintext highlighter-rouge">docs.sxwen.com</code> (built with Astro Starlight) had no clean way to render text-defined flowcharts without pulling Chromium into GitHub Actions.</p>
+
+<p>I tackled both in one pass: deployed Kokoro-82M locally for Chinese and English voiceovers, and wired a lazy, theme-aware Mermaid loader into <code class="language-plaintext highlighter-rouge">monash-tools-docs</code>.</p>
+
+<h2 id="installing-kokoro-on-apple-silicon">Installing Kokoro on Apple Silicon</h2>
+
+<p>Kokoro-82M is an 82M-parameter Apache 2.0 text-to-speech model. On an Apple Silicon Mac it runs fast enough on CPU that I do not even need to fight MPS operator edge cases, and once the 327 MB <code class="language-plaintext highlighter-rouge">kokoro-v1_0.pth</code> checkpoint and voice packs are cached, synthesis works offline with no rate limits.</p>
+
+<p>I put it in a dedicated Python 3.12 virtual environment (<code class="language-plaintext highlighter-rouge">~/.local/share/kokoro-tts</code>) via <code class="language-plaintext highlighter-rouge">uv</code>, installed <code class="language-plaintext highlighter-rouge">espeak-ng 1.52.0</code> through Homebrew, and installed <code class="language-plaintext highlighter-rouge">kokoro==0.9.4</code>, <code class="language-plaintext highlighter-rouge">misaki[zh,en]</code>, and <code class="language-plaintext highlighter-rouge">soundfile</code>. Mandarin synthesis worked on the first try. English failed twice in a row.</p>
+
+<p>The first error was a missing spaCy model (<code class="language-plaintext highlighter-rouge">OSError: [E050] Can't find model 'en_core_web_sm'</code>). <code class="language-plaintext highlighter-rouge">misaki</code> tried to auto-download <code class="language-plaintext highlighter-rouge">en_core_web_sm</code> by shelling out to <code class="language-plaintext highlighter-rouge">uv</code>, which resolved a different default <code class="language-plaintext highlighter-rouge">.venv</code> in my home directory instead of the Kokoro environment. Installing the <code class="language-plaintext highlighter-rouge">en_core_web_sm-3.8.0</code> wheel explicitly with <code class="language-plaintext highlighter-rouge">--python ~/.local/share/kokoro-tts/bin/python</code> cleared that.</p>
+
+<p>The second error showed up immediately afterwards:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>File ".../curated_transformers/models/output.py", line 9, in &lt;module&gt;
+    @torch.jit.script
+AttributeError: module 'torch.jit' has no attribute 'script'.
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">torch==2.16.0</code> removed <code class="language-plaintext highlighter-rouge">torch.jit.script</code>. Even though <code class="language-plaintext highlighter-rouge">en_core_web_sm</code> is a CNN pipeline and Kokoro’s <code class="language-plaintext highlighter-rouge">KPipeline</code> defaults to <code class="language-plaintext highlighter-rouge">trf=False</code>, spaCy eagerly imports every installed <code class="language-plaintext highlighter-rouge">spacy_factories</code> entry point when loading a language class. That pulled in <code class="language-plaintext highlighter-rouge">spacy-curated-transformers</code> and crashed before English G2P even ran. Uninstalling <code class="language-plaintext highlighter-rouge">spacy-curated-transformers</code> and <code class="language-plaintext highlighter-rouge">curated-transformers</code> from the Kokoro venv fixed it immediately, and all four pre-warmed voices (<code class="language-plaintext highlighter-rouge">zm_yunyang</code>, <code class="language-plaintext highlighter-rouge">zf_xiaoxiao</code>, <code class="language-plaintext highlighter-rouge">am_michael</code>, <code class="language-plaintext highlighter-rouge">af_heart</code>) produced clean 24 kHz WAV output.</p>
+
+<h2 id="why-malay-still-uses-edge-tts">Why Malay still uses <code class="language-plaintext highlighter-rouge">edge-tts</code></h2>
+
+<p>Calling a standalone CLI once per subtitle cue wastes most of the runtime reloading PyTorch and the 327 MB checkpoint. A 25-cue script would pay that startup cost 25 times.</p>
+
+<p>I added a <code class="language-plaintext highlighter-rouge">--batch-json</code> mode to my <code class="language-plaintext highlighter-rouge">kokoro-tts</code> wrapper so <code class="language-plaintext highlighter-rouge">synthesize_vo.py</code> hands all missing cues for a language to a single invocation. The model loads once, synthesizes every cue in sequence (two test cues finished in about a second after dictionary warmup), and writes 24 kHz WAVs that <code class="language-plaintext highlighter-rouge">ffmpeg</code> normalizes to 48 kHz stereo at <code class="language-plaintext highlighter-rouge">-15 LUFS</code>.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/kokoro-tts-and-starlight-mermaid/tts-routing-en.webp" type="image/webp" />
+      <img src="/assets/posts/kokoro-tts-and-starlight-mermaid/tts-routing-en.png" width="1200" height="680" loading="lazy" alt="Trilingual voiceover routing diagram: Chinese and English cues go to a single-load local kokoro-tts batch process with automatic fallback to edge-tts, while Malay cues route directly to edge-tts, and all outputs merge into ffmpeg 48 kHz loudnorm and manifest.json" />
+    </picture>
+  </div>
+  <figcaption>Voiceover routing in <code>synthesize_vo.py</code> under <code>--engine auto</code>. Local Kokoro handles Chinese and English in one batch load; Malay stays on <code>edge-tts</code>.</figcaption>
+</figure>
+
+<p>The one hard boundary is language coverage. Kokoro-82M supports Mandarin Chinese and English well, but it has no official Bahasa Melayu (Malay) checkpoint. Passing Malay text through English fallback rules produces heavily accented output that is unusable for demos.</p>
+
+<p>So <code class="language-plaintext highlighter-rouge">--engine auto</code> splits by language: <code class="language-plaintext highlighter-rouge">zh</code> and <code class="language-plaintext highlighter-rouge">en</code> default to local Kokoro (mapping to male defaults <code class="language-plaintext highlighter-rouge">zm_yunyang</code> and <code class="language-plaintext highlighter-rouge">am_michael</code>, overridable in <code class="language-plaintext highlighter-rouge">copy/{lang}.json</code>), and fall back to <code class="language-plaintext highlighter-rouge">uvx edge-tts</code> if the local binary fails. <code class="language-plaintext highlighter-rouge">bm</code> routes straight to <code class="language-plaintext highlighter-rouge">edge-tts</code>. Existing cached cue files stay untouched unless <code class="language-plaintext highlighter-rouge">--force</code> is passed, so already-rendered videos do not accidentally change timing.</p>
+
+<h2 id="loading-mermaid-only-when-a-page-needs-it">Loading Mermaid only when a page needs it</h2>
+
+<p><code class="language-plaintext highlighter-rouge">monash-tools-docs</code> builds on GitHub Actions with <code class="language-plaintext highlighter-rouge">npm ci &amp;&amp; npm run build</code> and publishes static HTML to <code class="language-plaintext highlighter-rouge">gh-pages</code>. Adding <code class="language-plaintext highlighter-rouge">rehype-mermaid</code> with build-time inline SVG would require installing Playwright and Chromium in CI just to turn a few text diagrams into SVG.</p>
+
+<p>I went with a build-time marker plus client-side lazy loading instead, shipped in <code class="language-plaintext highlighter-rouge">monash-tools-docs</code> PR #52:</p>
+
+<ol>
+  <li>A 34-line remark plugin (<code class="language-plaintext highlighter-rouge">src/plugins/remark-mermaid.mjs</code>) runs before Expressive Code highlights code fences. Any <code class="language-plaintext highlighter-rouge">```mermaid</code> block becomes <code class="language-plaintext highlighter-rouge">&lt;div class="mermaid-diagram" data-mermaid-diagram&gt;&lt;pre class="mermaid"&gt;...&lt;/pre&gt;&lt;/div&gt;</code> with HTML-escaped source inside.</li>
+  <li><code class="language-plaintext highlighter-rouge">Footer.astro</code> runs <code class="language-plaintext highlighter-rouge">renderMermaidDiagrams()</code> on load and on <code class="language-plaintext highlighter-rouge">astro:page-load</code>. If <code class="language-plaintext highlighter-rouge">document.querySelectorAll('.mermaid-diagram')</code> is empty, it returns immediately and never fetches the code-split <code class="language-plaintext highlighter-rouge">mermaid</code> bundle. Pages without diagrams pay zero extra JavaScript.</li>
+  <li>When a page does have diagrams, it runs <code class="language-plaintext highlighter-rouge">await import('mermaid')</code> from the local Vite bundle (so nothing depends on a third-party CDN), caches the raw diagram text in <code class="language-plaintext highlighter-rouge">data-mermaid-source</code>, and passes color variables matching Starlight’s light or dark tokens.</li>
+</ol>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/kokoro-tts-and-starlight-mermaid/starlight-mermaid-en.webp" type="image/webp" />
+      <img src="/assets/posts/kokoro-tts-and-starlight-mermaid/starlight-mermaid-en.png" width="1200" height="680" loading="lazy" alt="Astro Starlight Mermaid pipeline diagram showing build-time remark plugin rewriting mermaid fences without Playwright, and browser-side lazy import plus MutationObserver re-rendering when data-theme toggles between dark and light" />
+    </picture>
+  </div>
+  <figcaption>Build-time remark rewriting paired with browser-side lazy import and live <code>data-theme</code> re-rendering in <code>monash-tools-docs</code>.</figcaption>
+</figure>
+
+<p>Theme switching needed two small details. Starlight flips <code class="language-plaintext highlighter-rouge">data-theme</code> on <code class="language-plaintext highlighter-rouge">&lt;html&gt;</code>, so a <code class="language-plaintext highlighter-rouge">MutationObserver</code> watches that attribute and re-renders from <code class="language-plaintext highlighter-rouge">data-mermaid-source</code> (since Mermaid replaces the inner <code class="language-plaintext highlighter-rouge">&lt;pre&gt;</code> with <code class="language-plaintext highlighter-rouge">&lt;svg&gt;</code> on the first render). A monotonic <code class="language-plaintext highlighter-rouge">mermaidRenderSeq</code> counter discards stale async results if a reader clicks the theme toggle twice quickly.</p>
+
+<p>I added a bilingual data-flow diagram to the Study Kit privacy pages (<code class="language-plaintext highlighter-rouge">study-kit/privacy.md</code> and <code class="language-plaintext highlighter-rouge">zh-cn/study-kit/privacy.md</code>) to exercise both locales. <code class="language-plaintext highlighter-rouge">npm run check</code> finished with 0 errors and 0 warnings, <code class="language-plaintext highlighter-rouge">npm run build</code> generated all 64 pages in 2.88 seconds, and <code class="language-plaintext highlighter-rouge">scripts/check_links.py</code> passed with no broken links.</p>
+
+<h2 id="plugin-migration-and-malay-narration">Plugin migration and Malay narration</h2>
+
+<p>Astro 7 printed a deprecation notice for <code class="language-plaintext highlighter-rouge">markdown.remarkPlugins</code>, pointing to <code class="language-plaintext highlighter-rouge">unified({...})</code> in <code class="language-plaintext highlighter-rouge">@astrojs/markdown-remark</code>. Keeping <code class="language-plaintext highlighter-rouge">markdown.remarkPlugins</code> worked cleanly with Starlight 0.42.7 across both <code class="language-plaintext highlighter-rouge">.md</code> and <code class="language-plaintext highlighter-rouge">.mdx</code> files, so I left the migration until Starlight settles its Astro 7 hook guidance. On the audio side, Malay voiceovers still rely on <code class="language-plaintext highlighter-rouge">edge-tts</code> whenever I rebuild <code class="language-plaintext highlighter-rouge">bm</code> tracks; if a clean local Malay TTS voice becomes reliable enough to self-host, swapping it into the router will be a small change.</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/13/evolution-chain-anti-divergence/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-13T21:35:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Fixes That Stayed Downstream and Two Repository Chains That Drifted</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/06/attendance-ocr-lato-and-postback/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-06T08:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">When Attendance Helper Misread Z and Mistook a Click for Success</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/11/19/exchange-tracker/" data-project="Monash Tools" data-month="2026-11">
+  <time datetime="2026-11-19T12:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Tracking changes to Monash exchange programs</span>
+    <span class="post-row-topic">Monash Tools</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/26/skyline-redesign-24-miniprogram-pages/"><small>Previous</small><span>Where Did the Bottom Bar Go After the Skyline Migration?</span></a>
+        <a class="post-nav-next" href="/2026/12/28/mamo-android-app-from-zero-to-ota/"><small>Next</small><span>MUMGuide for Android: Signed OTA Updates and a Native Version Check</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#installing-kokoro-on-apple-silicon">Installing Kokoro on Apple Silicon</a></li><li><a href="#why-malay-still-uses-edge-tts">Why Malay still uses edge-tts</a></li><li><a href="#loading-mermaid-only-when-a-page-needs-it">Loading Mermaid only when a page needs it</a></li><li><a href="#plugin-migration-and-malay-narration">Plugin migration and Malay narration</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

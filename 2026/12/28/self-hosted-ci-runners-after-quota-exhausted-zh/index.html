@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>GitHub Actions 私有额度用完后，把 CI 搬到自己的机器 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="GitHub Actions 私有额度用完后，把 CI 搬到自己的机器" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机，跑在限 CPU、无 root、连不到内网的容器里。iOS 模拟器测试仍留在 macOS。" />
+<meta property="og:description" content="GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机，跑在限 CPU、无 root、连不到内网的容器里。iOS 模拟器测试仍留在 macOS。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/self-hosted-ci-runners-after-quota-exhausted-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T07:10:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/self-hosted-ci-runners-after-quota-exhausted-zh.png" />
+<meta property="twitter:title" content="GitHub Actions 私有额度用完后，把 CI 搬到自己的机器" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T07:10:00+08:00","datePublished":"2026-12-28T07:10:00+08:00","description":"GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机，跑在限 CPU、无 root、连不到内网的容器里。iOS 模拟器测试仍留在 macOS。","headline":"GitHub Actions 私有额度用完后，把 CI 搬到自己的机器","image":"https://sxwen.com/assets/og/self-hosted-ci-runners-after-quota-exhausted-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>GitHub Actions 私有额度用完后，把 CI 搬到自己的机器</h1>
+    <p class="lede">GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机，跑在限 CPU、无 root、连不到内网的容器里。iOS 模拟器测试仍留在 macOS。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T07:10:00+08:00">2026-12-28</time>
+      <a href="/zh/notes/?project=Infra+%26+GPU+Ops">服务器与 GPU</a>
+      <span>约 8 分钟</span>
+      <span>资料核对 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#编译缓存和重复运行">编译缓存和重复运行</a></li><li><a href="#四个仓库各用一个容器">四个仓库各用一个容器</a></li><li><a href="#ci-容器只能经代理出网">CI 容器只能经代理出网</a></li><li><a href="#测试和部署分开跑">测试和部署分开跑</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文记录我在实习期间把私有仓库 CI 迁到自建服务器的过程，已隐去公司名称、服务器别名、仓库名、内部路径与私有 PR 编号，配置和容器名称均改写为通用示例。</p>
+</blockquote>
+
+<p>12 月 26 日，账号下私有仓库的 GitHub Actions 月度免费额度彻底用完了，所有私有 PR 的检查直接卡住起不来。</p>
+
+<p>回头看账单，额度耗得这么快主要有两个原因。第一是 12 月 24 日跑了 9 次移动端的 iOS 检查，前 8 次都挂在最后的测试步骤上；<code class="language-plaintext highlighter-rouge">actions/cache</code> 默认只有整条 job 成功时才保存缓存，结果每次大约 6 分钟编译出来的产物都被白白扔掉，而且 macOS runner 的分钟数按 10 倍扣免费额度，单次运行就要扣掉相当于 80 到 140 分钟的 Linux 额度。第二是有个仓库同时监听了 <code class="language-plaintext highlighter-rouge">push</code> 和 <code class="language-plaintext highlighter-rouge">pull_request</code>，改一次代码同一套测试会跑两遍。</p>
+
+<p>我先把这两个浪费堵住，再把四个私有仓库的测试和构建迁到了自己管理的 Linux 机器上。</p>
+
+<h2 id="编译缓存和重复运行">编译缓存和重复运行</h2>
+
+<p>就算换到自己的机器，重复跑和白编译也是浪费时间。我先改了三处 workflow：</p>
+
+<ul>
+  <li>把 iOS 检查里的 <code class="language-plaintext highlighter-rouge">actions/cache</code> 拆成 <code class="language-plaintext highlighter-rouge">restore</code> 和 <code class="language-plaintext highlighter-rouge">save</code> 两步，编译一结束就立刻把缓存存下来，不等后面的模拟器测试。缓存 key 不变，代码有改动照常重编，只是测试挂了重跑时不用再等 6 分钟。</li>
+  <li>去掉 <code class="language-plaintext highlighter-rouge">push</code> 和 <code class="language-plaintext highlighter-rouge">pull_request</code> 在特性分支上的重复触发，改成每个 PR 跑一遍、合并回主分支后再跑一遍。</li>
+  <li>给 PR 工作流加上并发取消（<code class="language-plaintext highlighter-rouge">concurrency</code> + <code class="language-plaintext highlighter-rouge">cancel-in-progress: true</code>），同一个 PR 推新提交时自动停掉还没跑完的旧检查。</li>
+</ul>
+
+<h2 id="四个仓库各用一个容器">四个仓库各用一个容器</h2>
+
+<p>个人账号下的 GitHub 没法像组织账号那样给多个仓库共用同一个自托管 runner，所以我给四个私有仓库各开了一个容器，每个容器一次只接一个任务，工作流里统一改成 <code class="language-plaintext highlighter-rouge">runs-on: self-ci</code>。</p>
+
+<p>这台 Linux 主机一共 20 核，白天还要跑正式的内部系统和配套服务，绝对不能让 CI 把机器拖死，也不能让构建脚本摸到宿主机上的业务数据。Compose 模板里把硬件和权限边界直接写死：</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">x-runner</span><span class="pi">:</span> <span class="nl">&amp;runner</span>
+  <span class="na">image</span><span class="pi">:</span> <span class="s">self-ci-runner</span>
+  <span class="na">restart</span><span class="pi">:</span> <span class="s">unless-stopped</span>
+  <span class="na">init</span><span class="pi">:</span> <span class="no">true</span>
+  <span class="na">cpuset</span><span class="pi">:</span> <span class="s2">"</span><span class="s">12-19"</span>
+  <span class="na">cpu_shares</span><span class="pi">:</span> <span class="m">128</span>
+  <span class="na">pids_limit</span><span class="pi">:</span> <span class="m">3000</span>
+  <span class="na">shm_size</span><span class="pi">:</span> <span class="s">1gb</span>
+  <span class="na">cap_drop</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">ALL</span><span class="pi">]</span>
+  <span class="na">security_opt</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">"</span><span class="s">no-new-privileges:true"</span><span class="pi">]</span>
+  <span class="na">networks</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">inside</span><span class="pi">]</span>
+  <span class="na">depends_on</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">proxy</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>具体设了四道隔离：</p>
+
+<ul>
+  <li>算力让路：四个 runner 合计只能用 12 到 19 这 8 个核，前面 12 个核永远留给线上服务；<code class="language-plaintext highlighter-rouge">cpu_shares</code> 降到 128（默认 1024），机器忙的时候业务优先。内存按仓库实际构建开销分别限死：后端管理系统 3 GB、官网构建与浏览器测试 4 GB、移动端检查 3 GB、小型原型仓库 2 GB，同时把 <code class="language-plaintext highlighter-rouge">memswap_limit</code> 设成和内存一样，防止靠 swap 拖垮磁盘。</li>
+  <li>无 root 且无宿主机挂载：容器以普通用户 <code class="language-plaintext highlighter-rouge">runner</code> 启动，丢掉全部 Linux capabilities，开启 <code class="language-plaintext highlighter-rouge">no-new-privileges</code>，不挂载 Docker socket，也不挂宿主机任何目录。因为任务里不能跑 <code class="language-plaintext highlighter-rouge">apt-get install</code>，后端 OCR 需要的 <code class="language-plaintext highlighter-rouge">libgl1</code> 和 Playwright 需要的字体、Chromium 依赖库都在打包 runner 镜像时提前装进去了。</li>
+  <li>任务结束自动清空：镜像里配了 <code class="language-plaintext highlighter-rouge">ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/ci/clean.sh</code>，每跑完一个任务就清空 <code class="language-plaintext highlighter-rouge">$GITHUB_WORKSPACE</code> 和 <code class="language-plaintext highlighter-rouge">/tmp</code> 里属于 <code class="language-plaintext highlighter-rouge">runner</code> 的临时文件，避免上一次测试的残留影响下一次。</li>
+  <li>凭据只存卷里：每个容器挂一个独立状态卷 <code class="language-plaintext highlighter-rouge">/state</code>，用一小时有效期的 GitHub 注册令牌执行一次 <code class="language-plaintext highlighter-rouge">register</code> 把 <code class="language-plaintext highlighter-rouge">.runner</code> 和凭据写进去，以后容器重启直接复用。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/self-hosted-ci-runners-after-quota-exhausted/ci-runner-network-isolation-zh.webp" type="image/webp" />
+      <img src="/assets/posts/self-hosted-ci-runners-after-quota-exhausted/ci-runner-network-isolation-zh.png" width="1200" height="680" loading="lazy" alt="自托管 CI 网络与权限隔离架构图：四个无 root 容器绑定 12 至 19 号核心、接入无物理网卡的 internal macvlan 网络，仅能经由 256 MB Squid 代理访问公网 80 和 443 端口，彻底隔绝宿主机、NAS 与办公内网。" />
+    </picture>
+  </div>
+  <figcaption>四个 CI 容器全部关在无物理网卡的内部 macvlan 网络里，只允许经由限制私网网段的代理访问公网 80/443。</figcaption>
+</figure>
+
+<h2 id="ci-容器只能经代理出网">CI 容器只能经代理出网</h2>
+
+<p>把 CI 容器直接放进 Docker 默认桥接网络有一个很大风险：容器能直接访问宿主机网关和办公室内网里的管理系统、NAS 和路由器。哪怕都是私有仓库，依赖包里的 <code class="language-plaintext highlighter-rouge">postinstall</code> 脚本也一样可能扫描内网。</p>
+
+<p>我的做法是给网络拆成 <code class="language-plaintext highlighter-rouge">inside</code> 和 <code class="language-plaintext highlighter-rouge">outside</code> 两张：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">inside</code> 使用 <code class="language-plaintext highlighter-rouge">driver: macvlan</code> 且 <code class="language-plaintext highlighter-rouge">internal: true</code>，不指定父网卡。四个 runner 容器只接这张网，它们互相之间和代理之间能通，但看不到宿主机本身，也没有默认公网路由。</li>
+  <li>唯一同时接 <code class="language-plaintext highlighter-rouge">inside</code> 和 <code class="language-plaintext highlighter-rouge">outside</code> 的是一个 256 MB 内存上限的 Alpine Squid 容器（<code class="language-plaintext highlighter-rouge">ci-proxy</code>），同样丢掉全部 capabilities。</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">squid.conf</code> 里直接拒绝所有私网、回环、链路本地、CGNAT、组播和 IPv6 本地地址，并且只放行 80 和 443 端口：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http_port 3128
+cache deny all
+access_log none
+
+acl inside dst 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 \
+               169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 \
+               224.0.0.0/3 ::1/128 fc00::/7 fe80::/10
+acl web port 80 443
+
+http_access deny inside
+http_access deny !web
+http_access allow all
+</code></pre></div></div>
+
+<p>这里踩了一个 Node.js 的小坑：环境变量里配齐了 <code class="language-plaintext highlighter-rouge">http_proxy</code>、<code class="language-plaintext highlighter-rouge">https_proxy</code> 和大小写版本以后，<code class="language-plaintext highlighter-rouge">curl</code>、<code class="language-plaintext highlighter-rouge">git</code>、<code class="language-plaintext highlighter-rouge">npm</code> 和 Python 都正常走了代理，但 Node 内置的 <code class="language-plaintext highlighter-rouge">fetch</code> 默认会无视这些代理变量。必须额外在容器环境里补上一句 <code class="language-plaintext highlighter-rouge">NODE_USE_ENV_PROXY=1</code>，跑前端测试时调用外部接口才不会直接超时。</p>
+
+<p>四个容器起起来以后，我专门进到一个 runner 容器里做过实测：无论直连还是通过代理，都连不上宿主机的业务服务、NAS 和办公室路由器；与此同时，四个私有仓库的 PR 检查在 GitHub 上全部上线并跑绿。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/self-hosted-ci-runners-after-quota-exhausted/quota-burn-and-lifecycle-zh.webp" type="image/webp" />
+      <img src="/assets/posts/self-hosted-ci-runners-after-quota-exhausted/quota-burn-and-lifecycle-zh.png" width="1200" height="680" loading="lazy" alt="左图拆解导致免费额度提前耗尽的三处原因与止血改动；右图展示容器 runner 从一次性令牌注册、接单执行到作业结束自动清理工作区的完整生命周期。" />
+    </picture>
+  </div>
+  <figcaption>左：先修掉白烧额度的三处配置；右：一次性注册、跑完即清的容器 runner 生命周期。</figcaption>
+</figure>
+
+<h2 id="测试和部署分开跑">测试和部署分开跑</h2>
+
+<p>这套方案能省下额度，但有两条硬边界必须守住：</p>
+
+<ul>
+  <li>绝对不能把公开仓库接进自托管 runner。任何人都可以给公开仓库提 PR，里面改一行测试脚本就能把任意代码跑进这台机器。这次搭建私有 CI 之前，我把这台机器上以前挂着、但一直没跑过任务的 3 个公开仓库旧 runner 全部从 GitHub 注销并删掉了容器。</li>
+  <li>测试和自动部署分开。这四个容器只管跑测试和构建，原本的自动部署任务继续留在独立的部署 runner 上，不混在一起。</li>
+</ul>
+
+<p>另外还有两件留待后续观察的事：第一，iOS 检查因为需要 macOS 模拟器，没法搬到 Linux 机器上，前面拆缓存的改动还没等到下一次真实触发来验证跳过编译的效果；第二，四个切换 PR 合并回各自 <code class="language-plaintext highlighter-rouge">main</code> 分支后的主干绿灯状态，需要在后续每次大改动时继续盯着容器内存上限（尤其是跑 Playwright 的 4 GB 那个容器）够不够用。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-28T07:00:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">夜里翻译、白天渲染，共用一张 20 GB 显卡</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在浏览器里操作会议室的双系统大屏</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">迁移 21 条 Web 路由，准备切换 VPN 域名</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video-zh/"><small>上一篇</small><span>夜里翻译、白天渲染，共用一张 20 GB 显卡</span></a>
+        <a class="post-nav-next" href="/2026/12/28/school-admin-suite-v1-design-zh/"><small>下一篇</small><span>学校管理系统原型里的点名、通知和阅卷</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#编译缓存和重复运行">编译缓存和重复运行</a></li><li><a href="#四个仓库各用一个容器">四个仓库各用一个容器</a></li><li><a href="#ci-容器只能经代理出网">CI 容器只能经代理出网</a></li><li><a href="#测试和部署分开跑">测试和部署分开跑</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

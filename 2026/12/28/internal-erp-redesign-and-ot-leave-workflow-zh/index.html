@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>内部管理系统五阶段改版，加上加班和请假的审批步骤 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="内部管理系统五阶段改版，加上加班和请假的审批步骤" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="先分五个阶段改完 20 个页面，再单独调整加班和请假流程。周五请到下周一，系统原来会扣四天假。" />
+<meta property="og:description" content="先分五个阶段改完 20 个页面，再单独调整加班和请假流程。周五请到下周一，系统原来会扣四天假。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/internal-erp-redesign-and-ot-leave-workflow-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:50:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/internal-erp-redesign-and-ot-leave-workflow-zh.png" />
+<meta property="twitter:title" content="内部管理系统五阶段改版，加上加班和请假的审批步骤" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:50:00+08:00","datePublished":"2026-12-28T06:50:00+08:00","description":"先分五个阶段改完 20 个页面，再单独调整加班和请假流程。周五请到下周一，系统原来会扣四天假。","headline":"内部管理系统五阶段改版，加上加班和请假的审批步骤","image":"https://sxwen.com/assets/og/internal-erp-redesign-and-ot-leave-workflow-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/internal-erp-redesign-and-ot-leave-workflow/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>内部管理系统五阶段改版，加上加班和请假的审批步骤</h1>
+    <p class="lede">先分五个阶段改完 20 个页面，再单独调整加班和请假流程。周五请到下周一，系统原来会扣四天假。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:50:00+08:00">2026-12-28</time>
+      <a href="/zh/notes/?project=Web+%26+Showcase">网站工程</a>
+      <span>约 9 分钟</span>
+      <span>资料核对 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#先改界面">先改界面</a></li><li><a href="#一天两段加班按日期合并填写">一天两段加班按日期合并填写</a></li><li><a href="#请假天数和下一位审批人">请假天数和下一位审批人</a></li><li><a href="#还要处理的表单细节">还要处理的表单细节</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去实习公司名称、产品名称、人员姓名、服务器地址、内部路径、单据编号、金额与私有仓库信息，代码与示意图均改写为通用示例，仅保留工程做法。</p>
+</blockquote>
+
+<p><a href="/2026/12/22/erp-role-audit-and-approval-governance-zh/">查完 17 个账号的审批权限</a>之后，我又看了一遍同事每天用的表单。审批页能看到谁签过，却看不出下一步轮到谁。手机上还得横着拖表格才能看完整。</p>
+
+<p>12 月 24 日到 26 日，我先把 20 个页面分五个阶段改完。后面才动加班、请假和审批规则，也把手机 App 的显示方式对齐。</p>
+
+<h2 id="先改界面">先改界面</h2>
+
+<p>五个界面改动阶段都只改前端。<code class="language-plaintext highlighter-rouge">backend/</code> 目录、路由查询参数（<code class="language-plaintext highlighter-rouge">?view=</code>、<code class="language-plaintext highlighter-rouge">&amp;id=</code>、<code class="language-plaintext highlighter-rouge">embed=1</code>）、组件库、图表库和多语言结构都保留。</p>
+
+<p>五个阶段按范围拆开：</p>
+
+<ol>
+  <li>样式和外壳：把原来一大坨样式表拆成 tokens、组件库覆盖、布局和组件四份文件，统一主色；侧边栏改成按角色排序的 6 个可折叠分组，折叠状态记在 <code class="language-plaintext highlighter-rouge">localStorage</code> 里；把窄屏折叠断点降到 <code class="language-plaintext highlighter-rouge">&lt;= 768px</code>，让 <code class="language-plaintext highlighter-rouge">915px</code> 的半屏电脑窗口也能看到带文字的完整侧边栏；保留 <code class="language-plaintext highlighter-rouge">embed=1</code> 参数隐藏顶栏、侧栏和底栏，给配套手机 App 的 WebView 嵌入用。</li>
+  <li>公共组件、待办和看板：抽出 <code class="language-plaintext highlighter-rouge">PageHeader</code>（把以前占满一整块屏幕的业务规则说明收进标题旁的 <code class="language-plaintext highlighter-rouge">?</code> 弹窗）、<code class="language-plaintext highlighter-rouge">StatCard</code>、<code class="language-plaintext highlighter-rouge">FilterBar</code>、<code class="language-plaintext highlighter-rouge">DataTable</code>、<code class="language-plaintext highlighter-rouge">StatusTag</code> 和 <code class="language-plaintext highlighter-rouge">EmptyState</code> 六个基础组件；桌面端待办改成左右分栏，批完一条自动跳到下一条，手机端拿掉待办列表上面重复的 4 张统计卡，一打开就直接看到待办。</li>
+  <li>业务运营页：统一筛选条、手机端收起次要筛选项进抽屉，并修掉 <code class="language-plaintext highlighter-rouge">1440px</code> 下固定列重叠的问题。</li>
+  <li>审批列表壳：抽出 <code class="language-plaintext highlighter-rouge">ApprovalListShell</code>，把报销、请假、加班三个模块收进同一套布局，保留各自原有的表单、日历、批量财务操作和导出。</li>
+  <li>其余 10 个页面和无用样式清理：合并设置页为三个标签页，清掉不再使用的旧 CSS 选择器后，<code class="language-plaintext highlighter-rouge">index.css</code> 产物从 <code class="language-plaintext highlighter-rouge">67.09 kB</code> 降到 <code class="language-plaintext highlighter-rouge">64.06 kB</code>。</li>
+</ol>
+
+<p>每个阶段都针对隔离的临时 SQLite 数据库跑 Playwright 检查，核对 5 种代表角色（管理员、终审人、业务、财务、人事主管）在 <code class="language-plaintext highlighter-rouge">1440</code>、<code class="language-plaintext highlighter-rouge">1024</code>、<code class="language-plaintext highlighter-rouge">915</code>、<code class="language-plaintext highlighter-rouge">390px</code> 和 <code class="language-plaintext highlighter-rouge">embed=1</code> 下的菜单一致性和零横向溢出。</p>
+
+<p>即便如此，五段全部合完后再全站走一遍，还是翻出一批真实问题并单独修了一轮：有报销待审的人在待办页竟然显示「没有待办」、顶部搜索弹窗丢了样式变成一列纯文字、改版时漏放了顶部一个常用入口、<code class="language-plaintext highlighter-rouge">915px</code> 窗口下十几个宽表右边被截断，以及复制单号时会带上不可见字符。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ui-stages-and-approval-steps-zh.webp" type="image/webp" />
+      <img src="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ui-stages-and-approval-steps-zh.png" width="1200" height="680" loading="lazy" alt="左图展示不动后端的五阶段前端改版与五角色多视口回归检查；右图展示网页与手机端统一的四步审批时间线和只算周一到周五的工作日请假规则。" />
+    </picture>
+  </div>
+  <figcaption>左：保持后端零改动的五阶段前端改版；右：网页与手机端对齐的审批步骤条和工作日请假规则。</figcaption>
+</figure>
+
+<h2 id="一天两段加班按日期合并填写">一天两段加班按日期合并填写</h2>
+
+<p>原来的加班单按「单条时段」填写，但实际办公里常出现同一天早上提早来一小时、晚上又加两小时的情况，员工不得不拆两张单，或者手填模糊时间。财务核对时还要翻考勤记录看员工当天到底打没打卡。</p>
+
+<p>这块我分四步改完，前后端测试从 172 项一路补到 200 项：</p>
+
+<p>第一步是按天聚合多段加班。表单改成按「日期卡片」组织，日期、倍率、初审人和地点填一次，下面点按钮就能在同一天里再加一段，也支持一键复制到下一天并按日历重算倍率。后端存储没改表结构，每一段仍然落成 <code class="language-plaintext highlighter-rouge">ot_entries</code> 里的一行，所以打印单、导出和审批流都不用大动。输入框兼容纸质单习惯（<code class="language-plaintext highlighter-rouge">6.00pm</code>、<code class="language-plaintext highlighter-rouge">8am</code>、<code class="language-plaintext highlighter-rouge">1800</code>、<code class="language-plaintext highlighter-rouge">18</code> 在前后端都会规整成 <code class="language-plaintext highlighter-rouge">18:00</code>），同时拦截同一单内跨午夜重叠，以及同一员工在另一张未取消单据里重复申报同一时段。</p>
+
+<p>第二步是从打卡记录同步并允许附现场凭证。以前员工必须在加班前或结束后自己算分钟，现在可以在表单里按日期范围「从打卡同步」，系统对照公司上下班时间自动切出上班前、下班后或休息日的加班时段，把当天的上下班打卡照片带进去，申请人还能补传最多 10 个图片（上限 15 MB）或短视频（上限 50 MB，后端带 HTTP <code class="language-plaintext highlighter-rouge">Range</code> 支持方便手机播放，且只有有权看该单据的人能打开附件）。</p>
+
+<p>做同步时顺藤摸瓜修掉两个藏了很久的考勤 bug：系统里的默认上班时间之前误存成了 <code class="language-plaintext highlighter-rouge">09:15</code>（应为 <code class="language-plaintext highlighter-rouge">09:00</code>），而且周六、周日和公共假期加班打卡竟然也会被打上迟到或早退标记。另外还修了两处查库错误：同一天两段加班共用一张地点照片时触发 <code class="language-plaintext highlighter-rouge">MultipleResultsFound</code>，以及初审人打开当天打卡照片时收到 403。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ot-clockin-and-rounding-zh.webp" type="image/webp" />
+      <img src="/assets/posts/internal-erp-redesign-and-ot-leave-workflow/ot-clockin-and-rounding-zh.png" width="1200" height="680" loading="lazy" alt="加班同步与计费流程图：读取打卡起止时间、按上班前下班后休息日切段、按超过 30 分钟进一小时规则计算计费时数，并向审批人显示实际时长、计费时数与打卡比对状态。" />
+    </picture>
+  </div>
+  <figcaption>加班数据流：从打卡切段、按段整小时取整，到审批页并排展示实际时长、计费时长与打卡核对结果。</figcaption>
+</figure>
+
+<p>第三步是按段整小时计费和精简原因框。财务实际按整小时算加班费：每段超过 30 分钟进一小时，30 分钟及以下舍去，原始打卡时间不动。举几个边界例子：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>原始时段</th>
+      <th>实际时长</th>
+      <th>计费小时</th>
+      <th>处理说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>18:00 至 20:30</td>
+      <td>2 小时 30 分</td>
+      <td>2</td>
+      <td>恰好 30 分钟舍去</td>
+    </tr>
+    <tr>
+      <td>18:00 至 20:31</td>
+      <td>2 小时 31 分</td>
+      <td>3</td>
+      <td>超过 30 分钟进 1 小时</td>
+    </tr>
+    <tr>
+      <td>08:20 至 09:00</td>
+      <td>40 分钟</td>
+      <td>1</td>
+      <td>标「上班前」，早到非加班可直接删掉</td>
+    </tr>
+    <tr>
+      <td>08:30 至 09:00</td>
+      <td>30 分钟</td>
+      <td>0</td>
+      <td>计费为 0，拒绝提交并提示删除</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>通用取整函数很简单，前后端和手机端照着同一条口径显示实际时长和计费小时（例如「实际 2 小时 7 分，按整小时计 2 小时」）：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">paid_hours</span><span class="p">(</span><span class="n">actual_minutes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">hours</span><span class="p">,</span> <span class="n">rem</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">actual_minutes</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">hours</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">rem</span> <span class="o">&gt;</span> <span class="mi">30</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>有意思的是，第一版我要求每一段下面都单独填「这段做了什么」，结果同时保留了每天的「加班原因」框，同事一用就觉得太乱不知道填哪个。第二天我把每段的小框拿掉了，改成每天共用一个「加班原因和工作内容」（至少 5 个字），以前按段保存过的老内容在详情和打印单里照常展示。</p>
+
+<h2 id="请假天数和下一位审批人">请假天数和下一位审批人</h2>
+
+<p>以前加班、报销、请假详情页只有流水日志，单据卡住时大家还得翻日志猜下一个该催谁。</p>
+
+<p>我把三类单据的详情页统一成了同一套步骤视图：桌面端横向、手机端竖向排列，每一步直接写明姓名、已签或待签状态以及时间，第一步把填报的复核人或项目负责人逐个列出来。之前实习生的加班和请假误派给了带教日志主管，这次统一改成先由业务部门主管初审，再呈终审人和财务；启动时用一次性脚本把尚未初审的旧实习生单据也迁到了新初审人名下，并记入历史记录，已初审或完结的单据不动。</p>
+
+<p>请假天数也有一个藏得很深的坑：之前直接用结束日期减开始日期加一，把周六周日也算进去了。公司是周一到周五上班，周五请到下周一本来是 2 天，系统会扣 4 天。改完后，前后端和配套手机 App 统一只算工作日（两个整周从 14 天变成 10 天，只选周末会拦截并提示不用请假，年假默认日期落在周末时自动顺延到周一），历史已提交的请假单不回溯改天数。</p>
+
+<p>配套手机 App 这边，因为之前已经做好了自建签名热更新和 <code class="language-plaintext highlighter-rouge">native.json</code> 原生指纹检查，审批步骤条、加班实际时长展示、打卡核对标签和周末请假剔除全都是纯 JS 改动，直接走热更新下发，不用重新装 APK。真机暗色模式试完后还修了两个小问题：把暗色下发闷的浅色卡片提亮，以及去掉安卓底部待办图标上多出来的红色 <code class="language-plaintext highlighter-rouge">0</code> 角标。</p>
+
+<h2 id="还要处理的表单细节">还要处理的表单细节</h2>
+
+<ul>
+  <li>网页改版和多视口检查都是在 Chromium 桌面和手机模拟下完成的，还没拿真实的 iPhone 和安卓机逐页点完；手机端审批步骤条的进场动画和周末请假表单也只跑了网页预览和 43 项单元测试，还没在真机上试。</li>
+  <li>落在周一到周五的公共假期目前仍然会算进请假天数，后面接上完整节假日表后再排除。</li>
+  <li>上传了图片或视频但中途放弃提交加班单的孤儿文件，目前还留在附件目录里，后面要补定时清理任务。</li>
+  <li>财务角色虽然已支持批量一键审批和打款，但退回和改金额仍然刻意保留逐条操作，防止误批量处理。</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/29/worklog-sync-and-auto-ota-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">工作日志首页状态不同步，以及把热更新改成合入自动发</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">本地会议翻译、团队聊天和双语操作指南</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/28/read-only-student-sync-across-three-clients-zh/"><small>上一篇</small><span>跨年时，Allocate+ 课表为什么少了一周？</span></a>
+        <a class="post-nav-next" href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video-zh/"><small>下一篇</small><span>夜里翻译、白天渲染，共用一张 20 GB 显卡</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#先改界面">先改界面</a></li><li><a href="#一天两段加班按日期合并填写">一天两段加班按日期合并填写</a></li><li><a href="#请假天数和下一位审批人">请假天数和下一位审批人</a></li><li><a href="#还要处理的表单细节">还要处理的表单细节</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="跟财务同事一起试用内部 ERP 时，发现销售单流转和马来西亚本地的 SQL 会计、3 天报税习惯对不上，供应商 Excel 转 PDF 也有几处排版和断行问题。记录这次重做销售单流转、多文件回传和 PDF 导出的过程。" />
+<meta property="og:description" content="跟财务同事一起试用内部 ERP 时，发现销售单流转和马来西亚本地的 SQL 会计、3 天报税习惯对不上，供应商 Excel 转 PDF 也有几处排版和断行问题。记录这次重做销售单流转、多文件回传和 PDF 导出的过程。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-30T17:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh.png" />
+<meta property="twitter:title" content="销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-30T17:30:00+08:00","datePublished":"2026-12-30T17:30:00+08:00","description":"跟财务同事一起试用内部 ERP 时，发现销售单流转和马来西亚本地的 SQL 会计、3 天报税习惯对不上，供应商 Excel 转 PDF 也有几处排版和断行问题。记录这次重做销售单流转、多文件回传和 PDF 导出的过程。","headline":"销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑","image":"https://sxwen.com/assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑</h1>
+    <p class="lede">跟财务同事一起试用内部 ERP 时，发现销售单流转和马来西亚本地的 SQL 会计、3 天报税习惯对不上，供应商 Excel 转 PDF 也有几处排版和断行问题。记录这次重做销售单流转、多文件回传和 PDF 导出的过程。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-30T17:30:00+08:00">2026-12-30</time>
+      <a href="/zh/notes/?project=Internal+Tools">Internal Tools</a>
+      <span>约 12 分钟</span>
+      <span>资料核对 2026-12-30</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#旧版销售单为什么全卡在财务待办里">旧版销售单为什么全卡在财务待办里</a></li><li><a href="#六个上传槽位和合并通知">六个上传槽位和合并通知</a></li><li><a href="#供应商报价单导出-pdf-第一页为什么是白的">供应商报价单导出 PDF 第一页为什么是白的</a></li><li><a href="#excel-软换行乱编号和本地小模型翻译错行">Excel 软换行乱编号和本地小模型翻译错行</a></li><li><a href="#本地全过上了-ci-才挂的一条断言">本地全过、上了 CI 才挂的一条断言</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去公司名称、同事姓名、客户名称、私有仓库名与商业金额，代码与示例均改写为通用数据。</p>
+</blockquote>
+
+<p>下午财务同事在试用系统时发来几张截图，很客气地问能不能在销售单里多加几个上传位置，方便她把平时一起开的 INV、DO 和 ORC 都传上去。我顺着看了一遍，发现旁边刚试导出来的一份报价单 PDF 也有点问题，第一页几乎空白，表格从第二页才开始，里面一行商品参数还被切成了 <code class="language-plaintext highlighter-rouge">2、线</code>。</p>
+
+<p>后来和财务、销售、仓管各自聊了一下平时到底怎么交接单子，才意识到之前按常规思路写的订单流程，跟马来西亚本地的实际做法有几处对不上。</p>
+
+<h2 id="旧版销售单为什么全卡在财务待办里">旧版销售单为什么全卡在财务待办里</h2>
+
+<p>以前销售单的逻辑很简单：销售点成交、扣库存、财务登记回款、传一份收据 PDF、仓管发货。</p>
+
+<p>在马来西亚实际跑起来完全不是这样。财务的正式单据（<code class="language-plaintext highlighter-rouge">PI</code>、<code class="language-plaintext highlighter-rouge">ORC</code>、<code class="language-plaintext highlighter-rouge">DO</code>、<code class="language-plaintext highlighter-rouge">INV</code>）都是在本地 SQL Accounting 软件里开的，不会在 ERP 里重填；更关键的是，本地税务要求正式发票（Tax Invoice，简称 <code class="language-plaintext highlighter-rouge">INV</code>）一旦开出，3 天内就得报税。所以客户只付了定金，或者货虽然发完签收了但尾款还没齐时，财务绝不会开正式 <code class="language-plaintext highlighter-rouge">INV</code>。真实的顺序是先开形式发票（<code class="language-plaintext highlighter-rouge">PI</code>），有现货的先分批开送货单（<code class="language-plaintext highlighter-rouge">DO</code>）发走，等所有批次全部签收并且全款到账，最后才开正式 <code class="language-plaintext highlighter-rouge">INV</code>。</p>
+
+<p>旧版待办中心把所有没结清的订单全塞进了同一个 <code class="language-plaintext highlighter-rouge">settlements</code> 列表。财务传完一份文件，既不会消掉自己的待办，也不会通知销售去下载；弹窗里也只有一个 <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> 字段，刚传完 <code class="language-plaintext highlighter-rouge">ORC</code>，再传 <code class="language-plaintext highlighter-rouge">DO</code> 或 <code class="language-plaintext highlighter-rouge">INV</code> 就把上一份覆盖了。</p>
+
+<p>我先把整张销售单的流转收进了一个状态函数 <code class="language-plaintext highlighter-rouge">sales_order_workflow_stage(o)</code>：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">sales_order_workflow_stage</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">SalesOrder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="o">==</span> <span class="s">"cancelled"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"cancelled"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">is_historical</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"completed"</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">stock_status</span> <span class="ow">or</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">)</span> <span class="o">==</span> <span class="n">PENDING_STOCK_STATUS</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">payment_submitted_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"pending_finance_confirm"</span>
+        <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">pi_sent_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"awaiting_payment"</span>
+        <span class="k">return</span> <span class="s">"pending_pi"</span>
+    <span class="n">d_st</span> <span class="o">=</span> <span class="n">o</span><span class="p">.</span><span class="n">delivery_status</span> <span class="ow">or</span> <span class="s">"pending_ship"</span>
+    <span class="k">if</span> <span class="n">d_st</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"pending_ship"</span><span class="p">,</span> <span class="s">"partial_shipped"</span><span class="p">,</span> <span class="s">"shipped"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">d_st</span>
+    <span class="n">bal</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s">"0.00"</span><span class="p">),</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">total_amount</span><span class="p">)</span> <span class="o">-</span> <span class="n">to_money</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">received_amount</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">bal</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_balance"</span>
+    <span class="k">if</span> <span class="n">o</span><span class="p">.</span><span class="n">final_invoice_at</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"pending_final_invoice"</span>
+    <span class="k">return</span> <span class="s">"completed"</span>
+</code></pre></div></div>
+
+<p>待办中心跟着拆成几个互不重叠的队列，每张单只挂在当前轮到动手的那个人名下。</p>
+
+<p>销售点“客户已确认”后，订单先进财务的 <code class="language-plaintext highlighter-rouge">pi_requests</code>，页面上直接展开客户联系人、电话、邮箱、地址、付款条款和商品明细，方便对照着在 SQL 里开 <code class="language-plaintext highlighter-rouge">PI</code>。财务把 <code class="language-plaintext highlighter-rouge">PI</code> PDF 传上来后，<code class="language-plaintext highlighter-rouge">pi_sent_at</code> 写上时间，财务这边待办自动消掉，订单同时推到销售的 <code class="language-plaintext highlighter-rouge">my_pi_ready</code> 并弹出通知。</p>
+
+<p>销售下载 <code class="language-plaintext highlighter-rouge">PI</code> 发给客户，收到钱或者学校 LO 后，在订单弹窗里选回款方式（全款、定金加实收金额、学校 LO 加编号，或者申请先货后付并写审批人），顺手把客户的汇款截图或 LO 传上去提交。这一步还不扣库存。财务打开弹窗，顶部会亮出销售刚填的回款信息和凭证链接，点一下就能自动填进下面的核实表单；确认保存后才扣库存并上传 <code class="language-plaintext highlighter-rouge">ORC</code>。把销售提报和财务核实拆开后，顺手也修掉了一个老 Bug：以前在提成工作台保存 <code class="language-plaintext highlighter-rouge">proforma_only</code> 或 <code class="language-plaintext highlighter-rouge">cod_credit</code> 时，前端会把订单总额错写进实收金额。</p>
+
+<p>放行扣库存时，如果订单里有商品现货不够（<code class="language-plaintext highlighter-rouge">backorder_qty &gt; 0</code>），后端立刻发一条 <code class="language-plaintext highlighter-rouge">stock_shortage</code> 通知给采购、仓管、销售、财务和管理层，写清楚每个型号需购多少、锁了多少现货、还缺多少，方便马上备货，有货的先按 <code class="language-plaintext highlighter-rouge">partial_shipped</code> 分批开 <code class="language-plaintext highlighter-rouge">DO</code> 发出。</p>
+
+<p>送完货谁拿到客户签字盖章的 <code class="language-plaintext highlighter-rouge">DO</code>（仓管、销售或财务都可以），就拍照或传 PDF 并确认全部已签收。这时候如果 <code class="language-plaintext highlighter-rouge">balance_due &gt; 0</code>，订单落到 <code class="language-plaintext highlighter-rouge">pending_balance</code>，继续挂在财务的待收尾款队列里，不会乱弹正式发票提醒；等尾款收齐清零，待收尾款消失，订单马上进入高优的 <code class="language-plaintext highlighter-rouge">final_invoices</code> 提醒 3 天内开正式 <code class="language-plaintext highlighter-rouge">INV</code>。财务把 SQL 的 <code class="language-plaintext highlighter-rouge">INV</code> 传上来通知销售后，订单才变成 <code class="language-plaintext highlighter-rouge">completed</code>。如果遇到少数必须先开票才能付款的政企合同，财务也依然可以随时手动提前上传 <code class="language-plaintext highlighter-rouge">INV</code>，系统不拦着。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-zh.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/order-state-machine-zh.png" width="1200" height="680" loading="lazy" alt="销售单从上传 PI、回款放行、分批 DO 签收到尾款检查与开正式 INV 的流转图：已签收但未收齐全款时停在 pending_balance，全款到齐才进入 pending_final_invoice，上传 INV 后完结。" />
+    </picture>
+  </div>
+  <figcaption>每个阶段只挂在一个人的待办里，全部签收且尾款清零后才触发正式发票提醒。</figcaption>
+</figure>
+
+<p>订单最下面还加了一块售后记录（<code class="language-plaintext highlighter-rouge">after_sales_json</code>）。销售、仓管或技术可以下拉选本单的商品型号，登记质量问题、质保维修、安装问题或客户建议。只要记的是质量或质保，系统会自动发通知给采购、仓管和技术，处理完再补一句结论标成已解决，以后采购看哪批货爱出毛病直接翻记录就行。</p>
+
+<h2 id="六个上传槽位和合并通知">六个上传槽位和合并通知</h2>
+
+<p>为了不往 <code class="language-plaintext highlighter-rouge">sales_orders</code> 里硬塞四五个写死的文件列，我加了一个 <code class="language-plaintext highlighter-rouge">documents_json</code> 数组（老订单的 <code class="language-plaintext highlighter-rouge">receipt_pdf_url</code> 和 <code class="language-plaintext highlighter-rouge">signed_do_url</code> 继续兼容读取），分出 6 个槽位：<code class="language-plaintext highlighter-rouge">pi</code>、<code class="language-plaintext highlighter-rouge">payment_proof</code>、<code class="language-plaintext highlighter-rouge">orc</code>、<code class="language-plaintext highlighter-rouge">do</code>、<code class="language-plaintext highlighter-rouge">signed_do</code>、<code class="language-plaintext highlighter-rouge">inv</code>。每个槽位都不限上传份数，支持一次多选，按角色控制上传和删除权限，下载接口 <code class="language-plaintext highlighter-rouge">GET /api/v1/sales-orders/{id}/documents/{doc_id}</code> 原样带上原文件名。手机 App 里也同步改了 <code class="language-plaintext highlighter-rouge">exportFileNameFromUrl()</code>，避免在安卓和 iOS 的 WebView 里下载时丢掉 <code class="language-plaintext highlighter-rouge">.pdf</code> 或 <code class="language-plaintext highlighter-rouge">.jpg</code> 后缀。</p>
+
+<p>财务同事平时经常一次从 SQL 导出一张 <code class="language-plaintext highlighter-rouge">ORC</code> 加两张 <code class="language-plaintext highlighter-rouge">DO</code> 一起传。每传一份就发一条推送会连续弹出好几条提醒打扰同事，所以我给上传接口加了 <code class="language-plaintext highlighter-rouge">notify_now=false</code>，返回刚存好的文件 ID。弹窗开着的时候把新传的文件 ID 攒下来，传完所有槽位点一下按钮（或者直接点底部的保存），调一次 <code class="language-plaintext highlighter-rouge">POST /notify-documents</code>，销售和仓管就只收到一条汇总提醒（比如 <code class="language-plaintext highlighter-rouge">ORC×1、DO×2</code>）。</p>
+
+<h2 id="供应商报价单导出-pdf-第一页为什么是白的">供应商报价单导出 PDF 第一页为什么是白的</h2>
+
+<p>同样是下午，我们拿了一份 11 行的中英混排 KTV 询价 Excel 试导入供应商报价换算工具。浏览器预览没毛病，导出 A4 横向 PDF 后第一页却只剩公司抬头和标题，正文全跑到第二页去了。</p>
+
+<p>翻了一下渲染出来的 HTML 就看出原因了：每行商品都写了 <code class="language-plaintext highlighter-rouge">tr.line { page-break-inside: avoid; }</code>，表格还没加 <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>。这份表第一行的备注列里有一段 120 个词的英文介绍，被挤在 8% 宽的窄列里，把第一行撑得比第一页抬头下面的剩余空间还高。Chromium 按照规则执行“行内不分页”，直接把表头和第一行整块推到了第二页。</p>
+
+<p>我给表格加上 <code class="language-plaintext highlighter-rouge">table-layout: fixed</code>，碰到长备注时把备注列动态放宽到 <code class="language-plaintext highlighter-rouge">15.5%</code>（内部版）或 <code class="language-plaintext highlighter-rouge">18%</code>（客户版），并把 <code class="language-plaintext highlighter-rouge">page-break-inside: avoid</code> 改成只加在短行 <code class="language-plaintext highlighter-rouge">.compact</code> 上，第一页空白立刻没了。顺手也把内部核算表里那列容易看混的“成本小计 (RMB)”删掉，让列顺序从左到右直接排成 <code class="language-plaintext highlighter-rouge">成本单价 (RMB)</code>、<code class="language-plaintext highlighter-rouge">×1.8</code>、<code class="language-plaintext highlighter-rouge">÷1.63 单价 (RM)</code>、<code class="language-plaintext highlighter-rouge">小计 (RM)</code>，同时把产品名称列在网页、PDF 和 Excel 里都改成水平垂直居中。</p>
+
+<h2 id="excel-软换行乱编号和本地小模型翻译错行">Excel 软换行乱编号和本地小模型翻译错行</h2>
+
+<p>同一份 KTV 表格还暴露了两个文本清洗的毛病。供应商习惯在 Excel 格子里按 Alt+Enter 硬敲换行对齐，读出来的原文长这样：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>音频连接线/音箱插座/专用线材/视频\n线
+12寸两分频全频; 126\n/132dB; 21.3kg
+item /\n项
+</code></pre></div></div>
+
+<p>旧代码直接按 <code class="language-plaintext highlighter-rouge">\n</code> 拆行再顺手加 <code class="language-plaintext highlighter-rouge">1、</code>、<code class="language-plaintext highlighter-rouge">2、</code>，结果变成了 <code class="language-plaintext highlighter-rouge">2、线</code>、<code class="language-plaintext highlighter-rouge">5、/132dB</code>，连单位列都冒出来 <code class="language-plaintext highlighter-rouge">1、项目/ 2、项</code>。</p>
+
+<p>我在编号和翻译前面加了一层 <code class="language-plaintext highlighter-rouge">unwrap_text()</code>。产品名、单位、标题、品牌、型号这些单行字段直接把所有软换行拼回一行；技术参数 <code class="language-plaintext highlighter-rouge">spec</code> 里，只要上一行没写完句子、首尾粘着 <code class="language-plaintext highlighter-rouge">/</code> 或 <code class="language-plaintext highlighter-rouge">;</code>，或者下一行只剩 1 到 3 个字，就拼回上一行。要点编号也改成只给 <code class="language-plaintext highlighter-rouge">spec</code> 用，单位列永远不再加序号。</p>
+
+<p>碰到 <code class="language-plaintext highlighter-rouge">pcs / 只</code> 或中英各写一遍的技术参数时，我把 <code class="language-plaintext highlighter-rouge">/</code> 拆分成两步：先找两边带空格的 ` / <code class="language-plaintext highlighter-rouge">，找不到再找两边都不是数字的 </code>/<code class="language-plaintext highlighter-rouge">（</code>(?&lt;!\d)\s<em>/\s</em>(?!\d)<code class="language-plaintext highlighter-rouge">）。这样 </code>126/132dB<code class="language-plaintext highlighter-rouge"> 这种比值不会被劈开，</code>pcs / 只<code class="language-plaintext highlighter-rouge"> 和 </code>System Wiring &amp; Accessories / 系统布线及辅材` 都能干净留下一边。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-zh.webp" type="image/webp" />
+      <img src="/assets/posts/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup/excel-pdf-cleanup-zh.png" width="1200" height="680" loading="lazy" alt="供应商 Excel 转 PDF 三处修复的前后对比：修复 Playwright 第一页空白、合并软换行并保护 126/132dB 同时拆开双语单位与参数、跳过客户名称并把本地 Ollama 翻译批次从 20 降到 10。" />
+    </picture>
+  </div>
+  <figcaption>先把软换行和双语重复在规则层清干净，送进本地模型的话少了一大半，也避免了怪编号。</figcaption>
+</figure>
+
+<p>翻译这块还踩了两个坑。一个是把抬头里的客户名 <code class="language-plaintext highlighter-rouge">to_name</code>（一家酒店名）也送进了模型，结果被音译成了一个怪名字；另一个是把 20 条混排文本打包一次发给本地 Ollama 小模型，返回数组偶尔少一行，后面几行的产品名称就全串位了。把 <code class="language-plaintext highlighter-rouge">to_name</code> 挪出翻译列表、先跑完上面的双语剥离、再把单批条数从 20 降到 10，这两个问题都没再出现。每张报价单里还会缓存 <code class="language-plaintext highlighter-rouge">orig</code>、<code class="language-plaintext highlighter-rouge">zh</code>、<code class="language-plaintext highlighter-rouge">en</code> 三个版本，顶部随时切语言，不会动到任何马币价格。</p>
+
+<h2 id="本地全过上了-ci-才挂的一条断言">本地全过、上了 CI 才挂的一条断言</h2>
+
+<p>推上 PR 后，全量 242 个后端测试过了 241 个，唯独我新写的合并通知测试挂在了一行：<code class="language-plaintext highlighter-rouge">assert 30 == 31</code>。</p>
+
+<p>在本地单独跑这个测试文件时明明是绿的。翻了一下日志才反应过来，<code class="language-plaintext highlighter-rouge">/api/v1/workspace/notifications</code> 默认每页最多返 30 条。跑全量套件时，前面的测试用例早就往测试销售账号里塞满了 30 条通知，我再发一条合并通知，第一页长度照样是 30。改成按 <code class="language-plaintext highlighter-rouge">link_id == so_id</code> 比对新增通知的 ID 差集以后，242 个测试全部变绿。</p>
+
+<p>因为 SQL Accounting 没有开放本地写入接口，财务同事现在还是需要把导出的 PDF 上传到 ERP，不过多选上传加合并回传已经把动作压成了一次。剩下的 <code class="language-plaintext highlighter-rouge">PI</code> 提醒、缺货备货通知和全款后的 3 天开票提醒，网页端和手机 App 现在都能自动流转起来了。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T12:00:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/"><small>上一篇</small><span>在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#旧版销售单为什么全卡在财务待办里">旧版销售单为什么全卡在财务待办里</a></li><li><a href="#六个上传槽位和合并通知">六个上传槽位和合并通知</a></li><li><a href="#供应商报价单导出-pdf-第一页为什么是白的">供应商报价单导出 PDF 第一页为什么是白的</a></li><li><a href="#excel-软换行乱编号和本地小模型翻译错行">Excel 软换行乱编号和本地小模型翻译错行</a></li><li><a href="#本地全过上了-ci-才挂的一条断言">本地全过、上了 CI 才挂的一条断言</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>文章 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="文章" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="按项目整理的技术文章、技术标签与英文版本。" />
+<meta property="og:description" content="按项目整理的技术文章、技术标签与英文版本。" />
+<link rel="canonical" href="https://sxwen.com/zh/notes/" />
+<meta property="og:url" content="https://sxwen.com/zh/notes/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/site.png" />
+<meta property="twitter:title" content="文章" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Shuoxun Wen"},"description":"按项目整理的技术文章、技术标签与英文版本。","headline":"文章","image":"https://sxwen.com/assets/og/site.png","publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/zh/notes/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/zh/notes/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/notes/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="page">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/notes/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="page-head">
+    <h1>文章</h1>
+    <p class="lede">项目取舍、线上排障和实测数据，中英双语</p>
+  </header>
+  <div class="chips" id="notes-filter" role="group" aria-label="按项目筛选" hidden="">
+  <button type="button" data-project="" aria-pressed="true">全部<small>112</small></button>
+  <button type="button" data-project="Monash Hub" aria-pressed="false">Monash Hub<small>24</small></button>
+  <button type="button" data-project="Q&amp;A bot" aria-pressed="false">问答机器人<small>20</small></button>
+  <button type="button" data-project="Study Kit" aria-pressed="false">Study Kit<small>16</small></button>
+  <button type="button" data-project="Infra &amp; GPU Ops" aria-pressed="false">服务器与 GPU<small>16</small></button>
+  <button type="button" data-project="Web &amp; Showcase" aria-pressed="false">网站工程<small>15</small></button>
+  <button type="button" data-project="AI &amp; Data" aria-pressed="false">AI 与数据<small>6</small></button>
+  <button type="button" data-project="Monash Tools" aria-pressed="false">学生小工具<small>6</small></button>
+  <button type="button" data-project="SecureView" aria-pressed="false">SecureView<small>5</small></button>
+  <button type="button" data-project="Algorithms &amp; C++" aria-pressed="false">算法与 C++<small>2</small></button>
+  <button type="button" data-project="Internal Tools" aria-pressed="false">Internal Tools<small>2</small></button>
+</div>
+<h2 class="sr-only">文章</h2>
+<div id="notes-list">
+  <div class="notes-recent">
+    <a class="post-row" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T17:30:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑</span>
+    <span class="post-row-desc">跟财务同事一起试用内部 ERP 时，发现销售单流转和马来西亚本地的 SQL 会计、3 天报税习惯对不上，供应商 Excel 转 PDF 也有几处排版和断行问题。记录这次重做销售单流转、多文件回传和 PDF 导出的过程。</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T12:00:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图</span>
+    <span class="post-row-desc">给内部考勤系统补齐公司 Wi-Fi 强制校验、IPv6 NDP 硬件 MAC 解析、跨账号设备比对与纯实时相机外勤打卡，并记录一次排查“疑似代打卡”事件的完整日志还原。</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-30T01:40:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA</span>
+    <span class="post-row-desc">给一套只有桌面网页后台的校园 3D 雷达安防系统写 Expo 配套手机 App，记录从二次编码 404、locationType 枚举写反、Three.js 分房隔离到自托管 Expo 签名热更新证书排查的过程。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/3d-campus-app-fbx-isolation-and-ota-signing-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/29/worklog-sync-and-auto-ota-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-29T23:30:00+08:00">2026-12-29</time>
+  <span class="post-row-text">
+    <span class="post-row-title">工作日志首页状态不同步，以及把热更新改成合入自动发</span>
+    <span class="post-row-desc">在网页端交完当天的工作日志，手机 App 首页的卡片还是显示未写。顺着这个本地缓存键查完前后端几处状态不同步的问题，也给自建 Expo 热更新补上了合入 main 后自动发布。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/worklog-sync-and-auto-ota-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/local-whisper-team-chat-and-bilingual-handbook-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">本地会议翻译、团队聊天和双语操作指南</span>
+    <span class="post-row-desc">会议助手把 int8 Whisper 放在 CPU 上转写，显卡留给 Ollama 做三语翻译。内部聊天的附件和客户名单按成员和账号检查权限，中英文操作指南的 40 页截图改成用 Playwright 自动生成。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/local-whisper-team-chat-and-bilingual-handbook-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/self-hosted-chatwoot-ollama-human-takeover-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">自托管 Chatwoot 加本地 Ollama：转人工和断线处理</span>
+    <span class="post-row-desc">网站客服用自托管 Chatwoot 4.21 当人工收件箱，开放式产品问题交给本地 Ollama，价格和保修直接读目录数据。同事接手和交还会话靠状态机，Webhook 用 HMAC 验签。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/self-hosted-chatwoot-ollama-human-takeover-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/school-admin-suite-v1-design-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T07:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">学校管理系统原型里的点名、通知和阅卷</span>
+    <span class="post-row-desc">原型给每所学校单独一个 SQLite 库，缺席通知用免费的 Web Push 发到家长手机，阅卷用本地 RapidOCR。核对疏散名单时我发现它把缺席学生算成了已平安，接入真实学校前就改掉了。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/school-admin-suite-v1-design-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/self-hosted-ci-runners-after-quota-exhausted-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-28T07:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">GitHub Actions 私有额度用完后，把 CI 搬到自己的机器</span>
+    <span class="post-row-desc">GitHub Actions 免费额度用完后，我把四个私有仓库的 Linux 检查搬到自己的主机，跑在限 CPU、无 root、连不到内网的容器里。iOS 模拟器测试仍留在 macOS。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/self-hosted-ci-runners-after-quota-exhausted-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/shared-20gb-gpu-nightly-translation-and-video-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-28T07:00:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">夜里翻译、白天渲染，共用一张 20 GB 显卡</span>
+    <span class="post-row-desc">夜里 gemma4:26b 给 Monash Hub 批量翻译，白天显卡让给渲染。模型被停掉时，翻译脚本每 5 分钟探一次，等模型回来接着跑，不再把整批句子记成失败。回灌脚本在数据库副本上找回了 8,814 行译文。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/shared-20gb-gpu-nightly-translation-and-video-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/internal-erp-redesign-and-ot-leave-workflow-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-28T06:50:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">内部管理系统五阶段改版，加上加班和请假的审批步骤</span>
+    <span class="post-row-desc">先分五个阶段改完 20 个页面，再单独调整加班和请假流程。周五请到下周一，系统原来会扣四天假。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/internal-erp-redesign-and-ot-leave-workflow-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/read-only-student-sync-across-three-clients-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">跨年时，Allocate+ 课表为什么少了一周？</span>
+    <span class="post-row-desc">跨年那周，Allocate+ 的新旧网站各有一部分课程。我让浏览器扩展、Study Kit 的 MCP 面板和安卓 App 读取两年的课表再合并。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/read-only-student-sync-across-three-clients-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+    <a class="post-row" href="/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-28T06:30:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在网站上说“转人工”，为什么收到的是总机号码？</span>
+    <span class="post-row-desc">有人在提问面板输入“转人工”，机器人却回了学校总机号码。我改了转交规则，也给网站和 App 加了收回复的入口。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/qa-bot-human-handoff-across-three-clients-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+  </div>
+  <details class="month" data-month="2026-12">
+    <summary>
+      <span class="month-name">2026 年 12 月</span>
+      <span class="month-count">55 篇</span>
+    </summary>
+    <div>
+      <a class="post-row" href="/2026/12/28/monash-hub-redesign-without-dropping-features-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 分四个 PR 改版，再给搜索提速</span>
+    <span class="post-row-desc">改版分成四个 PR，路由、接口和本地存储的键名都没动。搜索的 SQL 原来把同一批结果查两遍，改完后线上两个中文词的搜索从 1.7 秒降到 1.1 秒、从 2.3 秒降到 1.3 秒。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/monash-hub-redesign-without-dropping-features-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/28/mamo-android-app-from-zero-to-ota-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">马莫百科安卓 App：签名热更新和原生版本检查</span>
+    <span class="post-row-desc">12 月 25 日到 27 日，马莫百科安卓 App 从新建工程做到 1.2.4。界面改动走签名热更新；原生模块一变就提高运行时版本，旧安装包不会再收到装上就闪退的更新。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/mamo-android-app-from-zero-to-ota-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/28/kokoro-tts-and-starlight-mermaid-zh/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-28T02:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">本地配音与文档站的 Mermaid 按需加载</span>
+    <span class="post-row-desc">中英文配音从在线的 edge-tts 换成本地 Kokoro-82M，马来语暂时还用 edge-tts。文档站的 Mermaid 图改成打开页面时才加载，CI 里不用再装无头浏览器。</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/kokoro-tts-and-starlight-mermaid-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">迁到 Skyline 后，安卓真机上的底栏去哪了？</span>
+    <span class="post-row-desc">微信开发者工具里底栏正常，安卓真机上却是空的。这是把马莫百科的 24 个页面迁到 Skyline 时只在真机上出现的问题。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/skyline-redesign-24-miniprogram-pages-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/24/withdrawal-date-off-by-one-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-24T01:55:00+08:00">2026-12-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 为什么把退课日期算晚了一天？</span>
+    <span class="post-row-desc">马来西亚校区 2027 年第二学期，退课仍记为 Withdrawn 的最后一天是 10 月 4 日。Monash Hub 却显示 10 月 5 日。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/withdrawal-date-off-by-one-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/23/dual-os-smartboard-live-remote-gateway-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-23T22:25:00+08:00">2026-12-23</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在浏览器里操作会议室的双系统大屏</span>
+    <span class="post-row-desc">同一块会议室大屏里有 Android 和 Windows 两套系统。我把两边的画面接到浏览器里，再逐个排查触控和会话问题。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/dual-os-smartboard-live-remote-gateway-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/22/erp-role-audit-and-approval-governance-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-22T23:55:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 SQLite 副本检查 17 个账号的审批权限</span>
+    <span class="post-row-desc">终审人点完批准，页面上还留着财务按钮。我用隔离的 SQLite 副本重放了 17 个账号的审批流程。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/erp-role-audit-and-approval-governance-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/22/zero-downtime-domain-migration-access-and-dual-san-vpn-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-22T18:00:00+08:00">2026-12-22</time>
+  <span class="post-row-text">
+    <span class="post-row-title">迁移 21 条 Web 路由，准备切换 VPN 域名</span>
+    <span class="post-row-desc">我把 21 条 Web 路由迁到同一个域名，也给 NAS 加了网页入口。VPN 的双域名证书和切换脚本已经准备好，切换还没执行。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/zero-downtime-domain-migration-access-and-dual-san-vpn-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/21/chinese-qa-deterministic-guards-and-qlora-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-21T13:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">拼音和引文交给程序核对：11 个本地模型和三轮 QLoRA</span>
+    <span class="post-row-desc">拼音和引文改由 Node 程序核对，再用 30 道拼音题和 30 道资料问答比较 11 个本地模型。QLoRA 之后，Qwen3.5-9B 的干净问答从 10/30 升到 27/30。程序核对还不能撤，模型仍会把发音要领讲错。</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/chinese-qa-deterministic-guards-and-qlora-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/21/real-student-eval-and-narrow-finetuning-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 127 道学生提问重测微信机器人</span>
+    <span class="post-row-desc">我用 127 道真实提问重测机器人。基线答对了 71 道可答题中的 47 道。另一款模型微调后更愿意拒答，也漏掉了更多能回答的问题。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/real-student-eval-and-narrow-finetuning-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/20/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-20T00:40:00+08:00">2026-12-20</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 Mac 和一张显卡制作三语 4K 视频</span>
+    <span class="post-row-desc">我在 Linux 工作站上生成和放大镜头，再用 Mac 合成中、英、马来语三版 4K 视频。第一版发到聊天软件里，封面却是一片渐变色。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/trilingual-4k-ai-video-pipeline-mac-and-20gb-gpu-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/19/20gb-gpu-nine-local-llms-benchmark-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-19T23:30:00+08:00">2026-12-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">一张 20 GB 显卡上的九种模型配置</span>
+    <span class="post-row-desc">同一张 20 GB 显卡上，解码更快的模型有时反而让人等得更久。我用七个任务比较了九种本地配置。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/20gb-gpu-nine-local-llms-benchmark-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">接口返回 200，机器人为什么还是崩了？</span>
+    <span class="post-row-desc">我让测试服务返回 HTTP 200 和一段损坏的 JSON，机器人随即抛出异常。另一个项目里，我用 104 组数据检查前后端算出的 WAM 是否一致。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/verifiable-engineering-loop-for-llm-and-student-tools-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/16/prompt-only-to-deterministic-llm-guards-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-16T01:35:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">产品助手被诱导报价后，改用逐字核对和数字检查</span>
+    <span class="post-row-desc">产品资料里没有价格，模型却能跟着用户的问题报出一个数字。我在两个问答系统里试了逐字核对和数字检查。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/prompt-only-to-deterministic-llm-guards-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">拒答规则在开发集多拒 32 题，换新题只净增 5 道</span>
+    <span class="post-row-desc">改完拒答规则，开发集上多拒答了 32 道该拒答的题，换成 120 道新题后净增只有 5 道。排查时还发现，少了 HF_HUB_OFFLINE=1 时重排模型会悄悄退回 CPU，检索少命中 56 道题。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/rag-eval-abstention-and-reranker-fallback-trap-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/15/nftables-skuid-breaking-ipv6-ndp-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-15T17:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">一条 nftables meta skuid 规则弄断了服务器的 IPv6</span>
+    <span class="post-row-desc">同一根网线上 IPv4 正常，IPv6 却每隔几十秒就断一次。抓包发现路由器在问，服务器没有回。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/nftables-skuid-breaking-ipv6-ndp-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/15/cloudflare-pages-static-offload-and-linux-hygiene-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-15T01:05:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">静态站迁上 Cloudflare Pages，切 DNS 前先查了 Nginx</span>
+    <span class="post-row-desc">博客和文档站直接把 GitHub Actions 编好的分支接到 Cloudflare Pages。切 DNS 前我翻了一遍 Nginx，发现同一域名下还有需要登录的私有路径，差点一起切走。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/15/qa-bot-freshness-review-loop-and-mdx-rag-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T00:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">一张费用明细表，让机器人把正确答案标成过期</span>
+    <span class="post-row-desc">一张费用明细表让机器人把正确的总价标成过期。我改了检查规则，保留人工确认后再更新答案。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/qa-bot-freshness-review-loop-and-mdx-rag-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/14/playwright-visual-regression-and-local-webp-covers-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:35:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">产品页的 14 个破图请求和 41 张封面</span>
+    <span class="post-row-desc">55 个产品里有 14 个没有封面，页面却照样请求图片。修好这批 404 后，我把其余 41 张图压到合计 1.1 MB。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/14/hub-dual-flag-isolation-and-sync-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-14T21:30:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 只读站怎么展示咨询信息</span>
+    <span class="post-row-desc">国内只读站要展示咨询信息，却不能开放登录和发帖。我把展示和交互做成两个独立开关。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/14/self-hosted-trilingual-nextjs-sqlite-zero-gpu-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-14T21:25:00+08:00">2026-12-14</time>
+  <span class="post-row-text">
+    <span class="post-row-title">三语官网的产品搜索和询价表单</span>
+    <span class="post-row-desc">三语官网要能查产品和收询价，GPU 还得留给其他任务。我用 Node 自带的 SQLite 存询价，产品搜索在 CPU 上跑。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/frameworkless-multi-site-static-navigation-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T23:20:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">几个静态站点共用导航和语言设置</span>
+    <span class="post-row-desc">几套展示站挂在同一域名的不同路径下。我用几十行原生 JS 加了统一导航，语言先读 ?lang=，再读两个旧的 localStorage 键，换站后不用重新选。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/single-gpu-workstation-governance-and-tunnel-boundaries-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">十多个服务共用一张显卡时，给渲染腾显存</span>
+    <span class="post-row-desc">一台工作站上有十多个团队服务。想给渲染腾显存，先得知道哪个模型正在被人用。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/single-gpu-workstation-governance-and-tunnel-boundaries-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/monash-hub-100x-scale-design-note-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-13T23:15:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">假如 Monash Hub 的流量涨到 100 倍：一次架构推演</span>
+    <span class="post-row-desc">按现有代码推算，选课高峰涨到 100 倍时，最先吃紧的是 Nuxt SSR 的 CPU 和 PostgreSQL 的连接数。我会先加 PgBouncer 和只读副本，不急着拆微服务。这是推演，没有做过压测。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/monash-hub-100x-scale-design-note-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/nas-to-trilingual-static-catalog-pipeline-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T23:10:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">从 NAS 目录生成三语产品资料页</span>
+    <span class="post-row-desc">把 NAS 上的 55 个产品目录做成三语网页时，碰到了损坏的 PDF、一份文档写两款产品和只有视频的条目。本地模型抽出的规格，数字在原文里找不到的整行丢掉，不让它编参数。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/nas-to-trilingual-static-catalog-pipeline-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/13/compressing-glb-without-changing-gltfloader-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T23:05:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">不改前端 Loader，把 40 MB 的 Three.js 场景 GLB 压到 14 MB</span>
+    <span class="post-row-desc">两个 Three.js 场景分别从 40.43 MiB 和 12.24 MiB 压到 14.13 MiB 和 5.50 MiB。前端仍用原来的 GLTFLoader。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/compressing-glb-without-changing-gltfloader-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/splitting-large-modules-without-breaking-tests-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T22:55:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">拆分近两千行的大文件，别让测试补丁失效</span>
+    <span class="post-row-desc">拆出一个新模块后，原来能通过的测试突然失败了。问题出在测试替换的是旧入口，实际调用却绕过了它。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/44-repo-audit-licenses-and-boundaries-zh/" data-project="Web &amp; Showcase" data-month="2026-12">
+  <time datetime="2026-12-13T21:40:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">年底检查 44 个仓库的许可证、公开数据和 CI</span>
+    <span class="post-row-desc">年底整理 44 个仓库时，我逐个检查公开演示数据、许可证和构建脚本，也清理了本地重复目录。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/evolution-chain-anti-divergence-zh/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-13T21:35:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">修复留在下游仓库，两条代码链悄悄分叉了</span>
+    <span class="post-row-desc">线上机器人修好了摘句问题，独立的 Python 包里却还留着旧逻辑。Ed 的两种导出工具也有类似的差异。</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/mcp-security-and-zero-result-search-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T21:30:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 的重复确认测试与 Monash Hub 的搜索统计</span>
+    <span class="post-row-desc">Study Kit 1.23.1 用两个线程同时提交同一张确认票据，SQLite 写事务保证外部操作只执行一次。Monash Hub 开始按天统计搜不到结果的词，不记用户和 IP，这些词也不会进首页热搜。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/loopback-auth-conflict-guards-snapshots-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T18:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">五个仓库的写入保护：回环鉴权、冲突检查和快照</span>
+    <span class="post-row-desc">只监听 127.0.0.1 的本地服务补上了鉴权，机器人改答案前要先过冲突检查，提案写进 Markdown 前会留快照。改动分布在 Study Kit、本地 AI 网关和问答机器人等五个仓库。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/bot-qa-revisions-structure-budget-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-13T11:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">微信问答机器人的版本回滚、长文切分和 Prompt 篇幅</span>
+    <span class="post-row-desc">旧版问答要能恢复，又不能被机器人当成现行政策引用。我把版本记录和检索分开，也调整了长文切分。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/13/study-kit-context-pack-boundaries-eval-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-13T10:00:00+08:00">2026-12-13</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.22：按来源分配上下文篇幅，再测离线检索</span>
+    <span class="post-row-desc">课件太多，放不进一次对话时，Study Kit 1.22 的 MCP 工具会按来源分配篇幅，列出省略了什么。我用 12 道合成题测了离线检索。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/10/closed-alarm-platform-gateway-fixes-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-10T17:40:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">改不了后端的告警平台：录音播放、只读账号和 WhatsApp 推送</span>
+    <span class="post-row-desc">厂商的后端 jar 改不了，我让 Nginx 在放行写请求前先问一个小守卫容器，只读账号就改不了规则了。录音播放、内网地址改写和 WhatsApp 推送同样是在网关和前端这一层修的。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/closed-alarm-platform-gateway-fixes-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/10/malay-asr-round-two-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-10T17:30:00+08:00">2026-12-10</time>
+  <span class="post-row-text">
+    <span class="post-row-title">马来语关键词报警第二轮：风声误报和被旧版覆盖的脚本</span>
+    <span class="post-row-desc">风声触发了报警，真正的短喊声却漏掉了。第二天又出现 48 条误报，追查时发现脚本被旧版覆盖。</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/09/cpu-offline-malay-asr-tuning-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-09T12:00:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 12 核 CPU 跑六路离线马来语语音识别</span>
+    <span class="post-row-desc">一台 12 核主机同时接六路音频。换成离线马来语模型后，我按现场的噪声和短喊声调整了检测窗口。</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/cpu-offline-malay-asr-tuning-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/09/ubuntu-docker-server-hardening-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-09T11:30:00+08:00">2026-12-09</time>
+  <span class="post-row-text">
+    <span class="post-row-title">把局域网里的 Ubuntu Docker 服务搬到 HTTPS</span>
+    <span class="post-row-desc">一台 Ubuntu 主机上的 Docker 服务要从局域网搬到 HTTPS。我从抓包开始，逐项排查了静态网段、Nginx sub_filter、Druid 和 UFW 的配置。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/07/study-kit-keepalive-update-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-07T09:30:00+08:00">2026-12-07</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.20 和 1.21：后台续期和更新提醒</span>
+    <span class="post-row-desc">关掉 AI 软件后，Moodle 的登录续期也停了。Study Kit 1.20 把这件事交给系统定时任务，1.21 加了更新提醒。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-keepalive-update-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/07/bot-quote-rag-73-to-83-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-07T07:30:00+08:00">2026-12-07</time>
+  <span class="post-row-text">
+    <span class="post-row-title">问答机器人在 1,081 道可答题上的四轮改进</span>
+    <span class="post-row-desc">我用 1,208 道题测微信机器人的 RAG 回答。其中 1,081 道有答案。四轮改动后，两个裁判给出的正确率分别从 73.08% 升到 82.98%、从 69.20% 升到 79.56%。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/bot-quote-rag-73-to-83-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/hub-ssr-dark-mode-design-check-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-06T18:30:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 暗色模式刷新闪白，改由服务端选主题</span>
+    <span class="post-row-desc">暗色模式刷新时会先闪一下白底。把主题选择交给服务端之后，我还检查了字体加载和手机上的交互。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/rtx4000-11-model-benchmark-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-06T16:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在共享的 20 GB RTX 4000 Ada 上测 11 个本地模型</span>
+    <span class="post-row-desc">我在一张 RTX 4000 Ada 上测了 11 个本地模型。有些模型在短文本上跑得很快，换成 RAG 问答就频繁超时。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/rtx4000-11-model-benchmark-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/bot-speculative-retrieval-reranker-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-06T15:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在 4 秒预算内塞进提前检索和远程 GPU 重排</span>
+    <span class="post-row-desc">微信给回复留的时间很短。我让检索和规则查询同时开始，再看远程重排用掉多少时间。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/bot-speculative-retrieval-reranker-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/bot-eval-six-fixes-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-06T14:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">1,208 道评测题跑出来的六个问题和修法</span>
+    <span class="post-row-desc">机器人逐字引用了参考答案，裁判却判它错。复查 1,208 道题时，我把评分问题和机器人本身的错误分开处理。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/hub-403-deferred-vs-failed-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-06T13:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">一次 403 清空学费核实标记后，把推迟抓取和抓取失败拆开</span>
+    <span class="post-row-desc">一次 403 让 58 条马来西亚学费记录全变成未核实。查日志才发现，爬虫根本没请求过那两页学费。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/study-kit-ontrack-config-patching-zh/" data-project="Study Kit" data-month="2026-12">
+  <time datetime="2026-12-06T12:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 接入 OnTrack，顺带处理 Windows 记事本的 BOM</span>
+    <span class="post-row-desc">Windows 记事本保存配置时会在开头写入 BOM，七个客户端因此读不了配置。接入 OnTrack 和 Hermes 的同时，配置改成不靠第三方库读写 YAML。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-ontrack-config-patching-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/12/06/secureview-deterministic-security-agent-zh/" data-project="SecureView" data-month="2026-12">
+  <time datetime="2026-12-06T11:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView 的规则型安全助手和篡改演练</span>
+    <span class="post-row-desc">SecureView 的运维助手用 13 条规则检查异常。我用隔离副本演练密文损坏，也检查了清理脚本能删哪些记录。</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/secureview-deterministic-security-agent-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/pattern-recognition-numpy-stability-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T10:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 NumPy 实现六种模式识别算法</span>
+    <span class="post-row-desc">用 NumPy 重写六种模式识别算法时，最费时间的是概率下溢、矩阵接近奇异和聚类标签错位。</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/million-row-tweets-streaming-pipeline-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T09:30:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 Bash、Python csv.reader 和 base R 流式处理 147 万条压缩推文</span>
+    <span class="post-row-desc">推文正文里有逗号，用 awk 按逗号切字段会把它截断。我改用 Python 读 CSV，再把约 147 万条记录交给 Unix 管道和 R。</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/bike-share-cpp17-forensics-zh/" data-project="Algorithms &amp; C++" data-month="2026-12">
+  <time datetime="2026-12-06T09:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">重写 2021 年的 MFC C++ 课程项目时，查出的八个 bug</span>
+    <span class="post-row-desc">2021 年的截图里有一个无法运营的站点。重写共享单车项目时，我才发现那一行其实是 CSV 表头。</span>
+    <span class="post-row-topic">算法与 C++</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/student-performance-leakage-macro-f1-zh/" data-project="AI &amp; Data" data-month="2026-12">
+  <time datetime="2026-12-06T08:30:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">重构学生成绩分类实验：把缺失值填充放进交叉验证，再看 Macro-F1</span>
+    <span class="post-row-desc">随机森林整体准确率更高，却漏掉了近八成 A 类学生。我把缺失值填充移到交叉验证折内，再用 Macro-F1 选模型。</span>
+    <span class="post-row-topic">AI 与数据</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/06/attendance-ocr-lato-and-postback-zh/" data-project="Monash Tools" data-month="2026-12">
+  <time datetime="2026-12-06T08:00:00+08:00">2026-12-06</time>
+  <span class="post-row-text">
+    <span class="post-row-title">签到助手把 Z 读成了 7，还把点击当成了签到成功</span>
+    <span class="post-row-desc">签到助手把大写 Z 读成了 7，还把提交按钮点过当成签到成功。我用实课数据追查了这两个问题。</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/12/05/shared-gpu-isolated-stack-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-12">
+  <time datetime="2026-12-05T17:30:00+08:00">2026-12-05</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在共享显卡主机上隔离个人模型、隧道和异地备份</span>
+    <span class="post-row-desc">一张 20 GB 显卡要跑团队服务、个人模型和视频渲染。我先把个人实例隔开，再试着从 VPS 访问它。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/shared-gpu-isolated-stack-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/05/bot-eval-free-tier-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-05T15:00:00+08:00">2026-12-05</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在免费额度上准备 1000 道评测题</span>
+    <span class="post-row-desc">原来只有 50 道评测题。扩到约一千道时，最大的麻烦是评测和线上机器人共用免费额度。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/05/bot-misses-export-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-05T14:40:00+08:00">2026-12-05</time>
+  <span class="post-row-text">
+    <span class="post-row-title">看完 225 条未命中记录后修掉的几个问题</span>
+    <span class="post-row-desc">把 90 天的记录去重后，我逐条看了 225 个问题。其中十条闲聊被当成了可以反复使用的问答。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/12/04/bot-auto-kb-four-bugs-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-04T14:45:00+08:00">2026-12-04</time>
+  <span class="post-row-text">
+    <span class="post-row-title">自动补知识库上线后修掉的四个问题</span>
+    <span class="post-row-desc">我本来只想改一条 i-Kad 问答的触发词，照着助手给的命令操作，整段答案却被覆盖了。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+    </div>
+  </details>
+  <details class="month" data-month="2026-11">
+    <summary>
+      <span class="month-name">2026 年 11 月</span>
+      <span class="month-count">29 篇</span>
+    </summary>
+    <div>
+      <a class="post-row post-row--plain" href="/2026/11/28/bot-web-fallback-auto-kb-zh/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-28T01:40:00+08:00">2026-11-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">知识库没命中时去官网补查，每晚十点汇总给我看</span>
+    <span class="post-row-desc">本地资料答不上来时，学校政策要再查官网，生活问题可以让模型补答。我每天晚上看一次新增条目和修改建议。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/bot-user-rules-zh/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-27T10:40:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">对单个用户停止转人工，或者不再回复</span>
+    <span class="post-row-desc">我给机器人加了两种设置，可以停止转发某个账号的消息，或完全不回复。公众号和个人微信的身份要分别设置。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/hub-home-layout-and-e2e-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-27T10:30:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">重新平衡 Monash Hub 首页布局，以及 Playwright 拦下的两个问题</span>
+    <span class="post-row-desc">首页卡片在手机上被拉成长条，家长入口也很难找。改布局时，浏览器测试还发现了两个回归问题。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/bot-context-words-zh/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-27T10:30:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">为什么「马来西亚校区怎么打印」匹配到了学生签证</span>
+    <span class="post-row-desc">问“马来西亚校区怎么打印”，机器人却答了学生签证。我试着先识别校区，再拿剩下的词匹配问题。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/27/hub-cross-border-sync-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-27T10:15:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">跨境同步 18 张 PostgreSQL 公开表</span>
+    <span class="post-row-desc">晚高峰用一条 SSH 连接，五分钟只传了 512 KB。改用压缩和并发分片后，一次同步中 54 个分片在 503 秒内传完并通过校验。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/27/hub-readonly-mirror-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-27T10:00:00+08:00">2026-11-27</time>
+  <span class="post-row-text">
+    <span class="post-row-title">一套代码跑海外站和国内只读版，加上一个微信小程序</span>
+    <span class="post-row-desc">海外站和国内只读版共用一套代码。隐藏登录入口还不够，直接访问接口也得被拦下来。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/hub-readonly-mirror-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/21/study-kit-download-choices-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-21T11:45:00+08:00">2026-11-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.16.0：下载大小上限和跳过文件清单</span>
+    <span class="post-row-desc">遇到太大的文件，Study Kit 1.16.0 可以先跳过。之后用 monash skipped 查看清单，挑需要的文件补下。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/ssh-home-servers-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-11">
+  <time datetime="2026-11-19T12:15:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">家里 IP 会变时怎么 SSH 回服务器</span>
+    <span class="post-row-desc">家里的公网 IP 一变，我就得改 SSH 地址。后来我用两个名字区分局域网和 Tailscale，同时保留原来的主机密钥检查。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/19/exchange-tracker-zh/" data-project="Monash Tools" data-month="2026-11">
+  <time datetime="2026-11-19T12:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">记录 Monash 交换项目的变化</span>
+    <span class="post-row-desc">申请交换时，我想知道一所学校是刚关掉申请，还是一直没开放。每天保存变化以后，我又把比较基准改成了上一轮申请。</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/exchange-tracker-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/bot-on-the-hub-zh/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-19T11:40:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">微信机器人接入 Monash Hub</span>
+    <span class="post-row-desc">在 Monash Hub 问“图书馆怎么打印”，原来的面板找不到答案。我把微信机器人的回答接进来，也处理了两个入口重复答同一件事的情况。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/secureview-passphrase-zh/" data-project="SecureView" data-month="2026-11">
+  <time datetime="2026-11-19T11:30:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView 的密码检查</span>
+    <span class="post-row-desc">SecureView 的服务器看不到加密口令。我在浏览器里检查弱口令，也测了不同 Argon2id 参数对解锁时间的影响。</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-uninstall-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T11:20:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.15.0：卸载时吊销 Google 授权</span>
+    <span class="post-row-desc">卸载 Study Kit 时，如果 Google 授权还没撤销就删掉本地资料，之后就很难补救。1.15.0 调整了操作顺序。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/hub-google-signin-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-19T11:10:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 加入 Google 登录</span>
+    <span class="post-row-desc">用 Google 登录时按邮箱找已有账号，所以 Google 没验证过的邮箱一律拒绝。state 参数用 HMAC 签名，回调时再和浏览器里的 cookie 对一遍。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/hub-fees-intake-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-19T11:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 的学费、入学批次和申请状态</span>
+    <span class="post-row-desc">有 2027 年的学费，不代表这个学位开放申请。学费、入学批次和申请状态现在分开核对，只有学位页面自己写明了，才会标成开放或关闭。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/hub-compare-years-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-19T10:30:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">对比一门课在不同 Handbook 年份的变化</span>
+    <span class="post-row-desc">查 FIT2102 在两个年份的变化时，最难判断的是空白。缺了某一年的记录，和那一年明确没有先修课，意思完全不同。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-attendance-login-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T10:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.14：考勤登录恢复</span>
+    <span class="post-row-desc">考勤登录过期后，Study Kit 1.14 会尝试用本机保存的浏览器会话恢复。学校要求密码或 MFA 时就停下来。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-submissions-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T09:30:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.13：读取已交作业和评语</span>
+    <span class="post-row-desc">只看分数很难知道哪里做错了。Study Kit 1.13 可以把自己或小组交过的文件和老师的评语放在一起看。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/19/study-kit-changes-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-19T09:00:00+08:00">2026-11-19</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.12：monash changes</span>
+    <span class="post-row-desc">Study Kit 1.12 记下每次同步看到的课件、作业说明和截止时间，下次同步时列出哪些变了。第一次同步只建基线，而且从不报告“被删除”。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/17/hub-electives-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-17T12:00:00+08:00">2026-11-17</time>
+  <span class="post-row-text">
+    <span class="post-row-title">在 Monash Hub 上找选修课</span>
+    <span class="post-row-desc">选修课页面可以直接筛出 Handbook 里没写考试或没写先修课的课。“没写”不等于“没有”，所以页面把能确认的条件和仍要问学院的部分分开写。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/17/bot-learns-from-chat-zh/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-17T11:00:00+08:00">2026-11-17</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用平常的消息教机器人</span>
+    <span class="post-row-desc">以前教机器人要打固定格式，我常常懒得打。现在它按句子的样子判断一条普通消息算不算知识，涉及发给学生的内容拿不准时，会先回来问我。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/17/bot-forwarding-zh/" data-project="Q&amp;A bot" data-month="2026-11">
+  <time datetime="2026-11-17T10:00:00+08:00">2026-11-17</time>
+  <span class="post-row-text">
+    <span class="post-row-title">机器人哪些消息转给我</span>
+    <span class="post-row-desc">机器人每次答不上来就把消息转给我，连闲聊也一起转。过滤太严又可能漏掉真正的问题。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/03/study-kit-course-materials-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-03T00:00:00+08:00">2026-11-03</time>
+  <span class="post-row-text">
+    <span class="post-row-title">导出整门课的课程资料</span>
+    <span class="post-row-desc">我想把整门课带到离线环境里看。除了 Moodle 和 Ed 的资料，导出包还得说明哪些 Google 文件没拿到。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-course-materials-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/11/01/study-kit-ed-export-zh/" data-project="Study Kit" data-month="2026-11">
+  <time datetime="2026-11-01T18:30:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 打包整门课的 Ed 课件</span>
+    <span class="post-row-desc">老师改了 Ed 课件的标题，Study Kit 只改本地文件名，不重新下载。附件按 URL 算出固定的 id，整门课的 zip 从数据库生成。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/study-kit-ed-export-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/stateful-alerts-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-11">
+  <time datetime="2026-11-01T07:40:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">只在状态变化时发的服务器告警</span>
+    <span class="post-row-desc">磁盘满了以后，每隔几分钟就发一次相同的告警，反而容易漏掉新故障。我把通知改成只在状态变化时发送。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/mysql-concurrency-zh/" data-project="SecureView" data-month="2026-11">
+  <time datetime="2026-11-01T07:30:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView 的并发测试</span>
+    <span class="post-row-desc">一个人上传文件时看不出来的问题，到了并发测试里就出现了。我用两次故障解释为什么要给每个修复留一个能复现的测试。</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/11/01/monash-planner-reason-zh/" data-project="Monash Hub" data-month="2026-11">
+  <time datetime="2026-11-01T07:20:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">我为什么做 Monash 选课规划工具</span>
+    <span class="post-row-desc">我排课时最费时间的是逐门查校区、学期和先修课。Monash Hub 把这些检查放进课程规划里，每条提醒都附上 Handbook 来源。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/monash-planner-reason-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/blog-build-rollback-zh/" data-project="Web &amp; Showcase" data-month="2026-11">
+  <time datetime="2026-11-01T07:10:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">这个博客怎么构建和部署</span>
+    <span class="post-row-desc">GitHub Actions 用 Jekyll 构建博客。最初由 VPS 拉取静态文件，12 月 20 日更新后，sxwen.com 改由 Cloudflare Pages 托管。</span>
+    <span class="post-row-topic">网站工程</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/string-algorithms-zh/" data-project="Algorithms &amp; C++" data-month="2026-11">
+  <time datetime="2026-11-01T04:20:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">字符串算法课结束后留下的代码</span>
+    <span class="post-row-desc">把算法课的代码整理出来时，我补上了每种实现的限制。比如这份 Z 匹配代码在算位移时有一步二次预处理。</span>
+    <span class="post-row-topic">算法与 C++</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/11/01/spare-machines-zh/" data-project="Infra &amp; GPU Ops" data-month="2026-11">
+  <time datetime="2026-11-01T04:10:00+08:00">2026-11-01</time>
+  <span class="post-row-text">
+    <span class="post-row-title">两台 J1900 和一台 N1 上跑什么</span>
+    <span class="post-row-desc">家里两台 J1900、一台 N1，外面还有一台 VPS。公开网站继续放在 VPS 上，家里的机器先做备份和实验；动手前，我先写清楚每台坏了会丢什么。</span>
+    <span class="post-row-topic">服务器与 GPU</span>
+  </span>
+</a>
+
+    </div>
+  </details>
+  <details class="month" data-month="2026-10">
+    <summary>
+      <span class="month-name">2026 年 10 月</span>
+      <span class="month-count">16 篇</span>
+    </summary>
+    <div>
+      <a class="post-row post-row--plain" href="/2026/10/31/study-kit-mail-attendance-zh/" data-project="Study Kit" data-month="2026-10">
+  <time datetime="2026-10-31T18:00:00+08:00">2026-10-31</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.5.0：学校邮箱和考勤</span>
+    <span class="post-row-desc">Study Kit 1.5.0 可以接入学校邮箱和考勤。发送邮件或提交签到前，先给你看具体内容，再等你确认。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/30/study-kit-remote-zh/" data-project="Study Kit" data-month="2026-10">
+  <time datetime="2026-10-30T18:00:00+08:00">2026-10-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 1.4.0：给 ChatGPT 用的远程模式</span>
+    <span class="post-row-desc">我想让网页版 ChatGPT 和 Claude 也能读自己的课件。Study Kit 1.4.0 用配对码授权，远程端只开放查询工具。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/26/official-coverage-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T11:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 的官方页面从 662 页增加到 3100 页</span>
+    <span class="post-row-desc">改读两个校区的站点地图后，学生指南从 662 页增至约 3,100 页。抓取失败或遇到 403 时，页面保留上一份好的内容，不再直接下线。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/26/quotegate-zh/" data-project="Q&amp;A bot" data-month="2026-10">
+  <time datetime="2026-10-26T11:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">把机器人的原文核对做成 Python 包</span>
+    <span class="post-row-desc">机器人发出一段引文前，要先查它是否真的出现在资料里。我把这一步拆成了一个可以单独测试的 Python 包。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/two-campuses-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T10:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">同时回答澳洲和马来西亚两个校区</span>
+    <span class="post-row-desc">同一句“我可以休学一个学期吗”，在澳洲和马来西亚要查不同的签证规定。网站和微信机器人现在会分别列出两边的来源。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/two-campuses-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/plan-code-and-searches-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T10:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 的规划码和热门搜索</span>
+    <span class="post-row-desc">选课规划可以复制成规划码，放在链接的 # 后面，服务器看不到。首页的热门搜索原来是写死的，现在只按天存搜索词和次数，不记 IP 和账号。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/plan-code-and-searches-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/26/offline-app-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-26T09:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 的离线使用</span>
+    <span class="post-row-desc">Monash Hub 可以加到手机主屏幕，没信号时能打开看过的课程和指南。每个请求都先走网络，完全断网才用存下的副本，所以不会显示比服务器更旧的内容。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/chrome-store-zh/" data-project="Monash Tools" data-month="2026-10">
+  <time datetime="2026-10-26T09:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Chrome 扩展上架前的准备</span>
+    <span class="post-row-desc">扩展里有一段永远不会运行的远程代码，商店扫描还是能找到它。我改了打包脚本，也重新检查了签到结果。</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/chrome-store-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/ed-web-redesign-zh/" data-project="Monash Tools" data-month="2026-10">
+  <time datetime="2026-10-26T08:30:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Ed Web 改版：只刷新有变化的帖子</span>
+    <span class="post-row-desc">Ed Web 把论坛内容存在浏览器里，再次打开同一门课时只取有变化的帖子。每条帖子记下第一次看到的时间，新回复和老师最新的回答一眼就能看到。</span>
+    <span class="post-row-topic">学生小工具</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/ed-web-redesign-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/26/assignment-sources-zh/" data-project="Study Kit" data-month="2026-10">
+  <time datetime="2026-10-26T08:00:00+08:00">2026-10-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Study Kit 回答作业问题时用哪些来源</span>
+    <span class="post-row-desc">如果 Ed 上老师的回复和作业说明冲突，Study Kit 会把两份原文和日期一起列出来，方便你找老师核实。</span>
+    <span class="post-row-topic">Study Kit</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/assignment-sources-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/25/quote-only-rag-zh/" data-project="Q&amp;A bot" data-month="2026-10">
+  <time datetime="2026-10-25T19:00:00+08:00">2026-10-25</time>
+  <span class="post-row-text">
+    <span class="post-row-title">微信机器人怎么核对引文</span>
+    <span class="post-row-desc">学生问签证或考试时，我让模型挑出资料里的句子，再由程序逐字核对。即使引文完全正确，也可能答错问题。</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/quote-only-rag-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/24/secureview-pool-zh/" data-project="SecureView" data-month="2026-10">
+  <time datetime="2026-10-24T18:20:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">SecureView 压测：100 人同时上传时的失败</span>
+    <span class="post-row-desc">预发布环境里，100 个用户同时上传，103 次只成功了 23 次。修好连接池问题后，同一档复测的 102 次上传全部成功。</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/secureview-pool-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row" href="/2026/10/24/secureview-keys-zh/" data-project="SecureView" data-month="2026-10">
+  <time datetime="2026-10-24T18:00:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">服务器解不开文件的文件分享</span>
+    <span class="post-row-desc">SecureView 在浏览器里加密文件，服务器拿不到任何能解密的密钥。分享时由发送方的浏览器重新包装文件密钥；忘了加密口令，只能用注册时保存的私钥文件重置。</span>
+    <span class="post-row-topic">SecureView</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/secureview-keys-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/24/rating-abuse-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-24T17:30:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">不用登录的课程评分和防刷</span>
+    <span class="post-row-desc">不登录也能给课程打分。每个浏览器生成一个随机密钥，服务器只存它的 HMAC；限流按网络地址算，宽到一整间教室共用 Wi-Fi 也能评。文末写了这些做法挡不住的情况。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      <a class="post-row" href="/2026/10/24/translation-pipeline-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-24T17:00:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">免费翻译 Monash Handbook</span>
+    <span class="post-row-desc">翻译器把 census date 译成了“人口普查日期”。在 Monash，学生得靠这个日期判断退课要不要交学费。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+  <span class="post-row-cover"><img src="/assets/thumbs/translation-pipeline-zh.webp" alt="" width="400" height="250" loading="lazy" /></span>
+</a>
+
+      <a class="post-row post-row--plain" href="/2026/10/24/deploy-rollback-zh/" data-project="Monash Hub" data-month="2026-10">
+  <time datetime="2026-10-24T10:00:00+08:00">2026-10-24</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Monash Hub 的自动部署和失败回滚</span>
+    <span class="post-row-desc">Monash Hub 只部署 CI 测过的那个提交，构建前先给正在跑的镜像打上 previous 标签。冒烟测试核对提交号和页面渲染，失败就换回旧镜像。</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+    </div>
+  </details>
+</div>
+<script defer="" src="/assets/notes.js?v=1798642767"></script>
+
+
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

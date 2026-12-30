@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Monash Hub 分四个 PR 改版，再给搜索提速 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Monash Hub 分四个 PR 改版，再给搜索提速" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="改版分成四个 PR，路由、接口和本地存储的键名都没动。搜索的 SQL 原来把同一批结果查两遍，改完后线上两个中文词的搜索从 1.7 秒降到 1.1 秒、从 2.3 秒降到 1.3 秒。" />
+<meta property="og:description" content="改版分成四个 PR，路由、接口和本地存储的键名都没动。搜索的 SQL 原来把同一批结果查两遍，改完后线上两个中文词的搜索从 1.7 秒降到 1.1 秒、从 2.3 秒降到 1.3 秒。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/monash-hub-redesign-without-dropping-features-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:20:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/monash-hub-redesign-without-dropping-features-zh.png" />
+<meta property="twitter:title" content="Monash Hub 分四个 PR 改版，再给搜索提速" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:20:00+08:00","datePublished":"2026-12-28T06:20:00+08:00","description":"改版分成四个 PR，路由、接口和本地存储的键名都没动。搜索的 SQL 原来把同一批结果查两遍，改完后线上两个中文词的搜索从 1.7 秒降到 1.1 秒、从 2.3 秒降到 1.3 秒。","headline":"Monash Hub 分四个 PR 改版，再给搜索提速","image":"https://sxwen.com/assets/og/monash-hub-redesign-without-dropping-features-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/monash-hub-redesign-without-dropping-features/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/monash-hub-redesign-without-dropping-features/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>Monash Hub 分四个 PR 改版，再给搜索提速</h1>
+    <p class="lede">改版分成四个 PR，路由、接口和本地存储的键名都没动。搜索的 SQL 原来把同一批结果查两遍，改完后线上两个中文词的搜索从 1.7 秒降到 1.1 秒、从 2.3 秒降到 1.3 秒。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:20:00+08:00">2026-12-28</time>
+      <a href="/zh/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>约 9 分钟</span>
+      <span>资料核对 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#分四次提交列出每个入口的新位置">分四次提交，列出每个入口的新位置</a></li><li><a href="#同一批搜索结果查了两遍">同一批搜索结果查了两遍</a></li><li><a href="#搜索词进了日志容器又超了内存">搜索词进了日志，容器又超了内存</a></li><li><a href="#上线后还要盯的几件事">上线后还要盯的几件事</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>在手机上查课，最常用的入口藏在二级菜单里，首页却先显示文章。换到课程详情页，表格和悬浮按钮还会互相挡住。海外站和国内站都用这套界面，我想把常用功能放回容易找到的位置。</p>
+
+<p>12 月 25 日到 27 日，我把全站重做了一遍，也查了几处前端、数据库和服务器问题。改动集中在 <code class="language-plaintext highlighter-rouge">monash-hub</code> 的 #361、#364、#366 到 #371、#373 到 #375、#378、#381、#384、#386 和 #392。</p>
+
+<h2 id="分四次提交列出每个入口的新位置">分四次提交，列出每个入口的新位置</h2>
+
+<p>如果把几十个页面一次改完，复查时很难看出哪个入口漏了。我分四次提交，每次都列出旧位置和新位置：</p>
+
+<ol>
+  <li>#366：配色、顶栏、手机底栏、页脚、首页和 logo。logo 单独放一个 commit，不满意撤回那一次提交就能换回旧的。</li>
+  <li>#367：课程列表、课程详情、年份对比、学位、专业方向、搜索和选修。</li>
+  <li>#368：选课规划、全部规划、WAM/GPA、先修图、重要日期、学费、总花费估算和毕业清单。</li>
+  <li>#370：家长入口、官方指南、马莫百科、交换、关于、社区、登录注册、个人资料、通知、审核、隐私政策和 404。</li>
+</ol>
+
+<p>四个 PR 守了三条死线：所有路由 URL、后端 API、SEO 标签和浏览器 <code class="language-plaintext highlighter-rouge">localStorage</code> 键名（<code class="language-plaintext highlighter-rouge">mh_plans_v1</code>、<code class="language-plaintext highlighter-rouge">mh_marks</code>）一个都不改，保证老用户存好的排课和成绩照常读出来；每个 PR 描述里都列一张「线上位置 -&gt; 新位置」对照表，逐个按钮和链接核对；每合并一段都要跑前端构建、类型检查、样式检查、中文文案检查、单元测试（135 项，后续涨到 198 项）和 Playwright 浏览器测试（电脑和手机各 37 项，后续加到 53 和 51 项），同时覆盖 1440、915、768、390px、深浅色、中英文和国内站构建。</p>
+
+<p>拆得再仔细，真正看了一遍真页面还是暴露出几个意料之外的细节：</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/monash-hub-redesign-without-dropping-features/redesign-four-parts-and-fixes-zh.webp" type="image/webp" />
+      <img src="/assets/posts/monash-hub-redesign-without-dropping-features/redesign-four-parts-and-fixes-zh.png" width="1200" height="680" loading="lazy" alt="左图展示四个叠栈改版 PR 及其固定路由、localStorage 键和双端浏览器回归门禁；右图展示随后修掉的五个真实问题：390px 顶栏溢宽、faculty 字段读反、200% 考核、悬浮提问按钮和先修图手机端缩放。" />
+    </picture>
+  </div>
+  <figcaption>左：四段叠栈改版与零回退约束；右：合完后也查出并修掉的五类页面与数据问题。</figcaption>
+</figure>
+
+<p>第一处是手机登录后顶栏溢宽（#369）。#366 刚合完，我在登录后看 390px 宽度，发现顶栏比屏幕宽出大约 20px，整站每一页都能左右晃，360px 手机没登录时也会超宽。改法是空间不够时只留 logo、隐藏旁边的站点名字（登录后 460px 以下，没登录 375px 以下），从 320px 到 461px 重新逐个宽度检查过才算消掉。</p>
+
+<p>第二处是「提问」按钮的位置来回改了三次（#366、#381、#386）。第一次改版把右下角悬浮按钮收进了顶栏，结果太不显眼；#381 把它放回右下角后，窄屏上又会压住「加规划」、输入框和表格右端；#386 干脆在手机上把它做成圆形按钮，和底部导航排成同一行，窗口窄于 1360px 时换成小一点的圆钮，国内站没有提问功能，底栏保持全宽。</p>
+
+<p>第三处是课程筛选里出现 105 个院系按钮（#384）。#367 把学院按钮平铺在搜索结果上面，接上真实数据一看，整整 105 个按钮把首屏占满了。查了一下才发现，Handbook 数据里叫 <code class="language-plaintext highlighter-rouge">faculty</code> 的字段存的其实是具体开课的系，十大学院存放在 <code class="language-plaintext highlighter-rouge">school</code> 字段里，连带左侧筛选面板里两个标题也写反了。改成「先选学院、再选院系」两级下拉框后，选 Engineering 会收窄到 479 门课和 7 个系，原有 URL 和接口参数不变。</p>
+
+<p>第四处是先修图在手机上缩得看不清（#368）和跨学期考核加起来 200%（#373）。先修图原来固定横着画，在 390px 手机上缩到 33%，改成自动比较横排和竖排谁能放得更大以后，同一张图在 390px 上能显示到 84%。课程页查考核时又发现，2026 年的 <code class="language-plaintext highlighter-rouge">FIT1008</code> 把不同校区和学期的考核全列在一起，权重加起来 200%，还对所有人标着「学习档案占 100%」。我抽查了 149 门有五项以上考核的课，12 门有同样问题。在接口补上未翻译的适用范围字段 <code class="language-plaintext highlighter-rouge">offering_scope_raw</code> 后，前端按校区和学期一次只显示一套。另外 #374 还补了旧课替代的反向提示，比如打开 <code class="language-plaintext highlighter-rouge">FIT2115</code> 会写明它替代 <code class="language-plaintext highlighter-rouge">FIT1008</code> 和 <code class="language-plaintext highlighter-rouge">FIT2085</code>。</p>
+
+<p>还有一个小细节是中文断行（#366）。为了让中文尽量只在词边界换行，前端在浏览器里插入了零宽空格，服务端 HTML 和复制出来的文字不受影响，但结果有三个 Playwright 测试用正则去匹配页面文案时直接挂了，后来统一走 <code class="language-plaintext highlighter-rouge">e2e/tests/words.ts</code> 才稳住。</p>
+
+<h2 id="同一批搜索结果查了两遍">同一批搜索结果查了两遍</h2>
+
+<p>搜索一直是 Monash Hub 最慢的页面。翻查 #378 的 SQL 时看到三个明显的浪费：同一批匹配行查了两遍（一遍拿当页数据，一遍数总数）；中文标题在查询里每用到一次就重新关联查一次；每个匹配结果不管能不能排进当前页，都要拿整篇中文正文做一遍比对。</p>
+
+<p>我把查询改成只扫描一次匹配行，每行只取一次标题。只有可能进到当前页的候选结果，才会进一步比对中文正文。这个改动不需要迁移数据库。为了检查排序和总数，我用 24 个搜索词分别跑了 5 种搜索模式，前后 120 组结果都一致。</p>
+
+<p>在本地用真实样本拼出的 16,128 门课程和 2,906 个指南页面上测到的耗时如下（只看加速比例）：</p>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>搜索词</th>
+      <th>课程改前</th>
+      <th>课程改后</th>
+      <th>指南改前</th>
+      <th>指南改后</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>数据结构</td>
+      <td>518 ms</td>
+      <td>236 ms</td>
+      <td>346 ms</td>
+      <td>166 ms</td>
+    </tr>
+    <tr>
+      <td>心理学</td>
+      <td>644 ms</td>
+      <td>252 ms</td>
+      <td>372 ms</td>
+      <td>173 ms</td>
+    </tr>
+    <tr>
+      <td>学费</td>
+      <td>8 ms</td>
+      <td>7 ms</td>
+      <td>290 ms</td>
+      <td>128 ms</td>
+    </tr>
+    <tr>
+      <td>algorithms</td>
+      <td>93 ms</td>
+      <td>53 ms</td>
+      <td>118 ms</td>
+      <td>60 ms</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>12 月 26 日上线海外服务器后，我又查了两个词。「算法」从 1.7 秒降到 1.1 秒，「心理学」从 2.3 秒降到 1.3 秒。两次耗时分别减少了约 35% 和 43%，比本地部分查询的降幅小。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/monash-hub-redesign-without-dropping-features/search-and-memory-benchmarks-zh.webp" type="image/webp" />
+      <img src="/assets/posts/monash-hub-redesign-without-dropping-features/search-and-memory-benchmarks-zh.png" width="1200" height="680" loading="lazy" alt="左图对比四个关键词在课程与指南表上的本地搜索耗时，耗时随关键词和数据表而变；右图对比 API 容器在压测中开启 MALLOC_ARENA_MAX=2 前后的内存峰值与结束占用。" />
+    </picture>
+  </div>
+  <figcaption>左：16,128 门课与 2,906 个页面的本地搜索耗时对比；右：最多 24 并发、约 330 次请求下的 API 容器内存变化。</figcaption>
+</figure>
+
+<h2 id="搜索词进了日志容器又超了内存">搜索词进了日志，容器又超了内存</h2>
+
+<p>同样在这几天，我查日志和监控时又碰上两件线上一直在发生的麻烦。</p>
+
+<p>第一件是 nginx 访问日志把用户的搜索词和 IP 记在了一起（#361）。我第一版改动直接关掉了访问日志，马上发现每日访客统计读的就是 nginx 日志，关了统计就断了。后来新加了一个 <code class="language-plaintext highlighter-rouge">monashhub_no_query</code> 日志格式，照搬默认的 <code class="language-plaintext highlighter-rouge">combined</code>，只是把请求路径和 <code class="language-plaintext highlighter-rouge">Referer</code> 里 <code class="language-plaintext highlighter-rouge">?</code> 后面的查询串全裁掉。这里容易漏的是 <code class="language-plaintext highlighter-rouge">Referer</code>：用户停在搜索页时发出的后续请求，来源头里一样带着搜索关键词。</p>
+
+<p>为了确认统计不会变，我把 12 月 23 日的 19,628 条真实请求在一个独立的 nginx 1.24 里同时按新旧格式重放了一遍，再拿统计脚本解析：五项日统计数字完全一致，旧日志里带 <code class="language-plaintext highlighter-rouge">?</code> 的 4,345 行在新日志里降到了 0。</p>
+
+<p>第二件是 API 容器 OOM（#364）。从 11 月 12 日到 12 月 23 日，API 容器在 1 GB 内存上限上被 OOM 杀了 7 次。这次我把容器上限调到 2 GB，同时在镜像里加上了 <code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code> 限制 glibc 多线程分配器开太多内存池。在 VPS 上拉起两个临时容器，连只读数据库、最多 24 并发各跑约 330 次请求（学位页、提问、课程列表和分面），对比结果很直观：</p>
+
+<ul>
+  <li>旧镜像：初始 230 MB，跑完 120 个学位页 249 MB，结束 289 MB，峰值 314 MB。</li>
+  <li>加 <code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code>：初始 217 MB，跑完 120 个学位页 218 MB，结束 217 MB，峰值 237 MB，响应时间几乎没有变化。</li>
+</ul>
+
+<h2 id="上线后还要盯的几件事">上线后还要盯的几件事</h2>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">MALLOC_ARENA_MAX=2</code> 和 2 GB 上限已在 12 月 24 日上线，但短时压测没复现跑几小时到几天涨到 1 GB 的过程，隔几天还要回头看一次线上内存曲线。</li>
+  <li>海外服务器的 nginx 去查询串配置已在 12 月 24 日手动重载生效，国内站节点如果还没同步仍需单独替换配置并重载。</li>
+  <li>我在浏览器里检查了 #392 提问面板和 #386 窄屏修复的中英文页面。日语和韩语已在 <a href="/2026/10/24/translation-pipeline-zh/">10 月下线</a>，代码里还留着旧版翻译表。</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/28/read-only-student-sync-across-three-clients-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">跨年时，Allocate+ 课表为什么少了一周？</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/mamo-android-app-from-zero-to-ota-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:10:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">马莫百科安卓 App：签名热更新和原生版本检查</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/26/skyline-redesign-24-miniprogram-pages-zh/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">迁到 Skyline 后，安卓真机上的底栏去哪了？</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/28/mamo-android-app-from-zero-to-ota-zh/"><small>上一篇</small><span>马莫百科安卓 App：签名热更新和原生版本检查</span></a>
+        <a class="post-nav-next" href="/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/"><small>下一篇</small><span>在网站上说“转人工”，为什么收到的是总机号码？</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#分四次提交列出每个入口的新位置">分四次提交，列出每个入口的新位置</a></li><li><a href="#同一批搜索结果查了两遍">同一批搜索结果查了两遍</a></li><li><a href="#搜索词进了日志容器又超了内存">搜索词进了日志，容器又超了内存</a></li><li><a href="#上线后还要盯的几件事">上线后还要盯的几件事</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

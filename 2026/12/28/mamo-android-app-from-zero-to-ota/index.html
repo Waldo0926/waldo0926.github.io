@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>MUMGuide for Android: Signed OTA Updates and a Native Version Check | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="MUMGuide for Android: Signed OTA Updates and a Native Version Check" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="Between December 25 and 27 the MUMGuide Android app went from a new project to version 1.2.4. Interface changes ship as signed over-the-air updates. When native modules change, the runtime version goes up, so older installs stop receiving updates that would crash them." />
+<meta property="og:description" content="Between December 25 and 27 the MUMGuide Android app went from a new project to version 1.2.4. Interface changes ship as signed over-the-air updates. When native modules change, the runtime version goes up, so older installs stop receiving updates that would crash them." />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/mamo-android-app-from-zero-to-ota/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/mamo-android-app-from-zero-to-ota/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/mamo-android-app-from-zero-to-ota.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:10:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/mamo-android-app-from-zero-to-ota.png" />
+<meta property="twitter:title" content="MUMGuide for Android: Signed OTA Updates and a Native Version Check" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:10:00+08:00","datePublished":"2026-12-28T06:10:00+08:00","description":"Between December 25 and 27 the MUMGuide Android app went from a new project to version 1.2.4. Interface changes ship as signed over-the-air updates. When native modules change, the runtime version goes up, so older installs stop receiving updates that would crash them.","headline":"MUMGuide for Android: Signed OTA Updates and a Native Version Check","image":"https://sxwen.com/assets/og/mamo-android-app-from-zero-to-ota.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/mamo-android-app-from-zero-to-ota/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/mamo-android-app-from-zero-to-ota/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/mamo-android-app-from-zero-to-ota/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/mamo-android-app-from-zero-to-ota-zh/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/notes/" aria-current="true">Writing</a>
+        <a href="/projects/">Projects</a>
+        <a href="/search/">Search</a>
+        <a href="/about/">About</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/mamo-android-app-from-zero-to-ota-zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Writing</a>
+
+    <h1>MUMGuide for Android: Signed OTA Updates and a Native Version Check</h1>
+    <p class="lede">Between December 25 and 27 the MUMGuide Android app went from a new project to version 1.2.4. Interface changes ship as signed over-the-air updates. When native modules change, the runtime version goes up, so older installs stop receiving updates that would crash them.</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:10:00+08:00">2026-12-28</time>
+      <a href="/notes/?project=Monash+Hub">Monash Hub</a>
+      <span>7 min read</span>
+      <span>Source reviewed 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <ol><li><a href="#keeping-ota-updates-compatible-with-installed-apks">Keeping OTA updates compatible with installed APKs</a></li><li><a href="#reminders-notification-channels-and-attendance">Reminders, notification channels and attendance</a></li><li><a href="#how-the-widget-finds-the-next-class">How the widget finds the next class</a></li><li><a href="#what-i-checked-on-the-emulator-and-the-phone">What I checked on the emulator and the phone</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>After building the Monash Hub website and WeChat mini program, I still wanted an Android app. Neither a web page nor a mini program can fire reliable class reminders in the background or put the next class on the home screen. On 25 December I started an Expo SDK 58 project targeting Android first under package name <code class="language-plaintext highlighter-rouge">cn.mumguide.app</code>, and reached version <code class="language-plaintext highlighter-rouge">1.2.4</code> two days later.</p>
+
+<p>The app reads the existing Monash Hub API. It tries the overseas server first, remembers the mainland mirror if it needs to switch and uses cached data offline. A layout fix can ship over the air. A new widget also needs native code in the installed APK.</p>
+
+<h2 id="keeping-ota-updates-compatible-with-installed-apks">Keeping OTA updates compatible with installed APKs</h2>
+
+<p>Asking students to download a fresh APK for every wording tweak or layout fix does not work, and I did not want to pay for hosted update infrastructure for a free student tool. Instead, I serve both the fixed download (<code class="language-plaintext highlighter-rouge">MonashGuide.apk</code>) and over-the-air JS bundles from static paths under Monash Hub’s existing nginx server.</p>
+
+<p>On launch, the app checks for an update in the background, downloads it, and applies it on the next cold start or after sitting in the background for more than five minutes. Every bundle is signed against a public key (<code class="language-plaintext highlighter-rouge">certs/ota.pem</code>) baked into the APK, so tampered files are refused. Rolling back a bad release is a single GitHub Actions run that repoints the manifest to the previous build.</p>
+
+<p>The tricky part is native changes. Screen code, copy, and calculators can go over the air, while new native modules, permissions, icons, or bundled certificates cannot. Pushing a JS bundle that imports a native module missing from an older APK crashes the app on startup.</p>
+
+<p>To block that, I track native sources in <code class="language-plaintext highlighter-rouge">native.json</code> and check them with <code class="language-plaintext highlighter-rouge">npm run native</code> in CI and before publishing. Whenever the native fingerprint shifts, the script fails until I run <code class="language-plaintext highlighter-rouge">npm run native:raise</code> to bump the runtime version and ship a new APK.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/mamo-android-app-from-zero-to-ota/ota-and-native-gate-en.webp" type="image/webp" />
+      <img src="/assets/posts/mamo-android-app-from-zero-to-ota/ota-and-native-gate-en.png" width="1200" height="680" loading="lazy" alt="Left: native runtime jumps from 1 to 5 for WebView, exact alarms and widgets, and background tasks. Right: signed OTA delivery and runtime isolation flow." />
+    </picture>
+  </div>
+  <figcaption>Left: why the native runtime jumped from 1 to 5 in two days. Right: signature check and runtime isolation for OTA releases.</figcaption>
+</figure>
+
+<p>Between <code class="language-plaintext highlighter-rouge">0.1.1</code> and <code class="language-plaintext highlighter-rouge">1.2.4</code>, the native runtime bumped three times:</p>
+
+<ul>
+  <li>Runtime 3 (<code class="language-plaintext highlighter-rouge">1.0.1</code>): added <code class="language-plaintext highlighter-rouge">react-native-webview</code> so students can sign in to university portals inside the app.</li>
+  <li>Runtime 4 (<code class="language-plaintext highlighter-rouge">1.1.6</code>): added exact alarm permissions, the <code class="language-plaintext highlighter-rouge">M</code> status bar icon, a bundled intermediate certificate for the attendance site, and the native home screen widget module.</li>
+  <li>Runtime 5 (<code class="language-plaintext highlighter-rouge">1.2.0</code>): added <code class="language-plaintext highlighter-rouge">expo-background-task</code> and <code class="language-plaintext highlighter-rouge">expo-task-manager</code> so replies from the author can raise a local notification even when the app is closed.</li>
+</ul>
+
+<p>Once runtime 5 went out, runtimes 3 and 4 stopped receiving OTA updates, the fixed download URL moved to the <code class="language-plaintext highlighter-rouge">1.2.0</code> APK, and older builds started showing an upgrade card on the home screen. Across two days I built nine APK packages from <code class="language-plaintext highlighter-rouge">0.1.0</code> to <code class="language-plaintext highlighter-rouge">1.2.0</code>, while screen and rule updates from <code class="language-plaintext highlighter-rouge">1.0.4</code> through <code class="language-plaintext highlighter-rouge">1.2.4</code> went live over the air.</p>
+
+<p>Along the way, <code class="language-plaintext highlighter-rouge">monash-hub</code> #376 fixed an easy deployment mistake. The three <code class="language-plaintext highlighter-rouge">/app/</code> nginx blocks had been edited directly on the server and were missing from the <code class="language-plaintext highlighter-rouge">monash-hub</code> repository, so redeploying nginx from git would have broken both APK downloads and OTA manifests. I copied them into the repo, verified them inside an nginx 1.24 container, and documented why mode <code class="language-plaintext highlighter-rouge">750</code> on the application directory turned user avatars into 404s. I applied the directory traverse ACL fix on the server, though no user had uploaded an avatar yet so live avatar reads were not verified.</p>
+
+<h2 id="reminders-notification-channels-and-attendance">Reminders, notification channels and attendance</h2>
+
+<p>The first reminder version hid its toggle at the bottom of the timetable screen, defaulted everything to off, lumped tests and assignments together, and only posted key dates silently to the shade. Students who signed in without pasting a calendar feed also stopped getting alerts once the first batch of 80 alarms ran out.</p>
+
+<p>Moving reminders to their own screen and testing on an Android 15 emulator plus a real OPPO phone exposed four platform issues:</p>
+
+<ol>
+  <li><strong>Why did reminders arrive late?</strong> The <a href="https://developer.android.com/develop/background-work/services/alarms">Android documentation</a> puts conditions on the one-hour window. On Android 12 and later, this kind of inexact alarm normally runs within an hour of the requested time. Battery saver or Doze can delay it further. In <code class="language-plaintext highlighter-rouge">1.1.6</code> I added <code class="language-plaintext highlighter-rouge">SCHEDULE_EXACT_ALARM</code> and <code class="language-plaintext highlighter-rouge">USE_EXACT_ALARM</code>. The app also reschedules reminders on launch because a force-stop clears pending alarms. It currently ships as a direct APK download. I would need to review eligibility for <code class="language-plaintext highlighter-rouge">USE_EXACT_ALARM</code> before publishing on Google Play.</li>
+  <li>Notification channels cannot be upgraded in place. I wanted key dates to pop up as heads-up banners instead of sitting silently in the shade, yet Android ignores any later attempt to raise an existing channel’s importance. I had to create fresh high-importance channel IDs (classes, assignments, tests, key dates, and later attendance codes), delete the old two, and migrate existing key-date reminders across.</li>
+  <li>Chinese OEM phones hide heads-up banners by default. On a real OPPO phone running <code class="language-plaintext highlighter-rouge">1.1.6</code>, every permission was granted and every channel had high importance, yet reminders still stayed inside the notification shade without popping up. Xiaomi, OPPO, vivo, and Huawei commonly keep banner notifications off for newly installed apps, and Android provides no API to read that toggle. In <code class="language-plaintext highlighter-rouge">1.0.6</code> I added a brand-specific setup card on the reminders page that jumps straight into the system notification settings, with a note for OPPO users to check each channel category and dismiss the card once banners appear.</li>
+  <li>Missing intermediate TLS certificate on the attendance site. The Malaysia campus attendance portal omits an intermediate certificate from its chain. Desktop browsers fetch it automatically, while Android’s WebView refuses to open the page. Version <code class="language-plaintext highlighter-rouge">1.1.6</code> bundles that intermediate certificate scoped strictly to the attendance domain, and older APKs hide the attendance entry. If the university later rotates its certificate chain, the bundled file will need an update.</li>
+</ol>
+
+<h2 id="how-the-widget-finds-the-next-class">How the widget finds the next class</h2>
+
+<p>I wanted two Android home screen widgets: a small one for the next class time and room (falling back to the nearest deadline or exam during breaks), and a medium one putting classes on the left and upcoming assignments or exams on the right, including manually entered exam rooms and seats. Marks, WAM, and GPA stay off widgets completely because anyone glancing at a phone can read the home screen.</p>
+
+<p>I looked at Expo’s official <code class="language-plaintext highlighter-rouge">expo-widgets</code> first, but on SDK 58 Android it could not schedule future timeline entries on its own. Without opening the app, the widget would stay stuck on a class that had already finished.</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/mamo-android-app-from-zero-to-ota/android-widget-and-quirks-en.webp" type="image/webp" />
+      <img src="/assets/posts/mamo-android-app-from-zero-to-ota/android-widget-and-quirks-en.png" width="1200" height="680" loading="lazy" alt="Left: two-week snapshot precomputation in JavaScript paired with a thin native RTC widget rotator. Right: the four Android platform quirks resolved." />
+    </picture>
+  </div>
+  <figcaption>Left: offline home screen widgets built from precomputed two-week snapshots and native RTC alarms. Right: the four Android quirks fixed along the way.</figcaption>
+</figure>
+
+<p>Instead, I split the job cleanly between JS and a small native module:</p>
+
+<p><code class="language-plaintext highlighter-rouge">src/lib/widget.ts</code> calculates everything whenever timetables, tasks, or hand-entered exams change. It precomputes two weeks of time-ordered snapshots and saves them locally for the native side. Copy or colour changes ship over the air with no APK rebuild.</p>
+
+<p><code class="language-plaintext highlighter-rouge">modules/home-widget</code> is only responsible for swapping in the next snapshot when its timestamp arrives and scheduling the following alarm. It uses <code class="language-plaintext highlighter-rouge">RTC</code> rather than <code class="language-plaintext highlighter-rouge">RTC_WAKEUP</code>, so it never wakes a locked screen and makes zero network requests. When running on an older APK where <code class="language-plaintext highlighter-rouge">homeWidget</code> is <code class="language-plaintext highlighter-rouge">null</code>, the app hides the widget entry instead of crashing.</p>
+
+<p>On an Android 15 emulator I verified light and dark modes, signed-out state, holiday fallback, data older than a week, timezone shifts, timed swaps, tap deep-links, large fonts, and short screens.</p>
+
+<h2 id="what-i-checked-on-the-emulator-and-the-phone">What I checked on the emulator and the phone</h2>
+
+<p>By version <code class="language-plaintext highlighter-rouge">1.2.4</code>, TypeScript checks, 210 unit tests, and Android bundle exports all pass, though several pieces have not yet been verified on real hardware:</p>
+
+<ul>
+  <li>Home screen widgets have only run on an Android 15 emulator, not yet on Xiaomi or OPPO devices.</li>
+  <li>The OPPO banner guidance card in <code class="language-plaintext highlighter-rouge">1.0.6</code> was merged before confirming on a real OPPO phone that toggling the banner switch fixes pop-ups.</li>
+  <li>Background reply notifications in <code class="language-plaintext highlighter-rouge">1.2.0</code> fired after killing the app on an Android 15 emulator, but had not run on a real phone when I wrote this. I have since tried them on my own OnePlus 12 and they came through (added 30 December).</li>
+  <li>The redesigned Ask screen, human handoff, and background session renewal in <code class="language-plaintext highlighter-rouge">1.2.2</code> to <code class="language-plaintext highlighter-rouge">1.2.4</code> were mostly checked in web previews and unit tests when I wrote this. I have since tried the handoff on the OnePlus 12 and it works (added 30 December).</li>
+  <li>There is no iOS build yet.</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>More from this project</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/28/read-only-student-sync-across-three-clients/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:40:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Why Did a Week Disappear from Allocate+ at Year-End?</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/28/monash-hub-redesign-without-dropping-features/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-28T06:20:00+08:00">2026-12-28</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Redesigning Monash Hub in Four Pull Requests and Speeding Up Search</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/26/skyline-redesign-24-miniprogram-pages/" data-project="Monash Hub" data-month="2026-12">
+  <time datetime="2026-12-26T00:40:00+08:00">2026-12-26</time>
+  <span class="post-row-text">
+    <span class="post-row-title">Where Did the Bottom Bar Go After the Skyline Migration?</span>
+    <span class="post-row-topic">Monash Hub</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="Writing">
+        <a href="/2026/12/28/kokoro-tts-and-starlight-mermaid/"><small>Previous</small><span>Local Narration and On-Demand Mermaid Diagrams</span></a>
+        <a class="post-nav-next" href="/2026/12/28/monash-hub-redesign-without-dropping-features/"><small>Next</small><span>Redesigning Monash Hub in Four Pull Requests and Speeding Up Search</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">Contents</p>
+      <ol><li><a href="#keeping-ota-updates-compatible-with-installed-apks">Keeping OTA updates compatible with installed APKs</a></li><li><a href="#reminders-notification-channels-and-attendance">Reminders, notification channels and attendance</a></li><li><a href="#how-the-widget-finds-the-next-class">How the widget finds the next class</a></li><li><a href="#what-i-checked-on-the-emulator-and-the-phone">What I checked on the emulator and the phone</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">Computer Science at Monash University, writing on trustworthy LLM answers, evaluation and backend work</p>
+      </div>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">Email</a>
+        <a href="https://docs.sxwen.com">Tool docs</a>
+        <a href="https://waldo0926.github.io/uptime/">Status</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

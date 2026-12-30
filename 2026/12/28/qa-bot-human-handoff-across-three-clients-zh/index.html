@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>在网站上说“转人工”，为什么收到的是总机号码？ | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="在网站上说“转人工”，为什么收到的是总机号码？" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="有人在提问面板输入“转人工”，机器人却回了学校总机号码。我改了转交规则，也给网站和 App 加了收回复的入口。" />
+<meta property="og:description" content="有人在提问面板输入“转人工”，机器人却回了学校总机号码。我改了转交规则，也给网站和 App 加了收回复的入口。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/qa-bot-human-handoff-across-three-clients-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T06:30:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/qa-bot-human-handoff-across-three-clients-zh.png" />
+<meta property="twitter:title" content="在网站上说“转人工”，为什么收到的是总机号码？" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-28T06:30:00+08:00","datePublished":"2026-12-28T06:30:00+08:00","description":"有人在提问面板输入“转人工”，机器人却回了学校总机号码。我改了转交规则，也给网站和 App 加了收回复的入口。","headline":"在网站上说“转人工”，为什么收到的是总机号码？","image":"https://sxwen.com/assets/og/qa-bot-human-handoff-across-three-clients-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/28/qa-bot-human-handoff-across-three-clients/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/28/qa-bot-human-handoff-across-three-clients/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>在网站上说“转人工”，为什么收到的是总机号码？</h1>
+    <p class="lede">有人在提问面板输入“转人工”，机器人却回了学校总机号码。我改了转交规则，也给网站和 App 加了收回复的入口。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-28T06:30:00+08:00">2026-12-28</time>
+      <a href="/zh/notes/?project=Q%26A+bot">问答机器人</a>
+      <span>约 6 分钟</span>
+      <span>资料核对 2026-12-28</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#先识别转人工">先识别“转人工”</a></li><li><a href="#没有推送时用红点提示新回复">没有推送时，用红点提示新回复</a></li><li><a href="#模拟回复和真机通知">模拟回复和真机通知</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <p>马莫百科的问答机器人最早只跑在微信公众号里。遇到查不到或者没把握的问题，机器人会把原问题塞进我的「待答」列表，我回复以后顺着微信发回去。</p>
+
+<p>网站和安卓 App 接入同一个 <code class="language-plaintext highlighter-rouge">POST /web/ask</code> 接口后，机器人答不上来，学生还得去公众号再问一次。有人直接在提问面板输入「转人工」，机器人把这三个字当成了搜索词，回了一串学校总机号码。</p>
+
+<p>12 月 27 日，我改了 <code class="language-plaintext highlighter-rouge">wechat-bot</code>（#171、#172）、<code class="language-plaintext highlighter-rouge">monash-hub</code>（#390、#391、#392）和安卓 App，让三个入口都能把问题送到同一份待答列表。</p>
+
+<h2 id="先识别转人工">先识别“转人工”</h2>
+
+<p>要让网站和 App 都能直接复用公众号那套待答队列，后端不能拆两套逻辑，又必须兼容还没更新的旧版客户端。我在 <code class="language-plaintext highlighter-rouge">wechat-bot</code> 的 <code class="language-plaintext highlighter-rouge">POST /web/ask</code>（只由 Monash Hub 后端带 <code class="language-plaintext highlighter-rouge">WXBOT_WEB_SECRET</code> 调用，浏览器不能直连）上加了三个默认关闭的可选字段：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">forward: true</code>：网站和机器人都没答上（<code class="language-plaintext highlighter-rouge">route == "miss"</code>）时，把问题记入我的待答列表，返回 <code class="language-plaintext highlighter-rouge">route: "forwarded"</code>。旧版 App 不传这个字段，行为保持不变，所以机器人可以先上线。</li>
+  <li><code class="language-plaintext highlighter-rouge">human: true</code>：用户明确点「转人工」或每条回答下面的「没解决？转给作者」时传入，直接跳过全部检索和模型，把问题原样转发。</li>
+  <li><code class="language-plaintext highlighter-rouge">replies: true</code>：带同一个访客编号拉取过去 30 天内我写好的回复，同时返回 <code class="language-plaintext highlighter-rouge">waiting</code> 标记表示还有没有待回复的留言。</li>
+</ul>
+
+<p>同时我把 <code class="language-plaintext highlighter-rouge">human_request()</code> 放到了检索最前面，只要用户发的是要求找真人的说法，一律不再去查资料：</p>
+
+<ul>
+  <li>发「转人工 具体问题」直接转进待答列表。</li>
+  <li>在网站或 App 里只发「转人工」两个字，返回 <code class="language-plaintext highlighter-rouge">route: "human"</code> 提示先写清楚问题再发；在微信里只发「转人工」且前面没问过问题，就把下一条消息直接转给我。</li>
+  <li>闲聊、广告和「你好」「你是谁」不会转发。特别是「你好」「你是谁」，接口直接返回 <code class="language-plaintext highlighter-rouge">route: "intro"</code>，让网站和 App 按当前页面语言自己做自我介绍，避免把公众号那套介绍话术搬到网页上。</li>
+  <li>返回给网页和 App 的回复还会过一遍 <code class="language-plaintext highlighter-rouge">for_web()</code>，去掉只在微信里有效的「回复人工」尾巴和「Monash Hub 上查看更多」链接。</li>
+</ul>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/qa-bot-human-handoff-across-three-clients/three-client-handoff-flow-zh.webp" type="image/webp" />
+      <img src="/assets/posts/qa-bot-human-handoff-across-three-clients/three-client-handoff-flow-zh.png" width="1200" height="680" loading="lazy" alt="三端转人工流转架构图：微信、Monash Hub 网站和安卓 App 汇入同一套待答队列，经过访客 SHA-256 哈希、每日 5 条限额与 10 分钟汇总通知，作者回复后再按渠道回传。" />
+    </picture>
+  </div>
+  <figcaption>微信、网站和 App 共用一套待答队列，靠访客哈希隔离身份，回复按各自通道送回。</figcaption>
+</figure>
+
+<p>网站和 App 没有微信那样的 <code class="language-plaintext highlighter-rouge">openid</code>，只会在本地生成一个随机访客编号。为了不把客户端传来的原值写进日志，也不和微信的 <code class="language-plaintext highlighter-rouge">openid</code> 撞车，<code class="language-plaintext highlighter-rouge">wechat-bot</code> 收到后先算一道前缀哈希：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">visitor_id</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s">"web:"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">.</span><span class="n">encode</span><span class="p">()).</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>我给转交和通知分别设了限制。单个访客每天最多转 5 条，和公众号一致；但所有网页访客之间不设全局总上限，避免一个人把别人的名额用完。为了避免十几条提问同时触发通知，网页和 App 来的通知按 <code class="language-plaintext highlighter-rouge">WXBOT_WEB_NOTE_GAP_S</code>（默认 10 分钟）合并，间隔内新进来的问题攒成一张清单一次发给我。</p>
+
+<h2 id="没有推送时用红点提示新回复">没有推送时，用红点提示新回复</h2>
+
+<p>微信公众号里我回复完可以直接推给对方，但匿名浏览器标签页收不到服务端推送。</p>
+
+<p>网站侧（<code class="language-plaintext highlighter-rouge">monash-hub</code> #390、#391）的办法很朴素：后端加一个 <code class="language-plaintext highlighter-rouge">POST /api/v1/assistant/replies</code>（每个 IP 每小时最多 600 次），前端把转出去的问题和拿回来的回复存在 <code class="language-plaintext highlighter-rouge">localStorage</code> 里保留 30 天。只要有还没看过的回复，页面上的「提问」按钮就亮起小红点，同时在转交卡片里把接下来三步写清楚（问题已送到、等回复、亮红点），顺便附带可一键复制的微信号。</p>
+
+<p>在 #392 改提问面板样式时，我还发现一个交互 bug：发给作者的消息如果网络失败，点「重试」之前竟然会走回普通搜索，现在改回继续走 <code class="language-plaintext highlighter-rouge">human: true</code> 重发。</p>
+
+<p>安卓 App 这边多走了一步。除了打开 App、切回前台和停在提问页每分钟查一次回复之外，我希望 App 关着时同学也能收到本地通知。</p>
+
+<p>我引入了 <code class="language-plaintext highlighter-rouge">expo-background-task</code> 和 <code class="language-plaintext highlighter-rouge">expo-task-manager</code>，原生运行时版本从 4 升到 5（需要新安装包 <code class="language-plaintext highlighter-rouge">1.2.0</code>）。策略尽量克制：只有真正转过问题的手机才会登记后台任务，最短间隔 30 分钟；通知权限也不在打开 App 时乱要，只有同学点转交卡片上的「有回复时通知我」才申请。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/qa-bot-human-handoff-across-three-clients/human-route-and-bg-task-zh.webp" type="image/webp" />
+      <img src="/assets/posts/qa-bot-human-handoff-across-three-clients/human-route-and-bg-task-zh.png" width="1200" height="680" loading="lazy" alt="左图对比输入转人工在修复前后分别落入知识库检索和直接拦截的路径；右图对比 React Native 后台任务注册在页面组件里与注册在入口 index.js 里的冷启动差异。" />
+    </picture>
+  </div>
+  <figcaption>左：把「转人工」拦截提到检索之前；右：React Native 后台任务必须注册在入口文件 <code>index.js</code>。</figcaption>
+</figure>
+
+<p>这里踩了一个 React Native 后台任务的常见坑：如果只在提问页组件里 <code class="language-plaintext highlighter-rouge">import</code> 并定义后台任务，App 在前台或内存里时一切正常；一旦系统把 App 进程清掉，后台重新拉起 JS 引擎时根本没渲染提问页，系统就找不到已注册的任务处理函数。把任务登记移到最顶层的启动入口 <code class="language-plaintext highlighter-rouge">index.js</code> 后，在安卓 15 模拟器上用模拟回复服务测过，杀掉 App 进程后后台确实弹出了回复通知，点击直接跳进提问页。</p>
+
+<h2 id="模拟回复和真机通知">模拟回复和真机通知</h2>
+
+<ul>
+  <li>网站端的 <code class="language-plaintext highlighter-rouge">inbox.spec.ts</code> 和 <code class="language-plaintext highlighter-rouge">ask.spec.ts</code>、<code class="language-plaintext highlighter-rouge">wechat-bot</code> 的单元测试，以及安卓 15 模拟器里的杀进程通知测试都是通过的，但网站和 App 的测试都用了模拟的机器人接口。</li>
+  <li>发布后我在自己的一加 12 上试过后台回复通知，可以收到（12 月 30 日补记）。如果手机系统主动停掉后台任务，本地通知弹不出来，但打开 App 后的红点和提问页里的留言记录仍然正常。</li>
+  <li><code class="language-plaintext highlighter-rouge">wechat-bot</code> 合并即部署。我也在一加 12 上走过一遍转人工：App 里提问，我在微信私聊里收到并回复，回复再回到 App（12 月 30 日补记）。</li>
+</ul>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/21/real-student-eval-and-narrow-finetuning-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-21T08:00:00+08:00">2026-12-21</time>
+  <span class="post-row-text">
+    <span class="post-row-title">用 127 道学生提问重测微信机器人</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/16/verifiable-engineering-loop-for-llm-and-student-tools-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-16T04:00:00+08:00">2026-12-16</time>
+  <span class="post-row-text">
+    <span class="post-row-title">接口返回 200，机器人为什么还是崩了？</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+        <a class="post-row post-row--compact" href="/2026/12/15/rag-eval-abstention-and-reranker-fallback-trap-zh/" data-project="Q&amp;A bot" data-month="2026-12">
+  <time datetime="2026-12-15T21:45:00+08:00">2026-12-15</time>
+  <span class="post-row-text">
+    <span class="post-row-title">拒答规则在开发集多拒 32 题，换新题只净增 5 道</span>
+    <span class="post-row-topic">问答机器人</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/28/monash-hub-redesign-without-dropping-features-zh/"><small>上一篇</small><span>Monash Hub 分四个 PR 改版，再给搜索提速</span></a>
+        <a class="post-nav-next" href="/2026/12/28/read-only-student-sync-across-three-clients-zh/"><small>下一篇</small><span>跨年时，Allocate+ 课表为什么少了一周？</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#先识别转人工">先识别“转人工”</a></li><li><a href="#没有推送时用红点提示新回复">没有推送时，用红点提示新回复</a></li><li><a href="#模拟回复和真机通知">模拟回复和真机通知</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

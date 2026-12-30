@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d151e" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.classList.add('js')</script>
+  <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图 | Shuoxun Wen</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图" />
+<meta name="author" content="Shuoxun Wen" />
+<meta property="og:locale" content="zh_Hans" />
+<meta name="description" content="给内部考勤系统补齐公司 Wi-Fi 强制校验、IPv6 NDP 硬件 MAC 解析、跨账号设备比对与纯实时相机外勤打卡，并记录一次排查“疑似代打卡”事件的完整日志还原。" />
+<meta property="og:description" content="给内部考勤系统补齐公司 Wi-Fi 强制校验、IPv6 NDP 硬件 MAC 解析、跨账号设备比对与纯实时相机外勤打卡，并记录一次排查“疑似代打卡”事件的完整日志还原。" />
+<link rel="canonical" href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/" />
+<meta property="og:url" content="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/" />
+<meta property="og:site_name" content="Shuoxun Wen" />
+<meta property="og:image" content="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-30T12:00:00+08:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh.png" />
+<meta property="twitter:title" content="在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Shuoxun Wen"},"dateModified":"2026-12-30T12:00:00+08:00","datePublished":"2026-12-30T12:00:00+08:00","description":"给内部考勤系统补齐公司 Wi-Fi 强制校验、IPv6 NDP 硬件 MAC 解析、跨账号设备比对与纯实时相机外勤打卡，并记录一次排查“疑似代打卡”事件的完整日志还原。","headline":"在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图","image":"https://sxwen.com/assets/og/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://sxwen.com/assets/avatar.jpg"},"name":"Shuoxun Wen"},"url":"https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  <link type="application/atom+xml" rel="alternate" href="https://sxwen.com/feed.xml" title="Shuoxun Wen" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance-zh/">
+  <link rel="alternate" hreflang="en" href="https://sxwen.com/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=1798642767">
+  <script defer src="/assets/site.js?v=1798642767"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "175d28429b6b4a32b86a2646065eb0b7"}'></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-row">
+      <a class="brand" href="/zh/">
+        <img src="/assets/avatar.webp" alt="" width="36" height="36">
+        <span>Shuoxun Wen</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="/zh/notes/" aria-current="true">文章</a>
+        <a href="/zh/projects/">项目</a>
+        <a href="/zh/search/">搜索</a>
+        <a href="/zh/about/">关于</a>
+      </nav>
+      <div class="header-tools">
+        <a class="lang-switch" href="/2026/12/30/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/" lang="en" hreflang="en">EN</a>
+        <a href="https://github.com/Waldo0926" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span>GitHub</span></a>
+      </div>
+    </div>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main class="main">
+    <div class="container page">
+  <header class="post-head">
+    <a class="back" href="/zh/notes/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>文章</a>
+
+    <h1>在 Cloudflare Tunnel 后面做防模拟 GPS 打卡：IPv6 NDP 反查 MAC、设备审计与移动端视图</h1>
+    <p class="lede">给内部考勤系统补齐公司 Wi-Fi 强制校验、IPv6 NDP 硬件 MAC 解析、跨账号设备比对与纯实时相机外勤打卡，并记录一次排查“疑似代打卡”事件的完整日志还原。</p>
+    <p class="post-meta">
+      <time datetime="2026-12-30T12:00:00+08:00">2026-12-30</time>
+      <a href="/zh/notes/?project=Internal+Tools">Internal Tools</a>
+      <span>约 11 分钟</span>
+      <span>资料核对 2026-12-30</span>
+    </p>
+  </header>
+
+  <div class="post-body">
+    <div class="post-column">
+      <details class="toc-mobile">
+        <summary>本文目录</summary>
+        <ol><li><a href="#为什么不能让手机直接请求内网-http">为什么不能让手机直接请求内网 HTTP</a></li><li><a href="#堵住外勤图库上传与跨账号代打">堵住外勤图库上传与跨账号代打</a></li><li><a href="#把全公司考勤直接嵌进-app-打卡模块">把全公司考勤直接嵌进 App 打卡模块</a></li><li><a href="#目前还没彻底堵死的边界情况">目前还没彻底堵死的边界情况</a></li></ol>
+      </details>
+
+      <article class="prose">
+        <blockquote>
+  <p><strong>脱敏说明</strong>：本文已隐去公司名称、同事姓名、办公地点、私有仓库名、内网地址段细节与真实公网 IP/MAC，所有网络地址均替换为 RFC 3849 / RFC 5737 文档示例段。</p>
+</blockquote>
+
+<p>早上有人反映考勤记录有点异常：两位同事几乎在同一分钟打了公司上班卡，但其中一位九点多才进办公室，看起来很像有人拿另一台手机替她提前打了卡。</p>
+
+<p>我没有直接靠猜下结论，先去翻了服务器上的 SQLite 考勤表、设备心跳表和登录审计日志。把时间线拼出来以后，真实情况和一开始的怀疑完全不一样。</p>
+
+<p>当天早上 <code class="language-plaintext highlighter-rouge">08:37:30</code>，那位迟到的同事从运营商公网 IP（示例 <code class="language-plaintext highlighter-rouge">198.51.100.42</code>）登录了系统；半秒后，她两天前首次安装的本人安卓手机上报了设备心跳，设备 ID 和另一位同事的手机完全不同。紧接着 <code class="language-plaintext highlighter-rouge">08:38:03</code>，她提交了公司上班打卡，GPS 坐标落在离办公室 7.6 公里外的居民区。当时之所以能打成功，是因为拦截异地打公司卡的新版本是在上午十点多才部署上线的，八点半线上还是只标异常不拦截的旧版本。她打完后在 25 秒内又点了一次下班签退，随后在 <code class="language-plaintext highlighter-rouge">08:56</code> 和 <code class="language-plaintext highlighter-rouge">09:16</code> 连续两次“撤回下班打卡”，把记录状态重新拉回在岗中，上班时间就一直停在了 <code class="language-plaintext highlighter-rouge">08:38</code>。另一位同事当时其实在 4.8 公里外的仓库先误点了公司卡，两分钟后又补了带现场照片的外勤卡，两人当时相距超过 4.6 公里。</p>
+
+<p>查清事情之后，需要堵住的漏洞就很具体了：只靠 GPS 围栏挡不住定位模拟软件，公司上班打卡还得强制校验是否真的连在公司 Wi-Fi 上；外勤打卡必须强制现场拍照，不能留图库上传的口子；登录和打卡需要记录 IP、MAC、客户端类型和设备标识，有人换设备或用同事手机/网页代打时一眼就能看出来；另外财务、业务主管和管理层希望直接在手机 App 的打卡页面里看全公司考勤，不用每次切回网页端。</p>
+
+<h2 id="为什么不能让手机直接请求内网-http">为什么不能让手机直接请求内网 HTTP</h2>
+
+<p>公司内部服务器就在办公室局域网里，公网访问统一走 Cloudflare Tunnel。最直观的想法是让手机在打卡前发一个请求到内网地址（比如 <code class="language-plaintext highlighter-rouge">http://192.168.1.50:16888</code>），能通就说明在公司 Wi-Fi 上，顺便查一下 IPv4 ARP 表就能拿到硬件 MAC。</p>
+
+<p>我很快排除了这条路，原因有两个。第一，浏览器在 HTTPS 页面里请求 <code class="language-plaintext highlighter-rouge">http://192.168.x.x</code> 会直接被 Mixed Content 和私有网络访问策略拦掉。第二，手机端生产包在构建配置里关闭了 Android 的 <code class="language-plaintext highlighter-rouge">usesCleartextTraffic</code>，只发 JS 热更新没法修改原生清单，现有的安卓客户端同样发不出明文 HTTP 请求。</p>
+
+<p>卡住的时候，我翻了一眼登录审计日志里的客户端 IP，发现一个很有用的现象：办公室所有连在公司 Wi-Fi 上的设备，经过 Cloudflare Tunnel 回到后端时，<code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> 里带的全是同一个 IPv6 <code class="language-plaintext highlighter-rouge">/64</code> 前缀（文档示例 <code class="language-plaintext highlighter-rouge">2001:db8:4b00::/64</code>），而跑在办公室机房里的那台 Linux 服务器自己网卡上拿到的全局 IPv6 地址，也在这个 <code class="language-plaintext highlighter-rouge">/64</code> 里。</p>
+
+<p>这说明服务器和所有连在公司 Wi-Fi 上的手机、电脑处在同一块二层广播域。我登录服务器试了一段脚本，对着日志里某个同事的公网 IPv6 地址发了一个空的非阻塞 UDP 包到端口 9，停了 250 毫秒再查内核邻居表，直接返回了真实的硬件 MAC：</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ ip -6 neigh show dev eth0
+2001:db8:4b00::8120 lladdr aa:bb:cc:dd:ee:01 REACHABLE
+</code></pre></div></div>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-zh.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/wifi-ndp-mac-flow-zh.png" width="1200" height="680" loading="lazy" alt="Cloudflare Tunnel 后端校验公司 Wi-Fi 与解析 IPv6 NDP 硬件 MAC 的流程图：连在公司 Wi-Fi 的手机经 HTTPS 隧道回源携带同网段 IPv6，后端匹配本机全局 /64 前缀并查询内核邻居表得到真实 MAC；外网流量与模拟 GPS 命中失败直接返回 HTTP 400 并引导转外勤；局域网直连和纯 IPv4 出口通过 ARP 与动态公网 IPv4 缓存兼容。" />
+    </picture>
+  </div>
+  <figcaption>全程保持 HTTPS 经隧道回源，不触碰浏览器 Mixed Content 限制，也不需要重新打手机原生安装包。</figcaption>
+</figure>
+
+<p>这样一来，后端判断“当前请求是否来自公司 Wi-Fi”就可以完全在服务端完成，按顺序走三条规则：</p>
+
+<p>第一条是局域网直连。如果请求没有 <code class="language-plaintext highlighter-rouge">X-Forwarded-For</code> 或 <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> 代理头，且直接来源地址落在配置好的内网段里，直接认定在公司 Wi-Fi 上，并用 <code class="language-plaintext highlighter-rouge">ip -4 neigh show</code> 取出硬件 MAC。</p>
+
+<p>第二条是同二层 IPv6 <code class="language-plaintext highlighter-rouge">/64</code> 匹配。后端每 60 秒读一次本机非容器网卡上的全局 IPv6 地址，自动算出当前有效的 <code class="language-plaintext highlighter-rouge">/64</code> 前缀（运营商拨号重连换前缀时也不用手工改配置）。只要客户端的 <code class="language-plaintext highlighter-rouge">CF-Connecting-IP</code> 落在这个前缀里，就认定在公司 Wi-Fi 上，紧接着发一次非阻塞 UDP 探测并读 <code class="language-plaintext highlighter-rouge">ip -6 neigh show</code>，拿到对应的真实硬件 MAC。</p>
+
+<p>第三条是纯 IPv4 NAT 兜底。有些旧设备只走 IPv4 出口，后端每 5 分钟刷新一次服务器自身的公网 IPv4 出口地址（同时也支持在后台设置可选的公网 IP 或 CIDR 白名单）。命中公司出口 IPv4 时放行，如果该员工近期有已绑定的局域网 Wi-Fi 设备在线，顺带关联上那台设备的 MAC。</p>
+
+<p>把公司上班打卡的围栏半径从 500 米放宽到 1 公里以后，提交前必须同时通过“GPS 距公司不超过 1 公里”和“已连接公司 Wi-Fi”两项检查。即使有人在家里开定位模拟软件把坐标钉在公司门口，公网出口 IP 过不了 Wi-Fi 核验，请求依然会被 HTTP 400 拦住并提示改用外勤打卡。后台公司设置里保留了开关，万一哪天办公室宽带或路由器故障，管理员可以临时关掉避免卡住全员考勤。</p>
+
+<h2 id="堵住外勤图库上传与跨账号代打">堵住外勤图库上传与跨账号代打</h2>
+
+<p>检查网页端外勤打卡组件时，我发现一个之前留下的兼容性隐患：为了照顾打不开 <code class="language-plaintext highlighter-rouge">getUserMedia</code> 的老浏览器或内置浏览器，组件下面放了一个“调用手机相机”按钮，背后是 <code class="language-plaintext highlighter-rouge">&lt;input type="file" accept="image/*" capture="environment"&gt;</code>。在桌面浏览器和不少手机系统里，这个输入框依然会弹出相册和文件选择器，员工可以选一张以前的旧图传上来。</p>
+
+<p>我在拍照组件里加了 <code class="language-plaintext highlighter-rouge">strictLiveOnly</code> 开关，外勤签到和外勤签退场景直接隐藏文件输入框，只保留网页实时相机；如果当前浏览器屏蔽了相机权限，就提示用户在浏览器开启权限或者改用原生 App 现场拍照。后端也同步加上校验，外勤模式只要 <code class="language-plaintext highlighter-rouge">photo_source</code> 不是 <code class="language-plaintext highlighter-rouge">live_camera</code> 就直接返回 400，防止旧缓存页面或手动构造请求绕过前端。</p>
+
+<p>设备审计这块，我在考勤表上补了签到和签退的 IP、MAC、客户端类型、设备 ID、设备型号、Wi-Fi 核验状态和冲突说明字段，通过启动时的安全 <code class="language-plaintext highlighter-rouge">ALTER TABLE</code> 自动迁移，同时写进登录审计日志和考勤 Excel 导出表。</p>
+
+<p>Web 端在 <code class="language-plaintext highlighter-rouge">localStorage</code> 里持久化一个随机浏览器设备 ID，结合 <code class="language-plaintext highlighter-rouge">User-Agent</code> 拼出可读的浏览器与系统名称；手机 App 直接复用本地生成的 <code class="language-plaintext highlighter-rouge">install_id</code> 和系统机型，通过 <code class="language-plaintext highlighter-rouge">X-Client-Type</code>、<code class="language-plaintext highlighter-rouge">X-Device-Id</code>、<code class="language-plaintext highlighter-rouge">X-Device-Name</code> 三个请求头随每次接口一起发到后端。</p>
+
+<p>写回归测试时顺手踩了一个坑：我一开始在浏览器设备名里拼了一个中文间隔号 <code class="language-plaintext highlighter-rouge">·</code>，跑 <code class="language-plaintext highlighter-rouge">pytest</code> 时 <code class="language-plaintext highlighter-rouge">httpx</code> 直接抛了 <code class="language-plaintext highlighter-rouge">UnicodeEncodeError</code>，因为 HTTP 请求头值要求纯 ASCII / ISO-8859-1。还好测试当场拦住了，如果发到线上，某些带中文设备名的手机会直接请求失败。后来我把两端拼出来的 <code class="language-plaintext highlighter-rouge">X-Device-Name</code> 都改成纯 ASCII 格式并做了非 ASCII 字符过滤。</p>
+
+<p>每次有人打卡，后端会做两项跨记录比对。如果当前设备 ID 或 MAC 在最近 30 天内出现在其他同事的 App 设备表、Wi-Fi 绑定表或考勤记录里，自动加上 <code class="language-plaintext highlighter-rouge">shared_device</code>（疑似代打/共用设备）标红提醒，并把冲突同事的名字写进说明字段。如果该员工自己以前有固定打卡设备，而这次换成了从未见过的设备 ID，则标黄 <code class="language-plaintext highlighter-rouge">new_device</code>（更换新设备）。网页端打的卡还会明确标出“网页端”徽标，方便区分是手机 App 还是借别人电脑网页登录。</p>
+
+<figure class="shot">
+  <div class="shot-frame">
+    <picture>
+      <source srcset="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-zh.webp" type="image/webp" />
+      <img src="/assets/posts/office-wifi-ipv6-ndp-mac-and-anti-proxy-attendance/anti-proxy-and-role-ui-zh.png" width="1200" height="680" loading="lazy" alt="三层考勤防代打与移动端角色视图结构图：第一层为入口硬拦截，公司打卡要求公司 Wi-Fi 加 1 公里 GPS，外勤仅限实时相机并由服务端烧录水印；第二层为设备与跨账号审计，通过纯 ASCII 设备头与 IP/MAC 自动标记共用设备与新设备；第三层为按角色嵌入 App 打卡模块的视图，普通员工看个人打卡，财务与业务主管获首页及打卡页快捷入口，管理层默认进入全公司考勤。" />
+    </picture>
+  </div>
+  <figcaption>前端入口、后端防代打审计和移动端分角色视图共用同一套接口字段，App 端通过热更新直接下发。</figcaption>
+</figure>
+
+<h2 id="把全公司考勤直接嵌进-app-打卡模块">把全公司考勤直接嵌进 App 打卡模块</h2>
+
+<p>以前全公司考勤只有网页端能看，手机 App 的打卡页只拉 <code class="language-plaintext highlighter-rouge">scope=mine</code>，而且后端把全公司查看权限限制在了管理层和财务，漏掉了需要统筹团队考勤的业务主管。</p>
+
+<p>我先在后端统一抽了 <code class="language-plaintext highlighter-rouge">can_view_all_attendance</code> 权限函数，并在 <code class="language-plaintext highlighter-rouge">/auth/me</code> 里下发布尔标志，然后直接在 App 的打卡标签页内部嵌入了全公司考勤视图，没有另起一个藏在二级菜单里的新入口。</p>
+
+<p>界面按角色做了区分。普通员工打开打卡页，看到的依然是原来的个人打卡卡片、公司 Wi-Fi 实时状态标签和自己的历史记录，不会被多余的按钮干扰。财务和业务主管在首页和“我的打卡”顶部都能看到一张“全公司今日打卡”统计卡，写着今日已打卡人数、未打卡人数和异常条数，点一下或者切顶部分段条就能进全公司视图。最高管理层平时很少自己打卡，主要看全局出勤，所以进入打卡页时默认停在全公司视图，需要时也能一键切回个人打卡。</p>
+
+<p>全公司视图里做了今天、近 7 天、本月三档时间切换，支持按公司/外勤、只看异常和指定同事筛选，顶部两张数字卡直接展示已打卡与未打卡人数，未打卡名单可以点击展开或收起。每条记录卡片里除了到达离开时间、地图链接和可全屏放大查看的水印照片，还会把客户端来源、设备型号、IP、MAC 和代打冲突提醒一起列出来。因为这次改动没有引入任何新的原生依赖，原生指纹保持不变，合并后直接走自托管 Expo OTA 热更新推到了大家的手机上。</p>
+
+<h2 id="目前还没彻底堵死的边界情况">目前还没彻底堵死的边界情况</h2>
+
+<p>这套方案上线后，日常用 4G/5G 在家打公司卡或者找同事拿同一台手机代打都已经能直接拦住或标红，但还有三个现实边界需要注意。第一，如果公司内网出口恰好切回纯 IPv4 且员工没有登记过局域网 Wi-Fi 设备，虽然仍能验证“走的是公司公网出口”，但拿不到单台设备的二层 MAC。第二，iPhone 和新版 Android 默认开启“随机 MAC”，只要员工把 Wi-Fi 设置改成该 SSID 下固定 MAC，邻居表记录才会稳定；如果开启轮替，MAC 跨天比对的作用会打折扣，这时主要还是靠稳定的 <code class="language-plaintext highlighter-rouge">install_id</code> 来抓同机代打。第三，如果有人在外地连上公司自建 VPN 再配合 GPS 模拟软件，IPv4 出口会落到公司公网 IP 上；后续如果真出现这类情况，可以把公司 VPN 出口和办公 Wi-Fi 拆成独立路由，或者要求纯 IPv4 客户端必须同时命中局域网 ARP 在线记录。</p>
+
+      </article>
+      <section class="post-related">
+        <div class="section-head"><h2>同一个项目的文章</h2></div>
+        <a class="post-row post-row--compact" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/" data-project="Internal Tools" data-month="2026-12">
+  <time datetime="2026-12-30T17:30:00+08:00">2026-12-30</time>
+  <span class="post-row-text">
+    <span class="post-row-title">销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑</span>
+    <span class="post-row-topic">Internal Tools</span>
+  </span>
+</a>
+
+      </section>
+      <nav class="post-nav" aria-label="文章">
+        <a href="/2026/12/30/3d-campus-app-fbx-isolation-and-ota-signing-zh/"><small>上一篇</small><span>给校园 3D 雷达安防系统写手机 App：从 404 蓝方块、枚举写反到分房隔离和自建 OTA</span></a>
+        <a class="post-nav-next" href="/2026/12/30/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup-zh/"><small>下一篇</small><span>销售单全卡在财务待办，以及供应商 Excel 转 PDF 的几个坑</span></a>
+      </nav>
+    </div>
+    <aside class="toc">
+      <p class="toc-title">本文目录</p>
+      <ol><li><a href="#为什么不能让手机直接请求内网-http">为什么不能让手机直接请求内网 HTTP</a></li><li><a href="#堵住外勤图库上传与跨账号代打">堵住外勤图库上传与跨账号代打</a></li><li><a href="#把全公司考勤直接嵌进-app-打卡模块">把全公司考勤直接嵌进 App 打卡模块</a></li><li><a href="#目前还没彻底堵死的边界情况">目前还没彻底堵死的边界情况</a></li></ol>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-name">Shuoxun Wen</p>
+        <p class="footer-note">记录可信大模型问答、评测与后端工程</p>
+      </div>
+      <nav class="footer-links" aria-label="其他链接">
+        <a href="https://github.com/Waldo0926">GitHub</a>
+        <a href="https://www.linkedin.com/in/shuoxun-wen/">LinkedIn</a>
+        <a href="mailto:wensx0926@gmail.com">邮箱</a>
+        <a href="https://docs.sxwen.com/zh-cn/">工具文档</a>
+        <a href="https://waldo0926.github.io/uptime/">运行状态</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
