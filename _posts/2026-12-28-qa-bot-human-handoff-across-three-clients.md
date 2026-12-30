@@ -76,5 +76,5 @@ That brought up an easy React Native trap. If you define and register a backgrou
 ## Mock replies and phone notifications
 
 - Unit tests in `wechat-bot`, Playwright suites (`inbox.spec.ts`, `ask.spec.ts`) on Monash Hub, and the emulator kill-and-notify test all pass, though the web and app tests ran against mocked bot endpoints.
-- Background reply notifications have not been tried on physical Chinese OEM phones yet; if a phone stops background tasks, the local alert will not fire, while the red dot and saved thread inside the app still update on open.
-- End-to-end testing across the live bot and the new APK on a physical phone is next.
+- After publishing this I tried the background reply notification on my own OnePlus 12 and it came through (added 30 December). If a phone stops background tasks, the local alert will not fire, while the red dot and saved thread inside the app still update on open.
+- I also ran the whole handoff on the OnePlus 12: I asked in the app, got the question in my private WeChat chat, replied there, and the reply came back to the app (added 30 December).
