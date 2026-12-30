@@ -86,6 +86,6 @@ By version `1.2.4`, TypeScript checks, 210 unit tests, and Android bundle export
 
 - Home screen widgets have only run on an Android 15 emulator, not yet on Xiaomi or OPPO devices.
 - The OPPO banner guidance card in `1.0.6` was merged before confirming on a real OPPO phone that toggling the banner switch fixes pop-ups.
-- Background reply notifications in `1.2.0` fired after killing the app on an Android 15 emulator, but real-device background limits have not been tested yet.
-- The redesigned Ask screen, human handoff, and background session renewal in `1.2.2` to `1.2.4` were checked in web previews and unit tests rather than on a physical Android phone.
+- Background reply notifications in `1.2.0` fired after killing the app on an Android 15 emulator, but had not run on a real phone when I wrote this. I have since tried them on my own OnePlus 12 and they came through (added 30 December).
+- The redesigned Ask screen, human handoff, and background session renewal in `1.2.2` to `1.2.4` were mostly checked in web previews and unit tests when I wrote this. I have since tried the handoff on the OnePlus 12 and it works (added 30 December).
 - There is no iOS build yet.
