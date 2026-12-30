@@ -2,7 +2,7 @@
 layout: post
 date: 2026-12-30 17:30:00 +0800
 project: Internal Tools
-description: "Finance sent a few screenshots showing why our ERP sales orders did not match how they actually issue PI, DO, ORC, and Tax Invoices in SQL Accounting, plus three bugs in our supplier Excel-to-PDF converter."
+description: "Working through real finance feedback on our internal ERP: aligning sales orders with Malaysian SQL Accounting and 3-day tax filing rules, adding multi-file document uploads, and fixing three bugs in supplier Excel-to-PDF exports."
 ref: malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup
 lang: en
 source_checked: 2026-12-30
@@ -13,9 +13,9 @@ image: /assets/og/malaysian-b2b-sales-order-state-machine-and-excel-pdf-cleanup.
 
 > **Anonymization note**: Company names, colleague names, client names, private repository names, and commercial numbers have been removed or replaced with generic examples.
 
-In the afternoon, finance dropped a few screenshots into the group chat. One circled the single file input at the bottom of the sales order dialog with a short note: "Give me more slots so I can upload INV, DO, and ORC." Another showed a supplier quote PDF she had just exported: page 1 was almost blank, the table started on page 2, and one wrapped Chinese cell had turned into `2、线` ("2. cable").
+In the afternoon, our finance colleague shared a few screenshots while trying out the ERP and asked if we could add more upload slots so she could attach INV, DO, and ORC files together. Looking through the screenshots, I also noticed a supplier quote PDF we had just tested exporting: page 1 was almost blank, the table started on page 2, and one wrapped Chinese cell had turned into `2、线` ("2. cable").
 
-Looking at how finance, sales, and the warehouse were actually passing orders around made it obvious why the old pages felt broken.
+After talking with finance, sales, and the warehouse about how they actually hand off orders day to day, it became clear that the first version of the order flow did not match local accounting practice.
 
 ## Our sales order flow did not match Malaysian accounting
 
@@ -76,11 +76,11 @@ We also added a small after-sales log (`after_sales_json`) at the bottom of each
 
 Rather than adding four separate columns to `sales_orders`, I stored uploaded files in a `documents_json` list (still reading legacy `receipt_pdf_url` and `signed_do_url` values so older orders keep their files) across six slots: `pi`, `payment_proof`, `orc`, `do`, `signed_do`, and `inv`. Each slot takes multiple files at once, enforces role rules on upload and delete, and serves downloads with the original filename via `GET /api/v1/sales-orders/{id}/documents/{doc_id}`. In the companion Expo app, I added that route to `exportFileNameFromUrl()` so files downloaded from the WebView keep their real `.pdf` or `.jpg` extension on Android and iOS.
 
-Finance often exports an `ORC` and two `DO`s from SQL Accounting and uploads them in one sitting. Sending a separate push notification per upload would spam everyone. The upload endpoint now accepts `notify_now=false` and returns the new document IDs; the modal collects those IDs while it stays open and fires one `POST /notify-documents` call (either from the top bar or automatically on Save), sending a single summary notification such as `ORC×1, DO×2` to sales and warehouse.
+Finance often exports an `ORC` and two `DO`s from SQL Accounting and uploads them in one sitting. Sending a separate push notification per upload would send several alerts in a row to colleagues. The upload endpoint now accepts `notify_now=false` and returns the new document IDs; the modal collects those IDs while it stays open and fires one `POST /notify-documents` call (either from the top bar or automatically on Save), sending a single summary notification such as `ORC×1, DO×2` to sales and warehouse.
 
 ## Why the supplier quote PDF had a blank first page
 
-In the same afternoon, finance sent over a real 11-row Chinese/English KTV RFQ workbook she had just imported into our supplier quote converter. The browser preview looked fine, yet the exported A4 landscape PDF had an almost empty page 1 with just the letterhead and title.
+In the same afternoon, we tested importing a real 11-row Chinese/English KTV RFQ workbook into our supplier quote converter. The browser preview looked fine, yet the exported A4 landscape PDF had an almost empty page 1 with just the letterhead and title.
 
 Inspecting the HTML template showed why right away. Every row had `tr.line { page-break-inside: avoid; }`, and the table did not set `table-layout: fixed`. Row 1 carried a 120-word English remark squeezed into an 8% column, making that single `<tr>` taller than the remaining space below the letterhead on page 1. Chromium followed `page-break-inside: avoid` literally and pushed the whole table onto page 2.
 
@@ -120,4 +120,4 @@ After pushing the PR, 241 of 242 backend tests passed in CI, and my new sales or
 
 It had passed locally when run on its own. In the full suite, `/api/v1/workspace/notifications` defaults to returning the latest 30 rows per page. By the time my test ran near the end, earlier tests had already created 30 notifications for the seeded sales user, so adding one more bundled notification still returned 30 items on page 1. Diffing the newly created notification IDs for `link_id == so_id` instead of checking total page length fixed it, and all 242 tests went green.
 
-Because SQL Accounting has no local write API, finance still exports PDFs and drops them into the ERP by hand, just in one multi-select batch instead of overwriting a single slot. Everything else, from `PI` alerts to stock shortage warnings and the 3-day `INV` queue, now runs automatically on both web and mobile.
+Because SQL Accounting has no local write API, finance still uploads the exported PDFs into the ERP by hand, now in one multi-select batch instead of overwriting a single slot. Everything else, from `PI` alerts to stock shortage warnings and the 3-day `INV` queue, now runs automatically on both web and mobile.
